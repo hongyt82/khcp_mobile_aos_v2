@@ -18,7 +18,8 @@ class PelsOperatingDocPdfListAdapter(
 ) : PelsIdentifiedListAdapterBase<OperatingDocPdfItem, PelsOperatingDocPdfListAdapter.VH>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
-        val b = ItemOperatingDocPdfBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        val b =
+            ItemOperatingDocPdfBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return VH(b, onSelectionChanged) { pos -> getItemOrNull(pos) }
     }
 
@@ -38,7 +39,12 @@ class PelsOperatingDocPdfListAdapter(
             b.tvFileName.text = item.fileName
             b.cbSelect.setOnCheckedChangeListener { _, checked ->
                 val pos = bindingAdapterPosition
-                if (pos != RecyclerView.NO_POSITION) getItemAtPosition(pos)?.let { onSelectionChanged(it.listAdapterId, checked) }
+                if (pos != RecyclerView.NO_POSITION) getItemAtPosition(pos)?.let {
+                    onSelectionChanged(
+                        it.listAdapterId,
+                        checked
+                    )
+                }
             }
         }
     }
