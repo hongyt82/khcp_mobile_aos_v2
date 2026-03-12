@@ -1,6 +1,6 @@
 ## 개발 여건
-  - Android Studio Meerkat Feature Drop | 2024.3.2 Patch 1
-  - gradle-8.9
+  - Android Studio Otter 2 Feature Drop | 2025.2.2 Patch 1
+  - gradle-8.13
   - PDFViewer 구성에 있어 필요한 라이브러리 설정 소스레벨로 탑재 설치 테스트 까지 완료
   - AndroidPDFViewer , AndroidPDFBox 
 ## 업무 여건 확보
