@@ -15,7 +15,6 @@ import com.pels.mobile.datas.OperatingDocItem
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.manager.PelsMainFragmentNavigator
 import com.pels.mobile.manager.task.PelsTaskNavigator
-import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.screen.PelsScreenOrientation
 import com.pels.mobile.screen.PelsScreenOrientationController
 import com.pels.mobile.session.PelsSessionTimeoutHandler
