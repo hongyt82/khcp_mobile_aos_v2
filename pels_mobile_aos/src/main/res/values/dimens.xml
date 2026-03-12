@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 필터·정렬·문서검색 행 (운영절차서 등): 폰 기본 -->
+    <dimen name="filter_sort_row_padding_vertical">12dp</dimen>
+    <dimen name="filter_sort_row_padding_horizontal">4dp</dimen>
+    <dimen name="filter_sort_row_spacing">8dp</dimen>
+    <dimen name="filter_sort_edit_min_height">44dp</dimen>
+    <dimen name="filter_sort_edit_text_size">14sp</dimen>
+    <dimen name="filter_sort_edit_hint_text_size">12sp</dimen>
+    <dimen name="filter_sort_edit_padding_h">12dp</dimen>
+    <dimen name="filter_sort_edit_padding_v">10dp</dimen>
+    <dimen name="filter_sort_spinner_min_width">120dp</dimen>
+    <dimen name="filter_sort_btn_min_width">88dp</dimen>
+
+    <!-- 메인 헤더: 폰 기본 -->
+    <dimen name="header_height">56dp</dimen>
+    <dimen name="header_sidebar_btn_size">40dp</dimen>
+    <dimen name="header_content_spacing">12dp</dimen>
+    <dimen name="header_status_bar_width">56dp</dimen>
+    <dimen name="header_status_bar_height">10dp</dimen>
+    <dimen name="header_text_size">14sp</dimen>
+</resources>

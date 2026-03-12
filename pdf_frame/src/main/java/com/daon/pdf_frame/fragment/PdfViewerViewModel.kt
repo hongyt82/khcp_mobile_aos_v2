@@ -1,0 +1,53 @@
+package com.daon.pdf_frame.fragment
+
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import com.daon.pdf_frame.common.DO_EditableCameraBox
+import com.daon.pdf_frame.data.ChatUser
+import com.daon.pdf_frame.data.OverlayManager
+import java.io.File
+
+class PdfViewerViewModel : ViewModel() {
+    var pdfFile: File? = null
+    var pdfPassword: String? = null
+    var overlayJsonPath: String? = null
+    var constraintsJsonPath: String? = null
+
+
+    var overlayManager: OverlayManager? = null
+
+    val isLoadingListPdfLineInfo: MutableLiveData<Boolean> = MutableLiveData(true)
+
+    var tempCameraBox:DO_EditableCameraBox? = null
+
+    val eventChangeChattingView: MutableLiveData<Boolean> = MutableLiveData(false)
+
+    val userList:MutableList<ChatUser> = mutableListOf()
+    val notReadChatCount: MutableLiveData<Int> = MutableLiveData(0)
+    var readChatCount = 0
+
+    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
+        this.pdfFile = File(pdfFilePath)
+        this.pdfPassword = pdfPassword
+        this.overlayJsonPath = overlayJsonPath
+        this.constraintsJsonPath = constraintsJsonPath
+    }
+
+    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
+        this.pdfFile = pdfFile
+        this.pdfPassword = pdfPassword
+        this.overlayJsonPath = overlayJsonPath
+        this.constraintsJsonPath = constraintsJsonPath
+    }
+
+    fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null) {
+        this.pdfFile = pdfFile
+        this.pdfPassword = pdfPassword
+        this.overlayJsonPath = overlayJsonPath
+        this.constraintsJsonPath = constraintsJsonPath
+    }
+
+    fun onClickedBtnShowChatting(){
+        eventChangeChattingView.postValue(true)
+    }
+}

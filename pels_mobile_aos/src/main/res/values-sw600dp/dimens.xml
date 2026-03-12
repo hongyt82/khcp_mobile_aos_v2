@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 필터·정렬 행: 태블릿 넓이에 맞게 여유 있게 -->
+    <dimen name="filter_sort_row_padding_vertical">16dp</dimen>
+    <dimen name="filter_sort_row_padding_horizontal">8dp</dimen>
+    <dimen name="filter_sort_row_spacing">12dp</dimen>
+    <dimen name="filter_sort_edit_min_height">48dp</dimen>
+    <dimen name="filter_sort_spinner_min_width">160dp</dimen>
+    <dimen name="filter_sort_btn_min_width">100dp</dimen>
+</resources>

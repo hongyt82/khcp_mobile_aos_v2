@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_alarm"
+        android:icon="@drawable/bell"
+        android:title="알람"
+        android:contentDescription="@string/content_description_favorite"
+        app:showAsAction="ifRoom"/>
+    <item
+        android:id="@+id/action_setting"
+        android:icon="@drawable/gear"
+        android:title="설정"
+        android:contentDescription="@string/content_description_favorite"
+        app:showAsAction="ifRoom"/>
+<!--    <item-->
+<!--        android:id="@+id/action_sub_procedure"-->
+<!--        android:icon="@drawable/baseline_document_scanner_24"-->
+<!--        android:title="참고 절차서"-->
+<!--        android:contentDescription="@string/content_description_favorite"-->
+<!--        app:showAsAction="always|withText"/>-->
+
+<!--    <item-->
+<!--        android:id="@+id/action_qr_scan"-->
+<!--        android:icon="@drawable/baseline_qr_code_24"-->
+<!--        android:title="QR 검사"-->
+<!--        android:contentDescription="@string/content_description_favorite"-->
+<!--        app:showAsAction="always|withText"/>-->
+
+</menu>

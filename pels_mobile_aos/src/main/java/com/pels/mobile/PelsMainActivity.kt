@@ -1,0 +1,174 @@
+package com.pels.mobile
+
+import android.os.Bundle
+import android.view.View
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.viewModels
+import androidx.core.view.GravityCompat
+import androidx.databinding.DataBindingUtil
+import androidx.drawerlayout.widget.DrawerLayout
+import com.pels.mobile.base.PelsBaseActivity
+import com.pels.mobile.config.PelsAppLog
+import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.databinding.ActivityMainBinding
+import com.pels.mobile.datas.OperatingDocItem
+import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
+import com.pels.mobile.manager.PelsMainFragmentNavigator
+import com.pels.mobile.manager.task.PelsTaskNavigator
+import com.pels.mobile.model.PelsMenuType
+import com.pels.mobile.screen.PelsScreenOrientation
+import com.pels.mobile.screen.PelsScreenOrientationController
+import com.pels.mobile.session.PelsSessionTimeoutHandler
+import com.pels.mobile.utils.ImeUtils
+import com.pels.mobile.viewmodel.PelsMainViewModel
+
+class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
+
+    private lateinit var binding: ActivityMainBinding
+    private val viewModel: PelsMainViewModel by viewModels()
+
+    // Activity 최초 생성 시점의 기본 방향 (ScreenOrientationController 복원용)
+    private var defaultOrientation: Int = PelsScreenOrientation.PORTRAIT
+
+    /** Fragment 전환 전담 (캐시·표시·BackStack). 용도별로 navigator 메서드만 호출 */
+    private lateinit var fragmentNavigator: PelsMainFragmentNavigator
+
+    /**
+     * MainActivity는 DrawerLayout 루트에서 `fitsSystemWindows`로 시스템 바 영역을 처리한다.
+     * 베이스의 systemBars 패딩 적용은 비활성화하여 기존 레이아웃 배치를 유지한다.
+     */
+    override fun applySystemWindowInsetsToRoot() = Unit
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
+        binding.lifecycleOwner = this
+        binding.viewModel = viewModel
+        binding.includeHeader.lifecycleOwner = this
+        binding.includeHeader.viewModel = viewModel
+
+        defaultOrientation = requestedOrientation
+
+        fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
+        setupBackPressed()
+        observeViewModel()
+        setupDrawer()
+
+        if (savedInstanceState == null) {
+            fragmentNavigator.showWorkInfo()
+        }
+    }
+
+    override fun onActivityStart() {
+        // 세션 자동 로그아웃: 옵션 켜면 포그라운드 진입 시 만료 여부 확인 후 Login으로
+        val sessionHandler = PelsSessionTimeoutHandler.getInstance(this)
+        if (sessionHandler.isAutoLogoutEnabled() && sessionHandler.isSessionExpired()) {
+            fragmentNavigator.notifyInAppExitOrReset()
+            PelsTaskNavigator.startLoginAndClearTask(this)
+        }
+    }
+
+    override fun onActivityResume() {
+        // 세션 자동 로그아웃: 옵션 켜면 활동 시각 갱신
+        val sessionHandler = PelsSessionTimeoutHandler.getInstance(this)
+        if (sessionHandler.isAutoLogoutEnabled()) {
+            sessionHandler.updateLastActive()
+        }
+    }
+
+    private fun setupDrawer() {
+        binding.includeHeader.btnToggleSidebar.setOnClickListener {
+            if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                binding.drawerLayout.closeDrawer(GravityCompat.START)
+            } else {
+                ImeUtils.hideKeyboard(this)
+                binding.drawerLayout.openDrawer(GravityCompat.START)
+            }
+        }
+        binding.drawerLayout.addDrawerListener(object : DrawerLayout.DrawerListener {
+            override fun onDrawerOpened(drawerView: View) {
+                ImeUtils.hideKeyboard(this@PelsMainActivity)
+            }
+
+            override fun onDrawerClosed(drawerView: View) {}
+            override fun onDrawerSlide(drawerView: View, slideOffset: Float) {}
+            override fun onDrawerStateChanged(newState: Int) {}
+        })
+    }
+
+    // ScreenOrientationController 구현부
+    override fun lockOrientation(orientation: Int) {
+        requestedOrientation = orientation
+    }
+
+    override fun restoreDefaultOrientation() {
+        requestedOrientation = defaultOrientation
+    }
+
+    private fun observeViewModel() {
+        viewModel.navigateToMenu.observe(this) { menuType ->
+            ImeUtils.hideKeyboard(this)
+            when (menuType) {
+                // 모든 메뉴는 메뉴 타입별 Fragment (예: CommonFragmentWebViewContainer 인스턴스)를 통해 표시
+                else -> fragmentNavigator.showMenu(menuType)
+            }
+            binding.drawerLayout.closeDrawer(GravityCompat.START)
+        }
+        viewModel.showWorkInfoDialog.observe(this) { show ->
+            if (show) {
+                ImeUtils.hideKeyboard(this)
+                fragmentNavigator.showWorkInfo()
+                viewModel.onWorkInfoDialogDismissed()
+                binding.drawerLayout.closeDrawer(GravityCompat.START)
+            }
+        }
+    }
+
+    /** 운영절차서 리스트 → 상세(첨부 PDF). Fragment 등 외부에서 호출용 */
+    fun showOperatingDocDetail(docItem: OperatingDocItem) {
+        ImeUtils.hideKeyboard(this)
+        fragmentNavigator.showOperatingDocDetail(docItem)
+    }
+
+    private fun setupBackPressed() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                PelsAppLog.d(PelsLogTags.WEB_VIEW, "MainActivity.handleOnBackPressed: invoked")
+                if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                    PelsAppLog.d(
+                        PelsLogTags.WEB_VIEW,
+                        "MainActivity.handleOnBackPressed: close drawer"
+                    )
+                    ImeUtils.hideKeyboard(this@PelsMainActivity)
+                    binding.drawerLayout.closeDrawer(GravityCompat.START)
+                } else if (fragmentNavigator.canPopBackStack()) {
+                    PelsAppLog.d(
+                        PelsLogTags.WEB_VIEW,
+                        "MainActivity.handleOnBackPressed: popBackStack"
+                    )
+                    ImeUtils.hideKeyboard(this@PelsMainActivity)
+                    fragmentNavigator.popBackStack()
+                } else {
+                    PelsAppLog.d(
+                        PelsLogTags.WEB_VIEW,
+                        "MainActivity.handleOnBackPressed: showExitDialog"
+                    )
+                    showExitDialog()
+                }
+            }
+        })
+    }
+
+    private fun showExitDialog() {
+        PelsAppAlertDialog.showConfirm(
+            context = this,
+            titleRes = R.string.app_exit_title,
+            messageRes = R.string.app_exit_message,
+            onPositive = {
+                fragmentNavigator.notifyAppExitConfirmed()
+                finish()
+            },
+            onNegative = {}
+        )
+    }
+}

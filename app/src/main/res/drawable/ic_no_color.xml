@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 사선 배경 -->
+    <path
+        android:fillColor="#FF0000"
+        android:strokeWidth="2"
+        android:pathData="M3,21 L21,3"
+        android:strokeLineCap="round" />
+
+    <!-- 사선의 하얀색 테두리 (시각적으로 강조) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#FF0000"
+        android:strokeWidth="4"
+        android:pathData="M0,24 L24,0"
+        />
+</vector>

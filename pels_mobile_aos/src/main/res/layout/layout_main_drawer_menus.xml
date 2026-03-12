@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <import type="android.view.View" />
+        <import type="com.pels.mobile.R" />
+        <import type="com.pels.mobile.model.PelsMenuType" />
+        <variable
+            name="viewModel"
+            type="com.pels.mobile.viewmodel.PelsMainViewModel" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- 현재 작업 정보 (항상 고정) -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:onClick="@{() -> viewModel.onShowWorkInfoClicked()}">
+            <androidx.appcompat.widget.AppCompatTextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="@string/sidebar_current_work_info"
+                android:textColor="#FFEB3B"
+                android:textStyle="bold"
+                android:gravity="center_vertical"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeMaxTextSize="18sp"
+                android:maxLines="1"
+                android:paddingStart="8dp"/>
+        </FrameLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="8dp"
+            android:background="#40FFFFFF" />
+
+        <!-- 문서검색~기타양식: 세로 스크롤 영역 -->
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fillViewport="true"
+            android:overScrollMode="ifContentScrolls">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- 1. 문서검색(SAP) -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:onClick="@{() -> viewModel.toggleSearch()}">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="4dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@null"
+                            app:arrowExpanded="@{viewModel.isSearchExpanded}"
+                            app:arrowDownRes="@{R.mipmap.arrow_down}"
+                            app:arrowUpRes="@{R.mipmap.arrow_up}"
+                            android:contentDescription="@null" />
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@{viewModel.categoryTitles[`SEARCH`]}"
+                            android:textColor="@android:color/white"
+                            android:gravity="center_vertical"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="6sp"
+                            app:autoSizeMaxTextSize="16sp"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{viewModel.isSearchExpanded ? View.VISIBLE : View.GONE}">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_OPERATING)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_OPERATING]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_OPERATING ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_GUIDE)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_GUIDE]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_GUIDE ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_PARTNER)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_PARTNER]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_PARTNER ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_DRAWING)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_DRAWING]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_DRAWING ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <!-- 2. 내 문서 -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="16dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:onClick="@{() -> viewModel.toggleMyDocs()}">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="4dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@null"
+                            app:arrowExpanded="@{viewModel.isMyDocsExpanded}"
+                            app:arrowDownRes="@{R.mipmap.arrow_down}"
+                            app:arrowUpRes="@{R.mipmap.arrow_up}"
+                            android:contentDescription="@null" />
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@{viewModel.categoryTitles[`MY_DOCS`]}"
+                            android:textColor="@android:color/white"
+                            android:textStyle="bold"
+                            android:gravity="center_vertical"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="6sp"
+                            app:autoSizeMaxTextSize="16sp"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{viewModel.isMyDocsExpanded ? View.VISIBLE : View.GONE}">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_PENDING)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_PENDING]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_PENDING ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_IN_PROGRESS)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_IN_PROGRESS]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_IN_PROGRESS ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_COMPLETED)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_COMPLETED]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_COMPLETED ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <!-- 3. 오더검색 -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="16dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:onClick="@{() -> viewModel.toggleOrderSearch()}">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="4dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@null"
+                            app:arrowExpanded="@{viewModel.isOrderSearchExpanded}"
+                            app:arrowDownRes="@{R.mipmap.arrow_down}"
+                            app:arrowUpRes="@{R.mipmap.arrow_up}"
+                            android:contentDescription="@null" />
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@{viewModel.categoryTitles[`ORDER`]}"
+                            android:textColor="@android:color/white"
+                            android:gravity="center_vertical"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="6sp"
+                            app:autoSizeMaxTextSize="16sp"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{viewModel.isOrderSearchExpanded ? View.VISIBLE : View.GONE}">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.ORDER_INPUT)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.ORDER_INPUT]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.ORDER_INPUT ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_ORDER)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_ORDER]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_ORDER ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                </LinearLayout>
+
+                <!-- 4. 기타양식 -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="8dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:onClick="@{() -> viewModel.toggleOtherForms()}">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="4dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@null"
+                            app:arrowExpanded="@{viewModel.isOtherFormsExpanded}"
+                            app:arrowDownRes="@{R.mipmap.arrow_down}"
+                            app:arrowUpRes="@{R.mipmap.arrow_up}"
+                            android:contentDescription="@null" />
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@{viewModel.categoryTitles[`OTHER`]}"
+                            android:textColor="@android:color/white"
+                            android:gravity="center_vertical"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="6sp"
+                            app:autoSizeMaxTextSize="16sp"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="@{viewModel.isOtherFormsExpanded ? View.VISIBLE : View.GONE}">
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.CUSTOM1)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.CUSTOM1]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.CUSTOM1 ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.CUSTOM2)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.CUSTOM2]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.CUSTOM2 ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.CUSTOM3)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.CUSTOM3]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.CUSTOM3 ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>
+                </LinearLayout>
+
+            </LinearLayout>
+        </ScrollView>
+
+    </LinearLayout>
+</layout>

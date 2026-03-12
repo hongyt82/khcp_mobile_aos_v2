@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MainActivity: exit dialog -->
+    <string name="app_exit_title">앱 종료</string>
+    <string name="app_exit_message">디지털 문서수행시스템을 종료하시겠습니까?</string>
+    <string name="confirm">확인</string>
+    <string name="cancel">취소</string>
+
+    <!-- Login -->
+    <string name="login_button">로그인</string>
+    <string name="login_loading">로그인 중…</string>
+    <string name="login_success_format">로그인 성공: %1$s</string>
+    <string name="prompt_employee_id">사번을 입력해 주세요.</string>
+    <string name="login_debug_mode_label">개발전용 모드</string>
+
+    <!-- MainViewModel: menu labels -->
+    <string name="menu_operating">운영절차서</string>
+    <string name="menu_guide">지침서</string>
+    <string name="menu_partner">협력사절차서</string>
+    <string name="menu_drawing">도면</string>
+    <string name="menu_pending">대기중</string>
+    <string name="menu_in_progress">진행중</string>
+    <string name="menu_completed">완료</string>
+    <string name="menu_order_input">오더번호입력</string>
+    <string name="menu_my_order">나의 오더</string>
+    <string name="menu_custom1">CUSTOM1</string>
+    <string name="menu_custom2">CUSTOM2</string>
+    <string name="menu_custom3">CUSTOM3</string>
+
+    <!-- Sidebar: current work info -->
+    <string name="sidebar_current_work_info">■ 현재 작업 정보</string>
+
+    <!-- MainViewModel: category titles -->
+    <string name="category_search">문서검색(SAP)</string>
+    <string name="category_my_docs">내 문서 (0)</string>
+    <string name="category_order">오더검색</string>
+    <string name="category_other">기타양식</string>
+
+    <!-- MainViewModel: header state (sample/placeholder) -->
+    <string name="header_operating_title">운영절차서 조회</string>
+    <string name="header_operating_sub">현황: 실시간</string>
+    <string name="header_work_time">2026-02-12 16:37</string>
+    <string name="header_work_user">이동연(1919****)</string>
+    <string name="header_order_title">오더 번호 입력</string>
+    <string name="header_order_sub">시스템 연결됨</string>
+    <string name="header_custom_title">커스텀 양식 A</string>
+    <string name="header_custom_sub">관리번호: 001</string>
+    <string name="system_default">시스템</string>
+    <string name="detail_none">상세 정보 없음</string>
+
+    <!-- PdfListViewModel: errors and defaults -->
+    <string name="list_empty_format">리스트가 비었습니다. %1$s</string>
+    <string name="load_failed">데이터를 불러오는데 실패했습니다.</string>
+    <string name="pdf_download_failed">PDF 다운로드 실패</string>
+    <string name="default_pdf_filename">document.pdf</string>
+    <string name="server_error_format">서버 오류 %1$d</string>
+    <string name="retry">다시 시도</string>
+    <string name="webview_back">이전 화면</string>
+    <string name="webview_forward">다음 화면</string>
+    <string name="webview_home">홈으로</string>
+    <string name="webview_refresh">새로고침</string>
+    <string name="webview_refresh_need_network">네트워크 연결 후 새로고침 해주세요.</string>
+
+    <!-- PdfListFragment: download dialog -->
+    <string name="percent_format">%1$d%%</string>
+
+    <!-- Operating: search dialog -->
+    <string name="operating_search">문서검색</string>
+    <string name="operating_search_validation_error">문서유형, 문서번호, 문서상태를 입력해 주세요.</string>
+    <string name="operating_search_special_char_error">특수문자는 입력할 수 없습니다.</string>
+    <string name="operating_doc_type">문서유형</string>
+    <string name="operating_doc_type_hint">사용자 소속 고정</string>
+    <string name="operating_doc_no">문서번호</string>
+    <string name="operating_doc_no_hint">절차서 번호 입력</string>
+    <string name="operating_doc_part">문서부분</string>
+    <string name="operating_doc_part_hint">미입력시 모든 문서 검색</string>
+    <string name="operating_doc_status">문서상태</string>
+    <string name="operating_doc_status_hint">문서 승인 상태 표기</string>
+    <string name="operating_search_dialog_title">운영절차서 검색</string>
+    <string name="operating_list_col_doc_no">문서 번호</string>
+    <string name="operating_list_col_part">부분</string>
+    <string name="operating_list_col_version">버전</string>
+    <string name="operating_list_col_long_name">긴 이름</string>
+    <!-- Operating doc detail -->
+    <string name="operating_doc_detail_title">제목</string>
+    <string name="operating_doc_detail_status">문서상태</string>
+    <string name="operating_doc_detail_user">사용자</string>
+    <string name="operating_doc_detail_attached">첨부 파일</string>
+    <string name="operating_doc_detail_col_select">선택</string>
+    <string name="operating_doc_detail_col_type">유형</string>
+    <string name="operating_doc_detail_col_filename">파일이름</string>
+    <string name="operating_doc_detail_download">다운로드</string>
+    <string name="operating_doc_detail_select_count">(%1$d)</string>
+    <string name="operating_list_sort">정렬</string>
+    <string name="operating_list_sort_none">정렬 안 함</string>
+    <string name="operating_list_sort_doc_no">문서번호</string>
+    <string name="operating_list_sort_part">부분</string>
+    <string name="operating_list_sort_version">버전</string>
+    <string name="operating_list_sort_long_name">긴 이름</string>
+    <string name="operating_list_filter_hint">이름/문서번호 검색</string>
+    <string name="operating_list_filter_hint_disabled">문서검색 후 사용</string>
+    <string name="operating_list_notice_search_first">※ 검색·정렬은 문서검색 실행 후 이용할 수 있습니다.</string>
+    <string name="operating_list_empty_message">문서검색이후 리스트가 표기됩니다.</string>
+    <string name="operating_list_no_results">검색된 내용이 없습니다.</string>
+    <string name="operating_list_delete_selected">선택 삭제</string>
+
+    <!-- Test entry (debug): password dialog -->
+    <string name="test_entry_dialog_title">테스트 모드 진입</string>
+    <string name="test_entry_dialog_message">비밀번호를 입력하세요.</string>
+    <string name="test_entry_password_hint">비밀번호</string>
+    <string name="test_entry_password_wrong">비밀번호가 올바르지 않습니다.</string>
+    <!-- TestActivity (section list) -->
+    <string name="test_mode_title">테스트 모드</string>
+    <string name="test_mode_description">개발 단계에서 상황별 구성을 확인하는 전용 화면입니다. 섹션을 선택하세요.</string>
+    <string name="test_section_network_monitor">NetworkMonitor 상태</string>
+    <string name="test_section_ping">네트워크 Ping / 도메인 접속 점검</string>
+    <string name="test_section_dimension_utils">DimensionUtils (dp ⇄ px)</string>
+    <string name="test_section_view_layout_utils">ViewLayoutUtils (레이아웃 정보 읽기)</string>
+    <string name="test_section_api">API (com.pels.mobile.api)</string>
+    <string name="test_section_search_match_prefs">SearchMatch EditText · Preferences</string>
+    <string name="test_section_enc_prefs">Encrypted Preferences (preferences.enc)</string>
+    <string name="test_section_identified_list">Identified List (정렬·필터·선택·삭제)</string>
+    <string name="test_section_task_strategy">Fragment Task Strategy (PelsFragmentTaskStrategy)</string>
+    <string name="test_section_task_navigator">Task Navigator (PelsTaskNavigator)</string>
+    <string name="test_entry_hint">진입: 로그인 화면 하단 로고 롱프레스 → 비밀번호 입력 (디버그 빌드)</string>
+    <!-- Task Strategy 테스트 -->
+    <string name="test_task_strategy_title">PelsFragmentTaskStrategy 예시</string>
+    <string name="test_task_strategy_description">Fragment가 전략을 구현하고, 버튼으로 각 상황(onAppExitConfirmed 등)을 시뮬레이션하여 초기화 동작을 확인합니다.</string>
+    <string name="test_task_strategy_simulation_label">상황 시뮬레이션</string>
+    <string name="test_task_strategy_btn_app_exit">앱 종료 시뮬레이션 (onAppExitConfirmed)</string>
+    <string name="test_task_strategy_btn_in_app_exit">앱 내 종료 시뮬레이션 (onInAppExitOrReset)</string>
+    <string name="test_task_strategy_btn_background">백그라운드 진입 시뮬레이션 (onEnterBackground)</string>
+    <string name="test_task_strategy_btn_new_start">프로세스 재시작 시뮬레이션 (onProcessNewStart)</string>
+    <string name="test_task_strategy_fragment_section">Fragment 영역 (전략 구현)</string>
+    <string name="test_task_strategy_fragment_title">목록·필터·정렬 상태</string>
+    <string name="test_task_strategy_state_initial">상태: 초기 (목록 로드 전)</string>
+    <string name="test_task_strategy_state_format">상태: %1$d개 항목</string>
+    <string name="test_task_strategy_state_background">상태: 백그라운드 진입 (onEnterBackground)</string>
+    <string name="test_task_strategy_state_new_start">상태: 프로세스 재시작 (onProcessNewStart)</string>
+    <string name="test_task_strategy_toast_app_exit">onAppExitConfirmed 호출됨</string>
+    <string name="test_task_strategy_toast_in_app_exit">onInAppExitOrReset 호출됨</string>
+    <string name="test_task_strategy_toast_background">onEnterBackground 호출됨</string>
+    <string name="test_task_strategy_toast_new_start">onProcessNewStart 호출됨</string>
+    <!-- Task Navigator 테스트 -->
+    <string name="test_task_navigator_title">PelsTaskNavigator 예시</string>
+    <string name="test_task_navigator_description">상황별 Task 전환 메서드를 호출하여 동작을 확인합니다. clearTaskAndStart, startLoginAndClearTask 등.</string>
+    <string name="test_task_navigator_clear_task">Task 비우기·Login 이동</string>
+    <string name="test_task_navigator_btn_clear_task">clearTaskAndStart → 테스트 모드</string>
+    <string name="test_task_navigator_btn_login_clear">startLoginAndClearTask → 로그인 (세션 삭제)</string>
+    <string name="test_task_navigator_general">일반 전환</string>
+    <string name="test_task_navigator_btn_start_finish">startAndFinish → Identified List</string>
+    <string name="test_task_navigator_btn_clear_top">startClearTop → 테스트 모드</string>
+    <string name="test_task_navigator_btn_single_top">startSingleTop → Identified List</string>
+    <string name="test_task_navigator_btn_no_history">startNoHistory → TaskStrategy 테스트</string>
+    <string name="test_task_navigator_confirm_login">세션 초기화 후 로그인 화면으로 이동합니다.</string>
+    <!-- GC 메모리 해제 테스트 -->
+    <string name="test_section_gc_cleanup">GC 메모리 해제 (Activity / Fragment / DialogFragment 예시)</string>
+    <string name="test_gc_title">GC 메모리 해제 테스트</string>
+    <string name="test_gc_log_hint">Logcat 필터: PelsFragmentGC\n\n1) DialogFragment 띄운 뒤 닫기 → onDestroyView, onDestroy 로그\n2) Activity 종료 또는 백키 → Fragment onDetach/onDestroy, releaseStaticRefOnDestroy, Activity onDestroy 로그</string>
+    <string name="test_gc_section_activity">① Activity</string>
+    <string name="test_gc_activity_desc">종료 시 onDestroy에서 PelsFragmentGC 로그 출력. 정적 참조 없음 → finish() 후 GC 대상.</string>
+    <string name="test_gc_section_fragment">② Fragment (정적 참조 해제)</string>
+    <string name="test_gc_fragment_title">Fragment (PelsFragmentStaticRefReleasable 예시)</string>
+    <string name="test_gc_fragment_desc">정적 참조(instance) 보유. 종료 시 PelsFragmentCleanup → releaseStaticRefOnDestroy 호출. Logcat PelsFragmentGC 확인.</string>
+    <string name="test_gc_section_dialog">③ DialogFragment (Binding 해제)</string>
+    <string name="test_gc_btn_show_dialog">DialogFragment 띄우기</string>
+    <string name="test_gc_btn_finish">Activity 종료</string>
+    <string name="test_gc_dialog_title">DialogFragment (Binding 해제 예시)</string>
+    <string name="test_gc_dialog_desc">닫기 시 onDestroyView에서 _binding = null. 베이스에서 PelsFragmentCleanup 호출. Logcat PelsFragmentGC 확인.</string>
+    <string name="test_gc_dialog_dismiss">닫기</string>
+    <string name="test_identified_list_title">Identified List 테스트</string>
+    <string name="test_identified_list_description">PelsIdentifiedListViewModel / PelsIdentifiedListAdapterBase 적용 확인. 로드 → 정렬·필터·선택·삭제 동작을 검증하세요.</string>
+    <string name="test_identified_list_load">목록 로드</string>
+    <string name="test_identified_list_filter_hint">코드/이름 검색</string>
+    <string name="test_identified_list_sort_none">정렬 안 함</string>
+    <string name="test_identified_list_sort_code">코드</string>
+    <string name="test_identified_list_sort_name">이름</string>
+    <string name="test_identified_list_delete_selected">선택 삭제</string>
+    <string name="test_identified_list_debug">선택 수: %1$d  ID: %2$s</string>
+    <string name="test_search_match_title">PelsSearchMatchEditText</string>
+    <string name="test_search_match_hint">검색어와 일치하면 true</string>
+    <string name="test_search_match_result">일치: %1$s</string>
+    <string name="test_prefs_title">Preferences (com.pels.mobile.preferences)</string>
+    <string name="test_prefs_key_hint">키</string>
+    <string name="test_prefs_value_hint">값</string>
+    <string name="test_prefs_save">저장</string>
+    <string name="test_prefs_read">읽기</string>
+    <string name="test_enc_prefs_title">Encrypted Preferences</string>
+    <string name="test_enc_prefs_key_hint">키</string>
+    <string name="test_enc_prefs_value_hint">값 (저장 시 암호화, 읽기 시 평문)</string>
+    <string name="test_enc_prefs_save">저장 (암호화)</string>
+    <string name="test_enc_prefs_read">읽기 (복호화)</string>
+
+    <!-- WebView 네이티브 입력 다이얼로그 -->
+    <string name="webview_native_input_title">값을 입력하세요</string>
+
+    <!-- PdfListAdapter: file size format -->
+    <string name="size_bytes">%1$d B</string>
+    <string name="size_kb">%1$d KB</string>
+    <string name="size_mb">%1$.1f MB</string>
+
+    <!-- WebView JS Bridge 테스트 (개념/실험용) -->
+    <string name="test_section_webview_bridge">WebView JS Bridge 예시</string>
+    <string name="test_webview_bridge_title">WebView JS Bridge 테스트</string>
+    <string name="test_webview_bridge_description">테스트용 HTML(`test_webview_bridge.html`)과 Android 간에 미리 합의한 method/payload 규약으로 JS Bridge를 사용하는 예제입니다.\n\n1) SHOW_NATIVE_ALERT: Web → Android Alert 요청\n2) SHOW_NATIVE_INPUT: Web → Android 입력 요청 후 결과를 다시 Web 필드에 반영 (Android → Web 콜백)\n3) CALL_NATIVE_API: Web → Android JSON 기반 API 호출 요청 (endpoint/method/params)</string>
+    <string name="test_webview_bridge_alert_default">Web에서 전달된 Alert 메시지가 없습니다.</string>
+    <string name="test_webview_bridge_input_message">필드 \"%1$s\" 값을 입력하세요.</string>
+    <string name="test_webview_bridge_api_message">Native API 호출 예시\n\nmethod: %1$s\nendpoint: %2$s\nquery(params): %3$s</string>
+
+    <!-- 실무용 Android JS Bridge 테스트 -->
+    <string name="test_section_android_js_bridge">ANDROID JS BRIDGE (실무용)</string>
+    <string name="test_android_js_bridge_title">Android JS Bridge (실무용)</string>
+
+    <!-- Ping test -->
+    <string name="test_ping_title">네트워크 Ping / 도메인 접속 테스트</string>
+    <string name="test_ping_description">단말 네트워크 상태와 특정 도메인(URL) 연결 가능 여부를 간단히 점검합니다.\n\n- 상단 상태: PelsNetworkMonitor 기준 (GOOD/WEAK/BLOCKED/UNKNOWN)\n- 도메인: http/https 포함 URL 또는 host만 입력 가능\n- 포트: 비워 두면 기본(443/80), 숫자를 넣으면 해당 포트 우선 테스트\n- 기간(초): 비워 두면 고정 횟수(최대 5회), 값을 넣으면 해당 시간 동안 Interval 방식으로 RTT 연속 측정\n- 테스트 결과: DNS 해석, TCP 연결 시도, 예외 메시지를 표시합니다.\n\n※ MDM/전용망 환경에서는 단말 정책/USIM/위치에 따라 결과가 달라질 수 있습니다.</string>
+    <string name="test_ping_input_hint">예: https://example.com 또는 example.com</string>
+    <string name="test_ping_port_hint">예: 443 (선택)</string>
+    <string name="test_ping_duration_hint">예: 10 (초, 선택)</string>
+    <string name="test_ping_button">핑 테스트 실행</string>
+    <string name="test_ping_state_label">현재 단말 네트워크 상태:</string>
+    <string name="test_ping_network_type_label">현재 연결된 네트워크 유형:</string>
+    <string name="test_ping_network_type_initial">알 수 없음</string>
+    <string name="test_ping_stats_label">Ping 통계 (실시간 RTT)</string>
+    <string name="test_ping_stats_initial">시도: 0회, 성공: 0회, RTT 데이터 없음</string>
+</resources>

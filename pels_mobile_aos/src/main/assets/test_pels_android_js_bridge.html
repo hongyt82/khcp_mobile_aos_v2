@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>PelsAndroid JS Bridge (실무용 예시)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    h1 { font-size: 18px; margin-bottom: 8px; }
+    h2 { font-size: 16px; margin-top: 16px; }
+    button { margin-top: 8px; padding: 8px 12px; width: 100%; }
+    input { padding: 4px 6px; margin-top: 4px; width: 100%; box-sizing: border-box; }
+    pre { background: #f5f5f5; padding: 8px; font-size: 11px; overflow-x: auto; }
+  </style>
+
+  <!-- 실무용 공용 브리지 파일 -->
+  <script src="pels_android_js_bridge.js"></script>
+
+  <script>
+    // Android → Web 콜백용 네임스페이스 (실무에서 합의해서 사용)
+    // 예: Native 입력/API 결과를 Web 로 다시 전달할 때 사용.
+    window.PelsNative = {
+      onInputResult: function(field, value) {
+        if (field === 'sampleInput') {
+          var el = document.getElementById('sampleInput');
+          if (el) el.value = value || '';
+        }
+      },
+      onApiResult: function(endpoint, status, bodyJson) {
+        console.log('API result from native', endpoint, status, bodyJson);
+      }
+    };
+
+    function sendAlert() {
+      PelsAndroidBridge.ui.showAlert('실무용 브리지 Alert 예시입니다.');
+    }
+
+    function sendInputRequest() {
+      var current = document.getElementById('sampleInput').value;
+      PelsAndroidBridge.input.request('sampleInput', current);
+    }
+
+    function sendApiRequest() {
+      PelsAndroidBridge.api.call('/v1/example', { code: 'A01', date: '2026-03-10' }, 'GET');
+    }
+  </script>
+</head>
+<body>
+  <h1>PelsAndroid JS Bridge (실무용 규약 예시)</h1>
+
+  <h2>1. Alert 요청 (UI.showAlert)</h2>
+  <pre>
+PelsAndroidBridge.ui.showAlert("메시지");
+
+// Android:
+// method: "SHOW_NATIVE_ALERT"
+// payload: { "message": "..." }
+  </pre>
+  <button onclick="sendAlert()">네이티브 Alert 요청</button>
+
+  <h2>2. 입력 요청 (input.request)</h2>
+  <pre>
+PelsAndroidBridge.input.request("sampleInput", currentValue);
+
+// Android:
+// method: "SHOW_NATIVE_INPUT"
+// payload: { "field": "sampleInput", "value": "..." }
+
+// Android → Web 콜백 예시:
+// window.PelsNative.onInputResult(field, value);
+  </pre>
+  <input id="sampleInput" type="text" placeholder="네이티브 입력 결과가 여기로 반영됩니다." />
+  <button onclick="sendInputRequest()">네이티브 입력 요청</button>
+
+  <h2>3. JSON 기반 API 호출 (api.call)</h2>
+  <pre>
+PelsAndroidBridge.api.call("/v1/example",
+  { code: "A01", date: "2026-03-10" },
+  "GET"
+);
+
+// Android:
+// method: "CALL_NATIVE_API"
+// payload: {
+//   "endpoint": "/v1/example",
+//   "method": "GET",
+//   "params": { "code": "A01", "date": "2026-03-10" }
+// }
+  </pre>
+  <button onclick="sendApiRequest()">JSON 기반 API 호출 요청</button>
+</body>
+</html>
+

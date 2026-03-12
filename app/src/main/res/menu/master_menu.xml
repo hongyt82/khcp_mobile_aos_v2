@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/btnECap" android:title="E-CAP"/>
+    <item android:id="@+id/btnOriginView" android:title="절차서 보기"/>
+    <item android:id="@+id/btnNewNote" android:title="신규"/>
+    <item android:id="@+id/btnFme1" android:title="개선추가"/>
+    <item android:id="@+id/btnFme2" android:title="우수추가"/>
+    <item android:id="@+id/btnOutcome1" android:title="사진추가"/>
+    <item android:id="@+id/btnDissatisfaction" android:title="불만족"/>
+    <item android:id="@+id/btnSave" android:title="저장"/>
+<!--    <item android:id="@+id/btnComplete" android:title="완료"/>-->
+    <item android:id="@+id/btnApproval" android:title="승인"/>
+<!--    <item android:id="@+id/btnCheckComplete" android:title="점검완료"/>-->
+    <item android:id="@+id/btnNewCheckForm" android:title="신규"/>
+</menu>

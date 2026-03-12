@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@android:color/white"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginBottom="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+            <TextView
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="@string/operating_doc_detail_title"
+                android:textSize="14sp"
+                android:textColor="#333333" />
+            <EditText
+                android:id="@+id/etTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_login_input"
+                android:padding="10dp"
+                android:textSize="14sp"
+                android:inputType="none"
+                android:focusable="false"
+                tools:text="절차서 제목" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginBottom="8dp">
+            <TextView
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="@string/operating_doc_detail_status"
+                android:textSize="14sp"
+                android:textColor="#333333" />
+            <EditText
+                android:id="@+id/etStatus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_login_input"
+                android:padding="10dp"
+                android:textSize="14sp"
+                android:inputType="none"
+                android:focusable="false"
+                tools:text="P3" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:text="@string/operating_doc_detail_user"
+                android:textSize="14sp"
+                android:textColor="#333333" />
+            <EditText
+                android:id="@+id/etUser"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_login_input"
+                android:padding="10dp"
+                android:textSize="14sp"
+                android:inputType="none"
+                android:focusable="false"
+                tools:text="19190757" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/operating_doc_detail_attached"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:textColor="#333333"
+        android:layout_marginBottom="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="#E0E0E0"
+        android:paddingVertical="8dp"
+        android:paddingHorizontal="4dp">
+
+        <TextView
+            android:layout_width="48dp"
+            android:layout_height="wrap_content"
+            android:text="@string/operating_doc_detail_col_select"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="0.3"
+            android:text="@string/operating_doc_detail_col_type"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/operating_doc_detail_col_filename"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:textColor="#333333" />
+    </LinearLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerViewPdf"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/white"
+        tools:listitem="@layout/item_operating_doc_pdf" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="end"
+        android:layout_marginTop="12dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnDownload"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="120dp"
+            android:text="@string/operating_doc_detail_download"
+            android:textSize="14sp"
+            android:background="@drawable/bg_login_button"
+            android:textColor="#FFFFFF"
+            android:layout_marginEnd="8dp" />
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnSelectCount"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:minWidth="64dp"
+            android:text="@string/operating_doc_detail_select_count"
+            android:textSize="14sp"
+            android:background="@drawable/bg_login_button"
+            android:textColor="#FFFFFF"
+            tools:text="(0)" />
+    </LinearLayout>
+</LinearLayout>

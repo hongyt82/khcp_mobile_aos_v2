@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+    <data>
+        <variable
+            name="viewModel"
+            type="com.procedure.mobile.fragment.tab_list_form.DashboardViewModel"/>
+    </data>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/colorBackground">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <!--            <LinearLayout-->
+                <!--                android:layout_width="match_parent"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:paddingBottom="8dp">-->
+                <!--                <TextView-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:text="오늘"-->
+                <!--                    android:textSize="18sp"-->
+                <!--                    android:paddingEnd="8dp"/>-->
+                <!--                <TextView-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:id="@+id/todayCount" />-->
+                <!--            </LinearLayout>-->
+
+                <!--            <TextView-->
+                <!--                android:layout_width="wrap_content"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:id="@+id/todayNoList"-->
+                <!--                android:layout_gravity="center_vertical"-->
+                <!--                android:paddingBottom="16dp"-->
+                <!--                android:text="등록된 일정이 없습니다."-->
+                <!--                android:visibility="gone"-->
+                <!--                />-->
+
+                <!--            <GridView-->
+                <!--                android:id="@+id/gridView1"-->
+                <!--                android:layout_width="match_parent"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:columnWidth="100dp"-->
+                <!--                android:horizontalSpacing="8dp"-->
+                <!--                android:isScrollContainer="false"-->
+                <!--                android:numColumns="1"-->
+                <!--                android:scrollbars="none"-->
+                <!--                android:stretchMode="columnWidth"-->
+                <!--                android:verticalSpacing="8dp" />-->
+
+                <!--            <View-->
+                <!--                android:layout_width="wrap_content"-->
+                <!--                android:layout_height="1dp"-->
+                <!--                android:layout_marginVertical="16dp"-->
+                <!--                android:background="@color/daon_dark_gray" />-->
+
+                <!--            <LinearLayout-->
+                <!--                android:layout_width="match_parent"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:paddingBottom="8dp">-->
+                <!--                <TextView-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:text="내일"-->
+                <!--                    android:textSize="18sp"-->
+                <!--                    android:paddingEnd="8dp"/>-->
+                <!--                <TextView-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:id="@+id/tomorrowCount" />-->
+                <!--            </LinearLayout>-->
+
+                <!--            <TextView-->
+                <!--                android:layout_width="wrap_content"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:id="@+id/tomorrowNoList"-->
+                <!--                android:layout_gravity="center_vertical"-->
+                <!--                android:paddingBottom="16dp"-->
+                <!--                android:text="등록된 일정이 없습니다."-->
+                <!--                android:visibility="gone"-->
+                <!--                />-->
+
+                <!--            <GridView-->
+                <!--                android:id="@+id/gridView2"-->
+                <!--                android:layout_width="match_parent"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:columnWidth="100dp"-->
+                <!--                android:horizontalSpacing="8dp"-->
+                <!--                android:isScrollContainer="false"-->
+                <!--                android:numColumns="1"-->
+                <!--                android:scrollbars="none"-->
+                <!--                android:stretchMode="columnWidth"-->
+                <!--                android:verticalSpacing="8dp" />-->
+
+                <!--            <View-->
+                <!--                android:layout_width="wrap_content"-->
+                <!--                android:layout_height="1dp"-->
+                <!--                android:layout_marginVertical="16dp"-->
+                <!--                android:background="@color/daon_dark_gray" />-->
+
+                <!--            <LinearLayout-->
+                <!--                android:layout_width="match_parent"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:paddingBottom="8dp">-->
+                <!--                <TextView-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:text="모레"-->
+                <!--                    android:textSize="18sp"-->
+                <!--                    android:paddingEnd="8dp"/>-->
+                <!--                <TextView-->
+                <!--                    android:layout_width="wrap_content"-->
+                <!--                    android:layout_height="wrap_content"-->
+                <!--                    android:id="@+id/dayAfterTomorrowCount" />-->
+                <!--            </LinearLayout>-->
+
+                <!--            <TextView-->
+                <!--                android:layout_width="wrap_content"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:id="@+id/dayAfterTomorrowNoList"-->
+                <!--                android:layout_gravity="center_vertical"-->
+                <!--                android:paddingBottom="16dp"-->
+                <!--                android:text="등록된 일정이 없습니다."-->
+                <!--                android:visibility="gone"-->
+                <!--                />-->
+
+                <!--            <GridView-->
+                <!--                android:id="@+id/gridView3"-->
+                <!--                android:layout_width="match_parent"-->
+                <!--                android:layout_height="wrap_content"-->
+                <!--                android:columnWidth="100dp"-->
+                <!--                android:horizontalSpacing="8dp"-->
+                <!--                android:isScrollContainer="false"-->
+                <!--                android:numColumns="1"-->
+                <!--                android:scrollbars="none"-->
+                <!--                android:stretchMode="columnWidth"-->
+                <!--                android:verticalSpacing="8dp" />-->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingEnd="8dp"
+                        android:text="공지사항"
+                        android:textSize="18sp" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list_notice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/no_notice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:paddingBottom="16dp"
+                    android:text="등록된 공지사항이 없습니다."
+                    android:visibility="gone" />
+
+
+                <View
+                    android:layout_width="wrap_content"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="@color/daon_dark_gray" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingBottom="8dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingEnd="8dp"
+                        android:text="고장신고 및 개선의견"
+                        android:textSize="18sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAddImprovement"
+                        style="@style/master_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:onClick="@{()->viewModel.onClickedAddImprovement()}"
+                        android:text="추가"
+                        android:visibility="visible" />
+                </LinearLayout>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/list_improvement"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp" />
+
+                <TextView
+                    android:id="@+id/no_improvement"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:paddingBottom="16dp"
+                    android:text="등록된 고장신고 및 개선의견이 없습니다."
+                    android:visibility="gone" />
+
+                <View
+                    android:layout_width="wrap_content"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="@color/daon_dark_gray" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSignManager"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:onClick="@{()->viewModel.onClickedSignManager()}"
+                    android:text="서명 관리" />
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</layout>

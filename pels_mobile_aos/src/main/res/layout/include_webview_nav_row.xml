@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WebView 상단 내비게이션 공용 include.
+  - btnWebBack: 히스토리 뒤로가기(goBack)
+  - btnWebPrevious: 히스토리 앞으로가기(goForward)
+  - btnWebRefresh: 현재 URL 새로고침(reload)
+  - btnWebHome: 홈 URL 로 이동 + (옵션) 히스토리 초기화
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="40dp"
+    android:background="#EAF3FF"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="8dp">
+
+    <ImageButton
+        android:id="@+id/btnWebBack"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/webview_back"
+        android:padding="8dp"
+        android:src="@android:drawable/ic_media_previous" />
+
+    <ImageButton
+        android:id="@+id/btnWebPrevious"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/webview_forward"
+        android:padding="8dp"
+        android:src="@android:drawable/ic_media_next" />
+
+    <Space
+        android:layout_width="8dp"
+        android:layout_height="0dp" />
+
+    <ImageButton
+        android:id="@+id/btnWebRefresh"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginEnd="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/webview_refresh"
+        android:padding="8dp"
+        android:src="@android:drawable/ic_popup_sync" />
+
+    <ImageButton
+        android:id="@+id/btnWebHome"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/webview_home"
+        android:padding="8dp"
+        android:src="@drawable/ic_web_home" />
+</LinearLayout>
+

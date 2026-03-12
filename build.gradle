@@ -1,0 +1,106 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+buildscript {
+    ext {
+        kotlin_version = '2.2.0'
+    }
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    dependencies {
+        classpath "com.android.tools.build:gradle:8.13.1"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "com.google.gms:google-services:4.4.0"
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+subprojects { p ->
+    afterEvaluate {
+        // Android 모듈만 적용
+        if (!(p.plugins.hasPlugin("com.android.application") || p.plugins.hasPlugin("com.android.library"))) {
+            return
+        }
+
+        // Android extension 가져오기 (Application or Library)
+        def androidExt = p.extensions.findByName("android")
+        def buildFeatures = androidExt?.buildFeatures
+        def hasCompose = false
+        if (buildFeatures != null && buildFeatures.hasProperty("compose")) {
+            hasCompose = (buildFeatures.compose == true)
+        }
+
+        // 공통 외부 라이브러리 주입 (모든 Android 모듈)
+        p.dependencies.add("implementation", "com.github.yukuku:ambilwarna:2.0.1")
+        p.dependencies.add("implementation", "org.apache.commons:commons-text:1.10.0")
+
+        p.dependencies.add("implementation", "com.squareup.retrofit2:retrofit:2.9.0")
+        p.dependencies.add("implementation", "com.squareup.retrofit2:converter-gson:2.9.0")
+        p.dependencies.add("implementation", "com.squareup.retrofit2:converter-moshi:2.9.0")
+        p.dependencies.add("implementation", "com.squareup.retrofit2:converter-scalars:2.9.0")
+
+        p.dependencies.add("implementation", "androidx.recyclerview:recyclerview:1.2.1")
+
+        p.dependencies.add("implementation", "com.squareup.okhttp3:okhttp:4.10.0")
+        p.dependencies.add("implementation", "com.squareup.okhttp3:logging-interceptor:4.10.0")
+        p.dependencies.add("implementation", "org.jetbrains.kotlin:kotlin-stdlib:1.8.0")
+        p.dependencies.add("implementation", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.5.2")
+
+        // AndroidX 기본 UI
+        p.dependencies.add("implementation", "androidx.appcompat:appcompat:1.6.1")
+        // material은 1개만 유지 (1.12.0 권장)
+        p.dependencies.add("implementation", "com.google.android.material:material:1.12.0")
+        p.dependencies.add("implementation", "androidx.constraintlayout:constraintlayout:2.1.4")
+        p.dependencies.add("implementation", "androidx.core:core-ktx:1.9.0")
+        p.dependencies.add("implementation", "androidx.fragment:fragment-ktx:1.6.0")
+
+        // Lifecycle
+        p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")
+        p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-livedata-core:2.7.0")
+        p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0")
+        p.dependencies.add("implementation", "androidx.lifecycle:lifecycle-process:2.7.0")
+        // 기타
+        p.dependencies.add("implementation", "com.journeyapps:zxing-android-embedded:4.2.0")
+        p.dependencies.add("implementation", "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+        p.dependencies.add("implementation", "com.google.code.gson:gson:2.10.1")
+        // 테스트 공통
+        p.dependencies.add("testImplementation", "junit:junit:4.+")
+        p.dependencies.add("androidTestImplementation", "androidx.test.ext:junit:1.1.4")
+        p.dependencies.add("androidTestImplementation", "androidx.test.espresso:espresso-core:3.5.0")
+
+        // Compose를 쓰는 모듈에만 Compose 관련 의존성 추가
+        if (hasCompose) {
+            p.dependencies.add("implementation", p.dependencies.platform("androidx.compose:compose-bom:2023.08.00"))
+            p.dependencies.add("androidTestImplementation", p.dependencies.platform("androidx.compose:compose-bom:2023.08.00"))
+            p.dependencies.add("implementation", "androidx.compose.ui:ui")
+            p.dependencies.add("implementation", "androidx.compose.ui:ui-graphics")
+            p.dependencies.add("implementation", "androidx.compose.material3:material3:1.1.2")
+            // activity-compose 주입은 최신 1.10.0이 API 35 요구 → 환경 맞춰서 조절
+            p.dependencies.add("implementation", "androidx.activity:activity-compose:1.9.2")
+        }
+
+        // 각 모듈의 /libs 디렉토리 JAR 포함(존재할 때만)
+        if (p.file("libs").exists()) {
+            p.dependencies.add("implementation", p.files(p.fileTree(dir: "libs", include: ["*.jar"])))
+        }
+
+        // 모듈 간 의존성은 전체가 아닌 :app에만 주입 (순환/자기참조 방지)
+//        if (p.path == ":app") {
+//            if (p.rootProject.subprojects.find { it.path == ":pdfbox" } != null) {
+//                p.dependencies.add("implementation", p.project(":pdfbox"))
+//            }
+//        }
+    }
+}
+
+task clean(type: Delete) {
+    delete rootProject.buildDir
+}

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  공용: 검색/필터 입력 + 정렬 스피너 + 액션 버튼 행 + 안내 문구.
+  데이터 로드 전에는 필터·정렬 비활성화 + 안내 표시 시 [FilterSortNoticeHelper]와 함께 사용.
+  레이아웃은 상하 패딩으로 정중앙 느낌을 주고, 폰/태블릿 넓이에 맞게 weight·dimens로 균형 사용.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/layoutFilterSortNoticeRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/filter_sort_row_padding_vertical"
+    android:paddingBottom="@dimen/filter_sort_row_padding_vertical"
+    android:paddingHorizontal="@dimen/filter_sort_row_padding_horizontal"
+    android:layout_marginBottom="12dp"
+    android:gravity="center_vertical">
+
+    <LinearLayout
+        android:id="@+id/layoutFilterSortRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <EditText
+            android:id="@+id/etFilterName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/filter_sort_edit_min_height"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/filter_sort_row_spacing"
+            android:background="@drawable/bg_edittext_filter_rounded_selector"
+            android:enabled="false"
+            android:hint="@string/operating_list_filter_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/filter_sort_edit_padding_h"
+            android:paddingVertical="@dimen/filter_sort_edit_padding_v"
+            android:textSize="@dimen/filter_sort_edit_text_size"
+            android:textColor="#212121"
+            android:textColorHint="#9E9E9E" />
+
+        <Spinner
+            android:id="@+id/spinnerSort"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/filter_sort_edit_min_height"
+            android:minWidth="@dimen/filter_sort_spinner_min_width"
+            android:layout_marginEnd="@dimen/filter_sort_row_spacing"
+            android:enabled="false"
+            android:paddingHorizontal="@dimen/filter_sort_edit_padding_h" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAction"
+            android:layout_width="wrap_content"
+            android:minWidth="@dimen/filter_sort_btn_min_width"
+            android:layout_height="@dimen/filter_sort_edit_min_height"
+            android:paddingHorizontal="16dp"
+            android:background="@drawable/bg_login_button"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvNotice"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="#757575"
+        android:textSize="12sp"
+        android:visibility="gone" />
+</LinearLayout>

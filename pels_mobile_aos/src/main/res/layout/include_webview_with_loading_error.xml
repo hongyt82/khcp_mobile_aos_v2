@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  공용 WebView 본문 프레임: WebView + 로딩 인디케이터 + 에러 레이아웃.
+  웹뷰를 사용하는 각 화면에서 <include> 로 추가하여 동일한 구조를 재사용한다.
+
+  사용 예 (fragment_guide.xml):
+    <include
+        android:id="@+id/include_webview_content"
+        layout="@layout/include_webview_with_loading_error" />
+
+  Kotlin에서 뷰 참조:
+    val root = binding.includeWebviewContent
+    val webView = root.findViewById<PelsWebView>(R.id.webView)
+    val progressBar = root.findViewById<ProgressBar>(R.id.progressBar)
+    val errorView = root.findViewById<ViewGroup>(R.id.errorView)
+    val tvErrorMessage = root.findViewById<TextView>(R.id.tvErrorMessage)
+    val btnRetry = root.findViewById<Button>(R.id.btnRetry)
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- 정상 WebView 영역 -->
+    <com.pels.mobile.views.webview.PelsWebView
+        android:id="@+id/webView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- 로딩 인디케이터 -->
+    <ProgressBar
+        android:id="@+id/progressBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:visibility="gone" />
+
+    <!-- 네트워크/서버 오류 시 표시되는 전용 레이아웃 -->
+    <LinearLayout
+        android:id="@+id/errorView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvErrorMessage"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:gravity="center"
+            android:text="@string/load_failed"
+            android:textColor="#555555"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/btnRetry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/retry"
+            android:textAllCaps="false" />
+    </LinearLayout>
+</FrameLayout>

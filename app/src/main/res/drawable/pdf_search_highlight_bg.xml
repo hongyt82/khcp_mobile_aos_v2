@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+<!-- Bottom 밑줄만 존재 -->
+<item android:gravity="bottom">
+    <shape android:shape="rectangle">
+        <!-- 밑줄 두께 -->
+        <size android:height="4dp"/>
+
+        <!-- 밑줄 색상: 빨강 -->
+        <solid android:color="#77FF0000"/>
+    </shape>
+</item>
+
+</layer-list>

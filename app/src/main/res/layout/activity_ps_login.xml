@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+    <data>
+        <variable
+            name="viewModel"
+            type="com.procedure.mobile.psTest.PSLoginViewModel"
+            />
+    </data>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/white"
+        android:fitsSystemWindows="true">
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <!--        android:background="@drawable/login_form_background"-->
+                <EditText
+                    android:id="@+id/etIP"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ems="10"
+                    android:hint="접속IP"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:text="@={viewModel.networkIP}"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="한국수력원자력"
+                    android:textAlignment="center"
+                    android:textSize="26sp" />
+                <!--        android:textColor="@android:color/white"-->
+
+
+                <TextView
+                    android:id="@+id/subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="포커스택테스트"
+                    android:textAlignment="center"
+                    android:textSize="21sp" />
+                <!--        android:textColor="@android:color/white"-->
+
+
+                <TextView
+                    android:id="@+id/subtitle2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="(모바일 절차서 - 다온 테스트)"
+                    android:textAlignment="center"
+                    android:textSize="21sp" />
+                <!--        android:textColor="@android:color/white"-->
+
+                <EditText
+                    android:id="@+id/editTextId"
+                    android:layout_width="300dp"
+                    android:layout_height="wrap_content"
+                    android:background="@android:drawable/edit_text"
+                    android:hint="아이디"
+                    android:inputType="text"
+                    android:padding="12dp"
+                    android:text="@={viewModel.idText}" />
+
+                <EditText
+                    android:id="@+id/editTextTextPassword"
+                    android:layout_width="300dp"
+                    android:layout_height="wrap_content"
+                    android:background="@android:drawable/edit_text"
+                    android:hint="패스워드"
+                    android:inputType="text"
+                    android:padding="12dp"
+                    android:text="@={viewModel.passwordText}" />
+
+                <Button
+                    android:id="@+id/login_button"
+                    android:layout_width="192dp"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/sabun"
+                    android:layout_centerHorizontal="true"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="@color/daon_blue"
+                    android:onClick="@{()->viewModel.onLoginClick()}"
+                    android:padding="12dp"
+                    android:text="로그인"
+                    android:textColor="@android:color/white" />
+            </LinearLayout>
+        </ScrollView>
+
+        <Button
+            android:id="@+id/btnGetStrokes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="test getStrokes"
+            android:onClick="@{()->viewModel.onGetStrockes()}"/>
+
+    </FrameLayout>
+</layout>

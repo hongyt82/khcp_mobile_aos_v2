@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pels JS Bridge Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    h1 { font-size: 18px; margin-bottom: 8px; }
+    h2 { font-size: 16px; margin-top: 16px; }
+    button { margin-top: 8px; padding: 8px 12px; }
+    input { padding: 4px 6px; margin-top: 4px; width: 100%; box-sizing: border-box; }
+    pre { background: #f5f5f5; padding: 8px; font-size: 11px; overflow-x: auto; }
+  </style>
+
+  <!-- 공용 Android Bridge JS 파일 (웹·앱 양측이 공유하는 규약) -->
+  <script src="pels_android_bridge.js"></script>
+
+  <script>
+    // Android → Web 콜백 예시
+    // Android 에서 evaluateJavascript 로 호출:
+    //   window.PelsTestBridge.onNativeInputResult(field, value)
+    window.PelsTestBridge = {
+      onNativeInputResult: function(field, value) {
+        if (field === 'bridgeInput') {
+          var el = document.getElementById('bridgeInput');
+          if (el) {
+            el.value = value || '';
+          }
+        }
+      }
+    };
+
+    // 예시 1: 단순 Alert 요청
+    function requestNativeAlert() {
+      // 공용 JS 의 PelsBridge.showAlert 를 사용
+      PelsBridge.showAlert('Web → Android Alert 요청 예시입니다.');
+    }
+
+    // 예시 2: 입력 요청 (Android 네이티브 입력 다이얼로그 → 결과를 다시 Web 에 반영)
+    function requestNativeInput() {
+      var current = document.getElementById('bridgeInput').value;
+      PelsBridge.requestInput('bridgeInput', current);
+    }
+  </script>
+</head>
+<body>
+  <h1>JS Bridge 테스트 (Web &lt;→ Android 규약 예시)</h1>
+
+  <h2>1. Web → Android : SHOW_NATIVE_ALERT</h2>
+  <p>공용 JS(`pels_android_bridge.js`) 를 통해 Android와 미리 약속한 형식으로 Alert 을 요청합니다.</p>
+  <pre>
+method: "SHOW_NATIVE_ALERT"
+payload: { "message": "..." }
+  </pre>
+  <button onclick="requestNativeAlert()">네이티브 Alert 요청</button>
+
+  <h2>2. Web → Android : SHOW_NATIVE_INPUT</h2>
+  <p>입력 필드의 현재 값과 필드 이름을 Android 로 전달하고, Android 네이티브 입력 다이얼로그로 수정한 값을 다시 Web 에 반영합니다.</p>
+  <pre>
+method: "SHOW_NATIVE_INPUT"
+payload: { "field": "bridgeInput", "value": "현재 값" }
+
+Android → Web:
+window.PelsTestBridge.onNativeInputResult(field, value)
+  </pre>
+  <input id="bridgeInput" type="text" placeholder="네이티브 입력 결과가 여기로 반영됩니다." />
+  <button onclick="requestNativeInput()">네이티브 입력 요청</button>
+
+  <h2>3. Web → Android : CALL_NATIVE_API (JSON 기반)</h2>
+  <p>endpoint / method / params 를 JSON 으로 Android 에 전달하고, Native 에서는 이를 쿼리 파라미터로 변환해 API 요청에 사용할 수 있습니다.</p>
+  <pre>
+method: "CALL_NATIVE_API"
+payload: {
+  "endpoint": "/v1/example",
+  "method": "GET",
+  "params": {
+    "code": "A01",
+    "date": "2026-03-10"
+  }
+}
+  </pre>
+  <button onclick="PelsBridge.requestApi('/v1/example', { code: 'A01', date: '2026-03-10' }, 'GET')">
+    JSON 기반 API 호출 요청
+  </button>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Pels JS Bridge Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <style>
+        body { font-family: sans-serif; padding: 16px; }
+        h1 { font-size: 18px; margin-bottom: 8px; }
+        h2 { font-size: 16px; margin-top: 16px; }
+        button { margin-top: 8px; padding: 8px 12px; }
+        input { padding: 4px 6px; margin-top: 4px; width: 100%; box-sizing: border-box; }
+        pre { background: #f5f5f5; padding: 8px; font-size: 11px; overflow-x: auto; }
+    </style>
+    <script>
+        // Web ↔ Android 간 명시적 규약 예제
+        // - Android 쪽 bridge name: window.PelsAndroidBridge.postMessage(method, payload)
+        // - method / payload 규약은 아래와 같이 문서화한다.
+
+        function postToAndroid(method, payloadObj) {
+          try {
+            var bridge = window.PelsAndroidBridge;
+            if (!bridge || !bridge.postMessage) {
+              console.log('PelsAndroidBridge not available');
+              return;
+            }
+            var payload = payloadObj ? JSON.stringify(payloadObj) : null;
+            bridge.postMessage(method, payload);
+          } catch (e) {
+            console.log('postToAndroid error', e);
+          }
+        }
+
+        // 예시 1: 단순 Alert 요청
+        function requestNativeAlert() {
+          postToAndroid('SHOW_NATIVE_ALERT', {
+            message: 'Web → Android Alert 요청 예시입니다.'
+          });
+        }
+
+        // 예시 2: 입력 요청 (Android 네이티브 입력 다이얼로그 → 결과를 다시 Web 에 반영)
+        function requestNativeInput() {
+          var current = document.getElementById('bridgeInput').value;
+          postToAndroid('SHOW_NATIVE_INPUT', {
+            field: 'bridgeInput',
+            value: current
+          });
+        }
+
+        // Android → Web 콜백 예시
+        // Android 에서 evaluateJavascript 로 호출:
+        //   window.PelsTestBridge.onNativeInputResult(field, value)
+        window.PelsTestBridge = {
+          onNativeInputResult: function(field, value) {
+            if (field === 'bridgeInput') {
+              var el = document.getElementById('bridgeInput');
+              if (el) {
+                el.value = value || '';
+              }
+            }
+          }
+        };
+    </script>
+</head>
+<body>
+<h1>JS Bridge 테스트 (Web &lt;→ Android 규약 예시)</h1>
+
+<h2>1. Web → Android : SHOW_NATIVE_ALERT</h2>
+<p>Android와 미리 약속한 형식으로 Alert 을 요청합니다.</p>
+<pre>
+method: "SHOW_NATIVE_ALERT"
+payload: { "message": "..." }
+  </pre>
+<button onclick="requestNativeAlert()">네이티브 Alert 요청</button>
+
+<h2>2. Web → Android : SHOW_NATIVE_INPUT</h2>
+<p>입력 필드의 현재 값과 필드 이름을 Android 로 전달하고, Android 네이티브 입력 다이얼로그로 수정한 값을 다시 Web 에 반영합니다.</p>
+<pre>
+method: "SHOW_NATIVE_INPUT"
+payload: { "field": "bridgeInput", "value": "현재 값" }
+
+Android → Web:
+window.PelsTestBridge.onNativeInputResult(field, value)
+  </pre>
+<input id="bridgeInput" type="text" placeholder="네이티브 입력 결과가 여기로 반영됩니다."/>
+<button onclick="requestNativeInput()">네이티브 입력 요청</button>
+</body>
+</html>
+

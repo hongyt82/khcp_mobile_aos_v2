@@ -1,0 +1,83 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'kotlin-parcelize'
+    id 'kotlin-kapt'
+}
+
+android {
+    namespace "com.pels.mobile"
+    compileSdk = 36
+    buildToolsVersion "36.0.0"
+
+    buildFeatures {
+        buildConfig = true
+        dataBinding = true
+        viewBinding = true
+        compose = true
+    }
+
+    defaultConfig {
+        applicationId "com.pels.mobile"
+        minSdkVersion 28
+        targetSdkVersion 36
+        versionCode 1
+        versionName "0.1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        vectorDrawables {
+            useSupportLibrary true
+        }
+    }
+
+    buildTypes {
+        debug {
+            debuggable true
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    kotlin {
+        jvmToolchain(17)
+    }
+
+    packagingOptions {
+        resources {
+            excludes += '/META-INF/{AL2.0,LGPL2.1}'
+        }
+    }
+
+    sourceSets {
+        main {
+            // java, res 는 기본 디렉터리 사용
+            java.srcDirs = ["src/main/java"]
+            res.srcDirs = ["src/main/res"]
+            manifest.srcFile "src/main/AndroidManifest.xml"
+        }
+    }
+}
+
+dependencies {
+//    implementation project(":pdf_frame")
+    implementation "androidx.security:security-crypto:1.1.0-alpha06"
+    androidTestImplementation "androidx.test:core-ktx:1.5.0"
+}
+

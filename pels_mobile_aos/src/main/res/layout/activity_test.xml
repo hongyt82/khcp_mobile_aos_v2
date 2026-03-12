@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true"
+    tools:context="com.pels.mobile.test.PelsTestActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        android:minHeight="?attr/actionBarSize" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/test_mode_title"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_mode_description"
+                android:textSize="14sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="16dp"
+                android:background="#E0E0E0" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_network_monitor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/test_section_network_monitor" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_ping"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_ping" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_dimension_utils"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_dimension_utils" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_view_layout_utils"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_view_layout_utils" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_search_match_prefs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_search_match_prefs" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_enc_prefs"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_enc_prefs" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_identified_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_identified_list" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_task_strategy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_task_strategy" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_task_navigator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_task_navigator" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_gc_cleanup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_gc_cleanup" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_webview_bridge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_webview_bridge" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_android_js_bridge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_android_js_bridge" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="16dp"
+                android:background="#E0E0E0" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/test_entry_hint"
+                android:textColor="#757575"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

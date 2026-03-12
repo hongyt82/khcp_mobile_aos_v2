@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    tools:context="com.pels.mobile.test.actdetail.PelsTestEncPrefsActivity">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="?attr/colorPrimary"
+        android:minHeight="?attr/actionBarSize" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/test_enc_prefs_title"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="com.pels.mobile.preferences.enc · 저장 시 암호화, 읽기 시 복호화된 평문 반환."
+                android:textColor="#757575"
+                android:textSize="12sp" />
+
+            <EditText
+                android:id="@+id/test_enc_prefs_key"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/test_enc_prefs_key_hint"
+                android:inputType="text"
+                android:minHeight="44dp"
+                android:paddingHorizontal="12dp"
+                android:textSize="14sp"
+                tools:text="test_enc_key" />
+
+            <EditText
+                android:id="@+id/test_enc_prefs_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="@string/test_enc_prefs_value_hint"
+                android:inputType="text"
+                android:minHeight="44dp"
+                android:paddingHorizontal="12dp"
+                android:textSize="14sp"
+                tools:text="secret_value" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/test_enc_prefs_save"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/test_enc_prefs_save" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/test_enc_prefs_read"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="@string/test_enc_prefs_read" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/test_enc_prefs_display"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="24dp"
+                android:textColor="#333333"
+                android:textSize="14sp"
+                tools:text="읽은 값 (평문): (읽기 버튼으로 확인)" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

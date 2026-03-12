@@ -1,0 +1,14 @@
+<resources>
+    <!-- Default screen margins, per the Android Design guidelines. -->
+    <dimen name="activity_horizontal_margin">16dp</dimen>
+    <dimen name="activity_vertical_margin">16dp</dimen>
+    <dimen name="plus_button_width">48dp</dimen>
+    <dimen name="dialog_3691o_width">500dp</dimen>
+    <dimen name="dialog_3691o_width_phone">350dp</dimen>
+    <dimen name="dialog_7103_width">500dp</dimen>
+    <dimen name="dialog_7103_width_phone">350dp</dimen>
+    <dimen name="dialog_7105_width">640dp</dimen>
+    <dimen name="dialog_7105_width_phone">400dp</dimen>
+    <dimen name="dialog_color_picker">350dp</dimen>
+    <dimen name="button_date_7103_width">60dp</dimen>
+</resources>

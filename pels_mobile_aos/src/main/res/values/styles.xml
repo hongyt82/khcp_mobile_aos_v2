@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--전용 테마 색상-->
+    <style name="Theme.Pels" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- 상단 StatusBar 배경색을 짙은 파란색으로 지정 -->
+        <item name="android:statusBarColor">#34D399</item>
+        <!-- 흰색 아이콘/텍스트 유지 (lightStatusBar=false) -->
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- MainActivity 전용: StatusBar는 코드에서 적용 (status_bar_main) -->
+    <style name="Theme.Pels.Main" parent="Theme.Pels">
+        <item name="android:statusBarColor">@color/pels_green_400</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+</resources>
+

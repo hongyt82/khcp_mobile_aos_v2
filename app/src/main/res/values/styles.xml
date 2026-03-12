@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<!--    <style name="master_button" parent="Widget.MaterialComponents.Button.TextButton">-->
+<!--        <item name="android:minWidth">0dp</item>-->
+<!--        <item name="android:paddingHorizontal">12dp</item>-->
+<!--        <item name="android:backgroundTint">@color/zxing_transparent</item>-->
+<!--        <item name="android:visibility">gone</item>-->
+<!--        <item name="android:textColor">@color/master_menu_button</item>-->
+<!--        <item name="android:letterSpacing">-0.05</item>-->
+<!--    </style>-->
+    <style name="master_button" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:layout_marginHorizontal">3dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:paddingVertical">4dp</item>
+        <item name="android:backgroundTint">@color/zxing_transparent</item>
+        <item name="android:visibility">gone</item>
+        <item name="android:textColor">@color/master_menu_button</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="strokeColor">#505050</item>
+        <item name="android:letterSpacing">-0.05</item>
+    </style>
+
+    <style name="ButtonStyleA" parent="Widget.AppCompat.Button">
+        <item name="android:background">@color/purple_700</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="ButtonStyleA.Disabled">
+        <item name="android:background">@android:color/darker_gray</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="ButtonStyleB" parent="Widget.AppCompat.Button">
+        <item name="android:background">@color/purple_500</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="ButtonStyleB.Disabled">
+        <item name="android:background">@android:color/darker_gray</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <style name="ButtonStyleC" parent="Widget.AppCompat.Button">
+        <item name="android:background">@color/purple_200</item>
+        <item name="android:textColor">@android:color/black</item>
+    </style>
+
+    <style name="ButtonStyleC.Disabled">
+        <item name="android:background">@android:color/darker_gray</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+</resources>

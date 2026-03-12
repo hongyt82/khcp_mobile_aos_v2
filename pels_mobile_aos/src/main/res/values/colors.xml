@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Status bar (Main/Login 화면 상단) -->
+    <color name="status_bar_main">#10B981</color>
+
+    <color name="daon_blue">#FF0066F5</color>
+    <color name="daon_dark_blue">#FF0033F5</color>
+    <color name="daon_red">#FFFF0000</color>
+    <color name="daon_dark_gray">#FF2D333D</color>
+    <color name="daon_light_gray">#FFE4E4E4</color>
+    <color name="item_background">#FFFDFDFD</color>
+    <color name="item_background_my">#FFF0F0FF</color>
+    <color name="item_border">#FFF0F0F0</color>
+    <color name="item_border_my">#FFE0E0FF</color>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="master_menu_button">#FF100D17</color>
+    <color name="red">#FF0000</color>
+    <color name="yellow">#FFFF00</color>
+    <color name="green">#00FF00</color>
+    <color name="blue">#0000FF</color>
+
+    <color name="tab_divider">#D0D0D0</color>
+
+    <color name="tab_background">#E0E0E0</color>
+    <color name="tab_stroke">#FFFFFF</color>
+    <color name="tab_selected_background">#FFFFFF</color>
+    <color name="tab_unselected_background">#F0F0F0</color>
+
+    <color name="colorPrimary">#3F51B5</color>
+    <color name="colorPrimaryDark">#303F9F</color>
+    <color name="colorAccent">#FF4081</color>
+
+    <!--PDF Viewer 관련 리소스-->
+    <color name="colorPrimaryVariant">#3700B3</color>
+    <color name="colorSecondary">#03DAC5</color> <!-- Teal Accent -->
+    <color name="colorBackground">#F5F5F5</color> <!-- Light Gray -->
+    <color name="colorSurface">#FFFFFF</color> <!-- White -->
+    <color name="colorOnSurface">#000000</color> <!-- Black -->
+
+    <color name="pdf_viewer_primary">#6200EE</color>
+    <color name="pdf_viewer_on_primary">#FFFFFF</color>
+    <color name="pdf_viewer_surface">#FFFFFF</color>
+    <color name="pdf_viewer_on_surface">#000000</color>
+    <color name="pdf_viewer_icon_tint">#333333</color>
+    <color name="pdf_viewer_icon_tint_dark">#DDDDDD</color>
+    <color name="pdf_viewer_background_dark">#121212</color>
+
+    <color name="md_theme_light_onPrimary">#FFFFFF</color>
+    <color name="md_theme_light_primaryContainer">#EADDFF</color>
+
+    <!-- Blue palette (additional) -->
+    <color name="pels_blue_50">#EAF2FF</color>
+    <color name="pels_blue_100">#D6E6FF</color>
+    <color name="pels_blue_200">#ADCFFF</color>
+    <color name="pels_blue_300">#85B8FF</color>
+    <color name="pels_blue_400">#5CA0FF</color>
+    <color name="pels_blue_500">#3B82F6</color>
+    <color name="pels_blue_600">#2563EB</color>
+    <color name="pels_blue_700">#1D4ED8</color>
+    <color name="pels_blue_800">#1E40AF</color>
+    <color name="pels_blue_900">#1E3A8A</color>
+
+    <color name="pels_sky_500">#0EA5E9</color>
+    <color name="pels_cyan_500">#06B6D4</color>
+    <color name="pels_indigo_500">#6366F1</color>
+
+    <color name="pels_blue_bg">#F5F9FF</color>
+    <color name="pels_blue_surface">#FFFFFF</color>
+    <color name="pels_blue_border">#D6E6FF</color>
+    <color name="pels_blue_text">#0F172A</color>
+    <color name="pels_blue_text_muted">#64748B</color>
+
+    <!-- Green palette (additional) -->
+    <color name="pels_green_50">#ECFDF5</color>
+    <color name="pels_green_100">#D1FAE5</color>
+    <color name="pels_green_200">#A7F3D0</color>
+    <color name="pels_green_300">#6EE7B7</color>
+    <color name="pels_green_400">#34D399</color>
+    <color name="pels_green_500">#10B981</color>
+    <color name="pels_green_600">#059669</color>
+    <color name="pels_green_700">#047857</color>
+    <color name="pels_green_800">#065F46</color>
+    <color name="pels_green_900">#064E3B</color>
+
+    <color name="pels_emerald_500">#22C55E</color>
+    <color name="pels_lime_500">#84CC16</color>
+    <color name="pels_teal_500">#14B8A6</color>
+
+    <color name="pels_green_bg">#F3FCF7</color>
+    <color name="pels_green_surface">#FFFFFF</color>
+    <color name="pels_green_border">#D1FAE5</color>
+    <color name="pels_green_text">#052E1B</color>
+    <color name="pels_green_text_muted">#3F6B56</color>
+</resources>

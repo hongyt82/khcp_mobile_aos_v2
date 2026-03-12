@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+        <!-- 현재는 ViewModel 없이 WebView 전용 공통 컨테이너로 사용 -->
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:background="@android:color/white">
+
+        <!-- 상단: WebView 내비게이션 공용 include (Back / Previous(Forward) / Home) -->
+        <include
+            android:id="@+id/include_webview_nav"
+            layout="@layout/include_webview_nav_row"
+            android:layout_width="match_parent"
+            android:layout_height="40dp" />
+
+        <!-- 본문: WebView + 로딩 + 에러 레이아웃 (공용 include) -->
+        <include
+            android:id="@+id/include_webview_content"
+            layout="@layout/include_webview_with_loading_error"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+</layout>
+

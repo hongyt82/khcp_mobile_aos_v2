@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.pels.mobile">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+
+    <application
+        android:name=".PelsAppX"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="모바일 수행기록"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Pels">
+
+        <!-- 인트로 화면 (현재 런처 아님. 필요 시 분기로 진입. 세로 고정은 소스에서 설정) -->
+        <activity
+            android:name="com.pels.mobile.PelsIntroActivity"
+            android:exported="false" />
+
+        <!-- 런처: 로그인 → MainActivity (StatusBar는 Theme.Pels.Main으로 통일. 세로 고정은 소스에서 설정) -->
+        <activity
+            android:name="com.pels.mobile.PelsLoginActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Pels.Main"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 세로 고정은 소스에서 설정 -->
+        <activity
+            android:name="com.pels.mobile.PelsMainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+
+        <!-- 테스트 전용: intent-filter 없음. 로그인 화면 하단 로고 롱프레스(디버그 빌드)로만 진입 -->
+        <activity
+            android:name="com.pels.mobile.test.PelsTestActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestPingActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestNetworkMonitorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestDimensionUtilsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestViewLayoutUtilsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestSearchMatchAndPrefsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestEncPrefsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestIdentifiedListActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestTaskStrategyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestTaskNavigatorActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestGcCleanupActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestWebViewBridgeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+
+    </application>
+
+</manifest>
+

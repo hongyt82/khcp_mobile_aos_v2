@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- 기본은 플랫폼 기본 정책 사용 (필요 시 base-config 추가 가능) -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- 지침서 WebView 에서 사용하는 HTTP 서버 -->
+        <domain includeSubdomains="false">218.157.239.4</domain>
+    </domain-config>
+</network-security-config>
