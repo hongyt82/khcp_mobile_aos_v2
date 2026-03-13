@@ -1,7 +1,6 @@
 package com.pels.mobile.db
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import com.pels.mobile.datas.DocumentSession
 import java.io.File
 
