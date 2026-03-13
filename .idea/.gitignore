@@ -5,6 +5,9 @@
 # Caches (IDE generated)
 /caches/
 
+# Gradle/IDE libraries (per-user, regenerated)
+/libraries/
+
 # User/machine-specific
 /other.xml
 /deploymentTargetSelector.xml
@@ -19,3 +22,4 @@
 
 # macOS
 .DS_Store
+modules
