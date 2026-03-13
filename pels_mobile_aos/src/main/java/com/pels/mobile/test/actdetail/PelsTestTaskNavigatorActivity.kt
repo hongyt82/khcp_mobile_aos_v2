@@ -26,7 +26,8 @@ class PelsTestTaskNavigatorActivity : PelsTestBaseActivity() {
             PelsTaskNavigator.clearTaskAndStart(this, PelsTestActivity::class.java)
         }
         binding.btnStartLoginAndClearTask.setOnClickListener {
-            Toast.makeText(this, R.string.test_task_navigator_confirm_login, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.test_task_navigator_confirm_login, Toast.LENGTH_SHORT)
+                .show()
             PelsTaskNavigator.startLoginAndClearTask(this)
         }
         binding.btnStartAndFinish.setOnClickListener {

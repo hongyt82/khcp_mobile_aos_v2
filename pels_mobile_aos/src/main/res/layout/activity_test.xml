@@ -134,6 +134,20 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/test_section_android_js_bridge" />
 
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_android_js_bridge_ack"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_android_js_bridge_ack" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_android_js_bridge_all"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_android_js_bridge_all" />
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"

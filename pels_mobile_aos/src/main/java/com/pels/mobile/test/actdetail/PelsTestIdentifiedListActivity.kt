@@ -100,9 +100,15 @@ class PelsTestIdentifiedListActivity : PelsTestBaseActivity() {
         }
         binding.spinnerSort.adapter = arrayAdapter
         binding.spinnerSort.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: android.view.View?, position: Int, id: Long) {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: android.view.View?,
+                position: Int,
+                id: Long
+            ) {
                 viewModel.setSortBy(values.getOrNull(position))
             }
+
             override fun onNothingSelected(parent: AdapterView<*>?) {
                 viewModel.setSortBy(null)
             }
@@ -115,6 +121,7 @@ class PelsTestIdentifiedListActivity : PelsTestBaseActivity() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 viewModel.setFilterQuery(s?.toString().orEmpty())
             }
+
             override fun afterTextChanged(s: Editable?) {}
         })
     }

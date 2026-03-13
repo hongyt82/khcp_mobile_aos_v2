@@ -99,6 +99,14 @@
             android:name="com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeAckActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeAllActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
 
     </application>
 

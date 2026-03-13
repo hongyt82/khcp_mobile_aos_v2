@@ -215,6 +215,12 @@
     <!-- 실무용 Android JS Bridge 테스트 -->
     <string name="test_section_android_js_bridge">ANDROID JS BRIDGE (실무용)</string>
     <string name="test_android_js_bridge_title">Android JS Bridge (실무용)</string>
+    <string name="test_section_android_js_bridge_ack">ANDROID JS BRIDGE ACK 버전</string>
+    <string name="test_android_js_bridge_ack_title">Android JS Bridge ACK (ACK PROMISE 구현 버전)</string>
+    <string name="test_android_js_bridge_ack_description">테스트용 HTML(`test_pels_android_js_bridge_ack.html`)과 JS 파일(`pels_android_js_bridge.js`, `pels_android_js_bridge_ack.js`)을 사용하여, 기존 실무용 브리지 위에 ACK / Promise 기능을 확장한 Android JS Bridge를 검증하는 예제입니다.\n\n1) SHOW_NATIVE_ALERT: Web → Android Alert 요청 후, ACK 결과를 Promise로 수신\n2) SHOW_NATIVE_INPUT: Web → Android 입력 요청 후, 입력값을 Web 필드에 반영(onInputResult) + ACK 결과 Promise 수신\n3) CALL_NATIVE_API: Web → Android JSON 기반 API 호출 요청(endpoint/method/params) 후, ACK 결과를 Promise로 수신</string>
+    <string name="test_section_android_js_bridge_all">ANDROID JS BRIDGE ALL (실제 배포 상호간 규약 전용 버전)</string>
+    <string name="test_android_js_bridge_all_title">Android JS Bridge ALL (실제 배포 상호간 규약 전용 버전)</string>
+    <string name="test_android_js_bridge_all_description">테스트용 HTML(`test_pels_android_js_bridge_all.html`)과 JS 파일(`pels_android_js_bridge_all.js`)을 사용하여, 기본 브리지 없이도 ACK / Promise 기반 Android JS Bridge를 검증하는 예제입니다.\n\n1) SHOW_NATIVE_ALERT: Web → Android Alert 요청 후, ACK 결과를 Promise로 수신\n2) SHOW_NATIVE_INPUT: Web → Android 입력 요청 후, 입력값을 Web 필드에 반영(onInputResult) + ACK 결과 Promise 수신\n3) CALL_NATIVE_API: Web → Android JSON 기반 API 호출 요청(endpoint/method/params) 후, ACK 결과를 Promise로 수신</string>
 
     <!-- Ping test -->
     <string name="test_ping_title">네트워크 Ping / 도메인 접속 테스트</string>

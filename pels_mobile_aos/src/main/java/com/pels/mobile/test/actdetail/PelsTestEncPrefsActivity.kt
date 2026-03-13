@@ -20,7 +20,8 @@ class PelsTestEncPrefsActivity : PelsTestBaseActivity() {
         setContentView(binding.root)
         setupTestToolbar(binding.toolbar, getString(R.string.test_section_enc_prefs))
 
-        val encTyped = PelsEncSharedPrefsProvider.getInstance(this).getEncTyped(PelsEncPrefsNames.APP)
+        val encTyped =
+            PelsEncSharedPrefsProvider.getInstance(this).getEncTyped(PelsEncPrefsNames.APP)
 
         binding.testEncPrefsSave.setOnClickListener {
             val key = binding.testEncPrefsKey.text?.toString()?.trim().orEmpty()
