@@ -2,9 +2,12 @@
 <project version="4">
   <component name="CompilerConfiguration">
     <bytecodeTargetLevel target="11">
+      <module name="mobile-plant-procedure.app" target="17" />
       <module name="mobile-plant-procedure.app.mylibrary" target="17" />
       <module name="mobile-plant-procedure.Module.pdf_frame" target="17" />
+      <module name="mobile-plant-procedure.pdf_frame" target="21" />
       <module name="mobile-plant-procedure.pdfViewer" target="17" />
+      <module name="mobile-plant-procedure.pels_mobile_aos" target="17" />
     </bytecodeTargetLevel>
   </component>
 </project>
