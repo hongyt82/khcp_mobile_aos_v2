@@ -13,6 +13,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import com.pels.mobile.R
 import com.pels.mobile.config.PelsAppLog
+import com.pels.mobile.config.PelsGlobalConfig
 import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.views.webview.jsbridge.PelsWebViewJsBridge
 import com.pels.mobile.views.webview.jsdialog.PelsWebViewJsDialogHandler
@@ -140,6 +141,15 @@ class PelsWebView @JvmOverloads constructor(
     @SuppressLint("SetJavaScriptEnabled")
     private fun initSettings() {
         PelsAppLog.d(PelsLogTags.WEB_VIEW, "initSettings")
+
+        // chrome://inspect 를 통한 WebView 디버깅은 Debug 빌드에서만 허용
+        val debugEnabled = PelsGlobalConfig.isDebugBuild()
+        WebView.setWebContentsDebuggingEnabled(debugEnabled)
+        PelsAppLog.d(
+            PelsLogTags.WEB_VIEW,
+            "setWebContentsDebuggingEnabled(debug=$debugEnabled)"
+        )
+
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
