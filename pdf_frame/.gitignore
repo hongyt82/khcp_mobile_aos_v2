@@ -1,1 +1,7 @@
 /build
+
+# Kotlin (IDE/compiler generated)
+.kotlin
+
+# macOS
+.DS_Store

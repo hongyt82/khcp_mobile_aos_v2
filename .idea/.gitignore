@@ -1,3 +1,21 @@
-# Default ignored files
+# Default ignored files (user session / layout)
 /shelf/
 /workspace.xml
+
+# Caches (IDE generated)
+/caches/
+
+# User/machine-specific
+/other.xml
+/deploymentTargetSelector.xml
+/deploymentTargetDropDown.xml
+/deviceManager.xml
+/dictionaries/
+/material_theme_project_new.xml
+/misc.xml
+
+# Kotlin (IDE/compiler generated)
+.kotlin
+
+# macOS
+.DS_Store
