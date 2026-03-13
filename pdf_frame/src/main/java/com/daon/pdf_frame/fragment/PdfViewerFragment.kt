@@ -936,6 +936,7 @@ class PdfViewerFragment : Fragment() {
         }
         if (oldSubbarType == SUBBAR_TYPE.drawing_toolbox && type != SUBBAR_TYPE.drawing_toolbox) {
             binding.pdfRenderView.setEnableDrawing(false)
+            binding.rightMenuBarView.drawingMode = false
         }
 
         binding.rightMenuBarView.visibility = if(type==SUBBAR_TYPE.right_menu) View.VISIBLE else View.GONE
@@ -943,6 +944,10 @@ class PdfViewerFragment : Fragment() {
         binding.searchBarView.visibility = if(type==SUBBAR_TYPE.serach_view) View.VISIBLE else View.GONE
         binding.editPageBarView.visibility = if(type==SUBBAR_TYPE.edit_page_bar_view) View.VISIBLE else View.GONE
         binding.floatingDrawingToolbox.visibility = if(type==SUBBAR_TYPE.drawing_toolbox) View.VISIBLE else View.GONE
+        if (type==SUBBAR_TYPE.drawing_toolbox){
+            binding.pdfRenderView.setEnableDrawing(true)
+            binding.rightMenuBarView.drawingMode = true
+        }
 
         oldSubbarType = type
     }

@@ -16,8 +16,8 @@ class RightMenuBarView @JvmOverloads constructor(
     var drawingMode = false
         set(value) {
             field = value
-            binding.btnDrawingMode.visibility = if (value) VISIBLE else GONE
-            binding.btnEditingMode.visibility = if (value) GONE else VISIBLE
+            //binding.btnDrawingMode.visibility = if (value) VISIBLE else GONE
+            //binding.btnEditingMode.visibility = if (value) GONE else VISIBLE
         }
 
     var listenerSearch: (() -> Unit)? = null
@@ -37,12 +37,12 @@ class RightMenuBarView @JvmOverloads constructor(
         }
 
         binding.btnDrawingMode.setOnClickListener{
-            drawingMode = !drawingMode
+            drawingMode = true
             listenerDrawingMode?.invoke(drawingMode)
         }
 
         binding.btnEditingMode.setOnClickListener{
-            drawingMode = !drawingMode
+            drawingMode = false
             listenerDrawingMode?.invoke(drawingMode)
         }
 
