@@ -15,6 +15,16 @@ object PelsWebViewConfig {
     const val JS_BRIDGE_NAME: String = "PelsAndroidBridge"
 
     /**
+     * Web → Android JS Bridge method 상수.
+     *
+     * - Web / Android 양쪽에서 동일한 문자열을 사용해야 하므로
+     *   이곳에서 한 번만 정의하고 코드에서는 상수만 참조한다.
+     */
+    const val METHOD_SHOW_NATIVE_ALERT: String = "SHOW_NATIVE_ALERT"
+    const val METHOD_SHOW_NATIVE_INPUT: String = "SHOW_NATIVE_INPUT"
+    const val METHOD_CALL_NATIVE_API: String = "CALL_NATIVE_API"
+
+    /**
      * 공통 Root URL (호스트 기준).
      *
      * - Debug / Release 에 따라 다른 호스트로 전환할 수 있도록 분리한다.

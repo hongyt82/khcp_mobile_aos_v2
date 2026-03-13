@@ -13,10 +13,10 @@ import org.json.JSONObject
  * - Web → Android 규약(method/payload JSON) 은 이 클래스에서 중앙 관리한다.
  * - 화면에서는 [Listener] 만 구현하면 되고, JSON 파싱·로그 등은 여기에서 처리한다.
  *
- * 현재 지원하는 method:
- * - "SHOW_NATIVE_ALERT" : 단순 Alert 요청
- * - "SHOW_NATIVE_INPUT" : 입력 요청 (field, value)
- * - "CALL_NATIVE_API"   : JSON 기반 API 호출 요청 (endpoint/method/params)
+ * 현재 지원하는 method (PelsWebViewConfig 에 상수로 정의):
+ * - [PelsWebViewConfig.METHOD_SHOW_NATIVE_ALERT] : 단순 Alert 요청
+ * - [PelsWebViewConfig.METHOD_SHOW_NATIVE_INPUT] : 입력 요청 (field, value)
+ * - [PelsWebViewConfig.METHOD_CALL_NATIVE_API]   : JSON 기반 API 호출 요청 (endpoint/method/params)
  *
  * 그 외 method 는 onUnknown 으로 전달된다.
  */
@@ -55,9 +55,9 @@ class PelsWebViewBridgeHandler(
         // Listener 쪽에서는 항상 메인(UI) 스레드에서 동작하도록 보장한다.
         mainHandler.post {
             when (method) {
-                "SHOW_NATIVE_ALERT" -> handleShowNativeAlert(payload)
-                "SHOW_NATIVE_INPUT" -> handleShowNativeInput(payload)
-                "CALL_NATIVE_API" -> handleCallNativeApi(payload)
+                PelsWebViewConfig.METHOD_SHOW_NATIVE_ALERT -> handleShowNativeAlert(payload)
+                PelsWebViewConfig.METHOD_SHOW_NATIVE_INPUT -> handleShowNativeInput(payload)
+                PelsWebViewConfig.METHOD_CALL_NATIVE_API -> handleCallNativeApi(payload)
                 else -> listener.onUnknown(method, payload)
             }
         }
