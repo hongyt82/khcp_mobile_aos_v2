@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestBinding
+import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeActivity
 import com.pels.mobile.test.actdetail.PelsTestApiActivity
 import com.pels.mobile.test.actdetail.PelsTestDimensionUtilsActivity
@@ -69,6 +70,13 @@ class PelsTestActivity : PelsTestBaseActivity() {
         }
         binding.testSectionAndroidJsBridge.setOnClickListener {
             startActivity(Intent(this, PelsTestAndroidJsBridgeActivity::class.java))
+        }
+        binding.testSectionFeatureGuide.setOnClickListener {
+            PelsAppAlertDialog.showMessage(
+                context = this,
+                titleRes = R.string.test_feature_guide_title,
+                messageRes = R.string.test_feature_guide_message
+            )
         }
     }
 
