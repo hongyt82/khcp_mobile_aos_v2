@@ -34,12 +34,12 @@ class UploadWorker(
 
             try {
 
-                uploadFile(File(path))
+                val success = uploadFile(File(path))
 
                 updateStatus(
                     db,
                     id,
-                    "SUCCESS"
+                    if(success) "SUCCESS" else "FAIL"
                 )
 
             } catch (e: Exception) {
@@ -47,7 +47,7 @@ class UploadWorker(
                 updateStatus(
                     db,
                     id,
-                    "FAIL"
+                    "ERROR"
                 )
             }
         }
@@ -57,9 +57,10 @@ class UploadWorker(
         return Result.success()
     }
 
-    private fun uploadFile(file: File) {
+    private fun uploadFile(file: File) : Boolean {
 
         // 서버 업로드 구현
+        return false
     }
 
     /* ==========================
