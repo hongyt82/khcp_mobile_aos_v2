@@ -10,6 +10,8 @@ import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.test.PelsTestBaseActivity
 import com.pels.mobile.views.webview.PelsWebView
 import com.pels.mobile.views.webview.PelsWebViewBridgeHandler
+import com.pels.mobile.views.webview.PelsWebViewJsCallbacks
+import com.pels.mobile.views.webview.PelsWebViewJsonUtils
 import com.pels.mobile.views.webview.PelsWebViewListener
 import org.json.JSONObject
 
@@ -74,7 +76,7 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
                             handleShowNativeAlert(rawPayload)
                             sendBridgeAck(
                                 method = "SHOW_NATIVE_ALERT",
-                                requestId = extractRequestId(rawPayload),
+                                requestId = PelsWebViewJsCallbacks.extractRequestId(rawPayload),
                                 status = "OK",
                                 detail = null
                             )
@@ -98,7 +100,7 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
                             handleShowNativeInput(webView, rawPayload)
                             sendBridgeAck(
                                 method = "SHOW_NATIVE_INPUT",
-                                requestId = extractRequestId(rawPayload),
+                                requestId = PelsWebViewJsCallbacks.extractRequestId(rawPayload),
                                 status = "OK",
                                 detail = JSONObject().apply {
                                     put("field", field ?: "")
@@ -129,7 +131,7 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
                             }
                             sendBridgeAck(
                                 method = "CALL_NATIVE_API",
-                                requestId = extractRequestId(rawPayload),
+                                requestId = PelsWebViewJsCallbacks.extractRequestId(rawPayload),
                                 status = "OK",
                                 detail = detail
                             )
@@ -148,48 +150,24 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
         return true
     }
 
-    private fun extractRequestId(rawPayload: String?): String? =
-        try {
-            rawPayload?.let { JSONObject(it).optString("requestId", null) }
-        } catch (_: Exception) {
-            null
-        }
-
     private fun sendBridgeAck(
         method: String,
         requestId: String?,
         status: String,
         detail: JSONObject?
     ) {
-        val detailJson = detail?.toString() ?: "null"
-        val js = """
-            (function() {
-              try {
-                if (window.PelsNative && window.PelsNative.onBridgeAck) {
-                  window.PelsNative.onBridgeAck(
-                    ${JSONObject.quote(method)},
-                    ${JSONObject.quote(requestId ?: "")},
-                    ${JSONObject.quote(status)},
-                    $detailJson
-                  );
-                }
-              } catch (e) {
-              }
-            })();
-        """.trimIndent()
-        PelsAppLog.d(
-            PelsLogTags.WEB_VIEW,
-            "AndroidJsBridgeAck sendBridgeAck method=$method requestId=$requestId status=$status detail=$detailJson"
+        PelsWebViewJsCallbacks.sendBridgeAck(
+            webView = webView,
+            method = method,
+            requestId = requestId,
+            status = status,
+            detail = detail
         )
-        webView.evaluateJavascript(js, null)
     }
 
     private fun handleShowNativeAlert(payload: String?) {
-        val message = try {
-            payload?.let { JSONObject(it).optString("message") }
-        } catch (_: Exception) {
-            null
-        } ?: getString(R.string.test_webview_bridge_alert_default)
+        val message = PelsWebViewJsonUtils.parseAlertMessage(payload)
+            ?: getString(R.string.test_webview_bridge_alert_default)
 
         PelsAppAlertDialog.showJsAlert(
             context = this,
@@ -200,13 +178,7 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
     }
 
     private fun handleShowNativeInput(webView: PelsWebView, payload: String?) {
-        val json = try {
-            payload?.let { JSONObject(it) }
-        } catch (_: Exception) {
-            null
-        }
-        val field = json?.optString("field").orEmpty()
-        val current = json?.optString("value").orEmpty()
+        val (field, current) = PelsWebViewJsonUtils.parseInputFieldAndValue(payload)
         if (field.isBlank()) {
             PelsAppLog.d(
                 PelsLogTags.WEB_VIEW,
@@ -220,20 +192,7 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
             message = getString(R.string.test_webview_bridge_input_message, field),
             defaultValue = current,
             onPositive = { value ->
-                val js = """
-                    (function() {
-                      try {
-                        if (window.PelsNative && window.PelsNative.onInputResult) {
-                          window.PelsNative.onInputResult(${JSONObject.quote(field)}, ${
-                    JSONObject.quote(
-                        value
-                    )
-                });
-                        }
-                      } catch (e) {}
-                    })();
-                """.trimIndent()
-                webView.evaluateJavascript(js, null)
+                PelsWebViewJsCallbacks.sendInputResult(webView, field, value)
             },
             onNegative = {},
             cancelable = true
@@ -241,35 +200,12 @@ class PelsTestAndroidJsBridgeAckActivity : PelsTestBaseActivity() {
     }
 
     private fun handleCallNativeApi(payload: String?) {
-        val json = try {
-            payload?.let { JSONObject(it) }
-        } catch (_: Exception) {
-            null
-        }
-        if (json == null) {
-            PelsAppLog.d(
-                PelsLogTags.WEB_VIEW,
-                "AndroidJsBridgeAck.handleCallNativeApi: invalid payload"
-            )
-            return
-        }
+        val api = PelsWebViewJsonUtils.parseApiPayload(payload) ?: return
+        val endpoint = api.endpoint
+        val method = api.method ?: "GET"
+        val paramsObj = api.params
 
-        val endpoint = json.optString("endpoint")
-        val method = json.optString("method", "GET")
-        val paramsObj = json.optJSONObject("params")
-
-        val queryBuilder = StringBuilder()
-        paramsObj?.let { obj ->
-            val names = obj.keys()
-            var first = true
-            while (names.hasNext()) {
-                val key = names.next()
-                val value = obj.optString(key)
-                if (!first) queryBuilder.append("&") else first = false
-                queryBuilder.append(key).append("=").append(value)
-            }
-        }
-        val query = queryBuilder.toString()
+        val query = PelsWebViewJsonUtils.buildQueryFromParams(paramsObj)
         val message = getString(
             R.string.test_webview_bridge_api_message,
             method,

@@ -107,6 +107,10 @@
             android:name="com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeAllActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestJsonUtilsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
 
     </application>
 

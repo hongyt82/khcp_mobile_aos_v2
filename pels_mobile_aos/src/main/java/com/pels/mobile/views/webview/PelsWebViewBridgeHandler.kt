@@ -51,6 +51,24 @@ class PelsWebViewBridgeHandler(
             PelsLogTags.WEB_VIEW,
             "BridgeHandler.onJavascriptMessage method=$method payload=${payload?.take(200)}"
         )
+
+        // 1차 방어선: payload 가 올바른 JSON 객체인지 공통 유효성 검사.
+        // - 비정상인 경우에는 바로 로그를 남기고, onUnknown 으로 넘겨 작업자가 원인 파악 가능하도록 한다.
+        if (!PelsWebViewJsonUtils.isValidJsonObject(payload)) {
+            PelsAppLog.d(
+                PelsLogTags.WEB_VIEW,
+                "BridgeHandler.onJavascriptMessage: invalid JSON payload, method=$method, payload=${
+                    payload?.take(
+                        200
+                    )
+                }"
+            )
+            mainHandler.post {
+                listener.onUnknown(method, payload)
+            }
+            return
+        }
+
         // WebView JSBridge 콜백은 WebView 전용 스레드에서 호출될 수 있으므로,
         // Listener 쪽에서는 항상 메인(UI) 스레드에서 동작하도록 보장한다.
         mainHandler.post {

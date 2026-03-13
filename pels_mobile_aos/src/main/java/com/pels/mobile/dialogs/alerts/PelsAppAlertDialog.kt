@@ -109,7 +109,11 @@ object PelsAppAlertDialog {
         AlertDialog.Builder(context)
             .setMessage(message)
             .setView(editText)
-            .setPositiveButton(R.string.confirm) { _, _ -> onPositive(editText.text?.toString().orEmpty()) }
+            .setPositiveButton(R.string.confirm) { _, _ ->
+                onPositive(
+                    editText.text?.toString().orEmpty()
+                )
+            }
             .apply {
                 if (onNegative != null) setNegativeButton(R.string.cancel) { _, _ -> onNegative() }
             }
