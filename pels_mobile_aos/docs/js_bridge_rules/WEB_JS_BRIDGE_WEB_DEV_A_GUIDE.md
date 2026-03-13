@@ -28,7 +28,6 @@ HTML 또는 JSP 의 `<head>` 안에 다음 한 줄만 추가한다.
 
 경로는 프로젝트 구조에 맞게 조정한다. 중요한 점은:
 
-- **이 파일만** 넣는다. (기존 `pels_android_js_bridge.js`, `pels_android_js_bridge_ack.js` 와 섞지 않는다.)
 - 이 한 줄이 들어가면 **전역 객체** `window.PelsAndroidBridge` 가 자동으로 준비된다.
 
 #### 1.2 JSP 예시 (간단)

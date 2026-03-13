@@ -116,9 +116,10 @@ payload 객체에는 **JSON 직렬화 가능한 데이터(문자열, 숫자, boo
 
 ---
 
-### 4. Android → Web ACK 규약
+### 4. Android → Web ACK 규약 (ALL / ACK 공통)
 
-Android 처리가 끝나면 Web 측 Promise 를 완료하기 위해 **다음 함수를 호출**해야 한다.
+Android 처리가 끝나면 Web 측 Promise 를 완료하기 위해 **다음 함수를 호출**해야 한다.  
+현재 ALL(A형) 기준으로는 `PelsTestAndroidJsBridgeAllActivity` 가 Alert/Input/API 처리 후 이 함수를 호출한다.
 
 ```js
 window.PelsNative.onBridgeAck(method, requestId, status, detailJson);
