@@ -9,12 +9,12 @@ import java.io.File
 
 class UploadWorker(
     context: Context,
-    params: WorkerParameters
+    params: WorkerParameters,
+    val dbHelper: PELSDatabase
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
 
-        val dbHelper = PELSDatabase(applicationContext)
         val db = dbHelper.writableDatabase
 
         val cursor = db.rawQuery(

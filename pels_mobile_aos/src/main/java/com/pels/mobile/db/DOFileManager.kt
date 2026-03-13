@@ -5,7 +5,17 @@ import android.database.sqlite.SQLiteDatabase
 import com.pels.mobile.datas.DocumentSession
 import java.io.File
 
-class DOFileManager {
+class DOFileManager(context: Context) {
+    private lateinit var pelsDB: PELSDatabase
+
+    init {
+        pelsDB = PELSDatabase(context)
+    }
+
+    fun getPELSDatabase(): PELSDatabase {
+        return pelsDB
+    }
+
     fun getDocDir(
         context: Context,
         tstKey: Int
@@ -23,8 +33,7 @@ class DOFileManager {
 
     fun deleteDocument(
         context: Context,
-        tstKey: Int,
-        db: SQLiteDatabase
+        tstKey: Int
     ) {
 
         val dir = File(
@@ -33,6 +42,8 @@ class DOFileManager {
         )
 
         dir.deleteRecursively()
+
+        val db = pelsDB.writableDatabase
 
         db.delete(
             "exam_item",
