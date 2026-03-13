@@ -67,7 +67,11 @@ class PelsTestWebViewBridgeActivity : PelsTestBaseActivity() {
                     override fun onShowNativeAlert(message: String?, rawPayload: String?) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "TestBridge onShowNativeAlert message=$message payload=${rawPayload?.take(200)}"
+                            "TestBridge onShowNativeAlert message=$message payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                         runOnUiThread { handleShowNativeAlert(rawPayload) }
                     }
@@ -79,7 +83,11 @@ class PelsTestWebViewBridgeActivity : PelsTestBaseActivity() {
                     ) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "TestBridge onShowNativeInput field=$field valuePreview=${value?.take(50)} payload=${rawPayload?.take(200)}"
+                            "TestBridge onShowNativeInput field=$field valuePreview=${value?.take(50)} payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                         runOnUiThread { handleShowNativeInput(webView, rawPayload) }
                     }
@@ -92,7 +100,11 @@ class PelsTestWebViewBridgeActivity : PelsTestBaseActivity() {
                     ) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "TestBridge onCallNativeApi endpoint=$endpoint method=$method params=$params payload=${rawPayload?.take(200)}"
+                            "TestBridge onCallNativeApi endpoint=$endpoint method=$method params=$params payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                         runOnUiThread { handleCallNativeApi(rawPayload) }
                     }
@@ -142,7 +154,11 @@ class PelsTestWebViewBridgeActivity : PelsTestBaseActivity() {
                 val js = """
                     (function() {
                       try {
-                        window.PelsTestBridge.onNativeValue(${JSONObject.quote(field)}, ${JSONObject.quote(value)});
+                        window.PelsTestBridge.onNativeValue(${JSONObject.quote(field)}, ${
+                    JSONObject.quote(
+                        value
+                    )
+                });
                       } catch(e) {}
                     })();
                 """.trimIndent()

@@ -66,7 +66,11 @@ class PelsTestAndroidJsBridgeActivity : PelsTestBaseActivity() {
                     override fun onShowNativeAlert(message: String?, rawPayload: String?) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "AndroidJsBridge onShowNativeAlert message=$message payload=${rawPayload?.take(200)}"
+                            "AndroidJsBridge onShowNativeAlert message=$message payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                         runOnUiThread { handleShowNativeAlert(rawPayload) }
                     }
@@ -78,7 +82,11 @@ class PelsTestAndroidJsBridgeActivity : PelsTestBaseActivity() {
                     ) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "AndroidJsBridge onShowNativeInput field=$field valuePreview=${value?.take(50)} payload=${rawPayload?.take(200)}"
+                            "AndroidJsBridge onShowNativeInput field=$field valuePreview=${
+                                value?.take(
+                                    50
+                                )
+                            } payload=${rawPayload?.take(200)}"
                         )
                         runOnUiThread { handleShowNativeInput(webView, rawPayload) }
                     }
@@ -91,7 +99,11 @@ class PelsTestAndroidJsBridgeActivity : PelsTestBaseActivity() {
                     ) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "AndroidJsBridge onCallNativeApi endpoint=$endpoint method=$method params=$params payload=${rawPayload?.take(200)}"
+                            "AndroidJsBridge onCallNativeApi endpoint=$endpoint method=$method params=$params payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                         runOnUiThread { handleCallNativeApi(rawPayload) }
                     }
@@ -132,7 +144,10 @@ class PelsTestAndroidJsBridgeActivity : PelsTestBaseActivity() {
         val field = json?.optString("field").orEmpty()
         val current = json?.optString("value").orEmpty()
         if (field.isBlank()) {
-            PelsAppLog.d(PelsLogTags.WEB_VIEW, "AndroidJsBridge.handleShowNativeInput: field is blank, skip")
+            PelsAppLog.d(
+                PelsLogTags.WEB_VIEW,
+                "AndroidJsBridge.handleShowNativeInput: field is blank, skip"
+            )
             return
         }
 
@@ -145,7 +160,11 @@ class PelsTestAndroidJsBridgeActivity : PelsTestBaseActivity() {
                     (function() {
                       try {
                         if (window.PelsNative && window.PelsNative.onInputResult) {
-                          window.PelsNative.onInputResult(${JSONObject.quote(field)}, ${JSONObject.quote(value)});
+                          window.PelsNative.onInputResult(${JSONObject.quote(field)}, ${
+                    JSONObject.quote(
+                        value
+                    )
+                });
                         }
                       } catch (e) {}
                     })();
@@ -164,7 +183,10 @@ class PelsTestAndroidJsBridgeActivity : PelsTestBaseActivity() {
             null
         }
         if (json == null) {
-            PelsAppLog.d(PelsLogTags.WEB_VIEW, "AndroidJsBridge.handleCallNativeApi: invalid payload")
+            PelsAppLog.d(
+                PelsLogTags.WEB_VIEW,
+                "AndroidJsBridge.handleCallNativeApi: invalid payload"
+            )
             return
         }
 

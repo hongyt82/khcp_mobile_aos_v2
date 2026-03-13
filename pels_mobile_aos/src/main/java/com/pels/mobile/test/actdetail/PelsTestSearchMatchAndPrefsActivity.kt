@@ -38,7 +38,8 @@ class PelsTestSearchMatchAndPrefsActivity : PelsTestBaseActivity() {
     }
 
     private fun updateSearchMatchResult(match: Boolean) {
-        binding.testSearchMatchResultText.text = getString(R.string.test_search_match_result, match.toString())
+        binding.testSearchMatchResultText.text =
+            getString(R.string.test_search_match_result, match.toString())
     }
 
     private fun setupPreferencesSection() {

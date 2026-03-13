@@ -50,7 +50,11 @@ class PelsTestApiActivity : PelsTestBaseActivity() {
                     onFailure = { "→ failure: ${it.message}" }
                 )
                 appendResult(msg)
-                Toast.makeText(this@PelsTestApiActivity, if (result.isSuccess) "성공" else "실패", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@PelsTestApiActivity,
+                    if (result.isSuccess) "성공" else "실패",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -65,7 +69,11 @@ class PelsTestApiActivity : PelsTestBaseActivity() {
                     onFailure = { "→ failure: ${it.message}" }
                 )
                 appendResult(msg)
-                Toast.makeText(this@PelsTestApiActivity, if (result.isSuccess) "성공" else "실패", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@PelsTestApiActivity,
+                    if (result.isSuccess) "성공" else "실패",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
@@ -73,14 +81,19 @@ class PelsTestApiActivity : PelsTestBaseActivity() {
     private fun runCreateItem() {
         appendResult("POST createItem() 호출 중…")
         lifecycleScope.launch {
-            val result = PelsApiClient.sampleApi().createItem(SamplePostRequest(name = "test", value = "value"))
+            val result = PelsApiClient.sampleApi()
+                .createItem(SamplePostRequest(name = "test", value = "value"))
             withContext(Dispatchers.Main) {
                 val msg = result.fold(
                     onSuccess = { "→ success: ${it?.toString() ?: "null"}" },
                     onFailure = { "→ failure: ${it.message}" }
                 )
                 appendResult(msg)
-                Toast.makeText(this@PelsTestApiActivity, if (result.isSuccess) "성공" else "실패", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@PelsTestApiActivity,
+                    if (result.isSuccess) "성공" else "실패",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>PelsAndroid JS Bridge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body { font-family: sans-serif; padding: 16px; }
+    h1 { font-size: 18px; margin-bottom: 8px; }
+    h2 { font-size: 16px; margin-top: 16px; }
+    button { margin-top: 8px; padding: 8px 12px; width: 100%; }
+    input { padding: 4px 6px; margin-top: 4px; width: 100%; box-sizing: border-box; }
+    pre { background: #f5f5f5; padding: 8px; font-size: 11px; overflow-x: auto; }
+  </style>
+
+  <!-- pels_android_js_bridge_all.js 하나만 사용 -->
+  <script src="pels_android_js_bridge_all.js"></script>
+
+  <script>
+    // Android → Web 콜백용 네임스페이스
+    // - 입력 결과, API 결과, ACK 결과 로그를 이 곳에서 확인할 수 있다.
+    window.PelsNative = window.PelsNative || {};
+
+    window.PelsNative.onInputResult = function(field, value) {
+      if (field === 'sampleInput') {
+        var el = document.getElementById('sampleInput');
+        if (el) el.value = value || '';
+      }
+      if (field === 'sampleInputAck') {
+        var elAck = document.getElementById('sampleInputAck');
+        if (elAck) elAck.value = value || '';
+      }
+      console.log('[PelsNative] onInputResult', field, value);
+    };
+
+    window.PelsNative.onApiResult = function(endpoint, status, bodyJson) {
+      console.log('[PelsNative] onApiResult', endpoint, status, bodyJson);
+    };
+
+    // ACK 콜백 구현은 pels_android_js_bridge_all.js 내부에서 처리된다.
+    // (window.PelsNative.onBridgeAck 를 덮어써서 Promise resolve/reject)
+
+    // ACK / Promise 버전 호출
+    function sendAlertWithAck() {
+      PelsAndroidBridge.ui
+        .showAlertWithAck('ACK 포함 Alert 예시입니다.')
+        .then(function (res) {
+          console.log('[Web] showAlertWithAck OK', res);
+        })
+        .catch(function (err) {
+          console.log('[Web] showAlertWithAck FAIL', err);
+        });
+    }
+
+    function sendInputRequestWithAck() {
+      var current = document.getElementById('sampleInputAck').value;
+      PelsAndroidBridge.input
+        .requestWithAck('sampleInputAck', current)
+        .then(function (res) {
+          console.log('[Web] input.requestWithAck OK', res);
+        })
+        .catch(function (err) {
+          console.log('[Web] input.requestWithAck FAIL', err);
+        });
+    }
+
+    function sendApiRequestWithAck() {
+      PelsAndroidBridge.api
+        .callWithAck('/v1/example',
+          { code: 'ACK01', date: '2026-03-13' },
+          'GET')
+        .then(function (res) {
+          console.log('[Web] api.callWithAck OK', res);
+        })
+        .catch(function (err) {
+          console.log('[Web] api.callWithAck FAIL', err);
+        });
+    }
+  </script>
+</head>
+<body>
+  <h1>PelsAndroid JS Bridge</h1>
+
+  <!-- ACK / Promise 브리지 영역 -->
+  <h2>ACK / Promise 브리지 (pels_android_js_bridge_all.js 기능)</h2>
+
+  <h3>2-1. Alert 요청 (ui.showAlertWithAck)</h3>
+  <pre>
+PelsAndroidBridge.ui.showAlertWithAck("메시지")
+  .then(res =&gt; console.log("ACK OK", res))
+  .catch(err =&gt; console.log("ACK FAIL", err));
+
+// Android:
+// method: "SHOW_NATIVE_ALERT"
+// payload: {
+//   "requestId": "...",
+//   "channel": "ui",
+//   "message": "..."
+// }
+// ACK:
+//   window.PelsNative.onBridgeAck("SHOW_NATIVE_ALERT", requestId, status, detailJson);
+  </pre>
+  <button onclick="sendAlertWithAck()">[ACK] 네이티브 Alert 요청</button>
+
+  <h3>2-2. 입력 요청 (input.requestWithAck)</h3>
+  <pre>
+PelsAndroidBridge.input.requestWithAck("sampleInputAck", currentValue)
+  .then(res =&gt; console.log("ACK OK", res))
+  .catch(err =&gt; console.log("ACK FAIL", err));
+
+// Android:
+// method: "SHOW_NATIVE_INPUT"
+// payload: {
+//   "requestId": "...",
+//   "channel": "input",
+//   "field": "sampleInputAck",
+//   "value": "..."
+// }
+// 입력 다이얼로그 완료 후:
+//   window.PelsNative.onInputResult(field, value);
+// ACK:
+//   window.PelsNative.onBridgeAck("SHOW_NATIVE_INPUT", requestId, status, detailJson);
+  </pre>
+  <input id="sampleInputAck" type="text" placeholder="[ACK] 네이티브 입력 결과가 여기로 반영됩니다." />
+  <button onclick="sendInputRequestWithAck()">[ACK] 네이티브 입력 요청</button>
+
+  <h3>2-3. JSON 기반 API 호출 (api.callWithAck)</h3>
+  <pre>
+PelsAndroidBridge.api.callWithAck("/v1/example",
+  { code: "ACK01", date: "2026-03-13" },
+  "GET"
+).then(res =&gt; console.log("ACK OK", res))
+ .catch(err =&gt; console.log("ACK FAIL", err));
+
+// Android:
+// method: "CALL_NATIVE_API"
+// payload: {
+//   "requestId": "...",
+//   "channel": "api",
+//   "endpoint": "/v1/example",
+//   "method": "GET",
+//   "params": { "code": "ACK01", "date": "2026-03-13" }
+// }
+// ACK:
+//   window.PelsNative.onBridgeAck("CALL_NATIVE_API", requestId, status, detailJson);
+  </pre>
+  <button onclick="sendApiRequestWithAck()">[ACK] JSON 기반 API 호출 요청</button>
+</body>
+</html>
+

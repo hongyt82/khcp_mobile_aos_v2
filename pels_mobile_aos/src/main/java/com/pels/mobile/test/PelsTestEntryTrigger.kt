@@ -43,7 +43,8 @@ object PelsTestEntryTrigger {
                 if (input == PelsGlobalConfig.TEST_ENTRY_PASSWORD) {
                     activity.startActivity(Intent(activity, PelsTestActivity::class.java))
                 } else {
-                    Toast.makeText(activity, R.string.test_entry_password_wrong, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, R.string.test_entry_password_wrong, Toast.LENGTH_SHORT)
+                        .show()
                 }
             },
             onNegative = null
