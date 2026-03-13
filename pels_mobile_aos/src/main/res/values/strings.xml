@@ -123,6 +123,11 @@
     <string name="test_section_task_strategy">Fragment Task Strategy (PelsFragmentTaskStrategy)</string>
     <string name="test_section_task_navigator">Task Navigator (PelsTaskNavigator)</string>
     <string name="test_entry_hint">진입: 로그인 화면 하단 로고 롱프레스 → 비밀번호 입력 (디버그 빌드)</string>
+    <string name="test_feature_section_title">기능(Feature) 섹션</string>
+    <string name="test_feature_section_description">새 테스트 기능은 문서 가이드에 따라 추가하고, 이 섹션에 “가이드 버튼/신규 테스트 버튼”을 붙여 확장하세요.</string>
+    <string name="test_feature_guide_button">추가 테스트 등록 가이드</string>
+    <string name="test_feature_guide_title">추가 테스트 등록 가이드</string>
+    <string name="test_feature_guide_message">권장 패턴(현재 프로젝트 기준)\n\n1) 테스트 Activity 생성\n- 패키지: com.pels.mobile.test.actdetail\n- 베이스: PelsTestBaseActivity\n- 레이아웃: res/layout/activity_test_*.xml\n- 툴바: setupTestToolbar(toolbar, 타이틀)\n\n2) AndroidManifest.xml 등록\n- exported=false 유지\n- theme=@style/Theme.Pels.Main 사용\n\n3) TestActivity 목록에 노출\n- res/layout/activity_test.xml 에 버튼(id) 추가\n- strings.xml 에 버튼 라벨 추가\n- PelsTestActivity.onActivityCreate() 에 startActivity(Intent(...)) 연결\n\n4) 진입 동선(필요 시)\n- 로그인 화면 로고 등에 PelsTestEntryTrigger.attachTrigger(...) 연결(디버그 빌드에서만 동작)\n\n자세한 문서: pels_mobile_aos/docs/test/TEST_MODE.md</string>
     <!-- Task Strategy 테스트 -->
     <string name="test_task_strategy_title">PelsFragmentTaskStrategy 예시</string>
     <string name="test_task_strategy_description">Fragment가 전략을 구현하고, 버튼으로 각 상황(onAppExitConfirmed 등)을 시뮬레이션하여 초기화 동작을 확인합니다.</string>
