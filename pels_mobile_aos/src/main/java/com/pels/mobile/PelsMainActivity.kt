@@ -13,8 +13,11 @@ import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityMainBinding
 import com.pels.mobile.datas.OperatingDocItem
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
+import com.pels.mobile.fragments.menu.PelsMyDocListFragment
+import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.PelsMainFragmentNavigator
 import com.pels.mobile.manager.task.PelsTaskNavigator
+import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.screen.PelsScreenOrientation
 import com.pels.mobile.screen.PelsScreenOrientationController
 import com.pels.mobile.session.PelsSessionTimeoutHandler
@@ -48,10 +51,15 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         defaultOrientation = requestedOrientation
 
+        DOFileManager.getInstance().init(this)
+
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
+        PelsMyDocListFragment.getInstance().setEventDownloadedDocument(viewModel.eventDownloadComplatedDoc)
+
         setupBackPressed()
         observeViewModel()
         setupDrawer()
+        observeOthers()
 
         if (savedInstanceState == null) {
             fragmentNavigator.showWorkInfo()
@@ -121,6 +129,19 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 binding.drawerLayout.closeDrawer(GravityCompat.START)
             }
         }
+        viewModel.eventOpenMyDocs.observe(this) { show ->
+            if (show) {
+                fragmentNavigator.showMenu(menuType = PelsMenuType.DOC_MYDOCS)
+                binding.drawerLayout.closeDrawer(GravityCompat.START)
+            }
+        }
+    }
+
+    private fun observeOthers(){
+        viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
+            //DOFileManager.getInstance().createSession()
+            DOFileManager.getInstance().insertDocument(downDocInfo)
+        }
     }
 
     /** 운영절차서 리스트 → 상세(첨부 PDF). Fragment 등 외부에서 호출용 */
@@ -169,5 +190,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             },
             onNegative = {}
         )
+    }
+
+    private fun setCountMenuMyDocs(totalCount: Int, pendingCount: Int, progressCount: Int, completedCount: Int){
+        binding.drawerMenu.tvMyDocsBoxMenu.text = getString(R.string.category_my_docs_box)+" (${totalCount})"
+        binding.drawerMenu.tvMyDocsMenuPending.text = "- "+getString(R.string.menu_pending)+" (${pendingCount})"
+        binding.drawerMenu.tvMyDocsMenuProgress.text = "- "+getString(R.string.menu_in_progress)+" (${progressCount})"
+        binding.drawerMenu.tvMyDocsMenuComplated.text = "- "+getString(R.string.menu_completed)+" (${completedCount})"
     }
 }

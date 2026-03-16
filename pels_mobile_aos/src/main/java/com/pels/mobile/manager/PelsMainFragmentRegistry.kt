@@ -4,10 +4,8 @@ import androidx.fragment.app.Fragment
 import com.pels.mobile.fragments.detail.PelsOperatingDocDetailFragment
 import com.pels.mobile.fragments.menu.PelsDocumentFragment
 import com.pels.mobile.fragments.menu.PelsDrawingFragment
-import com.pels.mobile.fragments.menu.PelsGuideFragment
-import com.pels.mobile.fragments.menu.PelsOperatingFragment
-import com.pels.mobile.fragments.menu.PelsPartnerFragment
 import com.pels.mobile.fragments.menu.PelsPdfListFragment
+import com.pels.mobile.fragments.menu.PelsMyDocListFragment
 import com.pels.mobile.fragments.menu.PelsWorkInfoFragment
 import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
@@ -100,6 +98,7 @@ object PelsMainFragmentRegistry {
 
         PelsMenuType.DOC_DRAWING -> PelsDrawingFragment.getInstance()
 
+        PelsMenuType.DOC_MYDOCS -> PelsMyDocListFragment.getInstance()
 
         PelsMenuType.MY_PENDING -> PelsPdfListFragment.getInstance(PdfListMode.PENDING)
         PelsMenuType.MY_IN_PROGRESS -> PelsPdfListFragment.getInstance(PdfListMode.PROGRESS)

@@ -1,0 +1,191 @@
+package com.pels.mobile.fragments.menu
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.MutableLiveData
+import com.pels.mobile.R
+import com.pels.mobile.adapters.PSPdfListAdapter
+import com.pels.mobile.databinding.FragmentMydocListBinding
+import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.ExamItem
+import com.pels.mobile.datas.OpenDocumentInfo
+import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
+import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
+import com.pels.mobile.viewmodel.PelsMyDocListViewModel
+import com.pels.mobile.viewmodel.PelsOperatingViewModel
+import kotlin.getValue
+
+class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragmentStaticRefReleasable {
+
+    companion object {
+        @Volatile
+        private var instance: PelsMyDocListFragment? = null
+
+        fun getInstance(): PelsMyDocListFragment =
+            instance ?: synchronized(this) {
+                instance ?: PelsMyDocListFragment().also { instance = it }
+            }
+    }
+
+    private lateinit var binding: FragmentMydocListBinding
+    private val operatingViewModel: PelsOperatingViewModel by viewModels()
+    private val viewModel: PelsMyDocListViewModel by viewModels()
+
+    private var downloadDialog: AlertDialog? = null
+    private var selPdfInfo: ExamItem? = null
+
+    private var eventDownloadedDocument:MutableLiveData<DownloadedDocumentInfo>? = null
+
+//    private val adapter = PelsOperatingDocListAdapter(
+//        onItemClick = { identified ->
+//            (activity as? PelsMainActivity)?.showOperatingDocDetail(identified.item)
+//        }
+//    )
+
+//    private var filterSortNoticeHelper: FilterSortNoticeHelper? = null
+//    private var pendingDismissDialog = false
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        binding = DataBindingUtil.inflate(
+            inflater,
+            R.layout.fragment_mydoc_list,
+            container,
+            false
+        )
+        binding.lifecycleOwner = viewLifecycleOwner
+        binding.operatingViewModel = operatingViewModel
+        binding.viewModel = viewModel
+
+        viewModel.application = requireActivity().application
+
+        binding.gridView.post {
+            updateGridColumns(binding.gridView.width)
+        }
+
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        //binding.recyclerView.adapter = adapter
+
+        val screenWidth = resources.displayMetrics.widthPixels
+        updateGridColumns(screenWidth)
+
+        setupObservers()
+        viewModel.refresh()
+    }
+
+    override fun releaseStaticRefOnDestroy() {
+        TODO("Not yet implemented")
+    }
+
+    fun setEventDownloadedDocument(eventDownloadedDocument: MutableLiveData<DownloadedDocumentInfo>){
+        this.eventDownloadedDocument = eventDownloadedDocument
+    }
+
+    private fun setupObservers(){
+        viewModel.items.observe(viewLifecycleOwner){ items ->
+            //binding.listview.adapter =
+            binding.gridView.adapter =
+                PSPdfListAdapter(requireContext(), items)
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
+            viewModel.showLoading.value = false
+            errorMessage?.let {
+                //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("에러")
+                    .setMessage(it)
+                    .setPositiveButton("확인", null)
+                    .show()
+            }
+        }
+
+//        binding.listview.setOnItemClickListener { parent, view, position, id ->
+//            selPdfInfo = viewModel.items.value?.get(position)
+//            selPdfInfo?.let { pdfInfo ->
+//                viewModel.showLoading.value = true
+//                viewModel.getItemInfo(requireActivity().application, pdfInfo)
+//            }
+//        }
+
+        binding.gridView.setOnItemClickListener { parent, view, position, id ->
+            selPdfInfo = viewModel.items.value?.get(position)
+            selPdfInfo?.let { pdfInfo ->
+                viewModel.showLoading.value = true
+                viewModel.getItemInfo(requireActivity().application, pdfInfo)
+            }
+        }
+
+
+        viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { downloadInfo ->
+            viewModel.showLoading.value = false
+            eventDownloadedDocument?.value = downloadInfo
+        }
+
+        viewModel.isDownloading.observe(viewLifecycleOwner) { downloading ->
+            if (downloading) showDownloadDialog()
+            else hideDownloadDialog()
+        }
+    }
+
+    private fun showDownloadDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_download, null)
+        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
+        val tvPercent = view.findViewById<TextView>(R.id.tvPercent)
+
+        downloadDialog = AlertDialog.Builder(requireContext())
+            .setView(view)
+            .setCancelable(false) // ❗ 다운로드 중 터치 방지
+            .create()
+
+        viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
+            progressBar.progress = progress
+            tvPercent.text = "$progress%"
+        }
+
+        downloadDialog?.show()
+    }
+
+    private fun hideDownloadDialog() {
+        downloadDialog?.dismiss()
+        downloadDialog = null
+    }
+
+    fun updateGridColumns(screenWidth: Int) {
+        val columns = when {
+            //com.procedure.mobile.isPhone -> 1
+            screenWidth >= 1500 -> 3
+            screenWidth >= 1000 -> 2
+            else -> 1
+        }
+
+        binding.gridView.numColumns = columns
+    }
+
+    //backPressed 작업을 했나?
+//    fun handleBackPressed(): Boolean{
+//        return if (viewModel.listOutComFrame != null) {
+//            viewModel.eventBackFromListOutcomeFragment.postValue(Unit)
+//            true
+//        } else if (viewModel.listCheckFrame != null) {
+//            viewModel.eventBackFromListCheckFragment.postValue(Unit)
+//            true
+//        } else
+//            false
+//    }
+}
