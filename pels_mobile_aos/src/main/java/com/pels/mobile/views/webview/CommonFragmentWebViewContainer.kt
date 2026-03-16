@@ -103,6 +103,20 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         setupJsBridge()
         observeNetworkState()
 
+        // 회전 등으로 Fragment 가 재생성된 경우, WebView 상태를 우선 복원한다.
+        // - URL, 히스토리, 스크롤 위치 등은 saveState/restoreState 로 유지된다.
+        // - 이 경우에는 별도의 초기 로드(setupInitialLoad)나 pendingRequest 처리를 하지 않는다.
+        if (savedInstanceState != null) {
+            val restored = frame.webView.restoreState(savedInstanceState)
+            homeUrl = savedInstanceState.getString("homeUrl")
+            explicitHomeUrl = savedInstanceState.getString("explicitHomeUrl")
+            PelsAppLog.d(
+                PelsLogTags.WEB_VIEW,
+                "CommonWebViewContainer.onViewCreated restoreState restored=$restored url=${frame.webView.url}"
+            )
+            return
+        }
+
         // onViewCreated 이전에 요청된 loadSubPath 가 있으면 여기서 처리
         val cached = pendingRequest
         if (cached != null) {
@@ -111,6 +125,20 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         } else {
             // 최초 진입 시 기본 baseUrl 로드
             setupInitialLoad()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // WebView 가 초기화된 경우에만 상태를 저장한다.
+        if (this::frame.isInitialized) {
+            val saved = frame.webView.saveState(outState)
+            outState.putString("homeUrl", homeUrl)
+            outState.putString("explicitHomeUrl", explicitHomeUrl)
+            PelsAppLog.d(
+                PelsLogTags.WEB_VIEW,
+                "CommonWebViewContainer.onSaveInstanceState saved=$saved url=${frame.webView.url}"
+            )
         }
     }
 
@@ -266,7 +294,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                     override fun onShowNativeAlert(message: String?, rawPayload: String?) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "CommonWebViewBridge.onShowNativeAlert message=$message payload=${rawPayload?.take(200)}"
+                            "CommonWebViewBridge.onShowNativeAlert message=$message payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                         onBridgeShowNativeAlert?.invoke(message, rawPayload)
                     }
@@ -278,7 +310,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                     ) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "CommonWebViewBridge.onShowNativeInput field=$field valuePreview=${value?.take(50)}"
+                            "CommonWebViewBridge.onShowNativeInput field=$field valuePreview=${
+                                value?.take(
+                                    50
+                                )
+                            }"
                         )
                         onBridgeShowNativeInput?.invoke(field, value, rawPayload)
                     }
@@ -299,7 +335,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                     override fun onUnknown(method: String, rawPayload: String?) {
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
-                            "CommonWebViewBridge.onUnknown method=$method payload=${rawPayload?.take(200)}"
+                            "CommonWebViewBridge.onUnknown method=$method payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
                         )
                     }
                 }
