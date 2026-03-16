@@ -1,0 +1,168 @@
+package com.pels.mobile.api
+
+import com.pels.mobile.datas.ExamItem
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
+import retrofit2.Response
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import retrofit2.converter.scalars.ScalarsConverterFactory
+import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.HTTP
+import retrofit2.http.Multipart
+import retrofit2.http.POST
+import retrofit2.http.Part
+import retrofit2.http.Query
+import retrofit2.http.Streaming
+import retrofit2.http.Url
+
+interface PSApiService {
+    /***
+     * 포커스택 테스트 api
+     */
+    //리스트 조회
+    @GET("Exam_Search_M.do")
+    suspend fun examSearchM(
+
+    ): Response<String>
+
+    //문서 파일 정보 (overly.xml, constraints.xml, pdf url)
+    @GET("Exam_Json_M.do")
+    suspend fun examJsonM(
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int //시험고유키
+    ): Response<String>
+
+    //url 파일 다운로드
+    @GET
+    @Streaming
+    suspend fun downloadFile(
+        @Url fileUrl: String
+    ): Response<ResponseBody>
+
+    //overlay.xml 등록
+    @Multipart
+    @POST("CheckJsonSave_M.do")
+    suspend fun checkJsonSaveM(
+        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody, //시험고유키
+        @Part("USER_ID") userId: RequestBody,
+        @Part("USER_NM") userNm: RequestBody,
+        @Part("PDF_PATH") pdfPath: RequestBody,
+        @Part("FRM_OVER_JSON") frmOverJson: RequestBody,
+        @Part("FRM_CONS_JSON") frmConsJson: RequestBody,
+    ): Response<String>
+
+    /***
+     * stroke 관련 api
+     ***/
+    @GET("/api/strokes")
+    suspend fun getStrokes(
+        @Query("tstUnqKyVal") tstUnqKyVal: Int
+    ): Response<ResponseBody>
+
+    @Multipart
+    @POST("/api/strokes")
+    suspend fun uploadStroke(
+        @Part("meta") meta: RequestBody,
+        @Part path: MultipartBody.Part
+    ): Response<String>
+
+    @HTTP(method = "DELETE", path = "/api/strokes", hasBody = true)
+    suspend fun deleteStroke(
+        @Body body: RequestBody
+    ): Response<String>
+
+    @Multipart
+    @POST("/api/strokes/bulk")
+    suspend fun updateStrokeList(
+        @Part("meta") meta: RequestBody,
+        @Part files: List<MultipartBody.Part>
+    ): Response<String>
+}
+
+data class StrokeRequest(
+    val TST_UNQ_KY_VAL: Int,
+    val PAGE_NO : Int,
+    val STROKE_SEQ: UInt,
+    val STROKE_COLOR: Int?=null,
+    val STROKE_WIDTH: Float?=null,
+    val CREPR_ID: String?=null,
+    val CRE_DT: String?=null,
+    var DLTPR_ID: String?=null,
+    var DLT_DT: String?=null
+)
+
+
+data class ExamJsonResponse(
+    val FRM_OVER_JSON: String,
+    val FRM_CONS_JSON: String,
+    val PDF_PATH: String
+)
+
+
+data class ExamResponse(
+    val examList: List<ExamItem>
+)
+
+
+
+//@Serializable
+//data class StrokeMeta(
+//    val TST_UNQ_KY_VAL: Long,
+//    val PAGE_NO: Int,
+//    val STROKE_SEQ: Int,
+//    val STROKE_COLOR: Int,
+//    val STROKE_WIDTH: Float,
+//    val CREPR_ID: String,
+//    val CRE_DT: String,
+//    val DLT_DT: String? = null
+//)
+//
+//@Serializable
+//data class StrokeResponse(
+//    val resultCd: String,
+//    val resultMsg: String
+//)
+
+//val baseUrl = "http://10.53.0.21:7200/"
+//var baseUrl = "http://10.53.0.21:8200/"
+val baseUrl = "http://218.157.239.4:18080/"
+val baseUrlStroke = "http://192.168.0.124:8084/"
+val baseUrlLogIn = "http://10.53.0.21/"
+
+fun createRetrofitService(): PSApiService {
+    val retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .addConverterFactory(ScalarsConverterFactory.create())
+        .build()
+
+    return retrofit.create(PSApiService::class.java)
+}
+
+fun createRetrofitServiceStroke(): PSApiService {
+    val retrofit = Retrofit.Builder()
+        .baseUrl(baseUrlStroke)
+        .addConverterFactory(ScalarsConverterFactory.create())
+        .build()
+
+    return retrofit.create(PSApiService::class.java)
+}
+
+fun createLogInRetrofitService(): PSApiService {
+    val retrofit = Retrofit.Builder()
+        .baseUrl(baseUrlLogIn)
+        .addConverterFactory(ScalarsConverterFactory.create())
+        .build()
+
+    return retrofit.create(PSApiService::class.java)
+}
+
+fun createRetrofitUploadService(): PSApiService {
+    val retrofit = Retrofit.Builder()
+        .baseUrl(baseUrl)
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    return retrofit.create(PSApiService::class.java)
+}

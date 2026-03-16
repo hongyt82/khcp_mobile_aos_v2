@@ -18,6 +18,7 @@
     <string name="menu_guide">지침서</string>
     <string name="menu_partner">협력사절차서</string>
     <string name="menu_drawing">도면</string>
+    <string name="menu_sample">예제</string>
     <string name="menu_pending">대기중</string>
     <string name="menu_in_progress">진행중</string>
     <string name="menu_completed">완료</string>
@@ -32,7 +33,8 @@
 
     <!-- MainViewModel: category titles -->
     <string name="category_search">문서검색(SAP)</string>
-    <string name="category_my_docs">내 문서 (0)</string>
+    <string name="category_my_docs">내 문서</string>
+    <string name="category_my_docs_box">문서함</string>
     <string name="category_order">오더검색</string>
     <string name="category_other">기타양식</string>
 

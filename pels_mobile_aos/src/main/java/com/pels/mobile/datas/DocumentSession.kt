@@ -1,5 +1,6 @@
 package com.pels.mobile.datas
 
+import com.pels.mobile.db.dao.DocumentFile
 import java.io.File
 
 data class DocumentSession(
@@ -10,7 +11,16 @@ data class DocumentSession(
 
     val overlayFile: File,
 
-    val constantsFile: File,
+    val constraintsFile: File,
 
     val imageDir: File
 )
+
+fun DocumentSession.toDocumentFile(): DocumentFile {
+    return DocumentFile(
+        TST_UNQ_KY_VAL = tstKey,
+        pdf_path = pdfFile.absolutePath,
+        overlay_path = overlayFile.absolutePath,
+        constants_path = constraintsFile.absolutePath
+    )
+}

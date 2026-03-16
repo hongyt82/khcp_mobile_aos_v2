@@ -10,6 +10,8 @@ enum class PelsMenuType {
     DOC_PARTNER,
     DOC_DRAWING,
 
+    DOC_MYDOCS,
+
     // 내 문서 소분류
     MY_PENDING,
     MY_IN_PROGRESS,

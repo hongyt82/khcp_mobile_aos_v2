@@ -109,6 +109,9 @@
                     <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_DRAWING)}">
                         <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_DRAWING]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_DRAWING ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
                     </FrameLayout>
+                    <!--<FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_SAMPLE)}">
+                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_SAMPLE]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_SAMPLE ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                    </FrameLayout>-->
                 </LinearLayout>
 
                 <!-- 2. 내 문서 -->
@@ -119,7 +122,7 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:background="?attr/selectableItemBackground"
-                    android:onClick="@{() -> viewModel.toggleMyDocs()}">
+                    android:onClick="@{() -> viewModel.onClickedMyDocs()}">
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
@@ -130,7 +133,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:background="@null"
-                            app:arrowExpanded="@{viewModel.isMyDocsExpanded}"
+                            app:arrowExpanded="@{false}"
                             app:arrowDownRes="@{R.mipmap.arrow_down}"
                             app:arrowUpRes="@{R.mipmap.arrow_up}"
                             android:contentDescription="@null" />
@@ -149,23 +152,62 @@
                     </LinearLayout>
                 </FrameLayout>
 
+                <!-- 3. 문서함 -->
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="44dp"
+                    android:layout_marginTop="16dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="?attr/selectableItemBackground"
+                    android:onClick="@{() -> viewModel.toggleMyDocsBox()}">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="4dp">
+                        <ImageView
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:background="@null"
+                            app:arrowExpanded="@{viewModel.isMyDocsBoxExpanded}"
+                            app:arrowDownRes="@{R.mipmap.arrow_down}"
+                            app:arrowUpRes="@{R.mipmap.arrow_up}"
+                            android:contentDescription="@null" />
+                        <androidx.appcompat.widget.AppCompatTextView
+                            android:id = "@+id/tvMyDocsBoxMenu"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="@{viewModel.categoryTitles[`MY_DOCS_BOX`]}"
+                            android:textColor="@android:color/white"
+                            android:textStyle="bold"
+                            android:gravity="center_vertical"
+                            app:autoSizeTextType="uniform"
+                            app:autoSizeMinTextSize="6sp"
+                            app:autoSizeMaxTextSize="16sp"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </FrameLayout>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:visibility="@{viewModel.isMyDocsExpanded ? View.VISIBLE : View.GONE}">
+                    android:visibility="@{viewModel.isMyDocsBoxExpanded ? View.VISIBLE : View.GONE}">
                     <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_PENDING)}">
-                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_PENDING]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_PENDING ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                        <androidx.appcompat.widget.AppCompatTextView android:id = "@+id/tvMyDocsMenuPending" android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_PENDING]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_PENDING ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
                     </FrameLayout>
                     <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_IN_PROGRESS)}">
-                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_IN_PROGRESS]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_IN_PROGRESS ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                        <androidx.appcompat.widget.AppCompatTextView android:id = "@+id/tvMyDocsMenuProgress" android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_IN_PROGRESS]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_IN_PROGRESS ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
                     </FrameLayout>
                     <FrameLayout android:layout_width="match_parent" android:layout_height="36dp" android:layout_marginStart="12dp" android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.MY_COMPLETED)}">
-                        <androidx.appcompat.widget.AppCompatTextView android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_COMPLETED]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_COMPLETED ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
+                        <androidx.appcompat.widget.AppCompatTextView android:id = "@+id/tvMyDocsMenuComplated" android:layout_width="match_parent" android:layout_height="match_parent" android:text='@{"- " + viewModel.menuLabels[PelsMenuType.MY_COMPLETED]}' android:textColor='@{viewModel.currentMenu == PelsMenuType.MY_COMPLETED ? 0xFF00FF00 : 0xAAFFFFFF}' android:gravity="center_vertical" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="6sp" app:autoSizeMaxTextSize="14sp" />
                     </FrameLayout>
                 </LinearLayout>
 
-                <!-- 3. 오더검색 -->
+                <!-- 4. 오더검색 -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
@@ -215,7 +257,7 @@
                     </FrameLayout>
                 </LinearLayout>
 
-                <!-- 4. 기타양식 -->
+                <!-- 5. 기타양식 -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="48dp"

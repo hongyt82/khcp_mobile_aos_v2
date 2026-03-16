@@ -59,6 +59,7 @@
             android:paddingVertical="20dp">
 
             <include
+                android:id="@+id/drawerMenu"
                 layout="@layout/layout_main_drawer_menus"
                 app:viewModel="@{viewModel}" />
         </LinearLayout>

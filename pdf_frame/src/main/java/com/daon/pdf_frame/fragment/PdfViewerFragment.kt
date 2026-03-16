@@ -39,6 +39,7 @@ import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOCUMENT_MODE
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
@@ -152,6 +153,13 @@ class PdfViewerFragment : Fragment() {
         binding.pdfRenderView.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 showPageNavigate()
+                if (!binding.pdfRenderView.editMode && oldSubbarType!= SUBBAR_TYPE.serach_view) {
+                    if (orientation == Configuration.ORIENTATION_PORTRAIT){
+                        showSubBarView(SUBBAR_TYPE.page_navigate)
+                    }else {
+                        showSubBarView(SUBBAR_TYPE.none)
+                    }
+                }
             }
 
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -891,7 +899,6 @@ class PdfViewerFragment : Fragment() {
             showPageNavigate()
         }
     }
-
     fun showPageNavigate(){
         if (canShowPageNavigateView) {
             binding.pageNaigate.visibility = View.VISIBLE
@@ -909,6 +916,10 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
         }
         showPageNavigate()
+    }
+
+    fun setDocumentMode(mode: DOCUMENT_MODE){
+        binding.pdfRenderView.documentMode = mode
     }
 
     fun showSubBarView(intype:SUBBAR_TYPE) {

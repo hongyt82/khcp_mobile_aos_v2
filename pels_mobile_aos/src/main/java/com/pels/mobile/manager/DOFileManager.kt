@@ -1,0 +1,151 @@
+package com.pels.mobile.manager
+
+import android.content.Context
+import com.pels.mobile.datas.DocumentSession
+import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.toDocumentFile
+import com.pels.mobile.db.PELSDatabase
+import com.pels.mobile.db.dao.DocumentFileDao
+import com.pels.mobile.db.dao.ExamItemDao
+import com.pels.mobile.db.dao.ImageFileDao
+import com.pels.mobile.db.dao.UploadQueueDao
+import java.io.File
+
+class DOFileManager() {
+    companion object {
+        @Volatile
+        private var instance: DOFileManager? = null
+
+        fun getInstance(): DOFileManager =
+            instance ?: synchronized(this) {
+                instance ?: DOFileManager().also { instance = it }
+            }
+    }
+
+    private lateinit var context: Context
+    private lateinit var pelsDB: PELSDatabase
+    private lateinit var documentFileDao: DocumentFileDao
+    private lateinit var examItemDao: ExamItemDao
+    private lateinit var imageFileDao: ImageFileDao
+    private lateinit var uploadQueueDao: UploadQueueDao
+
+    fun init(context: Context) {
+        this.context = context
+        pelsDB = PELSDatabase(context)
+        documentFileDao = DocumentFileDao(pelsDB.writableDatabase)
+        examItemDao = ExamItemDao(pelsDB.writableDatabase)
+        imageFileDao = ImageFileDao(pelsDB.writableDatabase)
+        uploadQueueDao = UploadQueueDao(pelsDB.writableDatabase)
+    }
+
+    fun getPELSDatabase(): PELSDatabase {
+        return pelsDB
+    }
+
+    fun getDocDir(
+        tstKey: Int
+    ): File {
+
+        val dir = File(
+            context.filesDir,
+            "documents/$tstKey"
+        )
+
+        if (!dir.exists()) dir.mkdirs()
+
+        val imagesDir = File(dir.path, "images")
+        if (!imagesDir.exists()) imagesDir.mkdirs()
+
+        return dir
+    }
+
+    fun insertDocument(downloadInfo: DownloadedDocumentInfo){
+        examItemDao.insert(downloadInfo.docInfo)
+        documentFileDao.insert(downloadInfo.docSession.toDocumentFile())
+    }
+
+    fun deleteDocument(
+        tstKey: Int
+    ) {
+
+        val dir = File(
+            context.filesDir,
+            "documents/$tstKey"
+        )
+
+        dir.deleteRecursively()
+
+        val db = pelsDB.writableDatabase
+
+        db.delete(
+            "exam_item",
+            "TST_UNQ_KY_VAL=?",
+            arrayOf(tstKey.toString())
+        )
+
+        db.delete(
+            "document_file",
+            "TST_UNQ_KY_VAL=?",
+            arrayOf(tstKey.toString())
+        )
+
+        db.delete(
+            "image_file",
+            "TST_UNQ_KY_VAL=?",
+            arrayOf(tstKey.toString())
+        )
+
+        db.delete(
+            "upload_queue",
+            "TST_UNQ_KY_VAL=?",
+            arrayOf(tstKey.toString())
+        )
+    }
+
+    fun getDocumentList(tstKey: Int):List<DownloadedDocumentInfo>{
+        val result = mutableListOf<DownloadedDocumentInfo>()
+
+        val examList = examItemDao.getAll()
+
+        for (exam in examList) {
+
+            val tstKey = exam.TST_UNQ_KY_VAL ?: continue
+
+            val docFile = documentFileDao.getByTstKey(tstKey)
+
+            val session = if (docFile != null) {
+                DocumentSession(
+                    tstKey = tstKey,
+                    pdfFile = File(docFile.pdf_path ?: ""),
+                    overlayFile = File(docFile.overlay_path ?: ""),
+                    constraintsFile = File(docFile.constants_path ?: ""),
+                    imageDir = File(getDocDir(tstKey), "images")
+                )
+            } else {
+                createSession(tstKey)
+            }
+
+            result.add(
+                DownloadedDocumentInfo(
+                    docInfo = exam,
+                    docSession = session
+                )
+            )
+        }
+
+        return result
+    }
+
+    fun createSession(
+        tstKey: Int
+    ): DocumentSession {
+        val dir = getDocDir(tstKey)
+        return DocumentSession(
+            tstKey,
+            File(dir, "main.pdf"),
+            File(dir, "overlay.xml"),
+            File(dir, "constants.xml"),
+            File(dir, "images")
+        )
+    }
+}

@@ -6,6 +6,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import com.pels.mobile.R
+import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.OpenDocumentInfo
 import com.pels.mobile.datas.PelsHeaderState
 import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.network.PelsNetworkMonitor
@@ -21,6 +23,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
         PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
+        PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_sample),
         PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending),
         PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress),
         PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed),
@@ -35,6 +38,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     val categoryTitles = mapOf(
         "SEARCH" to app.getString(R.string.category_search),
         "MY_DOCS" to app.getString(R.string.category_my_docs),
+        "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box)+" (0)",
         "ORDER" to app.getString(R.string.category_order),
         "OTHER" to app.getString(R.string.category_other)
     )
@@ -62,8 +66,15 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             app.getString(R.string.header_work_time),
             app.getString(R.string.header_work_user),
             0xFFAB47BC.toInt()
+        ),
+        PelsMenuType.DOC_MYDOCS to PelsHeaderState(
+            app.getString(R.string.header_work_time),
+            app.getString(R.string.header_work_user),
+            0xFFAB47BC.toInt()
         )
     )
+
+    val eventDownloadComplatedDoc = MutableLiveData<DownloadedDocumentInfo>()
 
     private val _currentMenu = MutableLiveData<PelsMenuType?>(null)
     val currentMenu: LiveData<PelsMenuType?> = _currentMenu
@@ -74,9 +85,13 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     private val _isSidebarVisible = MutableLiveData(true)
     val isSidebarVisible: LiveData<Boolean> = _isSidebarVisible
 
+    val eventOpenMyDocs = MutableLiveData(false)
+
+
     // 초기 상태: 모두 접힘
     val isSearchExpanded = MutableLiveData(false)
-    val isMyDocsExpanded = MutableLiveData(false)
+    //val isMyDocsExpanded = MutableLiveData(false)
+    val isMyDocsBoxExpanded = MutableLiveData(false)
     val isOrderSearchExpanded = MutableLiveData(false)
     val isOtherFormsExpanded = MutableLiveData(false)
 
@@ -131,9 +146,15 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         )
     }
 
+    fun onClickedMyDocs(){
+        eventOpenMyDocs.postValue(true)
+    }
+
     fun toggleSidebar() = _isSidebarVisible.postValue(!(_isSidebarVisible.value ?: true))
     fun toggleSearch() = isSearchExpanded.postValue(!(isSearchExpanded.value ?: false))
-    fun toggleMyDocs() = isMyDocsExpanded.postValue(!(isMyDocsExpanded.value ?: false))
+    //fun toggleMyDocs() = isMyDocsExpanded.postValue(!(isMyDocsExpanded.value ?: false))
+
+    fun toggleMyDocsBox() = isMyDocsBoxExpanded.postValue(!(isMyDocsBoxExpanded.value ?: false))
     fun toggleOrderSearch() = isOrderSearchExpanded.postValue(!(isOrderSearchExpanded.value ?: false))
     fun toggleOtherForms() = isOtherFormsExpanded.postValue(!(isOtherFormsExpanded.value ?: false))
 }
