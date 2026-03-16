@@ -32,6 +32,16 @@ android {
         }
     }
 
+    signingConfigs {
+        release {
+            def storePath = System.getenv("PELS_RELEASE_STORE_FILE") ?: PELS_RELEASE_STORE_FILE
+            storeFile file("${projectDir}/${storePath}")
+            storePassword System.getenv("PELS_RELEASE_STORE_PASSWORD") ?: PELS_RELEASE_STORE_PASSWORD
+            keyAlias System.getenv("PELS_RELEASE_KEY_ALIAS") ?: PELS_RELEASE_KEY_ALIAS
+            keyPassword System.getenv("PELS_RELEASE_KEY_PASSWORD") ?: PELS_RELEASE_KEY_PASSWORD
+        }
+    }
+
     buildTypes {
         debug {
             debuggable true
@@ -39,7 +49,28 @@ android {
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+
+        // 새로 추가할 외부 전달용 빌드 타입 internalObfuscated
+        internalObfuscated {
+            // debug 설정을 기본으로 가져옴
+            initWith debug
+            // 로그에서 패키지명 다르게 설정 (분리 식별 위해) com.pels.mobile.internal
+            applicationIdSuffix ".internal"
+            versionNameSuffix "-internal"
+            // 로그에서 확인은 가능하게
+            debuggable true
+            // 난독화 / 리소스 축소 켜기
+            minifyEnabled true
+            shrinkResources true
+            // 일반 release와 동일한 proguard 설정 사용
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 정식 릴리즈 키로 서명 (외부 고객/벤더용)
+            signingConfig signingConfigs.release
+        }
+
         release {
+            signingConfig signingConfigs.release
+            debuggable false
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
