@@ -18,6 +18,7 @@ import com.daon.pdf_frame.common.DO_EditableCameraBox
 import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOCUMENT_MODE
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.OverlayManager
@@ -44,6 +45,7 @@ class PdfViewAdapter(
     private val overlayManager: OverlayManager,
     private val constraintsManager: ConstraintsManager,
     private val drawingInfo: DrawingSettings,
+    private val documentMode: DOCUMENT_MODE = DOCUMENT_MODE.READ_ONLY,
     private val listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null,
     private val listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null,
     private var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null,

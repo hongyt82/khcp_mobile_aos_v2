@@ -41,6 +41,7 @@ import com.daon.pdf_frame.data.ControllInfo
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOAttachmentType
+import com.daon.pdf_frame.data.DOCUMENT_MODE
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
@@ -83,6 +84,9 @@ class PdfRendererView @JvmOverloads constructor(
 
     var editMode: Boolean = false
         private set
+
+    var documentMode: DOCUMENT_MODE = DOCUMENT_MODE.READ_ONLY
+
 
     companion object {
         private const val LOG_TAG = "PdfRendererCore"
@@ -341,6 +345,7 @@ class PdfRendererView @JvmOverloads constructor(
             overlayManager,
             constraintsManager,
             drawingSettings,
+            documentMode,
             listenerRequestCameraOpen,
             listenerRequestGalleryOpen,
             listenerSetNACircleSlash,
