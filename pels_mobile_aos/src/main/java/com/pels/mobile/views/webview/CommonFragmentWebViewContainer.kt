@@ -61,9 +61,14 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
      * - Fragment/Activity 에서 필요 시 주입하여 API 연계 로직을 구현한다.
      * - 설정되지 않은 경우에는 단순 로깅만 수행한다.
      */
-    var onBridgeShowNativeAlert: ((message: String?, rawPayload: String?) -> Unit)? = null
-    var onBridgeShowNativeInput: ((field: String?, value: String?, rawPayload: String?) -> Unit)? =
+    var onBridgeShowNativeAlert: ((method: String, message: String?, rawPayload: String?) -> Unit)? =
         null
+    var onBridgeShowNativeInput: ((
+        method: String,
+        field: String?,
+        value: String?,
+        rawPayload: String?
+    ) -> Unit)? = null
     var onBridgeCallNativeApi: ((
         endpoint: String?,
         method: String?,
@@ -252,6 +257,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             progressBar = frame.progressBar,
             errorView = frame.errorView,
             tvErrorMessage = frame.tvError,
+            tvErrorReason = frame.tvErrorReason,
             btnRetry = frame.btnRetry,
             retryUrlProvider = { explicitHomeUrl ?: homeUrl ?: baseUrlProvider() },
             onCanGoBackChanged = { canGoBack -> webNav?.onCanGoBackChanged(canGoBack) }
@@ -300,7 +306,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                                 )
                             }"
                         )
-                        onBridgeShowNativeAlert?.invoke(message, rawPayload)
+                        onBridgeShowNativeAlert?.invoke(
+                            PelsWebViewConfig.METHOD_SHOW_NATIVE_ALERT,
+                            message,
+                            rawPayload
+                        )
                     }
 
                     override fun onShowNativeInput(
@@ -316,7 +326,12 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                                 )
                             }"
                         )
-                        onBridgeShowNativeInput?.invoke(field, value, rawPayload)
+                        onBridgeShowNativeInput?.invoke(
+                            PelsWebViewConfig.METHOD_SHOW_NATIVE_INPUT,
+                            field,
+                            value,
+                            rawPayload
+                        )
                     }
 
                     override fun onCallNativeApi(
