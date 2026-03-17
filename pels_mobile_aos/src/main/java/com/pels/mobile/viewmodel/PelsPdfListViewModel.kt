@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pels.mobile.api.data.PdfItemInfo
+import com.pels.mobile.datas.DownloadedDocumentInfo
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -17,23 +18,18 @@ class PelsPdfListViewModel(
     private val application: Application
 ) : ViewModel() {
 
-    private val _items = MutableLiveData<List<PdfItemInfo>>(emptyList())
-    val items: LiveData<List<PdfItemInfo>> = _items
+    private val _items = MutableLiveData<List<DownloadedDocumentInfo>>(emptyList())
+    val items: LiveData<List<DownloadedDocumentInfo>> = _items
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
     val showLoading = MutableLiveData(false)
-    val eventSelectedItem = MutableLiveData<PdfItemInfo>()
+    val eventSelectedItem = MutableLiveData<DownloadedDocumentInfo>()
 
-    /** 다운로드 완료 파일 (연동 제거로 미사용, Fragment 호환용) */
-    val downloadedPdfFile: LiveData<File?> = MutableLiveData(null)
-
-    /** 다운로드 중 여부 (연동 제거로 미사용, Fragment 호환용) */
-    val isDownloading = MutableLiveData(false)
-
-    /** 다운로드 진행률 (연동 제거로 미사용, Fragment 호환용) */
-    val downloadProgress = MutableLiveData(0)
+    fun setDocList(docList: List<DownloadedDocumentInfo>){
+        _items.value = docList
+    }
 
     fun refresh() {
         viewModelScope.launch {
@@ -41,11 +37,5 @@ class PelsPdfListViewModel(
             _items.value = emptyList()
             showLoading.value = false
         }
-    }
-
-    /** 다운로드 (연동 제거로 no-op, Fragment 호환용) */
-    fun downloadPdf(app: Application, pdfInfo: PdfItemInfo) {
-        showLoading.value = false
-        (isDownloading as MutableLiveData).value = false
     }
 }

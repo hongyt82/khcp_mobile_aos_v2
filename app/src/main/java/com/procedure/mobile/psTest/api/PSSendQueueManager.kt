@@ -103,7 +103,7 @@ class PSSendQueueManager(private val context: Context) {
                 }
             }else {
                 val listSendLogPair: MutableList<Pair<Long, CtrlLog>> = mutableListOf()
-                for (i in 0 until minOf(30, listLogPair.size)) {
+                for (i in 0 until minOf(100, listLogPair.size)) {
                     listSendLogPair.add(listLogPair[i])
                 }
 

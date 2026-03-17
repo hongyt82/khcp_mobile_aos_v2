@@ -17,16 +17,18 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     private val app = application.applicationContext
 
+    val eventOpenDocument = MutableLiveData<DownloadedDocumentInfo>()
+
     // 1. 메뉴별 라벨 텍스트 관리 맵
-    val menuLabels: Map<PelsMenuType, String> = mapOf(
+    val menuLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
         PelsMenuType.DOC_OPERATING to app.getString(R.string.menu_operating),
         PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
         PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
         PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_sample),
-        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending),
-        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress),
-        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed),
+        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending)+" (0)",
+        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress)+" (0)",
+        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed)+" (0)",
         PelsMenuType.ORDER_INPUT to app.getString(R.string.menu_order_input),
         PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order),
         PelsMenuType.CUSTOM1 to app.getString(R.string.menu_custom1),
@@ -35,7 +37,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     )
 
     // 2. 대분류 타이틀 관리
-    val categoryTitles = mapOf(
+    val categoryTitles = mutableMapOf(
         "SEARCH" to app.getString(R.string.category_search),
         "MY_DOCS" to app.getString(R.string.category_my_docs),
         "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box)+" (0)",

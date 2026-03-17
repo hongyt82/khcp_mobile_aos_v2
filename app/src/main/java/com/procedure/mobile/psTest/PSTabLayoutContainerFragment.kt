@@ -439,7 +439,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
             .setTitle("알림")
             .setMessage("문서를 저장하시겠습니까?")
             .setPositiveButton("저장") { _, _ ->
-                viewModel.uploadOverlay()
+                viewModel.uploadOverlay(requireContext())
             }
             .setNegativeButton("취소"){ _, _ ->
                 loadTabListFragment()

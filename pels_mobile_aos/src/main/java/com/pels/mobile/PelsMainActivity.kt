@@ -1,5 +1,6 @@
 package com.pels.mobile
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
@@ -7,15 +8,20 @@ import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
+import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.base.PelsBaseActivity
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityMainBinding
+import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.OperatingDocItem
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
+import com.pels.mobile.fragments.PelsDocTabFragment
 import com.pels.mobile.fragments.menu.PelsMyDocListFragment
+import com.pels.mobile.fragments.menu.PelsPdfListFragment
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.PelsMainFragmentNavigator
+import com.pels.mobile.manager.PelsMainFragmentRegistry.PdfListMode
 import com.pels.mobile.manager.task.PelsTaskNavigator
 import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.screen.PelsScreenOrientation
@@ -23,11 +29,13 @@ import com.pels.mobile.screen.PelsScreenOrientationController
 import com.pels.mobile.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
+import com.pels.mobile.viewmodel.PelsSharedViewModel
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: PelsMainViewModel by viewModels()
+    private val sharedViewModel: PelsSharedViewModel by viewModels()
 
     // Activity 최초 생성 시점의 기본 방향 (ScreenOrientationController 복원용)
     private var defaultOrientation: Int = PelsScreenOrientation.PORTRAIT
@@ -54,7 +62,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         DOFileManager.getInstance().init(this)
 
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
+
         PelsMyDocListFragment.getInstance().setEventDownloadedDocument(viewModel.eventDownloadComplatedDoc)
+
+        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventOpenDocument(viewModel.eventOpenDocument)
+        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventOpenDocument(viewModel.eventOpenDocument)
+        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventOpenDocument(viewModel.eventOpenDocument)
 
         setupBackPressed()
         observeViewModel()
@@ -64,6 +77,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         if (savedInstanceState == null) {
             fragmentNavigator.showWorkInfo()
         }
+
+        reloadLocalLists()
     }
 
     override fun onActivityStart() {
@@ -135,13 +150,75 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 binding.drawerLayout.closeDrawer(GravityCompat.START)
             }
         }
+        viewModel.eventOpenDocument.observe(this){ docInfo ->
+            showDocTabFragment(docInfo)
+        }
     }
 
     private fun observeOthers(){
         viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
-            //DOFileManager.getInstance().createSession()
             DOFileManager.getInstance().insertDocument(downDocInfo)
+            reloadLocalLists()
         }
+
+        PelsDocTabFragment.getInstance().lisenerClose = {
+            hideDocTabFragment()
+        }
+    }
+
+    private fun showDocTabFragment(dd: DownloadedDocumentInfo) {
+        val fm = supportFragmentManager
+        var fragment = fm.findFragmentByTag("DOC_TAB")
+
+        if (fragment == null) {
+            fragment = PelsDocTabFragment.getInstance()
+            fm.beginTransaction()
+                .add(R.id.docTabContentContainer, fragment, "DOC_TAB")
+                .commit()
+        } else {
+            fm.beginTransaction().show(fragment).commit()
+        }
+
+        if(fragment is PelsDocTabFragment){
+            try {
+                fragment.openDocument(dd)
+                binding.docTabContentContainer.visibility = View.VISIBLE
+            }catch (e: Exception){
+                AlertDialog.Builder(this)
+                    .setTitle("알림")
+                    .setMessage("${e.message}")
+                    .setPositiveButton("확인", null)
+                    .show()
+            }
+        }
+    }
+
+    fun hideDocTabFragment() {
+        binding.docTabContentContainer.visibility = View.GONE
+    }
+
+    private fun reloadLocalLists(){
+        val listDownDoc = DOFileManager.getInstance().getDocumentList()
+        val listPending: MutableList<DownloadedDocumentInfo> = mutableListOf()
+        val listProgress: MutableList<DownloadedDocumentInfo> = mutableListOf()
+        val listCompated: MutableList<DownloadedDocumentInfo> = mutableListOf()
+        listDownDoc.forEach { downDocInfo->
+            when(downDocInfo.docInfo.PRSTS_CFY){
+                "R"->listPending.add(downDocInfo)
+                "F"->listProgress.add(downDocInfo)
+                "C"->listCompated.add(downDocInfo)
+            }
+        }
+
+        sharedViewModel.pendingList.value = listPending
+        sharedViewModel.progressList.value = listProgress
+        sharedViewModel.completeList.value = listCompated
+
+        val totalCount = listDownDoc.size
+        val pendingCount = listPending.size
+        val progressCount = listProgress.size
+        val completedCount = listCompated.size
+        setCountMenuMyDocs(totalCount, pendingCount, progressCount, completedCount)
     }
 
     /** 운영절차서 리스트 → 상세(첨부 PDF). Fragment 등 외부에서 호출용 */
@@ -197,5 +274,10 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         binding.drawerMenu.tvMyDocsMenuPending.text = "- "+getString(R.string.menu_pending)+" (${pendingCount})"
         binding.drawerMenu.tvMyDocsMenuProgress.text = "- "+getString(R.string.menu_in_progress)+" (${progressCount})"
         binding.drawerMenu.tvMyDocsMenuComplated.text = "- "+getString(R.string.menu_completed)+" (${completedCount})"
+
+        viewModel.categoryTitles["MY_DOCS_BOX"] = getString(R.string.category_my_docs_box)+" (${totalCount})"
+        viewModel.menuLabels[PelsMenuType.MY_PENDING] = getString(R.string.menu_pending)+" (${pendingCount})"
+        viewModel.menuLabels[PelsMenuType.MY_IN_PROGRESS] = getString(R.string.menu_in_progress)+" (${progressCount})"
+        viewModel.menuLabels[PelsMenuType.MY_COMPLETED] = getString(R.string.menu_completed)+" (${completedCount})"
     }
 }

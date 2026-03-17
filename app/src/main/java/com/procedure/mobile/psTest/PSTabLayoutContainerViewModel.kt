@@ -1,6 +1,7 @@
 package com.procedure.mobile.psTest
 
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -18,8 +19,9 @@ import kotlinx.coroutines.launch
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.RequestBody.Companion.toRequestBody
 import retrofit2.http.Part
+import java.io.File
 
-class PSTabLayoutContainerViewModel  : ViewModel() {
+class PSTabLayoutContainerViewModel()  : ViewModel() {
     lateinit var pdfListFragment: PSPdfListFragment
     var pdfViewerFragment: PdfViewerFragment? = null
     private var pdfInfo: ExamItem? = null
@@ -36,12 +38,15 @@ class PSTabLayoutContainerViewModel  : ViewModel() {
     // ======================
     // Overlay 업로드
     // ======================
-    fun uploadOverlay(){
+    fun uploadOverlay(context: Context){
         val openDoc = eventOpenDocument.value
         val userId = "test01"
         val userNm = "test01"
         val frmOverJson = Gson().toJson(openDoc?.overlayInfo ?: "")
         val frmConsJson = Gson().toJson(openDoc?.constraintsInfo ?: "")
+
+        val file = File(context.filesDir, "overlay_${openDoc?.pdfInfo?.TST_UNQ_KY_VAL}.json")
+        file.writeText(frmOverJson)
 
         viewModelScope.launch {
             try {
