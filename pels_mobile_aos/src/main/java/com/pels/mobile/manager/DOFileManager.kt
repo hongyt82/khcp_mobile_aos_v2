@@ -9,6 +9,7 @@ import com.pels.mobile.db.dao.DocumentFileDao
 import com.pels.mobile.db.dao.ExamItemDao
 import com.pels.mobile.db.dao.ImageFileDao
 import com.pels.mobile.db.dao.UploadQueueDao
+import com.pels.mobile.db.dao.toSession
 import java.io.File
 
 class DOFileManager() {
@@ -102,15 +103,26 @@ class DOFileManager() {
         )
     }
 
-    fun getDocumentList(tstKey: Int):List<DownloadedDocumentInfo>{
+    fun getDocument(tstKey: Int):DownloadedDocumentInfo?{
+        val exam = examItemDao.getByTstKey(tstKey)
+        val docFile = documentFileDao.getByTstKey(tstKey)
+        if(exam!=null&&docFile!=null) {
+            return DownloadedDocumentInfo(
+                    docInfo = exam,
+                    docSession = docFile.toSession()
+                )
+        }
+
+        return null
+    }
+
+    fun getDocumentList():List<DownloadedDocumentInfo>{
         val result = mutableListOf<DownloadedDocumentInfo>()
 
         val examList = examItemDao.getAll()
 
         for (exam in examList) {
-
             val tstKey = exam.TST_UNQ_KY_VAL ?: continue
-
             val docFile = documentFileDao.getByTstKey(tstKey)
 
             val session = if (docFile != null) {
@@ -143,8 +155,8 @@ class DOFileManager() {
         return DocumentSession(
             tstKey,
             File(dir, "main.pdf"),
-            File(dir, "overlay.xml"),
-            File(dir, "constants.xml"),
+            File(dir, "overlay.json"),
+            File(dir, "constants.json"),
             File(dir, "images")
         )
     }
