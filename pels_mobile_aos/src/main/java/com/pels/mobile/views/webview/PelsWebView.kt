@@ -46,6 +46,7 @@ class PelsWebView @JvmOverloads constructor(
     private var uiListener: PelsWebViewListener? = null
     private var bridgeListener: PelsWebViewJavascriptBridgeListener? = null
     private var jsDialogHandler: PelsWebViewJsDialogHandler? = null
+    private var isShowingErrorFrame: Boolean = false
     private val defaultJsDialogHandler: PelsWebViewJsDialogHandler =
         PelsWebViewDefaultJsDialogHandler()
     private val jsBridge = PelsWebViewJsBridge { method, payload ->
@@ -70,20 +71,43 @@ class PelsWebView @JvmOverloads constructor(
         progressBar: ProgressBar,
         errorView: ViewGroup,
         tvErrorMessage: TextView,
+        tvErrorReason: TextView? = null,
         btnRetry: Button,
         retryUrlProvider: () -> String,
         onCanGoBackChanged: ((Boolean) -> Unit)? = null
     ) {
+        val blankUrl = "about:blank"
         btnRetry.setOnClickListener {
+            isShowingErrorFrame = false
             errorView.visibility = View.GONE
+            tvErrorReason?.visibility = View.GONE
             progressBar.visibility = View.VISIBLE
             loadUrl(retryUrlProvider())
         }
 
+        fun showReason(reason: String?) {
+            val text = reason?.trim().orEmpty()
+            if (tvErrorReason == null) return
+            if (text.isBlank()) {
+                tvErrorReason.visibility = View.GONE
+            } else {
+                tvErrorReason.text = text
+                tvErrorReason.visibility = View.VISIBLE
+            }
+        }
+
         uiListener = object : PelsWebViewListener {
             override fun onPageStarted(url: String) {
+                // 에러 UI 표시를 위해 about:blank 를 로드하는 경우,
+                // onPageStarted 에서 errorView 를 다시 숨겨버리는 충돌을 방지한다.
+                if (isShowingErrorFrame && url == blankUrl) {
+                    progressBar.visibility = View.GONE
+                    return
+                }
+                isShowingErrorFrame = false
                 progressBar.visibility = View.VISIBLE
                 errorView.visibility = View.GONE
+                tvErrorReason?.visibility = View.GONE
                 this@PelsWebView.visibility = View.VISIBLE
                 onCanGoBackChanged?.invoke(canGoBack())
             }
@@ -96,18 +120,22 @@ class PelsWebView @JvmOverloads constructor(
             override fun onReceivedError(description: String?, failingUrl: String?) {
                 progressBar.visibility = View.GONE
                 // 이전 에러 페이지 내용을 제거하기 위해 빈 페이지로 초기화
-                loadUrl("about:blank")
+                isShowingErrorFrame = true
+                loadUrl(blankUrl)
                 this@PelsWebView.visibility = View.GONE
                 tvErrorMessage.text = context.getString(R.string.load_failed)
+                showReason(description)
                 errorView.visibility = View.VISIBLE
             }
 
             override fun onReceivedHttpError(statusCode: Int, description: String?, url: String?) {
                 progressBar.visibility = View.GONE
                 // 이전 에러 페이지 내용을 제거하기 위해 빈 페이지로 초기화
-                loadUrl("about:blank")
+                isShowingErrorFrame = true
+                loadUrl(blankUrl)
                 this@PelsWebView.visibility = View.GONE
                 tvErrorMessage.text = context.getString(R.string.server_error_format, statusCode)
+                showReason(description)
                 errorView.visibility = View.VISIBLE
             }
         }

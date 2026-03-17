@@ -150,6 +150,7 @@ class PelsGuideFragment : Fragment(), PelsFragmentStaticRefReleasable {
             progressBar = frame.progressBar,
             errorView = frame.errorView,
             tvErrorMessage = frame.tvError,
+            tvErrorReason = frame.tvErrorReason,
             btnRetry = frame.btnRetry,
             retryUrlProvider = { guideHomeUrl() },
             onCanGoBackChanged = { canGoBack -> webNav?.onCanGoBackChanged(canGoBack) }

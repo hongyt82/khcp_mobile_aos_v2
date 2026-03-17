@@ -28,4 +28,6 @@ object PelsLogTags {
 
     /** Fragment/DialogFragment GC·메모리 해제 (정적 참조 해제, 생명주기 해제 실행 확인용) */
     const val GC_CLEANUP = "PelsFragmentGC"
+
+
 }

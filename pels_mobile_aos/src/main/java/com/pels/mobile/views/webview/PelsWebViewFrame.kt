@@ -19,6 +19,7 @@ import com.pels.mobile.R
  * - ProgressBar ID       : @id/progressBar
  * - 에러 레이아웃 ID     : @id/errorView
  * - 에러 메시지 TextView : @id/tvErrorMessage
+ * - 에러 사유 TextView   : @id/tvErrorReason (선택)
  * - 재시도 버튼 ID       : @id/btnRetry
  * - 내비 Back 버튼       : @id/btnWebBack
  * - 내비 Forward 버튼    : @id/btnWebPrevious
@@ -33,6 +34,7 @@ data class PelsWebViewFrame(
     val progressBar: ProgressBar,
     val errorView: ViewGroup,
     val tvError: TextView,
+    val tvErrorReason: TextView?,
     val btnRetry: Button,
     val btnWebBack: ImageButton,
     val btnWebPrevious: ImageButton,
@@ -45,6 +47,7 @@ data class PelsWebViewFrame(
             val progressBar = root.findViewById<ProgressBar>(R.id.progressBar)
             val errorView = root.findViewById<ViewGroup>(R.id.errorView)
             val tvError = root.findViewById<TextView>(R.id.tvErrorMessage)
+            val tvErrorReason = root.findViewById<TextView?>(R.id.tvErrorReason)
             val btnRetry = root.findViewById<Button>(R.id.btnRetry)
             val btnWebBack = root.findViewById<ImageButton>(R.id.btnWebBack)
             val btnWebPrevious = root.findViewById<ImageButton>(R.id.btnWebPrevious)
@@ -55,6 +58,7 @@ data class PelsWebViewFrame(
                 progressBar = progressBar,
                 errorView = errorView,
                 tvError = tvError,
+                tvErrorReason = tvErrorReason,
                 btnRetry = btnRetry,
                 btnWebBack = btnWebBack,
                 btnWebPrevious = btnWebPrevious,
