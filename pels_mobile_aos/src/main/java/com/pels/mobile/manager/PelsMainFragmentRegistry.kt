@@ -8,6 +8,7 @@ import com.pels.mobile.fragments.menu.PelsPdfListFragment
 import com.pels.mobile.fragments.menu.PelsMyDocListFragment
 import com.pels.mobile.fragments.menu.PelsWorkInfoFragment
 import com.pels.mobile.model.PelsMenuType
+import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
 import com.pels.mobile.views.webview.PelsWebViewBridgeDefaultHandlers
 import com.pels.mobile.views.webview.PelsWebViewBridgeLogs
@@ -20,6 +21,9 @@ import com.pels.mobile.views.webview.PelsWebViewConfig
  * 새 Fragment/메뉴/다이얼로그를 추가할 때 이 클래스에만 태그·인자·매핑을 추가하면 된다.
  */
 object PelsMainFragmentRegistry {
+
+    private fun currentUserId(): String =
+        PelsLoginSessionStore.getLoginResponse()?.userId?.takeIf { it.isNotBlank() }.orEmpty()
 
     /** Fragment·Dialog 캐시·표시·findFragmentByTag 식별용 태그 (유형별 관리) */
     object Tags {
@@ -88,7 +92,7 @@ object PelsMainFragmentRegistry {
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
-                    mapOf("USER_ID" to "M1EU0004", "CFY" to "O")
+                    mapOf("USER_ID" to currentUserId(), "CFY" to "O")
                 )
                 onBridgeCallNativeApi = { endpoint, method, params, raw ->
                     // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
@@ -145,7 +149,7 @@ object PelsMainFragmentRegistry {
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
-                    mapOf("USER_ID" to "M1EU0004", "CFY" to "G")
+                    mapOf("USER_ID" to currentUserId(), "CFY" to "G")
                 )
                 onBridgeCallNativeApi = { endpoint, method, params, raw ->
                     // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
@@ -202,7 +206,7 @@ object PelsMainFragmentRegistry {
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
-                    mapOf("USER_ID" to "M1EU0004", "CFY" to "C")
+                    mapOf("USER_ID" to currentUserId(), "CFY" to "C")
                 )
                 onBridgeCallNativeApi = { endpoint, method, params, raw ->
                     // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
@@ -258,7 +262,7 @@ object PelsMainFragmentRegistry {
             baseUrlProvider = { PelsWebViewConfig.BASE_URL }
             loadSubPath(
                 "Exam_Input_M.do",
-                mapOf("USER_ID" to "M1EU0004", "CFY" to "F")
+                mapOf("USER_ID" to currentUserId(), "CFY" to "F")
             )
             onBridgeCallNativeApi = { endpoint, method, params, raw ->
                 // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행

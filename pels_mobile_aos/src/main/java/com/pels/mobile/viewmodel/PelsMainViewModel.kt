@@ -12,6 +12,9 @@ import com.pels.mobile.datas.PelsHeaderState
 import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.network.PelsNetworkMonitor
 import com.pels.mobile.network.PelsNetworkState
+import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.utils.MaskingUtils
+import com.pels.mobile.utils.TimeUtils
 
 class PelsMainViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -99,12 +102,13 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     private val _showWorkInfoDialog = MutableLiveData<Boolean>()
     val showWorkInfoDialog: LiveData<Boolean> = _showWorkInfoDialog
-    
+
     private val _headerState = MutableLiveData<PelsHeaderState>()
     val headerState: LiveData<PelsHeaderState> = _headerState
 
     /** 헤더 우측 네트워크 상태 표기 색상 (실시간 감지, Observing) */
-    private val _networkStatusColor = MutableLiveData<Int>(PelsNetworkMonitor.stateToColor(PelsNetworkState.UNKNOWN))
+    private val _networkStatusColor =
+        MutableLiveData<Int>(PelsNetworkMonitor.stateToColor(PelsNetworkState.UNKNOWN))
     val networkStatusColor: LiveData<Int> = _networkStatusColor
 
     private val networkStateObserver = Observer<PelsNetworkState> { state ->
@@ -112,9 +116,16 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     }
 
     init {
-        _headerState.value = PelsHeaderState(app.getString(R.string.header_work_time), app.getString(R.string.header_work_user), 0xFF66BB6A.toInt())
+        // 초기 헤더는 "현재 시각 + 로그인 사용자"를 기본으로 표시
+        _headerState.value = PelsHeaderState(
+            title = TimeUtils.nowFormatted(),
+            subInfo = buildHeaderUserText(),
+            statusColor = 0xFF66BB6A.toInt()
+        )
         PelsNetworkMonitor.state.observeForever(networkStateObserver)
-        _networkStatusColor.value = PelsNetworkMonitor.stateToColor(PelsNetworkMonitor.state.value ?: PelsNetworkState.UNKNOWN)
+        _networkStatusColor.value = PelsNetworkMonitor.stateToColor(
+            PelsNetworkMonitor.state.value ?: PelsNetworkState.UNKNOWN
+        )
     }
 
     override fun onCleared() {
@@ -127,25 +138,62 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         _navigateToMenu.value = menuType
         updateHeaderState(menuType)
     }
-    
+
     fun onShowWorkInfoClicked() {
         _currentMenu.value = null // 메뉴 선택 해제
         _showWorkInfoDialog.value = true
         // 헤더를 작업 정보 상태로 복구
-        _headerState.value = PelsHeaderState(app.getString(R.string.header_work_time), app.getString(R.string.header_work_user), 0xFF66BB6A.toInt())
+        _headerState.value = PelsHeaderState(
+            title = TimeUtils.nowFormatted(),
+            subInfo = buildHeaderUserText(),
+            statusColor = 0xFF66BB6A.toInt()
+        )
     }
-    
+
     fun onWorkInfoDialogDismissed() {
         _showWorkInfoDialog.value = false
     }
 
     private fun updateHeaderState(menuType: PelsMenuType) {
-        // 메뉴에 등록된 값이 있으면 그대로 사용하고,
-        // 그 외 메뉴도 모두 작업 정보 형식(시간 + 사용자)로 통일한다.
-        _headerState.value = headerStateMap[menuType] ?: PelsHeaderState(
-            title = app.getString(R.string.header_work_time),
-            subInfo = app.getString(R.string.header_work_user)
+        // 모든 화면에서 헤더 텍스트는 "현재 시각 + 로그인 사용자"로 통일하고,
+        // 색상만 메뉴별로 다르게 유지한다.
+        val color = headerStateMap[menuType]?.statusColor ?: (_headerState.value?.statusColor
+            ?: 0xFF66BB6A.toInt())
+        _headerState.value = PelsHeaderState(
+            title = TimeUtils.nowFormatted(),
+            subInfo = buildHeaderUserText(),
+            statusColor = color
         )
+    }
+
+    /**
+     * Activity resume 등에서 호출: 헤더의 시각/사용자 표기만 최신으로 갱신한다.
+     * (색상은 현재 값을 유지)
+     */
+    fun refreshHeaderWorkInfo() {
+        val current = _headerState.value ?: PelsHeaderState(statusColor = 0xFF66BB6A.toInt())
+        _headerState.value = current.copy(
+            title = TimeUtils.nowFormatted(),
+            subInfo = buildHeaderUserText()
+        )
+    }
+
+    private fun buildHeaderUserText(): String {
+        val resp = PelsLoginSessionStore.getLoginResponse()
+        val userName = resp?.userName?.trim().orEmpty()
+        val jjtxt5 = resp?.jikje5?.trim().orEmpty()
+
+        return when {
+            userName.isNotEmpty() && jjtxt5.isNotEmpty() -> "$userName(${
+                MaskingUtils.maskTail(
+                    jjtxt5,
+                    4
+                )
+            }"
+
+            userName.isNotEmpty() -> userName
+            else -> app.getString(R.string.header_work_user)
+        }
     }
 
     fun onClickedMyDocs(){
@@ -158,5 +206,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     fun toggleMyDocsBox() = isMyDocsBoxExpanded.postValue(!(isMyDocsBoxExpanded.value ?: false))
     fun toggleOrderSearch() = isOrderSearchExpanded.postValue(!(isOrderSearchExpanded.value ?: false))
+
+
     fun toggleOtherForms() = isOtherFormsExpanded.postValue(!(isOtherFormsExpanded.value ?: false))
 }
