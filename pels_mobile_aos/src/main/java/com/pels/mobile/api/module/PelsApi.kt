@@ -14,7 +14,8 @@ import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
 
 /**
- * Login_M.do API 연동 모듈.
+ * PELS 안에서 사용하는 API 연동 모듈 모두 이곳에 선언되어 있으며 향후에도
+ * 추가되면 이곳에 배치
  */
 class PelsApi : PelsBaseApi() {
 
@@ -56,7 +57,8 @@ class PelsApi : PelsBaseApi() {
     /**
      * 수행기록 단말기 API 5번 -> 시험 JSON 저장
      */
-    suspend fun examJsonSaveM(request: PelsExamJsonSaveMRequest): Result<PelsExamJsonSaveMResponse?> = execute {
-        service.examJsonSaveM(request.tstUnqKyVal, request.frmOverJson)
-    }
+    suspend fun examJsonSaveM(request: PelsExamJsonSaveMRequest): Result<PelsExamJsonSaveMResponse?> =
+        execute {
+            service.examJsonSaveM(request.tstUnqKyVal, request.frmOverJson)
+        }
 }
