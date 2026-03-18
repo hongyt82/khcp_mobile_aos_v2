@@ -44,6 +44,8 @@ class PSMainActivity : AppCompatActivity() {
         setupBackPress()
 
         viewModel.addTab() // 최초 탭
+
+        PSSendQueueManager.retryAll(this)
     }
 
     override fun onDestroy() {
