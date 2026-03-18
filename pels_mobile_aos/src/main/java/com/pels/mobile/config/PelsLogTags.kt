@@ -20,6 +20,9 @@ object PelsLogTags {
     /** NetworkMonitor (registerDefaultNetworkCallback 등) */
     const val NETWORK_MONITOR = "NetworkMonitor"
 
+    /** 로그인 플로우 (LoginActivity/ViewModel 등) */
+    const val LOGIN = "PelsLogin"
+
     /** PelsBoundaryFitTextView (경계 맞춤 글자 크기 계산 등) */
     const val BOUNDARY_FIT_TEXT_VIEW = "BoundaryFitTextView"
 

@@ -5,35 +5,73 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.pels.mobile.api.PelsApiClient
+import com.pels.mobile.api.data.dto.request.PelsLoginMRequest
 import com.pels.mobile.R
+import com.pels.mobile.config.PelsAppLog
+import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.model.PelsLoginStatus
-import kotlinx.coroutines.delay
+import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.utils.PelsValidationUtils
 import kotlinx.coroutines.launch
 
+/**
+ * Login 처리 ViewModel (API 선언분 대한 처리 부분 포함)
+ */
 class PelsLoginViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _loginStatus = MutableLiveData<PelsLoginStatus>(PelsLoginStatus.Idle)
     val loginStatus: LiveData<PelsLoginStatus> = _loginStatus
 
     fun performLogin(employeeId: String) {
+        PelsAppLog.d(PelsLogTags.LOGIN, "performLogin(employeeId=$employeeId)")
         if (employeeId.isEmpty()) {
-            _loginStatus.value = PelsLoginStatus.Error(getApplication<Application>().getString(R.string.prompt_employee_id))
+            PelsAppLog.e(PelsLogTags.LOGIN, "performLogin blocked: empty employeeId")
+            _loginStatus.value =
+                PelsLoginStatus.Error(getApplication<Application>().getString(R.string.prompt_employee_id))
+            return
+        }
+        if (!PelsValidationUtils.isNonBlankAlphaNumeric(employeeId)) {
+            PelsAppLog.e(PelsLogTags.LOGIN, "performLogin blocked: invalid employeeId=$employeeId")
+            _loginStatus.value =
+                PelsLoginStatus.Error(getApplication<Application>().getString(R.string.prompt_employee_id_invalid))
             return
         }
 
         viewModelScope.launch {
+            PelsAppLog.d(PelsLogTags.LOGIN, "login coroutine started")
             _loginStatus.value = PelsLoginStatus.Loading
-            
-            // 더미 네트워크 통신 (1초 대기)
-            delay(1000)
-
-            // 특정 사번(예: 1234) 혹은 모든 입력에 대해 성공 상태값 반환 시뮬레이션
-            // 여기서는 입력만 있으면 성공 처리하는 로직으로 구성
-            _loginStatus.value = PelsLoginStatus.Success(employeeId)
+            val request = PelsLoginMRequest(employeeId)
+            PelsAppLog.d(PelsLogTags.LOGIN, "calling API: Login_M.do (USER_ID=${request.userId})")
+            val result = PelsApiClient.pelsApi().login(request)
+            _loginStatus.value = result.fold(
+                onSuccess = { resp ->
+                    PelsAppLog.d(
+                        PelsLogTags.LOGIN,
+                        "API success. resp.userId=${resp?.userId}, resp.userName=${resp?.userName}, resp.deptCode=${resp?.deptCode}"
+                    )
+                    if (resp != null) {
+                        PelsLoginSessionStore.setLoginResponse(resp)
+                        PelsAppLog.d(PelsLogTags.LOGIN, "session stored: userId=${resp.userId}")
+                    } else {
+                        PelsAppLog.e(PelsLogTags.LOGIN, "session not stored: response is null")
+                    }
+                    val userId = resp?.userId?.takeIf { it.isNotBlank() } ?: employeeId
+                    PelsLoginStatus.Success(userId)
+                },
+                onFailure = { e ->
+                    PelsAppLog.e(PelsLogTags.LOGIN, "API failure", e)
+                    PelsLoginStatus.Error(
+                        e.message ?: getApplication<Application>().getString(R.string.load_failed)
+                    )
+                }
+            )
+            PelsAppLog.d(PelsLogTags.LOGIN, "login coroutine finished")
         }
     }
-    
+
     fun resetStatus() {
+        PelsAppLog.d(PelsLogTags.LOGIN, "resetStatus() -> Idle")
         _loginStatus.value = PelsLoginStatus.Idle
     }
 }

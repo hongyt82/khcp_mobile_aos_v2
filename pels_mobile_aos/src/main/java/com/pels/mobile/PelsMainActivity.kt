@@ -73,6 +73,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         if (sessionHandler.isAutoLogoutEnabled()) {
             sessionHandler.updateLastActive()
         }
+        // 헤더: 현재 시각/사용자 표기 갱신
+        viewModel.refreshHeaderWorkInfo()
     }
 
     private fun setupDrawer() {

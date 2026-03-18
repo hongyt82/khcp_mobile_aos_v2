@@ -8,25 +8,34 @@ import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
 import com.pels.mobile.base.PelsBaseActivity
+import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsGlobalConfig
+import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityLoginBinding
 import com.pels.mobile.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.utils.PelsKeyboardAvoidance
+import com.pels.mobile.utils.PelsValidationUtils
 import com.pels.mobile.model.PelsLoginStatus
 import com.pels.mobile.test.PelsTestEntryTrigger
 import com.pels.mobile.viewmodel.PelsLoginViewModel
 
+/**
+ * LoginActivity
+ */
 class PelsLoginActivity : PelsBaseActivity() {
 
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: PelsLoginViewModel by viewModels()
 
     override fun onActivityCreate(savedInstanceState: Bundle?) {
+        PelsAppLog.d(PelsLogTags.LOGIN, "onActivityCreate()")
         binding = DataBindingUtil.setContentView(this, R.layout.activity_login)
         binding.lifecycleOwner = this
         binding.viewModel = viewModel
 
+        val isFirstCreate = savedInstanceState == null
+        restoreState(savedInstanceState)
         setupObservers()
         setupUI()
         PelsKeyboardAvoidance.attachTranslation(
@@ -34,7 +43,21 @@ class PelsLoginActivity : PelsBaseActivity() {
             anchor = binding.btnLogin,
             root = binding.root
         )
-        focusAndShowKeyboardWhenReady()
+        // 회전 등 재생성 시 키보드가 다시 뜨는 현상 방지
+        if (isFirstCreate) {
+            focusAndShowKeyboardWhenReady()
+        }
+    }
+
+    private fun restoreState(savedInstanceState: Bundle?) {
+        val restoredEmployeeId = savedInstanceState?.getString(STATE_EMPLOYEE_ID)?.trim().orEmpty()
+        if (restoredEmployeeId.isNotEmpty()) {
+            PelsAppLog.d(PelsLogTags.LOGIN, "restoreState: employeeId=$restoredEmployeeId")
+            binding.etEmployeeId.setText(restoredEmployeeId)
+            binding.etEmployeeId.setSelection(restoredEmployeeId.length)
+        } else {
+            PelsAppLog.d(PelsLogTags.LOGIN, "restoreState: empty")
+        }
     }
 
     /** 최초 화면 진입 시 사번 입력칸에 포커스를 주고 키패드를 자동으로 올린다. */
@@ -45,13 +68,17 @@ class PelsLoginActivity : PelsBaseActivity() {
     }
 
     private fun setupUI() {
+        binding.etEmployeeId.filters = arrayOf(PelsValidationUtils.alphaNumericOnlyFilter())
+
         binding.btnLogin.setOnClickListener {
             val employeeId = binding.etEmployeeId.text.toString().trim()
+            PelsAppLog.d(PelsLogTags.LOGIN, "login button clicked. employeeId=$employeeId")
             viewModel.performLogin(employeeId)
         }
         binding.etEmployeeId.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 ImeUtils.hideKeyboard(this)
+                PelsAppLog.d(PelsLogTags.LOGIN, "IME_ACTION_DONE -> performClick()")
                 binding.btnLogin.performClick()
                 true
             } else {
@@ -59,10 +86,12 @@ class PelsLoginActivity : PelsBaseActivity() {
             }
         }
         if (PelsGlobalConfig.isDebugBuild()) {
+            PelsAppLog.d(PelsLogTags.LOGIN, "debug build: attach trigger to debug label")
             binding.ivBottomLogo.visibility = View.GONE
             binding.tvDebugModeLabel.visibility = View.VISIBLE
             PelsTestEntryTrigger.attachTrigger(this, binding.tvDebugModeLabel)
         } else {
+            PelsAppLog.d(PelsLogTags.LOGIN, "release build: attach trigger to bottom logo")
             binding.ivBottomLogo.visibility = View.VISIBLE
             binding.tvDebugModeLabel.visibility = View.GONE
             PelsTestEntryTrigger.attachTrigger(this, binding.ivBottomLogo)
@@ -71,28 +100,38 @@ class PelsLoginActivity : PelsBaseActivity() {
 
     private fun setupObservers() {
         viewModel.loginStatus.observe(this) { status ->
+            PelsAppLog.d(PelsLogTags.LOGIN, "loginStatus changed: ${status::class.java.simpleName}")
             when (status) {
                 is PelsLoginStatus.Loading -> {
+                    PelsAppLog.d(PelsLogTags.LOGIN, "UI -> Loading")
                     binding.btnLogin.isEnabled = false
                     binding.btnLogin.text = getString(R.string.login_loading)
                 }
 
                 is PelsLoginStatus.Success -> {
+                    PelsAppLog.d(
+                        PelsLogTags.LOGIN,
+                        "UI -> Success. employeeId=${status.employeeId}"
+                    )
                     Toast.makeText(
                         this,
                         getString(R.string.login_success_format, status.employeeId),
                         Toast.LENGTH_SHORT
                     ).show()
+                    // 회전/재생성(재구독) 시 Success 상태가 다시 소비되는 것을 방지
+                    viewModel.resetStatus()
                     navigateToMain(status.employeeId)
                 }
 
                 is PelsLoginStatus.Error -> {
+                    PelsAppLog.e(PelsLogTags.LOGIN, "UI -> Error. message=${status.message}")
                     binding.btnLogin.isEnabled = true
                     binding.btnLogin.text = getString(R.string.login_button)
                     Toast.makeText(this, status.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is PelsLoginStatus.Idle -> {
+                    PelsAppLog.d(PelsLogTags.LOGIN, "UI -> Idle")
                     binding.btnLogin.isEnabled = true
                     binding.btnLogin.text = getString(R.string.login_button)
                 }
@@ -101,6 +140,7 @@ class PelsLoginActivity : PelsBaseActivity() {
     }
 
     private fun navigateToMain(employeeId: String) {
+        PelsAppLog.d(PelsLogTags.LOGIN, "navigateToMain(employeeId=$employeeId)")
         // 로그인 성공 직후 세션 활동 시각 갱신 (MainActivity onStart 만료 체크 전에 반영)
         PelsSessionTimeoutHandler.getInstance(this).updateLastActive()
         val intent = Intent(this, PelsMainActivity::class.java).apply {
@@ -108,5 +148,16 @@ class PelsLoginActivity : PelsBaseActivity() {
         }
         startActivity(intent)
         finish()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val employeeId = binding.etEmployeeId.text?.toString().orEmpty()
+        outState.putString(STATE_EMPLOYEE_ID, employeeId)
+        PelsAppLog.d(PelsLogTags.LOGIN, "onSaveInstanceState: employeeId=$employeeId")
+    }
+
+    companion object {
+        private const val STATE_EMPLOYEE_ID = "state_employee_id"
     }
 }

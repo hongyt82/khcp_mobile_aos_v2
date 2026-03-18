@@ -35,6 +35,7 @@ class PelsSessionTimeoutHandler private constructor(context: Context) {
 
     fun clearSession() {
         typed.remove(PelsPrefsKeys.Session.LAST_ACTIVE_MS)
+        PelsLoginSessionStore.clear()
     }
 
     companion object {
