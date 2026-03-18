@@ -2,6 +2,7 @@ package com.pels.mobile.api
 
 import com.pels.mobile.api.base.PelsApiClientBase
 import com.pels.mobile.api.module.PelsSampleApi
+import com.pels.mobile.api.module.PelsApi
 import com.pels.mobile.api.retrofit.PelsApiService
 
 /**
@@ -19,6 +20,9 @@ object PelsApiClient {
     /** 샘플 API 모듈 (getItem, getItemList, createItem 등 견본) */
     fun sampleApi(): PelsSampleApi = sampleApiInstance
 
+    /** PELS API 모듈 (Login_M, Exam_Search_M 등) */
+    fun pelsApi(): PelsApi = pelsApiInstance
+
     /** 전역 요청 큐 (재시도·실행) */
     fun dispatcher() = PelsApiClientBase.dispatcher()
 
@@ -29,4 +33,5 @@ object PelsApiClient {
     fun reset() = PelsApiClientBase.reset()
 
     private val sampleApiInstance by lazy { PelsSampleApi() }
+    private val pelsApiInstance by lazy { PelsApi() }
 }

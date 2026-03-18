@@ -79,6 +79,41 @@
                 android:text="@string/test_section_api" />
 
             <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_login_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_login_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_exam_search_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_exam_search_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_exam_detail_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_exam_detail_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_exam_cfy_update_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_exam_cfy_update_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_exam_json_save_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_exam_json_save_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/test_section_search_match_prefs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -154,6 +189,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="@string/test_section_json_utils" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_masking_utils"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_masking_utils" />
 
             <View
                 android:layout_width="match_parent"

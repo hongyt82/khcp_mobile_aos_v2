@@ -3,9 +3,16 @@ package com.pels.mobile.api.retrofit
 import com.pels.mobile.api.data.SampleItem
 import com.pels.mobile.api.data.SamplePostRequest
 import com.pels.mobile.api.data.SamplePostResponse
+import com.pels.mobile.api.data.dto.response.PelsLoginMResponse
+import com.pels.mobile.api.data.dto.response.PelsExamSearchMItemResponse
+import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
+import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
+import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.Field
+import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Headers
@@ -70,4 +77,73 @@ interface PelsApiService {
         @Path("id") id: Int,
         @Body request: SamplePostRequest
     ): Response<Unit>
+
+    // ========== LOGIN (이미지 기준: Login_M.do) ==========
+    /**
+     * Login_M.do (GET)
+     *
+     * - request: USER_ID query param
+     * - response: 이미지 기준 JSON object
+     *
+     * 최종 호출 URL = [PelsApiConfig.baseUrl] + "Login_M.do" (+ query)
+     */
+    @GET("Login_M.do")
+    suspend fun loginM(
+        @Query("USER_ID") userId: String
+    ): Response<PelsLoginMResponse>
+
+    // ========== EXAM_SEARCH (Exam_Search_M.do) ==========
+    /**
+     * Exam_Search_M.do (GET)
+     *
+     * - request: USER_ID query param
+     * - response: JSON array
+     */
+    @GET("Exam_Search_M.do")
+    suspend fun examSearchM(
+        @Query("USER_ID") userId: String
+    ): Response<List<PelsExamSearchMItemResponse>>
+
+    // ========== EXAM_DETAIL (Exam_Detail_M.do) ==========
+    /**
+     * Exam_Detail_M.do (GET)
+     *
+     * - request: TST_UNQ_KY_VAL query param
+     * - response: JSON object
+     */
+    @GET("Exam_Detail_M.do")
+    suspend fun examDetailM(
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Long
+    ): Response<PelsExamDetailMResponse>
+
+    // ========== EXAM_CFY_UPDATE (Exam_CFY_Update_M.do) ==========
+    /**
+     * Exam_CFY_Update_M.do (GET)
+     *
+     * - request:
+     *   - TST_UNQ_KY_VAL
+     *   - PRSTS_CFY (R/F/C)
+     * - response: JSON object (callMethod/resultMsg/resultCd)
+     */
+    @GET("Exam_CFY_Update_M.do")
+    suspend fun examCfyUpdateM(
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Long,
+        @Query("PRSTS_CFY") prstsCfy: String
+    ): Response<PelsExamCfyUpdateMResponse>
+
+    // ========== EXAM_JSON_SAVE (Exam_JsonSave_M.do) ==========
+    /**
+     * Exam_JsonSave_M.do (POST)
+     *
+     * - request:
+     *   - TST_UNQ_KY_VAL
+     *   - FRM_OVER_JSON
+     * - response: JSON object (callMethod/resultMsg/resultCd)
+     */
+    @FormUrlEncoded
+    @POST("Exam_JsonSave_M.do")
+    suspend fun examJsonSaveM(
+        @Field("TST_UNQ_KY_VAL") tstUnqKyVal: Long,
+        @Field("FRM_OVER_JSON") frmOverJson: String
+    ): Response<PelsExamJsonSaveMResponse>
 }

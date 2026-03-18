@@ -78,16 +78,17 @@ object PelsMainFragmentRegistry {
      */
     @JvmStatic
     fun createFragmentForMenu(menuType: PelsMenuType): Fragment = when (menuType) {
-        // 운영절차서 / 지침서 / 협력사 메뉴는 모두 CommonFragmentWebViewContainer 기반 WebView 화면 사용
+        // 운영절차서 / 지침서 / 협력사절차서 / 도면 메뉴는 모두 CommonFragmentWebViewContainer 기반 WebView 화면 사용
+        // 현재의 사항은 수행기록 단말기 API 7 번을 참조한다.
+        // USER_ID 쪽은 최초 로그인시 응답값으로 받은 사원번호를 저장하여 놓고 저장된 값을 가져와서 넣어서 사용한다.
+        // 운영절차서
         PelsMenuType.DOC_OPERATING ->
             CommonFragmentWebViewContainer().apply {
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
-                // http://218.157.239.4:19090/Exam_Input_M.do?USER_ID=M1EU0004&CLASS=GUIDE
-                // loadSubPath(
-                //      "Exam_Input_M.do",
-                //      mapOf("USER_ID" to "M1EU0004", "CLASS" to "OPERATION")
-                // )
-                loadSubPath("Exam_Input_M.do")
+                loadSubPath(
+                    "Exam_Input_M.do",
+                    mapOf("USER_ID" to "M1EU0004", "CFY" to "O")
+                )
                 onBridgeCallNativeApi = { endpoint, method, params, raw ->
                     // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
                     // endpoint/method/params/rawPayload 를 조합해 Native 측 API 로직 구현
@@ -137,13 +138,13 @@ object PelsMainFragmentRegistry {
                     )
                 }
             }
-
+        // 지침서
         PelsMenuType.DOC_GUIDE ->
             CommonFragmentWebViewContainer().apply {
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
-                    mapOf("USER_ID" to "M1EU0004", "CLASS" to "GUIDE")
+                    mapOf("USER_ID" to "M1EU0004", "CFY" to "G")
                 )
                 onBridgeCallNativeApi = { endpoint, method, params, raw ->
                     // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
@@ -194,13 +195,13 @@ object PelsMainFragmentRegistry {
                     )
                 }
             }
-
+        // 협력사절차서
         PelsMenuType.DOC_PARTNER ->
             CommonFragmentWebViewContainer().apply {
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
-                    mapOf("USER_ID" to "M1EU0004", "CLASS" to "PARTNER")
+                    mapOf("USER_ID" to "M1EU0004", "CFY" to "C")
                 )
                 onBridgeCallNativeApi = { endpoint, method, params, raw ->
                     // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
@@ -251,8 +252,62 @@ object PelsMainFragmentRegistry {
                     )
                 }
             }
-
-        PelsMenuType.DOC_DRAWING -> PelsDrawingFragment.getInstance()
+        // 도면
+        PelsMenuType.DOC_DRAWING -> CommonFragmentWebViewContainer().apply {
+            baseUrlProvider = { PelsWebViewConfig.BASE_URL }
+            loadSubPath(
+                "Exam_Input_M.do",
+                mapOf("USER_ID" to "M1EU0004", "CFY" to "F")
+            )
+            onBridgeCallNativeApi = { endpoint, method, params, raw ->
+                // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
+                // endpoint/method/params/rawPayload 를 조합해 Native 측 API 로직 구현
+                PelsWebViewBridgeLogs.logCallNativeApi(
+                    screenTag = "DOC_DRAWING",
+                    endpoint = endpoint,
+                    method = method,
+                    params = params,
+                    rawPayload = raw
+                )
+                PelsWebViewBridgeDefaultHandlers.handleCallNativeApi(
+                    fragment = this,
+                    endpoint = endpoint,
+                    method = method,
+                    params = params,
+                    rawPayload = raw
+                )
+            }
+            onBridgeShowNativeAlert = { method, message, raw ->
+                PelsWebViewBridgeLogs.logShowNativeAlert(
+                    screenTag = "DOC_DRAWING",
+                    method = method,
+                    message = message,
+                    rawPayload = raw
+                )
+                PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+                    fragment = this,
+                    method = method,
+                    message = message,
+                    rawPayload = raw
+                )
+            }
+            onBridgeShowNativeInput = { method, field, value, raw ->
+                PelsWebViewBridgeLogs.logShowNativeInput(
+                    screenTag = "DOC_DRAWING",
+                    method = method,
+                    field = field,
+                    value = value,
+                    rawPayload = raw
+                )
+                PelsWebViewBridgeDefaultHandlers.handleShowNativeInput(
+                    fragment = this,
+                    method = method,
+                    field = field,
+                    value = value,
+                    rawPayload = raw
+                )
+            }
+        }
 
 
         PelsMenuType.MY_PENDING -> PelsPdfListFragment.getInstance(PdfListMode.PENDING)

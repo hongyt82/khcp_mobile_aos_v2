@@ -111,6 +111,30 @@
             android:name="com.pels.mobile.test.actdetail.PelsTestJsonUtilsActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestMaskingUtilsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestLoginApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestExamSearchApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestExamDetailApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestExamCfyUpdateApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestExamJsonSaveApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
 
     </application>
 
