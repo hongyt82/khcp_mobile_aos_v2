@@ -8,10 +8,10 @@ import com.pels.mobile.BuildConfig
 object PelsGlobalConfig {
 
     /** Debug 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
-    var PELS_API_URL_DEBUG: String = "http://dev-pdf-serve.daonhns.com:30082/api/"
+    var PELS_API_URL_DEBUG: String = "http://218.157.239.4:19090"
 
     /** Release 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
-    var PELS_API_URL_RELEASE: String = "http://dev-pdf-serve.daonhns.com:30082/api/"
+    var PELS_API_URL_RELEASE: String = "http://218.157.239.4:19090"
 
     /**
      * 현재 빌드 모드(debug/release)에 따라 적용되는 API Base URL.

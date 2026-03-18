@@ -9,6 +9,7 @@ import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.preferences.PelsPrefsKeys
 import com.pels.mobile.preferences.PelsSharedPrefsProvider
+import com.pels.mobile.utils.TimeUtils
 
 /**
  * 앱이 살아 있는 동안 전역에서 참조하는 런타임 상태·플래그를 한 곳에서 관리.
@@ -65,11 +66,24 @@ object PelsAppRuntime : DefaultLifecycleObserver {
 
     override fun onStart(owner: LifecycleOwner) {
         isAppInBackground = false
+        val ctx = appContext
+        if (ctx != null) {
+            val appTyped = PelsSharedPrefsProvider.getInstance(ctx).getAppTyped()
+            // 앱 최초 접속 시각은 1회만 기록 (키가 없을 때만)
+            if (!appTyped.contains(PelsPrefsKeys.App.FIRST_OPEN_AT_MS)) {
+                appTyped.putLong(PelsPrefsKeys.App.FIRST_OPEN_AT_MS, TimeUtils.nowEpochMillis())
+            }
+        }
         PelsAppLog.w(PelsLogTags.APP, "Application onStart")
     }
 
     override fun onStop(owner: LifecycleOwner) {
         isAppInBackground = true
+        val ctx = appContext
+        if (ctx != null) {
+            val appTyped = PelsSharedPrefsProvider.getInstance(ctx).getAppTyped()
+            appTyped.putLong(PelsPrefsKeys.App.LAST_CLOSE_AT_MS, TimeUtils.nowEpochMillis())
+        }
         PelsAppLog.w(PelsLogTags.APP, "Application onStop")
     }
 

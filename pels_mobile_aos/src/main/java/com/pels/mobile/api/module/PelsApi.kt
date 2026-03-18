@@ -1,0 +1,62 @@
+package com.pels.mobile.api.module
+
+import com.pels.mobile.api.base.PelsApiClientBase
+import com.pels.mobile.api.base.PelsBaseApi
+import com.pels.mobile.api.data.dto.request.PelsLoginMRequest
+import com.pels.mobile.api.data.dto.response.PelsLoginMResponse
+import com.pels.mobile.api.data.dto.request.PelsExamSearchMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamSearchMItemResponse
+import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
+import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
+import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
+
+/**
+ * Login_M.do API 연동 모듈.
+ */
+class PelsApi : PelsBaseApi() {
+
+    private val service get() = PelsApiClientBase.getMainService()
+
+    /**
+     * 수행기록 단말기 API 1번 -> 사용자 정보 조회
+     */
+    suspend fun login(request: PelsLoginMRequest): Result<PelsLoginMResponse?> = execute {
+        service.loginM(request.userId)
+    }
+
+    /**
+     * 수행기록 단말기 API 2번 -> 시험정보 목록 조회
+     */
+    suspend fun examSearchM(request: PelsExamSearchMRequest): Result<List<PelsExamSearchMItemResponse>?> =
+        execute {
+            service.examSearchM(request.userId)
+        }
+
+    /**
+     * 수행기록 단말기 API 3번 -> 시험정보 상세 조회
+     */
+    suspend fun examDetailM(request: PelsExamDetailMRequest): Result<PelsExamDetailMResponse?> =
+        execute {
+            service.examDetailM(request.tstUnqKyVal)
+        }
+
+    /**
+     * 수행기록 단말기 API 4번 -> 시험 진행상태 변경
+     *
+     * PRSTS_CFY: R(준비), F(수행), C(완료)
+     */
+    suspend fun examCfyUpdateM(request: PelsExamCfyUpdateMRequest): Result<PelsExamCfyUpdateMResponse?> =
+        execute {
+            service.examCfyUpdateM(request.tstUnqKyVal, request.prstsCfy.code)
+        }
+
+    /**
+     * 수행기록 단말기 API 5번 -> 시험 JSON 저장
+     */
+    suspend fun examJsonSaveM(request: PelsExamJsonSaveMRequest): Result<PelsExamJsonSaveMResponse?> = execute {
+        service.examJsonSaveM(request.tstUnqKyVal, request.frmOverJson)
+    }
+}

@@ -9,6 +9,11 @@ import com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeAllActivity
 import com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeAckActivity
 import com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeActivity
 import com.pels.mobile.test.actdetail.PelsTestApiActivity
+import com.pels.mobile.test.actdetail.PelsTestExamCfyUpdateApiActivity
+import com.pels.mobile.test.actdetail.PelsTestExamDetailApiActivity
+import com.pels.mobile.test.actdetail.PelsTestExamJsonSaveApiActivity
+import com.pels.mobile.test.actdetail.PelsTestExamSearchApiActivity
+import com.pels.mobile.test.actdetail.PelsTestLoginApiActivity
 import com.pels.mobile.test.actdetail.PelsTestDimensionUtilsActivity
 import com.pels.mobile.test.actdetail.PelsTestEncPrefsActivity
 import com.pels.mobile.test.actdetail.PelsTestGcCleanupActivity
@@ -21,6 +26,7 @@ import com.pels.mobile.test.actdetail.PelsTestViewLayoutUtilsActivity
 import com.pels.mobile.test.actdetail.PelsTestWebViewBridgeActivity
 import com.pels.mobile.test.actdetail.PelsTestPingActivity
 import com.pels.mobile.test.actdetail.PelsTestJsonUtilsActivity
+import com.pels.mobile.test.actdetail.PelsTestMaskingUtilsActivity
 
 /**
  * 테스트 모드 진입 시 최초 화면. 섹션별 테스트 Activity로 이동하는 목록을 제공.
@@ -49,6 +55,21 @@ class PelsTestActivity : PelsTestBaseActivity() {
         }
         binding.testSectionApi.setOnClickListener {
             startActivity(Intent(this, PelsTestApiActivity::class.java))
+        }
+        binding.testSectionLoginApi.setOnClickListener {
+            startActivity(Intent(this, PelsTestLoginApiActivity::class.java))
+        }
+        binding.testSectionExamSearchApi.setOnClickListener {
+            startActivity(Intent(this, PelsTestExamSearchApiActivity::class.java))
+        }
+        binding.testSectionExamDetailApi.setOnClickListener {
+            startActivity(Intent(this, PelsTestExamDetailApiActivity::class.java))
+        }
+        binding.testSectionExamCfyUpdateApi.setOnClickListener {
+            startActivity(Intent(this, PelsTestExamCfyUpdateApiActivity::class.java))
+        }
+        binding.testSectionExamJsonSaveApi.setOnClickListener {
+            startActivity(Intent(this, PelsTestExamJsonSaveApiActivity::class.java))
         }
         binding.testSectionSearchMatchPrefs.setOnClickListener {
             startActivity(Intent(this, PelsTestSearchMatchAndPrefsActivity::class.java))
@@ -82,6 +103,9 @@ class PelsTestActivity : PelsTestBaseActivity() {
         }
         binding.testSectionJsonUtils.setOnClickListener {
             startActivity(Intent(this, PelsTestJsonUtilsActivity::class.java))
+        }
+        binding.testSectionMaskingUtils.setOnClickListener {
+            startActivity(Intent(this, PelsTestMaskingUtilsActivity::class.java))
         }
         binding.testSectionFeatureGuide.setOnClickListener {
             PelsAppAlertDialog.showMessage(
