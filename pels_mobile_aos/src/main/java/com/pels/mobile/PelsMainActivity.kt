@@ -206,6 +206,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
     fun hideDocTabFragment() {
         binding.docTabContentContainer.visibility = View.GONE
+        binding.layoutLoading.visibility = View.GONE
     }
 
     private fun reloadLocalLists(){

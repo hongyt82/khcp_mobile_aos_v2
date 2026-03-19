@@ -1,6 +1,7 @@
 package com.pels.mobile.api.data.dto.response
 
 import com.google.gson.annotations.SerializedName
+import com.pels.mobile.datas.ExamItem
 
 /**
  * Exam_Search_M.do 단일 Row 응답 DTO.
@@ -56,3 +57,72 @@ data class PelsExamSearchMItemResponse(
     @SerializedName("DOC_TYP_CD")
     val docTypCd: String? = null
 )
+
+fun PelsExamSearchMItemResponse.toExamItem(): ExamItem {
+    return ExamItem(
+        /* =========================
+         * 절차서 / 문서 기본 정보
+         * ========================= */
+        PRCDOC_NO = prcDocNo,
+        PRCDOC_NM = prcDocTitl,          // 제목을 문서명으로 매핑
+        PRCDOC_RVSN_NO = prcDocRvsnNo,
+        PRCDOC_TYP = null,
+        PRCDOC_CFY = null,
+        PRCDOC_CFY_NM = null,
+        DOC_TYP = docTypCd,
+        DOC_PART_NO = prtNo,
+        FRM_UNQ_KY_VAL = null,
+        TST_UNQ_KY_VAL = tstUnqKyVal,
+
+        /* =========================
+         * 시험 / 점검 정보
+         * ========================= */
+        TITL_NM = titlNm,
+        PRSTS_CFY = prstsCfy,
+        PRSTS_CFY_NM = prstsCfyNm,
+        ATWT_RQST_YN = null,
+        MNTRG_YN = null,
+        LISTNUM = listnum?.toInt(),
+
+        /* =========================
+         * 점검 시간 정보
+         * ========================= */
+        CHCK_DT = chckDt,
+        CHCK_STRT_DT = chckStrtDt,
+        CHCK_END_DT = chckEndDt,
+
+        /* =========================
+         * 담당자 정보
+         * ========================= */
+        CHKPR_ID = chkprId,
+        CHKPR_FNM = chkprFnm,
+        CNMR_ID = null,
+        CNMR_FNM = null,
+        WRKOR_NO = null,
+
+        /* =========================
+         * 등록 / 시스템 정보
+         * ========================= */
+        RG_DT = null,
+        FM_RG_DT = chckDt,   // 일단 점검일로 대체
+        FNAME1 = null,
+
+        /* =========================
+         * 일부 Row 전용 필드
+         * ========================= */
+        REGPR_ID = null,
+        REGPR_NM = null,
+
+        /* =========================
+         * 내부 상태
+         * ========================= */
+        STATUS = null
+    )
+}
+
+
+fun List<PelsExamSearchMItemResponse>.toExamList(): List<ExamItem> {
+    return this.map { item ->
+        item.toExamItem()
+    }
+}

@@ -7,8 +7,8 @@ import java.io.File
 
 
 data class DocumentFile(
-    val id: Int? = null,
-    val TST_UNQ_KY_VAL: Int,
+    val id: Long? = null,
+    val TST_UNQ_KY_VAL: Long,
     val pdf_path: String?,
     val overlay_path: String?,
     val constants_path: String?
@@ -57,7 +57,7 @@ class DocumentFileDao(private val db: SQLiteDatabase) {
         )
     }
 
-    fun getByTstKey(tstKey: Int): DocumentFile? {
+    fun getByTstKey(tstKey: Long): DocumentFile? {
 
         val cursor = db.rawQuery(
             "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=?",
@@ -75,7 +75,7 @@ class DocumentFileDao(private val db: SQLiteDatabase) {
         return item
     }
 
-    fun deleteByTstKey(tstKey: Int): Int {
+    fun deleteByTstKey(tstKey: Long): Int {
 
         return db.delete(
             TABLE,
@@ -87,8 +87,8 @@ class DocumentFileDao(private val db: SQLiteDatabase) {
     private fun cursorToItem(c: Cursor): DocumentFile {
 
         return DocumentFile(
-            id = c.getInt(c.getColumnIndexOrThrow("id")),
-            TST_UNQ_KY_VAL = c.getInt(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
+            id = c.getLong(c.getColumnIndexOrThrow("id")),
+            TST_UNQ_KY_VAL = c.getLong(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
             pdf_path = c.getString(c.getColumnIndexOrThrow("pdf_path")),
             overlay_path = c.getString(c.getColumnIndexOrThrow("overlay_path")),
             constants_path = c.getString(c.getColumnIndexOrThrow("constants_path"))

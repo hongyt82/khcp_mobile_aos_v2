@@ -3,6 +3,7 @@ package com.pels.mobile.db.dao
 import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
+import androidx.core.database.getLongOrNull
 import com.pels.mobile.datas.ExamItem
 import com.pels.mobile.db.util.getIntOrNull
 import com.pels.mobile.db.util.getStringOrNull
@@ -70,7 +71,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
     /* ===============================
      * SELECT ONE
      * =============================== */
-    fun getByTstKey(tstKey: Int): ExamItem? {
+    fun getByTstKey(tstKey: Long): ExamItem? {
 
         val cursor = db.rawQuery(
             "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=?",
@@ -164,8 +165,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
             PRCDOC_CFY_NM = c.getStringOrNull("PRCDOC_CFY_NM"),
             DOC_TYP = c.getStringOrNull("DOC_TYP"),
             DOC_PART_NO = c.getStringOrNull("DOC_PART_NO"),
-            FRM_UNQ_KY_VAL = c.getIntOrNull("FRM_UNQ_KY_VAL"),
-            TST_UNQ_KY_VAL = c.getIntOrNull("TST_UNQ_KY_VAL"),
+            FRM_UNQ_KY_VAL = c.getLongOrNull(c.getColumnIndexOrThrow("FRM_UNQ_KY_VAL")),
+            TST_UNQ_KY_VAL = c.getLongOrNull(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
 
             TITL_NM = c.getStringOrNull("TITL_NM"),
             PRSTS_CFY = c.getStringOrNull("PRSTS_CFY"),

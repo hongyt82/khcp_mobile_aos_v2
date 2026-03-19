@@ -13,8 +13,8 @@ data class ExamItem(
     val PRCDOC_CFY_NM: String?,    // 절차서 구분명
     val DOC_TYP: String?,          // 문서 유형
     val DOC_PART_NO: String?,      // 문서 부분 번호
-    val FRM_UNQ_KY_VAL: Int?,      // 서식 고유 Key
-    val TST_UNQ_KY_VAL: Int?,      // 시험 고유 Key
+    val FRM_UNQ_KY_VAL: Long?,      // 서식 고유 Key
+    val TST_UNQ_KY_VAL: Long?,      // 시험 고유 Key
 
     /* =========================
      * 시험 / 점검 정보

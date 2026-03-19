@@ -44,7 +44,7 @@ class DOFileManager() {
     }
 
     fun getDocDir(
-        tstKey: Int
+        tstKey: Long
     ): File {
 
         val dir = File(
@@ -66,7 +66,7 @@ class DOFileManager() {
     }
 
     fun deleteDocument(
-        tstKey: Int
+        tstKey: Long
     ) {
 
         val dir = File(
@@ -103,7 +103,7 @@ class DOFileManager() {
         )
     }
 
-    fun getDocument(tstKey: Int):DownloadedDocumentInfo?{
+    fun getDocument(tstKey: Long):DownloadedDocumentInfo?{
         val exam = examItemDao.getByTstKey(tstKey)
         val docFile = documentFileDao.getByTstKey(tstKey)
         if(exam!=null&&docFile!=null) {
@@ -149,7 +149,7 @@ class DOFileManager() {
     }
 
     fun createSession(
-        tstKey: Int
+        tstKey: Long
     ): DocumentSession {
         val dir = getDocDir(tstKey)
         return DocumentSession(

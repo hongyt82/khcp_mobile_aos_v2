@@ -75,7 +75,7 @@ class MyDocListAdapter (
         }
     }
 
-    fun updateDownloadStatus(tstUnqKyVal: Int, status: String, gridView: GridView) {
+    fun updateDownloadStatus(tstUnqKyVal: Long, status: String, gridView: GridView) {
         val index = items.indexOfFirst { it.TST_UNQ_KY_VAL == tstUnqKyVal }
         if (index == -1) return
 

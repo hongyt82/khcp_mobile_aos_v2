@@ -38,3 +38,4 @@ data class PelsExamDetailMResponse(
     @SerializedName("PRCDOC_TITL")
     val prcDocTitl: String? = null
 )
+

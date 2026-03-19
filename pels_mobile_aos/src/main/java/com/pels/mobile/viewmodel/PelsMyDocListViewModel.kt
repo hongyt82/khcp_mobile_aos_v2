@@ -11,9 +11,15 @@ import com.google.gson.Gson
 import com.pels.mobile.datas.ExamItem
 import com.pels.mobile.api.ExamJsonResponse
 import com.pels.mobile.api.ExamResponse
+import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.createRetrofitService
+import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
+import com.pels.mobile.api.data.dto.request.PelsExamSearchMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
+import com.pels.mobile.api.data.dto.response.toExamList
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.session.PelsLoginSessionStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,15 +57,20 @@ class PelsMyDocListViewModel : ViewModel() {
             try {
                 showLoading.value = true
 
-                val apiService = createRetrofitService()
 
-                val response = apiService.examSearchM()
-                if (!response.isSuccessful){
+                val userId = PelsLoginSessionStore.getLoginResponse()?.userId?.takeIf { it.isNotBlank() }.orEmpty()
+                val response = PelsApiClient.pelsApi().examSearchM(PelsExamSearchMRequest(userId))
+
+                if (!response.isSuccess){
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch
                 }
-                val responsebody = response.body()
-                val examList = jsonToExamItemList(responsebody.toString())
+
+                val examList = response.getOrNull()?.toExamList()
+                if (examList == null){
+                    _errorMessage.value = "전송된 리스트가 없습니다."
+                    return@launch
+                }
 
                 //다운로드된 파일인지 판단
                 val localList = DOFileManager.getInstance().getDocumentList()
@@ -82,42 +93,43 @@ class PelsMyDocListViewModel : ViewModel() {
         }
     }
 
-    private fun jsonToExamItemList(json: String): List<ExamItem> {
-        val response = Gson().fromJson(json, ExamResponse::class.java)
-        return response.examList
-    }
+//    private fun jsonToExamItemList(json: String): List<ExamItem> {
+//        val response = Gson().fromJson(json, ExamResponse::class.java)
+//        return response.examList
+//    }
 
     fun getItemInfo(application: Application, item: ExamItem) {
         viewModelScope.launch {
             try {
                 val apiService = createRetrofitService()
-                val response = apiService.examJsonM(item.TST_UNQ_KY_VAL ?: 0)
-                if (!response.isSuccessful) {
+
+                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.TST_UNQ_KY_VAL ?: 0))
+                if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch
                 }
-                val jsonResponse: ExamJsonResponse =
-                    Gson().fromJson(response.body(), ExamJsonResponse::class.java)
-                overlayInfo = Gson().fromJson(jsonResponse.FRM_OVER_JSON, OverlayInfo::class.java)
-                constraintsInfo =
-                    Gson().fromJson(jsonResponse.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
-                val pdfPath = jsonResponse.PDF_PATH
+
+                val examDetail: PelsExamDetailMResponse? = response.getOrNull()
+
+                overlayInfo = Gson().fromJson(examDetail?.frmOverJson, OverlayInfo::class.java)
+                constraintsInfo = null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
+                val pdfPath = examDetail?.pdfPath
 
                 if (item.TST_UNQ_KY_VAL == null){
                     throw IllegalStateException("TST_UNQ_KY_VAL is null")
                 }else {
                     val docSession = DOFileManager.getInstance().createSession(item.TST_UNQ_KY_VAL)
-                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, jsonResponse.FRM_OVER_JSON)
+                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!)
                     else docSession.overlayFile.delete()
-                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
-                    else docSession.constraintsFile.delete()
+//                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
+//                    else docSession.constraintsFile.delete()
 
                     val downloadedDocInfo = DownloadedDocumentInfo(
                         item,
                         docSession
                     )
 
-                    downloadPdf(pdfPath, downloadedDocInfo)
+                    downloadPdf(pdfPath?:"", downloadedDocInfo)
                 }
             }catch(e: Exception){
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"

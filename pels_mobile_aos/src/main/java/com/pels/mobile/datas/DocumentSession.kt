@@ -5,7 +5,7 @@ import java.io.File
 
 data class DocumentSession(
 
-    val tstKey: Int,
+    val tstKey: Long,
 
     val pdfFile: File,
 
