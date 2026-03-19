@@ -30,7 +30,7 @@
                     android:layout_marginLeft="10dp"
                     android:layout_marginRight="10dp"
                     app:srcCompat="@drawable/pdf_viewer_ic_arrow_back_alt"
-                    android:onClick="@{()->viewModel.onClose()}"/>
+                    android:onClick="@{()->viewModel.onClickedBack()}"/>
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"

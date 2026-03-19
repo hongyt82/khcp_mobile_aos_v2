@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 class MenuBarViewModel : ViewModel() {
@@ -16,6 +17,8 @@ class MenuBarViewModel : ViewModel() {
 
     val eventBtnLeftMenu = MutableLiveData<Unit>()
     val eventBtnRightMenu = MutableLiveData<Unit>()
+
+    var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
     fun onClickedBtnSyncMember(){
         eventBtnSyncMember.postValue(Unit)

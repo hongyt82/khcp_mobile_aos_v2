@@ -43,6 +43,7 @@ import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOCUMENT_MODE
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
@@ -98,6 +99,9 @@ class PdfViewerFragment : Fragment() {
 
     private var canShowPageNavigateView = false
 
+    private var needShowNetworkMode = false
+    private var needEnableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
+
     private val pickImageLauncher =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
 
@@ -151,6 +155,11 @@ class PdfViewerFragment : Fragment() {
         if (model.pdfFile!=null && model.userPermission!=null){
 
             binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!)
+
+            needEnableMenuToolTop?.let {
+                setEnableMenuToolTop(it)
+            }
+            showNetworkSyncMode(needShowNetworkMode)
 
             if(model.overlayJsonPath!=null){
                 val fileOverlay = File(model.overlayJsonPath!!)
@@ -259,6 +268,7 @@ class PdfViewerFragment : Fragment() {
         }
 
         model.eventChangeChattingView.observe(viewLifecycleOwner) { isShowing ->
+            if(model.enableMenuToolTop?.NETWORK_SYNC_MODE == false) return@observe
             binding.chattingView.visibility = if (isShowing) View.VISIBLE else View.GONE
             binding.layoutShowChat.visibility = if (isShowing) View.GONE else View.VISIBLE
             if(isShowing) model.notReadChatCount.postValue(0)
@@ -890,11 +900,16 @@ class PdfViewerFragment : Fragment() {
         binding.menuBarView.setNetworkStatus(status)
     }
 
+    fun requestShowNetworkSyncMode(show: Boolean) {
+        needShowNetworkMode = show
+    }
+
     @OptIn(ExperimentalBadgeUtils::class)
     fun showNetworkSyncMode(show: Boolean){
-        binding.menuBarView.showNetworkSyncMode(show)
+        val nwsMode = model.enableMenuToolTop?.NETWORK_SYNC_MODE ?: false
+        binding.menuBarView.showNetworkSyncMode(nwsMode&&show)
 
-        if(show) {
+        if(nwsMode&&show) {
             model.eventChangeChattingView.postValue(false)
         }else {
             binding.layoutShowChat.visibility = View.GONE
@@ -1026,6 +1041,30 @@ class PdfViewerFragment : Fragment() {
         }
 
         oldSubbarType = type
+    }
+
+    fun requestEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
+        needEnableMenuToolTop = emtt
+    }
+
+    fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
+        model.enableMenuToolTop = emtt
+
+        setEnableMenuToolTop()
+    }
+
+    private fun setEnableMenuToolTop(){
+        model.enableMenuToolTop?.let { emtt->
+            binding.leftMenubarView.setEnableMenuToolTop(emtt)
+            binding.rightMenuBarView.setEnableMenuToolTop(emtt)
+            binding.menuBarView.setEnableMenuToolTop(emtt)
+            binding.editPageBarView.setEnableMenuToolTop(emtt)
+
+            if(!emtt.NETWORK_SYNC_MODE){
+                binding.layoutShowChat.visibility = View.GONE
+                binding.chattingView.visibility = View.GONE
+            }
+        }
     }
 
     enum class SUBBAR_TYPE {

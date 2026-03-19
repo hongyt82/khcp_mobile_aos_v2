@@ -12,6 +12,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.databinding.ViewMenubarBinding
@@ -143,5 +144,12 @@ class MenuBarView  @JvmOverloads constructor(
 
     fun isSyncScroll(): Boolean {
         return binding.cbSyncScroll.isChecked
+    }
+
+    fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
+        viewModel.enableMenuToolTop = emtt
+
+        binding.ivSendQueueStatus.visibility = if (emtt.STATUS_STROKE_UPLOAD) VISIBLE else GONE
+        binding.layoutNetworkSyncMode.visibility = if (emtt.NETWORK_SYNC_MODE) VISIBLE else GONE
     }
 }

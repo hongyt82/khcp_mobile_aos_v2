@@ -2,6 +2,7 @@ package com.daon.pdf_frame.common
 
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 
 class EditPageBarViewModel : ViewModel() {
     val curPageNumberText = MutableLiveData("0")
@@ -18,6 +19,8 @@ class EditPageBarViewModel : ViewModel() {
     val eventBtnClickedAddCamerabox = MutableLiveData<Unit>()
     val eventBtnClickedReloadPage = MutableLiveData<Unit>()
     val eventBtnClickedAddAuditorBox = MutableLiveData<Unit>()
+
+    var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
     fun onClickedClose(){
         eventBtnClickedClose.postValue(Unit)

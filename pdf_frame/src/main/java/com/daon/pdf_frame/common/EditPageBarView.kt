@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStoreOwner
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.databinding.ViewEditPageBarBinding
 
 class EditPageBarView   @JvmOverloads constructor(
@@ -25,5 +26,14 @@ class EditPageBarView   @JvmOverloads constructor(
 
     fun showAuditorBox(inShow: Boolean) {
         binding.layoutAddAuditorbox.visibility = if (inShow) VISIBLE else GONE
+    }
+
+    fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
+        viewModel.enableMenuToolTop = emtt
+
+        binding.layoutAddAuditorbox.visibility = if (emtt.TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX) VISIBLE else GONE
+        binding.layoutAddComponents.visibility = if (emtt.TOOL_EDIT_PAGE_ADD_TEXT_BOX || emtt.TOOL_EDIT_PAGE_ADD_CAMERA_BOX) VISIBLE else GONE
+        binding.btnAddTextbox.visibility = if (emtt.TOOL_EDIT_PAGE_ADD_TEXT_BOX) VISIBLE else GONE
+        binding.btnAddCamerabox.visibility = if (emtt.TOOL_EDIT_PAGE_ADD_CAMERA_BOX) VISIBLE else GONE
     }
 }

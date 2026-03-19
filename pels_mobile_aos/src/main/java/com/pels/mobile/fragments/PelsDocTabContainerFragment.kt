@@ -12,6 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.R
@@ -26,6 +27,7 @@ class PelsDocTabContainerFragment: Fragment() {
     private val viewModel: PelsDocTabContainerViewModel by viewModels()
 
     var listenerOpenedDocument: (()-> Unit)? = null
+    var listenerCloseDocument: ((PelsDocTabContainerFragment)-> Unit)? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -43,6 +45,29 @@ class PelsDocTabContainerFragment: Fragment() {
         binding.viewModel = viewModel
 
         viewModel.pdfViewerFragment = PdfViewerFragment()
+        viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
+            ENABLE_MENU_TOOL_TOP(
+                MENU_E_CAP = false,
+                MENU_ADD_ISUE = false,
+                MENU_ADD_BEST = false,
+                MENU_CAMPLAIN = false,
+                MENU_COMPLETE = true,
+                MENU_SAVE = true,
+                MENU_CLOSE_PAGE = true,
+                MENU_ETC_DOC_LIST = true,
+                TOOL_SEARCH = true,
+                TOOL_DRAWING = true,
+                TOOL_EDIT_PAGE = true,
+                TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
+                TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
+                TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,
+                TOOL_USING_QR = false,
+                TOOL_USING_GROUP_BOX = false,
+                NETWORK_SYNC_MODE = true,
+                STATUS_NETWORK = true,
+                STATUS_STROKE_UPLOAD = true
+            )
+        )
     }
 
     fun loadPdfFile(openDocInfo: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
@@ -54,9 +79,34 @@ class PelsDocTabContainerFragment: Fragment() {
 
         if (viewModel.pdfViewerFragment == null) {
             viewModel.pdfViewerFragment = PdfViewerFragment()
+            viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
+                ENABLE_MENU_TOOL_TOP(
+                    MENU_E_CAP = false,
+                    MENU_ADD_ISUE = false,
+                    MENU_ADD_BEST = false,
+                    MENU_CAMPLAIN = false,
+                    MENU_COMPLETE = true,
+                    MENU_SAVE = true,
+                    MENU_CLOSE_PAGE = true,
+                    MENU_ETC_DOC_LIST = true,
+                    TOOL_SEARCH = true,
+                    TOOL_DRAWING = true,
+                    TOOL_EDIT_PAGE = true,
+                    TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
+                    TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
+                    TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,
+                    TOOL_USING_QR = false,
+                    TOOL_USING_GROUP_BOX = false,
+                    NETWORK_SYNC_MODE = true,
+                    STATUS_NETWORK = true,
+                    STATUS_STROKE_UPLOAD = true
+                )
+            )
         }
 
         viewModel.pdfViewerFragment?.apply {
+            requestShowNetworkSyncMode(false)
+
             val dacSession = openDocInfo.docSession
             setPdfFileInfo(
                 dacSession.pdfFile,
@@ -73,6 +123,10 @@ class PelsDocTabContainerFragment: Fragment() {
             listenerPdfRenderEnd = {
                 binding.loadingLayout.visibility = View.GONE
                 listenerOpenedDocument?.invoke()
+            }
+
+            listenerClosePage = {
+                listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
             }
         }
         //trans.show( viewModel.pdfViewerFragment!!)

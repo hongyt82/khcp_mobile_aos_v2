@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.common.DO_EditableCameraBox
 import com.daon.pdf_frame.data.ChatUser
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.USER_PERMISSION
 import java.io.File
@@ -28,6 +29,9 @@ class PdfViewerViewModel : ViewModel() {
     val userList:MutableList<ChatUser> = mutableListOf()
     val notReadChatCount: MutableLiveData<Int> = MutableLiveData(0)
     var readChatCount = 0
+
+    var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
+
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
         this.pdfFile = File(pdfFilePath)

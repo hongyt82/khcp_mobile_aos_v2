@@ -65,13 +65,13 @@
             android:id="@+id/btnCamplain"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="불만족" />
+            android:text="수행 불만족" />
 
         <Button
             android:id="@+id/btnComplete"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="완료" />
+            android:text="수행 완료" />
 
         <Button
             android:id="@+id/btnSave"
@@ -92,6 +92,7 @@
             android:orientation="vertical" />
 
         <LinearLayout
+            android:id="@+id/layoutEtcDocList"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginTop="20dp"
@@ -106,6 +107,7 @@
                 android:text="절차서 목록" />
 
             <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/etcDocListView"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"

@@ -2,24 +2,21 @@ package com.pels.mobile.fragments
 
 import android.graphics.Color
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
-import androidx.core.view.iterator
+import androidx.compose.runtime.traceEventEnd
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.daon.pdf_frame.data.USER_PERMISSION
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.android.material.tabs.TabLayout
 import com.pels.mobile.R
 import com.pels.mobile.databinding.FragmentDocTabBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.TabItem
-import com.pels.mobile.fragments.menu.PelsMyDocListFragment
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
 import kotlin.getValue
 
@@ -69,7 +66,7 @@ class PelsDocTabFragment : Fragment() {
             showSelectedTabFragment(index)
         }
 
-        viewModel.eventClose.observe(viewLifecycleOwner) {
+        viewModel.eventBack.observe(viewLifecycleOwner) {
             listenerClose?.invoke()
         }
 
@@ -104,14 +101,18 @@ class PelsDocTabFragment : Fragment() {
         titleView.text = tabItem.title
 
         btnClose.setOnClickListener {
-            viewModel.removeTabById(tabItem.id)
-            removeTabLayoutById(tabItem.id)
-            if (viewModel.tabs.value.isNullOrEmpty()) {
-                listenerClose?.invoke()
-            }
+            removeTabById(tabItem.id)
         }
 
         return tabView
+    }
+
+    private fun removeTabById(tabId: String){
+        viewModel.removeTabById(tabId)
+        removeTabLayoutById(tabId)
+        if (viewModel.tabs.value.isNullOrEmpty()) {
+            listenerClose?.invoke()
+        }
     }
 
     private fun removeTabLayoutById(tabId: String) {
@@ -186,6 +187,12 @@ class PelsDocTabFragment : Fragment() {
                 listenerOpenedDocument?.invoke()
             }
             containerFragment.loadPdfFile(openDocInfo, userPermission)
+            containerFragment.listenerCloseDocument = { fragment ->
+                val tabId = viewModel.findTabIdForFragment(fragment)
+                if (tabId != null){
+                    removeTabById(tabId)
+                }
+            }
         }
 
         return containerFragment

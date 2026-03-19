@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.LinearLayout
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.databinding.ViewMenubarRightBinding
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
@@ -26,6 +27,7 @@ class RightMenuBarView @JvmOverloads constructor(
     var listenerQRCode: ((String) -> Unit)? = null
     var listenerDrawingMode: ((Boolean) -> Unit)? = null
 
+    private var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
     init {
         initCtrl()
@@ -80,5 +82,14 @@ class RightMenuBarView @JvmOverloads constructor(
 
     fun showBtnQRCode(isShow:Boolean) {
         binding.btnQRCode.visibility = if (isShow) VISIBLE else GONE
+    }
+
+    fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
+        this.enableMenuToolTop = emtt
+        binding.btnSearch.visibility = if (emtt.TOOL_SEARCH) VISIBLE else GONE
+        binding.layoutDrawMode.visibility = if (emtt.TOOL_DRAWING) VISIBLE else GONE
+        binding.btnEditPage.visibility = if (emtt.TOOL_EDIT_PAGE) VISIBLE else GONE
+        binding.btnQRCode.visibility = if (emtt.TOOL_USING_QR) VISIBLE else GONE
+        binding.btnShowGroupBox.visibility = if (emtt.TOOL_USING_GROUP_BOX) VISIBLE else GONE
     }
 }

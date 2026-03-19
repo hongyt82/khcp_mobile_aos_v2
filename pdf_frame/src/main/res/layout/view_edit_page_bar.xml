@@ -76,31 +76,38 @@
         app:srcCompat="@drawable/ic_reload_page"
         android:onClick="@{()->viewModel.onClickedReloadPage()}"/>
 
-    <ImageView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:id="@+id/layout_add_components"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginLeft="10dp"
-        android:layout_marginRight="10dp"
-        android:scaleType="fitXY"
-        app:srcCompat="@android:drawable/dark_header" />
+        android:orientation="horizontal">
 
-    <ImageButton
-        android:id="@+id/btn_add_textbox"
-        style="@android:style/Widget.ImageButton"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:scaleType="fitCenter"
-        app:srcCompat="@drawable/ic_add_textbox"
-        android:onClick="@{()->viewModel.onClickedAddTextbox()}" />
+        <ImageView
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:scaleType="fitXY"
+            app:srcCompat="@android:drawable/dark_header" />
 
-    <ImageButton
-        android:id="@+id/btn_add_camerabox"
-        style="@android:style/Widget.ImageButton"
-        android:layout_width="50dp"
-        android:layout_height="50dp"
-        android:scaleType="fitCenter"
-        app:srcCompat="@drawable/ic_add_camera"
-        android:onClick="@{()->viewModel.onClickedAddCamerabox()}"/>
+        <ImageButton
+            android:id="@+id/btn_add_textbox"
+            style="@android:style/Widget.ImageButton"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:onClick="@{()->viewModel.onClickedAddTextbox()}"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_add_textbox" />
+
+        <ImageButton
+            android:id="@+id/btn_add_camerabox"
+            style="@android:style/Widget.ImageButton"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:onClick="@{()->viewModel.onClickedAddCamerabox()}"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/ic_add_camera" />
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/layout_add_auditorbox"

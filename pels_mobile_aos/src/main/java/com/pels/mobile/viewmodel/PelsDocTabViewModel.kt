@@ -3,8 +3,6 @@ package com.pels.mobile.viewmodel
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.daon.pdf_frame.fragment.PdfViewerFragment
-import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ExamItem
 import com.pels.mobile.datas.TabItem
 import com.pels.mobile.fragments.PelsDocTabContainerFragment
@@ -18,8 +16,8 @@ class PelsDocTabViewModel : ViewModel() {
     // Fragment 캐시
     private val fragmentCache = mutableMapOf<String, PelsDocTabContainerFragment>()
 
-    private val _eventClose = MutableLiveData<Boolean>()
-    val eventClose: MutableLiveData<Boolean> = _eventClose
+    private val _eventBack = MutableLiveData<Boolean>()
+    val eventBack: MutableLiveData<Boolean> = _eventBack
 
 
     fun addTab(fragment: PelsDocTabContainerFragment, docInfo: ExamItem): Int {
@@ -47,6 +45,13 @@ class PelsDocTabViewModel : ViewModel() {
         return fragmentCache[tabId]
     }
 
+    fun findTabIdForFragment(fragment: PelsDocTabContainerFragment): String? {
+        for ((tabid, frg) in fragmentCache) {
+            if (frg == fragment) return tabid
+        }
+        return null
+    }
+
     fun removeTabById(tabId: String) {
         val list = tabs.value ?: return
 
@@ -59,7 +64,7 @@ class PelsDocTabViewModel : ViewModel() {
         tabs.value = newList
     }
 
-    fun onClose(){
-        _eventClose.postValue(true)
+    fun onClickedBack(){
+        _eventBack.postValue(true)
     }
 }
