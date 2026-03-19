@@ -228,7 +228,8 @@ class PdfViewAdapter(
                         DocInfo(
                             overlayManager.getOrNull()?.doc?.id ?: "",
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
-                            drawingInfos.pageNo
+                            drawingInfos.pageNo,
+                            overlayManager.getOrNull()?.addPageSeq?:0
                         ),
                         CtrlInfo("drawing", "drawing"),
                         "dide",
@@ -252,7 +253,8 @@ class PdfViewAdapter(
                         DocInfo(
                             overlayManager.getOrNull()?.doc?.id ?: "",
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
-                            pageNo
+                            pageNo,
+                            overlayManager.getOrNull()?.addPageSeq?:0
                         ),
                         CtrlInfo("drawing", "drawing"),
                         "dide",

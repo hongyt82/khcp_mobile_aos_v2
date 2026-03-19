@@ -29,6 +29,7 @@ data class OverlayInfo(
     val doc: Document,
     val department: String,
     val pdfInfo:PdfInfo?,
+    var addPageSeq: Int=0, //페이지 추가 삭제를 위한 페이지 시퀀스
     var pages: MutableList<PageTpl>, // 최소 3장 이상
     var removePages: MutableList<PageTpl>?=null // pages에서 삭제된 페이지 정보
 )
@@ -45,6 +46,7 @@ data class PageTpl(
     var page:Int,
     var pdfPageNo:Int=-1,
     var constraintPageNo:Int=-1,
+    var addPageSeq: Int=0, //페이지 추가 시 OverlayInfo.addPagSeq++ 하고 이값을 넣는다.
     val width: Double,
     val height: Double,
     val isChange: String,

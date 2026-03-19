@@ -243,7 +243,7 @@ class PSSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendUploadStroke(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
+        Log.d(TAG, "sendUploadStroke(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
         // 1. meta JSON
         val strokeReq = StrokeRequest(
             log.doc.publishId.toInt(),
@@ -271,7 +271,7 @@ class PSSendQueueManager(private val context: Context) {
 
         val pathPart = MultipartBody.Part.createFormData(
             name = "file",
-            filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id}.bin",
+            filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
             body = pathBody
         )
 
@@ -285,7 +285,7 @@ class PSSendQueueManager(private val context: Context) {
         log: CtrlLog
     ): Response<String> {
 
-        Log.d(TAG, "sendDeleteStroke(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
+        Log.d(TAG, "sendDeleteStroke(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
 
         val requestObj = StrokeRequest(
             log.doc.publishId.toInt(),
@@ -330,7 +330,7 @@ class PSSendQueueManager(private val context: Context) {
                 }
             }
             else{
-                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
+                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
 
                 listStroke.add(StrokeRequest(
                     log.doc.publishId.toInt(),
@@ -354,7 +354,7 @@ class PSSendQueueManager(private val context: Context) {
 
                 val pathPart = MultipartBody.Part.createFormData(
                     name = "files",
-                    filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id}.bin",
+                    filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
                     body = pathBody
                 )
 

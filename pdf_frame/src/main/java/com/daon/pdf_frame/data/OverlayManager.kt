@@ -138,6 +138,7 @@ class OverlayManager {
             val newPagePtl = PageTpl(
                 page = pageNum,
                 pdfPageNo = -1,
+                addPageSeq = ++cached!!.addPageSeq,
                 width = pagePtl0.width,
                 height = pagePtl0.height,
                 isChange = "N",
