@@ -6,17 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import com.pels.mobile.R
-import com.pels.mobile.adapters.PSPdfListAdapter
+import com.pels.mobile.adapters.MyDocListAdapter
 import com.pels.mobile.databinding.FragmentMydocListBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ExamItem
-import com.pels.mobile.datas.OpenDocumentInfo
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
 import com.pels.mobile.viewmodel.PelsMyDocListViewModel
@@ -43,15 +43,6 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
     private var selPdfInfo: ExamItem? = null
 
     private var eventDownloadedDocument:MutableLiveData<DownloadedDocumentInfo>? = null
-
-//    private val adapter = PelsOperatingDocListAdapter(
-//        onItemClick = { identified ->
-//            (activity as? PelsMainActivity)?.showOperatingDocDetail(identified.item)
-//        }
-//    )
-
-//    private var filterSortNoticeHelper: FilterSortNoticeHelper? = null
-//    private var pendingDismissDialog = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -85,7 +76,23 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         updateGridColumns(screenWidth)
 
         setupObservers()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val screenWidth = resources.displayMetrics.widthPixels
+        updateGridColumns(screenWidth)
         viewModel.refresh()
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden) {
+            binding.gridView.post {
+                updateGridColumns(binding.gridView.width)
+            }
+            viewModel.refresh()
+        }
     }
 
     override fun releaseStaticRefOnDestroy() {
@@ -100,7 +107,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         viewModel.items.observe(viewLifecycleOwner){ items ->
             //binding.listview.adapter =
             binding.gridView.adapter =
-                PSPdfListAdapter(requireContext(), items)
+                MyDocListAdapter(requireContext(), items)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
@@ -115,16 +122,14 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             }
         }
 
-//        binding.listview.setOnItemClickListener { parent, view, position, id ->
-//            selPdfInfo = viewModel.items.value?.get(position)
-//            selPdfInfo?.let { pdfInfo ->
-//                viewModel.showLoading.value = true
-//                viewModel.getItemInfo(requireActivity().application, pdfInfo)
-//            }
-//        }
-
         binding.gridView.setOnItemClickListener { parent, view, position, id ->
             selPdfInfo = viewModel.items.value?.get(position)
+
+            if (selPdfInfo?.STATUS == "D") {
+                Toast.makeText(requireContext(), "이미 다운로드 된 문서입니다. 문서함에서 볼 수 있습니다.", Toast.LENGTH_SHORT).show()
+                return@setOnItemClickListener
+            }
+
             selPdfInfo?.let { pdfInfo ->
                 viewModel.showLoading.value = true
                 viewModel.getItemInfo(requireActivity().application, pdfInfo)
@@ -135,6 +140,17 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { downloadInfo ->
             viewModel.showLoading.value = false
             eventDownloadedDocument?.value = downloadInfo
+
+            val listDoc = viewModel.items.value
+            for (item in listDoc!!){
+                if (item.TST_UNQ_KY_VAL == downloadInfo.docInfo.TST_UNQ_KY_VAL) {
+                    item.STATUS = "D"
+                    val adapter = binding.gridView.adapter as MyDocListAdapter
+                    adapter.updateDownloadStatus(item.TST_UNQ_KY_VAL!!, "D", binding.gridView)
+                    Toast.makeText(requireContext(), "문서함에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
+                    break
+                }
+            }
         }
 
         viewModel.isDownloading.observe(viewLifecycleOwner) { downloading ->

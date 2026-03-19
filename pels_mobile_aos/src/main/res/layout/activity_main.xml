@@ -47,7 +47,29 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
+        <FrameLayout
+            android:id="@+id/layoutLoading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#66000000"
+            android:visibility="gone">
+
+            <ProgressBar
+                style="?android:attr/progressBarStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true" />
+        </FrameLayout>
+
         <!-- 좌측 네비게이션 드로어 (메인 위에 겹침) -->
+        <FrameLayout
+            android:id="@+id/docTabContentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/white"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/drawerSidebar"
             android:layout_width="280dp"
@@ -64,12 +86,6 @@
                 app:viewModel="@{viewModel}" />
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/docTabContentContainer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@android:color/white"
-            android:visibility="gone" />
     </androidx.drawerlayout.widget.DrawerLayout>
     <!-- [DOCUMENT TAB] -->
 </layout>

@@ -24,8 +24,8 @@ class PelsMyDocListViewModel : ViewModel() {
     // ======================
     // LiveData
     // ======================
-    private val _items = MutableLiveData<List<ExamItem>>(emptyList())
-    val items: LiveData<List<ExamItem>> = _items
+    private val _items = MutableLiveData<MutableList<ExamItem>>(emptyArray<ExamItem>().toMutableList())
+    val items: LiveData<MutableList<ExamItem>> = _items
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
@@ -60,7 +60,19 @@ class PelsMyDocListViewModel : ViewModel() {
                 }
                 val responsebody = response.body()
                 val examList = jsonToExamItemList(responsebody.toString())
-                _items.value = examList
+
+                //다운로드된 파일인지 판단
+                val localList = DOFileManager.getInstance().getDocumentList()
+                localList.forEach { localItem ->
+                    for(item in examList){
+                        if(item.TST_UNQ_KY_VAL == localItem.docInfo.TST_UNQ_KY_VAL) {
+                            item.STATUS = "D"
+                            break
+                        }
+                    }
+                }
+
+                _items.value = examList.toMutableList()
 
             } catch (e: Exception) {
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"

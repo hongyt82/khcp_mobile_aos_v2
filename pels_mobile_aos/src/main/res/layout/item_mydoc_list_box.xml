@@ -97,4 +97,20 @@
             android:text="00" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/layoutDownload"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:visibility="visible">
+
+        <TextView
+            android:id="@+id/tvDownload"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="다운로드 완료"
+            android:textColor="@color/daon_red"
+            android:textStyle="bold" />
+    </LinearLayout>
+
 </LinearLayout>

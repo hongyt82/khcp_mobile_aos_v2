@@ -39,7 +39,7 @@ class PSSendQueueManager(private val context: Context) {
     private val db = CtrlLogDbHelper(context.applicationContext)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mutex = Mutex()
-    private val TAG = "PS-SQN"
+    private val TAG = "STROKE"
     @Volatile private var isSending = false
 
     companion object {
@@ -52,18 +52,18 @@ class PSSendQueueManager(private val context: Context) {
             }
 
         fun retryAll(context: Context) {
-            Log.d("PS-SQN", "load retryAll() - enqueue()")
+            //Log.d("STROKE", "load retryAll() - enqueue()")
             getInstance(context).processQueue()
         }
     }
 
     init {
         // ✅ DB에서 삭제 후 자동으로 다음 큐 처리
-        db.onAfterDelete = { id ->
+        db.onAfterDelete = { firstid, lastid ->
             isSending = false
             Log.d(TAG, "success db deleted isSending = false")
-            Log.d(TAG, "Deleted id=$id → 다음 processQueue() 호출")
-            processQueue()
+            Log.d(TAG, "Deleted firstid=$firstid ~ lastid=$lastid → 다음 processQueue() 호출")
+            if (db.getLogCount()>0) processQueue()
         }
     }
 
@@ -81,7 +81,7 @@ class PSSendQueueManager(private val context: Context) {
         if (isSending) return
 
         scope.launch {
-            val listLogPair = mutex.withLock { db.getAll() }
+            val listLogPair = mutex.withLock { db.getListLimit(100) }
 
             if (listLogPair.isNullOrEmpty()) return@launch
             else if (listLogPair.size == 1) {
@@ -169,10 +169,8 @@ class PSSendQueueManager(private val context: Context) {
                     Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
                     scope.launch {
                         mutex.withLock {
-                            listSendLogPair.forEach { pair ->
-                                val id = pair.first
-                                db.delete(id)
-                            }
+                            db.deleteLogs(listSendLogPair)
+                            Log.d(TAG, "✅ success delete all()")
                         }
                     }
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
@@ -183,7 +181,7 @@ class PSSendQueueManager(private val context: Context) {
                 }
 
             } catch (e: Exception) {
-                Log.e(TAG, "❌ network error", e)
+                Log.e(TAG, "❌ network error : ${e.message}")
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -228,7 +226,7 @@ class PSSendQueueManager(private val context: Context) {
             }
 
         } catch (e: Exception) {
-            Log.e(TAG, "❌ network error", e)
+            Log.e(TAG, "❌ network error  ${e.message}")
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {
@@ -316,6 +314,7 @@ class PSSendQueueManager(private val context: Context) {
         val listStroke: MutableList<StrokeRequest> = mutableListOf()
 
         listSendLogPair.forEach { pair->
+            val id = pair.first
             val log = pair.second
             val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
 
@@ -331,7 +330,7 @@ class PSSendQueueManager(private val context: Context) {
                 }
             }
             else{
-                Log.d(TAG, "sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
+                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${strokeInfo.id})")
 
                 listStroke.add(StrokeRequest(
                     log.doc.publishId.toInt(),

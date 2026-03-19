@@ -48,11 +48,11 @@ class SendQueueManager(private val context: Context) {
 
     init {
         // ✅ DB에서 삭제 후 자동으로 다음 큐 처리
-        db.onAfterDelete = { id ->
+        db.onAfterDelete = { firstid, lastid ->
             isSending = false
             Log.d(TAG, "success db deleted isSending = false")
-            Log.d(TAG, "Deleted id=$id → 다음 processQueue() 호출")
-            processQueue()
+            Log.d(TAG, "Deleted firstid=$firstid ~ lastid=$lastid → 다음 processQueue() 호출")
+            if (db.getLogCount()>0) processQueue()
         }
     }
 
@@ -70,6 +70,7 @@ class SendQueueManager(private val context: Context) {
         if (isSending) return
 
         scope.launch {
+            if (db.getLogCount()<=0) return@launch
             val logPair = mutex.withLock { db.getAll().firstOrNull() } ?: return@launch
             val (id, log) = logPair
             Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")

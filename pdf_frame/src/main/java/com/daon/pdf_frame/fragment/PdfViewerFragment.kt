@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
+import androidx.compose.ui.unit.Constraints
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
@@ -57,6 +58,7 @@ import java.io.File
 import java.io.FileOutputStream
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
 import com.google.android.material.badge.ExperimentalBadgeUtils
+import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -82,6 +84,10 @@ class PdfViewerFragment : Fragment() {
     var listenerClickSyncIndicator: (()->Unit)? = null
     var listenerBtnSyncMember: (()->Unit)? = null
     var listenerClosePage: (()->Unit)? = null
+
+    var listenerPdfRenderEnd: ((Boolean)->Unit)? = null
+    var listenerPdfRenderStart: (()->Unit)? = null
+
 
     private val hideDelay = 3000L
     private val handler = Handler(Looper.getMainLooper())
@@ -137,6 +143,34 @@ class PdfViewerFragment : Fragment() {
 
 
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        if (model.pdfFile!=null && model.userPermission!=null){
+
+            binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!)
+
+            if(model.overlayJsonPath!=null){
+                val fileOverlay = File(model.overlayJsonPath!!)
+                if (fileOverlay.exists()) {
+                    val strOverlay = fileOverlay.readText(Charsets.UTF_8)
+                    val overlayJson = Gson().fromJson(strOverlay, OverlayInfo::class.java)
+                    overlayJson?.let { binding.pdfRenderView.overlayManager.set(it) }
+                }
+            }
+
+            if(model.constraintsJsonPath!=null) {
+                val fileConstraints = File(model.constraintsJsonPath!!)
+                if (fileConstraints.exists()) {
+                    val strConstraints = fileConstraints.readText(Charsets.UTF_8)
+                    val constraintsJson =
+                        Gson().fromJson(strConstraints, ConstraintsForTemplate::class.java)
+                    constraintsJson?.let { binding.pdfRenderView.constraintsManager.set(it) }
+                }
+            }
+        }
     }
 
     private fun initCtrl(){
@@ -445,6 +479,7 @@ class PdfViewerFragment : Fragment() {
                 model.pdfFile?.let {
                     model.isLoadingListPdfLineInfo.postValue(true)
                     pdfTextLineManager.extractTextPdfFile(requireContext(), it)
+                    listenerPdfRenderEnd?.invoke(true)
                 }
             }
 
@@ -457,6 +492,7 @@ class PdfViewerFragment : Fragment() {
                 // PDF 렌더 스타트
                 model.isLoadingListPdfLineInfo.postValue(true)
                 Log.w("WORD", "isLoadingListPdfLineInfo(true)")
+                listenerPdfRenderStart?.invoke()
             }
 
             override fun onPdfLoadProgress(
@@ -730,6 +766,21 @@ class PdfViewerFragment : Fragment() {
         loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission)
     }
 
+    fun setPdfFileInfo(
+        pdfFile: File,
+        pdfPassword: String? = null,
+        overlayJsonPath: String? = null,
+        constraintsJsonPath: String? = null,
+        userPermission: USER_PERMISSION
+    ){
+        if (!pdfFile.exists()) {
+            Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
+            return
+        }
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
+        model.userPermission = userPermission
+    }
+
     fun loadPdfFile(
         pdfFile: File,
         pdfPassword: String? = null,
@@ -746,6 +797,20 @@ class PdfViewerFragment : Fragment() {
 
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(it, userPermission)
+        }
+
+        val fileOverlay = File(overlayJsonPath)
+        if (fileOverlay.exists()) {
+            val strOverlay = fileOverlay.readText(Charsets.UTF_8)
+            val overlayJson = Gson().fromJson(strOverlay, OverlayInfo::class.java)
+            overlayJson?.let { binding.pdfRenderView.overlayManager.set(it) }
+        }
+
+        val fileConstraints = File(constraintsJsonPath)
+        if(fileConstraints.exists()) {
+            val strConstraints = fileConstraints.readText(Charsets.UTF_8)
+            val constraintsJson = Gson().fromJson(strConstraints, ConstraintsForTemplate::class.java)
+            constraintsJson?.let { binding.pdfRenderView.constraintsManager.set(it) }
         }
     }
 

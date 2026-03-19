@@ -5,24 +5,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ProgressBar
-import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import com.pels.mobile.R
 import com.pels.mobile.adapters.PelsPdfListAdapter
-import com.pels.mobile.api.data.OpenDocumentInfo
-import com.pels.mobile.api.data.PdfItemInfo
 import com.pels.mobile.manager.PelsMainFragmentRegistry
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.viewmodel.PelsPdfListViewModel
-import com.pels.mobile.viewmodel.factory.PelsPdfListViewModelFactory
 import com.pels.mobile.databinding.FragmentPdfListBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.viewmodel.PelsSharedViewModel
@@ -89,28 +82,28 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
 
         val screenWidth = resources.displayMetrics.widthPixels
         updateGridColumns(screenWidth)
-
-        when(parentTag){
-            PelsMainFragmentRegistry.PdfListMode.PENDING -> {
-                sharedViewModel.pendingList.observe(viewLifecycleOwner){
-                    viewModel.setDocList(it)
-                }
-            }
-            PelsMainFragmentRegistry.PdfListMode.PROGRESS -> {
-                sharedViewModel.progressList.observe(viewLifecycleOwner){
-                    viewModel.setDocList(it)
-                }
-            }
-            PelsMainFragmentRegistry.PdfListMode.COMPLETE -> {
-                sharedViewModel.completeList.observe(viewLifecycleOwner){
-                    viewModel.setDocList(it)
-                }
-            }
-        }
     }
 
-    fun setDocList(docList: List<DownloadedDocumentInfo>){
-        viewModel.setDocList(docList)
+    override fun onResume() {
+        super.onResume()
+        binding.gridView.post {
+            updateGridColumns(binding.gridView.width)
+        }
+        reloadList()
+    }
+
+    fun reloadList(){
+        when(parentTag){
+            PelsMainFragmentRegistry.PdfListMode.PENDING -> {
+                viewModel.setDocList(sharedViewModel.pendingList)
+            }
+            PelsMainFragmentRegistry.PdfListMode.PROGRESS -> {
+                viewModel.setDocList(sharedViewModel.progressList)
+            }
+            PelsMainFragmentRegistry.PdfListMode.COMPLETE -> {
+                viewModel.setDocList(sharedViewModel.completeList)
+            }
+        }
     }
 
     fun setEventOpenDocument(eventOpenDocument: MutableLiveData<DownloadedDocumentInfo>) {
@@ -118,13 +111,32 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
     }
 
     private fun setupObservers() {
+        sharedViewModel.eventChangeLists.observe(viewLifecycleOwner) {
+            reloadList()
+        }
+
         viewModel.items.observe(viewLifecycleOwner) { items ->
-            binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, viewModel.eventSelectedItem)
+            binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, binding.gridView)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
             errorMessage?.let {
                 Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        viewModel.eventDeleteDocument.observe(viewLifecycleOwner) {
+            val adapter = binding.gridView.adapter as PelsPdfListAdapter
+            adapter.apply {
+                val selectedItems = getSelectedItems()
+                //1. 문서뷰어에서 열린 문서 닫음
+
+                //2. db와 파일 삭제
+                viewModel.deleteDocument(selectedItems)
+                //3. 리스트 뷰어 업데이트
+                sharedViewModel.loadDownloadList()
+                reloadList()
+
             }
         }
 
@@ -135,14 +147,15 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
                 this.eventOpenDocument?.postValue(pdfInfo)
             }
         }
-
-
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (!hidden) {
-            viewModel.refresh()
+            binding.gridView.post {
+                updateGridColumns(binding.gridView.width)
+            }
+            reloadList()
         }
     }
 

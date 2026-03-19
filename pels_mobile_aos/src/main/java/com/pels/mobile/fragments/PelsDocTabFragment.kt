@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.core.view.iterator
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -38,7 +39,8 @@ class PelsDocTabFragment : Fragment() {
 
     private var userPermission: USER_PERMISSION = USER_PERMISSION.viewer
 
-    var lisenerClose:(()->Unit)?=null
+    var listenerClose:(()->Unit)?=null
+    var listenerOpenedDocument:(()->Unit)?=null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -61,12 +63,6 @@ class PelsDocTabFragment : Fragment() {
 
     private fun setupObservers() {
         viewModel.tabs.observe(viewLifecycleOwner) { tabs ->
-            binding.tabLayout.removeAllTabs()
-            tabs.forEachIndexed { index, tabItem ->
-                val tab = binding.tabLayout.newTab()
-                tab.customView = createTabView(tabItem, index)
-                binding.tabLayout.addTab(tab)
-            }
         }
 
         viewModel.selectedTabIndex.observe(viewLifecycleOwner) { index ->
@@ -74,7 +70,7 @@ class PelsDocTabFragment : Fragment() {
         }
 
         viewModel.eventClose.observe(viewLifecycleOwner) {
-            lisenerClose?.invoke()
+            listenerClose?.invoke()
         }
 
         binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -105,17 +101,27 @@ class PelsDocTabFragment : Fragment() {
         val titleView = tabView.findViewById<TextView>(R.id.tab_title)
         val btnClose = tabView.findViewById<ImageButton>(R.id.btn_close_tab)
 
-        if  (index == 0){
-            btnClose.visibility = View.GONE
-        }
-
         titleView.text = tabItem.title
 
         btnClose.setOnClickListener {
-            viewModel.removeTab(index)
+            viewModel.removeTabById(tabItem.id)
+            removeTabLayoutById(tabItem.id)
+            if (viewModel.tabs.value.isNullOrEmpty()) {
+                listenerClose?.invoke()
+            }
         }
 
         return tabView
+    }
+
+    private fun removeTabLayoutById(tabId: String) {
+        for (i in 0 until binding.tabLayout.tabCount) {
+            val tab = binding.tabLayout.getTabAt(i)
+            if (tab?.tag == tabId) {
+                binding.tabLayout.removeTabAt(i)
+                break
+            }
+        }
     }
 
     fun openDocument(dd: DownloadedDocumentInfo) {
@@ -124,7 +130,7 @@ class PelsDocTabFragment : Fragment() {
         //열린 문서에 같은 문서가 있는지 검색
         if(lsitTab!=null) {
             for ((index, tabItem) in lsitTab.withIndex()){
-                if (tabItem.docInfo?.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
+                if (tabItem.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
                     viewModel.selectedTabIndex.value = index
                     return
                 }
@@ -133,14 +139,20 @@ class PelsDocTabFragment : Fragment() {
 
         val nowPdfViewer = loadPdfViewer(dd)
         //새로운 문서를 연다
-        viewModel.addTab(nowPdfViewer)
+        val selIndex = viewModel.addTab(nowPdfViewer, dd.docInfo)
+        val newTabItem = viewModel.getTabInfo(selIndex)
+
+        val tab = binding.tabLayout.newTab()
+        tab.tag = newTabItem.id
+        tab.customView = createTabView(newTabItem, selIndex)
+        binding.tabLayout.addTab(tab)
     }
     fun showSelectedTabFragment(tabIndex: Int) {
         val listTab = viewModel.tabs.value
         if (listTab == null || listTab.size <= tabIndex) return
 
-        val tab = viewModel.tabs.value!![tabIndex]
-        val fragment = viewModel.getFragment(tab.id) ?: tab.fragment
+        val tab = listTab[tabIndex]
+        val fragment = viewModel.getFragment(tab.id) ?: return
 
         // replace 대신 show/hide 방식으로 기존 Fragment 재사용
         val transaction = childFragmentManager.beginTransaction()
@@ -158,144 +170,24 @@ class PelsDocTabFragment : Fragment() {
         }
 
         transaction.commitAllowingStateLoss()
+
+        binding.tabLayout.selectTab(binding.tabLayout.getTabAt(tabIndex))
     }
 
     /** ---------------------------
      *  PdfViewerFragment 표시
      *  --------------------------- */
-    private fun loadPdfViewer(openDocInfo: DownloadedDocumentInfo): PdfViewerFragment {
-        //webSocketConnection.stop()
-        //viewModel.openDocInfo = openDocInfo
-        val fm = childFragmentManager
-        val trans = fm.beginTransaction()
+    private fun loadPdfViewer(openDocInfo: DownloadedDocumentInfo): PelsDocTabContainerFragment {
+        val containerFragment = PelsDocTabContainerFragment()
 
-        //if (viewModel.pdfViewerFragment == null) {
-        val pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
-
-        pdfViewerFragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { viewLifecycleOwner ->
+        containerFragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner == null) return@observe
-            //viewModel.downloadOverlay(openDocInfo.pdfInfo)
-            pdfViewerFragment.loadPdfFile(
-                openDocInfo.docSession.pdfFile,
-                null,
-                openDocInfo.docSession.overlayFile.absolutePath,
-                openDocInfo.docSession.constraintsFile.absolutePath,
-                userPermission
-            )
-
-//            viewLifecycleOwner.lifecycleScope.launch {
-//                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-//                    pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
-//                        oldCtrLog?.apply {
-//                            if (ctrlLog.ctrl.id == ctrl.id &&
-//                                ctrlLog.ctrl.type == ctrl.type &&
-//                                ctrlLog.doc.pageNo == doc.pageNo &&
-//                                ctrlLog.doc.id == doc.id &&
-//                                ctrlLog.doc.publishId == doc.publishId &&
-//                                ctrlLog.value == value &&
-//                                ctrlLog.user == user &&
-//                                ctrlLog.createTime == createTime) return@collect
-//                        }
-//
-//                        ctrlLog.createTime = nowTimeKorea()
-//                        ctrlLog.doc.publishId = viewModel.openDocInfo?.pdfInfo?.TST_UNQ_KY_VAL.toString()
-//                        if(ctrlLog.ctrl.type == "drawing") {
-//                            Log.d("test", "[drawing event] viewModel.pdfViewerFragment?.getPPCEvent()?.collect")
-//                            PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
-//                        }
-//
-//                        if (isApplyingRemoteSync) return@collect
-//                        currentRoomId()?.let { rid ->
-//                            try {
-//                                val payload = webSocketMessageBuilder.buildBroadcastSetForm(
-//                                    roomId = rid,
-//                                    formId = ctrlLog.ctrl.id,
-//                                    value = ctrlLog.value,
-//                                    page = ctrlLog.doc.pageNo,
-//                                    ctrlType = ctrlLog.ctrl.type,
-//                                )
-//                                val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
-//                                webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
-//                            } catch (e: Exception) {
-//                                Log.e("DO_WS", "send setForm failed: ${e.message}")
-//                            }
-//                        }
-//
-//                        oldCtrLog = ctrlLog
-//                    }
-//                }
-//            }
-
-            //페이지 값 변경 이벤트
-//            viewModel.pdfViewerFragment?.listenerChangePageNum = { number ->
-//                if (!isApplyingRemoteSync) {
-//
-//                    // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
-//                    val now = System.currentTimeMillis()
-//                    if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
-//                        Log.d(
-//                            "DO_WS",
-//                            "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
-//                        )
-//                    } else {
-//
-//                        val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
-//                        Log.d("control eventChangePageNum : ", "$number $doc_info")
-//                        currentRoomId()?.let { rid ->
-//                            val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
-//                            try {
-//                                webSocketSender.sendRaw(
-//                                    data,
-//                                    purpose = "movePage",
-//                                    extraLog = "page=$number"
-//                                )
-//                            } catch (e: Exception) {
-//                                Log.e("DO_WS", "send movePage failed: ${e.message}")
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-
-//            viewModel.pdfViewerFragment?.listenerClickSyncIndicator = {
-//                val roomId = currentRoomId()
-//                if (roomId!=null) {
-//                    val message = webSocketMessageBuilder.buildRequest(roomId)
-//
-//                    webSocketSender.sendRaw(message, purpose = "request")
-//                }
-//            }
-
-//            viewModel.pdfViewerFragment?.listenerBtnSyncMember = {
-//                requestClientList()
-//            }
-
-//            viewModel.pdfViewerFragment?.chatViewModel?.sendEvent?.observe(viewLifecycleOwner) { item ->
-//                val roomId = currentRoomId() ?: return@observe
-//                when(item) {
-//                    is ChatItem.Message ->{
-//                        chatMessageSender.sendMessage(roomId, item.message).onSuccess {
-//                            addMessage(it)
-//                        }
-//                    }
-//                    is ChatItem.MemberEvent -> {
-//
-//                    }
-//                }
-//
-//            }
-
-//            pdfViewerFragment?.listenerClosePage = {
-//                val isPdfVisible = pdfViewerFragment?.isVisible == true
-//                if (isPdfVisible) {
-//                    showDialogSaveDoc()
-//                }
-//            }
+            containerFragment.listenerOpenedDocument = {
+                listenerOpenedDocument?.invoke()
+            }
+            containerFragment.loadPdfFile(openDocInfo, userPermission)
         }
 
-        //chatUIController.startObservingUnreadCount()
-        //webSocketConnection.start()
-
-        return pdfViewerFragment
+        return containerFragment
     }
 }

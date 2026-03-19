@@ -5,7 +5,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.ExamItem
 import com.pels.mobile.datas.TabItem
+import com.pels.mobile.fragments.PelsDocTabContainerFragment
 
 class PelsDocTabViewModel : ViewModel() {
     var lifecycleOwner: LifecycleOwner? = null
@@ -14,16 +16,17 @@ class PelsDocTabViewModel : ViewModel() {
     val selectedTabIndex = MutableLiveData(0)
 
     // Fragment 캐시
-    private val fragmentCache = mutableMapOf<String, PdfViewerFragment>()
+    private val fragmentCache = mutableMapOf<String, PelsDocTabContainerFragment>()
 
     private val _eventClose = MutableLiveData<Boolean>()
     val eventClose: MutableLiveData<Boolean> = _eventClose
 
 
-    fun addTab(fragment: PdfViewerFragment): Int {
+    fun addTab(fragment: PelsDocTabContainerFragment, docInfo: ExamItem): Int {
+        val currentList = tabs.value ?: mutableListOf()
         val newTab = TabItem(
             title = "Tab ${tabs.value!!.size + 1}",
-            fragment = fragment
+            docInfo = docInfo
         )
 
         tabs.value!!.add(newTab)
@@ -31,24 +34,29 @@ class PelsDocTabViewModel : ViewModel() {
         selectedTabIndex.postValue(tabs.value!!.size - 1)
 
         // 캐시에 저장
-        fragmentCache[newTab.id] = newTab.fragment
+        fragmentCache[newTab.id] = fragment
 
         return tabs.value!!.size - 1
     }
 
-    fun getFragment(tabId: String): PdfViewerFragment? {
+    fun getTabInfo(index: Int): TabItem{
+        return tabs.value!![index]
+    }
+
+    fun getFragment(tabId: String): PelsDocTabContainerFragment? {
         return fragmentCache[tabId]
     }
 
-    fun removeTab(index: Int) {
-        if (tabs.value!!.isEmpty()) return
+    fun removeTabById(tabId: String) {
+        val list = tabs.value ?: return
 
-        val removedTab = tabs.value!!.removeAt(index)
-        fragmentCache.remove(removedTab.id)
-        tabs.postValue(tabs.value!!)
+        val index = list.indexOfFirst { it.id == tabId }
+        if (index == -1) return
 
-        val newIndex = if (index > 0) index - 1 else 0
-        selectedTabIndex.postValue(newIndex)
+        val newList = list.toMutableList()
+        newList.removeAt(index)
+
+        tabs.value = newList
     }
 
     fun onClose(){
