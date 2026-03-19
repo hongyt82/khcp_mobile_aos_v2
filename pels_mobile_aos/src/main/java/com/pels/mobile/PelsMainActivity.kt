@@ -151,7 +151,10 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             }
         }
         viewModel.eventOpenDocument.observe(this){ docInfo ->
-            showDocTabFragment(docInfo)
+            binding.layoutLoading.visibility = View.VISIBLE
+            binding.root.post {
+                showDocTabFragment(docInfo)
+            }
         }
     }
 
@@ -161,8 +164,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             reloadLocalLists()
         }
 
-        PelsDocTabFragment.getInstance().lisenerClose = {
+        PelsDocTabFragment.getInstance().listenerClose = {
             hideDocTabFragment()
+        }
+
+        PelsDocTabFragment.getInstance().listenerOpenedDocument = {
+            binding.layoutLoading.visibility = View.GONE
         }
     }
 
@@ -178,6 +185,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         } else {
             fm.beginTransaction().show(fragment).commit()
         }
+
+        fm.executePendingTransactions()
 
         if(fragment is PelsDocTabFragment){
             try {
@@ -198,26 +207,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     private fun reloadLocalLists(){
-        val listDownDoc = DOFileManager.getInstance().getDocumentList()
-        val listPending: MutableList<DownloadedDocumentInfo> = mutableListOf()
-        val listProgress: MutableList<DownloadedDocumentInfo> = mutableListOf()
-        val listCompated: MutableList<DownloadedDocumentInfo> = mutableListOf()
-        listDownDoc.forEach { downDocInfo->
-            when(downDocInfo.docInfo.PRSTS_CFY){
-                "R"->listPending.add(downDocInfo)
-                "F"->listProgress.add(downDocInfo)
-                "C"->listCompated.add(downDocInfo)
-            }
-        }
+        sharedViewModel.loadDownloadList()
 
-        sharedViewModel.pendingList.value = listPending
-        sharedViewModel.progressList.value = listProgress
-        sharedViewModel.completeList.value = listCompated
-
-        val totalCount = listDownDoc.size
-        val pendingCount = listPending.size
-        val progressCount = listProgress.size
-        val completedCount = listCompated.size
+        val totalCount = sharedViewModel.downloadList.size
+        val pendingCount = sharedViewModel.pendingList.size
+        val progressCount = sharedViewModel.progressList.size
+        val completedCount = sharedViewModel.completeList.size
         setCountMenuMyDocs(totalCount, pendingCount, progressCount, completedCount)
     }
 

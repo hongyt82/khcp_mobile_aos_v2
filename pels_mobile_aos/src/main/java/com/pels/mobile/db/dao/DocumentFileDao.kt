@@ -8,7 +8,7 @@ import java.io.File
 
 data class DocumentFile(
     val id: Int? = null,
-    val TST_UNQ_KY_VAL: Int?,
+    val TST_UNQ_KY_VAL: Int,
     val pdf_path: String?,
     val overlay_path: String?,
     val constants_path: String?
@@ -17,7 +17,7 @@ data class DocumentFile(
 fun DocumentFile.toSession(): DocumentSession {
 
     return DocumentSession(
-        tstKey = TST_UNQ_KY_VAL ?: 0,
+        tstKey = TST_UNQ_KY_VAL,
         pdfFile = File(pdf_path ?: ""),
         overlayFile = File(overlay_path ?: ""),
         constraintsFile = File(constants_path ?: ""),

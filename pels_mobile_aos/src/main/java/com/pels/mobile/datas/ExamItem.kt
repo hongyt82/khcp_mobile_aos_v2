@@ -58,5 +58,5 @@ data class ExamItem(
     /* =========================
      * 내부 사용 필드
      * ========================= */
-    val STATUS: String? = null //다운로드 문서 상태
+    var STATUS: String? = null //다운로드 문서 상태 (R:준비, F:수행, C:완료, D:다운완료)
 )

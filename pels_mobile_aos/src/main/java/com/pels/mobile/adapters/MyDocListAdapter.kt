@@ -5,12 +5,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.GridView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.pels.mobile.R
 import com.pels.mobile.datas.ExamItem
 
-class PSPdfListAdapter (
+class MyDocListAdapter (
     private val context: Context,
     private var items: List<ExamItem>
 ) : BaseAdapter() {
@@ -26,21 +27,7 @@ class PSPdfListAdapter (
         val holder: ViewHolder
 
         if (convertView == null) {
-//            view = LayoutInflater.from(context)
-//                .inflate(R.layout.item_ps_pdflist, parent, false)
-//
-//            holder = ViewHolder(
-//                tvType = view.findViewById(R.id.tvType) as TextView,
-//                tvDocName = view.findViewById(R.id.tvDocName) as TextView,
-//                tvName = view.findViewById(R.id.tvName) as TextView,
-//                tvCHKPR_FNM = view.findViewById(R.id.tvCHKPR_FNM) as TextView,
-//                tvPRSTS_CFY_NM = view.findViewById(R.id.tvPRSTS_CFY_NM) as TextView,
-//                tvCheckDT = view.findViewById(R.id.tvCheckDT) as TextView,
-//                tvRegTime = view.findViewById(R.id.tvRegTime) as TextView,
-//                tvTestName = view.findViewById(R.id.tvTestName) as TextView
-//            )
-//            view.tag = holder
-            view = LayoutInflater.from(context).inflate(R.layout.item_ps_pdflist_box, parent, false)
+            view = LayoutInflater.from(context).inflate(R.layout.item_mydoc_list_box, parent, false)
             holder = ViewHolder(
                 tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
                 tvDocNumber = view.findViewById(R.id.tvDocNumber) as TextView,
@@ -50,7 +37,9 @@ class PSPdfListAdapter (
                 tvProjectState = view.findViewById(R.id.tvProjectState) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
                 layoutChangeNum = view.findViewById(R.id.layoutChangeNum) as LinearLayout,
-                tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView
+                tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView,
+                layoutDownload = view.findViewById(R.id.layoutDownload),
+                tvDownload = view.findViewById(R.id.tvDownload) as TextView
             )
             view.tag = holder
         } else {
@@ -68,7 +57,7 @@ class PSPdfListAdapter (
         holder.tvProjectState.text = "(${item.PRSTS_CFY_NM ?: "-" })"
         holder.tvCreateDate.text = item.FM_RG_DT ?: "0000.00.00"
         //holder.tvTestName.text = item.TITL_NM ?: "-"
-
+        holder.tvDownload.text = if(item.STATUS=="D") "다운로드 완료" else ""
 
         return view
     }
@@ -86,6 +75,24 @@ class PSPdfListAdapter (
         }
     }
 
+    fun updateDownloadStatus(tstUnqKyVal: Int, status: String, gridView: GridView) {
+        val index = items.indexOfFirst { it.TST_UNQ_KY_VAL == tstUnqKyVal }
+        if (index == -1) return
+
+        items[index].STATUS = status
+
+        val first = gridView.firstVisiblePosition
+        val last = gridView.lastVisiblePosition
+
+        if (index in first..last) {
+            val view = gridView.getChildAt(index - first)
+            val holder = view.tag as MyDocListAdapter.ViewHolder
+            holder.tvDownload.text = if (status == "D") "다운로드 완료" else ""
+        } else {
+            notifyDataSetChanged()
+        }
+    }
+
     private data class ViewHolder(
         val tvProjectName: TextView,
         val tvDocNumber: TextView,
@@ -95,17 +102,8 @@ class PSPdfListAdapter (
         val tvProjectState: TextView,
         val tvCreateDate: TextView,
         val layoutChangeNum: View,
-        val tvChangeNum: TextView
+        val tvChangeNum: TextView,
+        val layoutDownload: View,
+        val tvDownload: TextView
     )
-
-//    private data class ViewHolder(
-//        val tvType: TextView,
-//        val tvDocName: TextView,
-//        val tvName: TextView,
-//        val tvCHKPR_FNM: TextView,
-//        val tvPRSTS_CFY_NM: TextView,
-//        val tvCheckDT: TextView,
-//        val tvRegTime: TextView,
-//        val tvTestName: TextView
-//    )
 }

@@ -5,19 +5,20 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.MutableLiveData
 import com.pels.mobile.R
-import com.pels.mobile.adapters.PSPdfListAdapter.ViewHolder
-import com.pels.mobile.api.data.PdfItemInfo
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.ViewLayoutInfo
 
 class PelsPdfListAdapter(
     private val context: Context,
-    private var items: List<DownloadedDocumentInfo>,
-    private val eventSelectedItem: MutableLiveData<DownloadedDocumentInfo>
+    private var items: MutableList<DownloadedDocumentInfo>,
+    private val gridView: android.widget.GridView
 ) : BaseAdapter() {
+    private val selectedItems = mutableSetOf<Long>() // TST_UNQ_KY_VAL 기준
 
     override fun getCount(): Int = items.size
 
@@ -31,15 +32,8 @@ class PelsPdfListAdapter(
 
         if (convertView == null) {
             view = LayoutInflater.from(context)
-                .inflate(R.layout.item_ps_pdflist_box, parent, false)
+                .inflate(R.layout.item_pdf_list_box, parent, false)
 
-//            holder = ViewHolder(
-//                tvType = view.findViewById(R.id.tvType),
-//                tvDocName = view.findViewById(R.id.tvDocName),
-//                tvName = view.findViewById(R.id.tvName),
-//                tvDepartment = view.findViewById(R.id.tvDepartment),
-//                tvFileSize = view.findViewById(R.id.tvFileSize)
-//            )
             holder = ViewHolder(
                 tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
                 tvDocNumber = view.findViewById(R.id.tvDocNumber) as TextView,
@@ -49,7 +43,9 @@ class PelsPdfListAdapter(
                 tvProjectState = view.findViewById(R.id.tvProjectState) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
                 layoutChangeNum = view.findViewById(R.id.layoutChangeNum) as LinearLayout,
-                tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView
+                tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView,
+                layoutInfo = view.findViewById(R.id.layoutInfo) as LinearLayout,
+                checkBox = view.findViewById(R.id.checkBox) as CheckBox
             )
             view.tag = holder
         } else {
@@ -58,12 +54,6 @@ class PelsPdfListAdapter(
         }
 
         val item = getItem(position)
-
-//        holder.tvType.text = item.doc_type ?: "-"
-//        holder.tvDocName.text = item.doc_name ?: "-"
-//        holder.tvName.text = item.original_name ?: "-"
-//        holder.tvDepartment.text = item.department?.toString() ?: "-"
-//        holder.tvFileSize.text = formatFileSize(item.file_size)
 
         holder.tvProjectName.text = item.docInfo.TITL_NM ?: "-"
         holder.tvDocNumber.text = item.docInfo.PRCDOC_NO ?: "-"
@@ -74,31 +64,40 @@ class PelsPdfListAdapter(
         holder.tvCreateDate.text = item.docInfo.FM_RG_DT ?: "0000.00.00"
         //holder.tvTestName.text = item.TITL_NM ?: "-"
 
+        val id = item.docInfo.TST_UNQ_KY_VAL?.toLong() ?: -1
+        // 기존 리스너 제거 (재사용 대응)
+        holder.checkBox.setOnCheckedChangeListener(null)
+
+        // 상태 반영
+        holder.checkBox.isChecked = selectedItems.contains(id)
+
+        // 체크 이벤트
+        holder.checkBox.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                selectedItems.add(id)
+            } else {
+                selectedItems.remove(id)
+            }
+        }
+
+        holder.layoutInfo.setOnClickListener {
+            gridView.performItemClick(
+                view,               // 클릭된 뷰
+                position,           // 위치
+                getItemId(position) // id
+            )
+        }
+
         return view
     }
 
-    fun updateData(newItems: List<DownloadedDocumentInfo>) {
-        items = newItems
-        notifyDataSetChanged()
-    }
-
-    private fun formatFileSize(size: Long): String {
-        return when {
-            size < 1024 -> context.getString(R.string.size_bytes, size.toInt())
-            size < 1024 * 1024 -> context.getString(R.string.size_kb, (size / 1024).toInt())
-            else -> context.getString(R.string.size_mb, size / 1024f / 1024f)
+    fun getSelectedItems(): List<DownloadedDocumentInfo> {
+        return items.filter {
+            selectedItems.contains(it.docInfo.TST_UNQ_KY_VAL?.toLong())
         }
     }
 
-//    private data class ViewHolder(
-//        val tvType: TextView,
-//        val tvDocName: TextView,
-//        val tvName: TextView,
-//        val tvDepartment: TextView,
-//        val tvFileSize: TextView
-//    )
-
-    private data class ViewHolder(
+    data class ViewHolder(
         val tvProjectName: TextView,
         val tvDocNumber: TextView,
         val tvDocName: TextView,
@@ -107,7 +106,9 @@ class PelsPdfListAdapter(
         val tvProjectState: TextView,
         val tvCreateDate: TextView,
         val layoutChangeNum: View,
-        val tvChangeNum: TextView
+        val tvChangeNum: TextView,
+        val layoutInfo: View,
+        val checkBox: CheckBox
     )
 }
 

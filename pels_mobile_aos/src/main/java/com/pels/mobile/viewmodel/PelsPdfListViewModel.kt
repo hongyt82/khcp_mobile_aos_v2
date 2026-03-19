@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pels.mobile.api.data.PdfItemInfo
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.manager.DOFileManager
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -18,24 +19,44 @@ class PelsPdfListViewModel(
     private val application: Application
 ) : ViewModel() {
 
-    private val _items = MutableLiveData<List<DownloadedDocumentInfo>>(emptyList())
-    val items: LiveData<List<DownloadedDocumentInfo>> = _items
+    private val _items = MutableLiveData<MutableList<DownloadedDocumentInfo>>(emptyArray<DownloadedDocumentInfo>().toMutableList())
+    val items: LiveData<MutableList<DownloadedDocumentInfo>> = _items
+
+    private val _eventUpdateDocument = MutableLiveData<Unit>()
+    val eventUpdateDocument: LiveData<Unit> = _eventUpdateDocument
+
+    private val _eventDeleteDocument = MutableLiveData<Unit>()
+    val eventDeleteDocument: LiveData<Unit> = _eventDeleteDocument
+
 
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
     val showLoading = MutableLiveData(false)
-    val eventSelectedItem = MutableLiveData<DownloadedDocumentInfo>()
 
     fun setDocList(docList: List<DownloadedDocumentInfo>){
-        _items.value = docList
+        _items.value = docList.toMutableList()
     }
 
     fun refresh() {
         viewModelScope.launch {
             showLoading.value = true
-            _items.value = emptyList()
+
             showLoading.value = false
+        }
+    }
+
+    fun onClickedUpdate(){
+        refresh()
+    }
+
+    fun onClickedDelete(){
+        _eventDeleteDocument.postValue(Unit)
+    }
+
+    fun deleteDocument(delListDocInfo: List<DownloadedDocumentInfo>) {
+        delListDocInfo.forEach { (docInfo, docSession) ->
+            DOFileManager.getInstance().deleteDocument(docInfo.TST_UNQ_KY_VAL!!)
         }
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.common.DO_EditableCameraBox
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.OverlayManager
+import com.daon.pdf_frame.data.USER_PERMISSION
 import java.io.File
 
 class PdfViewerViewModel : ViewModel() {
@@ -12,6 +13,8 @@ class PdfViewerViewModel : ViewModel() {
     var pdfPassword: String? = null
     var overlayJsonPath: String? = null
     var constraintsJsonPath: String? = null
+
+    var userPermission: USER_PERMISSION? = null
 
 
     var overlayManager: OverlayManager? = null
