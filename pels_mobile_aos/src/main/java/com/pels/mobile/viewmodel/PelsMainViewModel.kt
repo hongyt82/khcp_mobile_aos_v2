@@ -5,22 +5,34 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
+import androidx.lifecycle.viewModelScope
+import com.daon.pdf_frame.data.OverlayInfo
+import com.google.gson.Gson
 import com.pels.mobile.R
+import com.pels.mobile.api.PelsApiClient
+import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.OpenDocumentInfo
 import com.pels.mobile.datas.PelsHeaderState
+import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.network.PelsNetworkMonitor
 import com.pels.mobile.network.PelsNetworkState
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.utils.MaskingUtils
 import com.pels.mobile.utils.TimeUtils
+import kotlinx.coroutines.launch
+import java.io.File
 
 class PelsMainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = application.applicationContext
 
     val eventOpenDocument = MutableLiveData<DownloadedDocumentInfo>()
+    val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
+    val eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
+
 
     // 1. 메뉴별 라벨 텍스트 관리 맵
     val menuLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
@@ -91,6 +103,9 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     val isSidebarVisible: LiveData<Boolean> = _isSidebarVisible
 
     val eventOpenMyDocs = MutableLiveData(false)
+
+    private val _errorMessage = MutableLiveData<String?>()
+    val errorMessage: LiveData<String?> = _errorMessage
 
 
     // 초기 상태: 모두 접힘
@@ -209,4 +224,50 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
 
     fun toggleOtherForms() = isOtherFormsExpanded.postValue(!(isOtherFormsExpanded.value ?: false))
+
+    fun updateDocument(dd: DownloadedDocumentInfo) {
+        viewModelScope.launch {
+            try {
+                val TST_UNQ_KY_VAL = dd.docInfo.TST_UNQ_KY_VAL
+                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(TST_UNQ_KY_VAL ?: 0))
+                if (!response.isSuccess) {
+                    _errorMessage.value = "데이터를 업데이트하는데 실패했습니다."
+                    return@launch
+                }
+
+                val examDetail: PelsExamDetailMResponse? = response.getOrNull()
+
+                val overlayInfo = Gson().fromJson(examDetail?.frmOverJson, OverlayInfo::class.java)
+                val constraintsInfo = null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
+                val pdfPath = examDetail?.pdfPath
+
+                if (TST_UNQ_KY_VAL == null){
+                    throw IllegalStateException("TST_UNQ_KY_VAL is null")
+                }else {
+                    val docSession = DOFileManager.getInstance().getDocument(TST_UNQ_KY_VAL)?.docSession ?: return@launch
+                    docSession.overlayFile.delete()
+                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!)
+//                    docSession.constraintsFile.delete()
+//                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
+                }
+            }catch(e: Exception){
+                _errorMessage.value = "데이터를 업데이트하는데 실패했습니다.\n${e.message}"
+            }
+        }
+    }
+
+    // ======================
+    // Overly.xml, Constraints.xml 저장하기
+    // ======================
+    fun saveFileOverly(overlayfile:File, overlayStr: String) {
+        viewModelScope.launch {
+            overlayfile.writeText(overlayStr)
+        }
+    }
+
+    fun saveFileConstraints(constraintsfile:File, constraintsStr: String) {
+        viewModelScope.launch {
+            constraintsfile.writeText(constraintsStr)
+        }
+    }
 }

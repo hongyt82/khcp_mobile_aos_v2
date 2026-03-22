@@ -6,14 +6,21 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
+import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
+import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
+import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
@@ -23,6 +30,10 @@ import com.pels.mobile.chats.DOChatMessageSender
 import com.pels.mobile.chats.DOChatMessageRecvHandler
 import com.pels.mobile.databinding.FragmentDocTabContainerBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.db.StrockeDBHelper
+import com.pels.mobile.manager.StrokeSendQueueManager
+import com.pels.mobile.network.NetworkMonitor
+import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabContainerViewModel
 import com.pels.mobile.websocket.DOBroadcastSyncTarget
 import com.pels.mobile.websocket.DOWebSocketEventHandler
@@ -35,6 +46,7 @@ import com.pels.mobile.websocket.DORoomOpenRegistry
 import com.pels.mobile.websocket.DOWebSocketSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import kotlin.getValue
 
@@ -129,6 +141,9 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
     private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
 
+    var preDocInfo: DownloadedDocumentInfo? = null
+    var preUserPermission: USER_PERMISSION? = null
+
     companion object {
         private const val KEY_WS_USER = "do_ws_user"
     }
@@ -148,7 +163,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         binding.lifecycleOwner = viewLifecycleOwner
         binding.viewModel = viewModel
 
-        viewModel.pdfViewerFragment = PdfViewerFragment()
+        val fragment = PdfViewerFragment()
+        viewModel.pdfViewerFragment = fragment
         viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
             ENABLE_MENU_TOOL_TOP(
                 MENU_E_CAP = false,
@@ -172,14 +188,88 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 STATUS_STROKE_UPLOAD = true
             )
         )
+
+        childFragmentManager.beginTransaction()
+            .replace(R.id.containerLayout, fragment)
+            .commitNow()   // 🔥 매우 중요
+
+
+        if (preDocInfo != null && preUserPermission != null) {
+            loadPdfFile(preDocInfo!!, userPermission = preUserPermission!!)
+        }
+
+        setObservers()
+    }
+
+    override fun onDestroy() {
+        // 현재 열려 있던 RoomId가 있다면 Registry에서 닫힘 상태로 표시
+        currentRoomId()?.let { roomId ->
+            DORoomOpenRegistry.markClosed(roomId)
+        }
+        isApplyingRemoteSync = false
+        lastRemoteSyncPage = null
+        lastRemoteSyncTime = 0
+        webSocketConnection.stop()
+        super.onDestroy()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webSocketConnection.start()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        webSocketConnection.stop()
+    }
+
+    private fun setObservers(){
+        StrokeSendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                StrokeSendQueueManager.SEND_QUEUE_STATUS.done ->{
+                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
+                }
+                StrokeSendQueueManager.SEND_QUEUE_STATUS.sending -> {
+                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
+                }
+                else -> {
+                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
+                }
+            }
+        }
+
+        NetworkMonitor.changeNetworkStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                NetworkMonitor.NETWORK_STATUS.connected -> {
+                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.connected)
+                }
+                NetworkMonitor.NETWORK_STATUS.disconnected -> {
+                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.disconnected)
+                }
+            }
+        }
+
+        viewModel.syncConnected.observe(viewLifecycleOwner) { connected ->
+            // syncIndicator는 이제 MenuBarView에 있음 (ivSendQueueStatus 좌측)
+            val roomId = currentRoomId() ?: "unknown"
+            Log.i("DO_WS", "syncConnected changed: connected=$connected roomId=$roomId")
+            viewModel.pdfViewerFragment?.showNetworkSyncMode(connected == true)
+            //chatUIController.setChatButtonVisible(connected == true)
+
+            // 참여자 목록 FAB도 연결 상태에 따라 표시
+            //userListController.setConnected(connected == true)
+
+            // 최초/재연결 시점에 한 번 clientList 를 요청하여 초기 참여자 목록을 미리 채운다.
+            if (connected == true) {
+                requestClientList()
+            }
+        }
     }
 
     fun loadPdfFile(openDocInfo: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
+        webSocketConnection.stop()
         viewModel.docInfo = openDocInfo
         viewModel.userPermission = userPermission
-
-        val fm = childFragmentManager
-        val trans = fm.beginTransaction()
 
         if (viewModel.pdfViewerFragment == null) {
             viewModel.pdfViewerFragment = PdfViewerFragment()
@@ -209,8 +299,6 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         }
 
         viewModel.pdfViewerFragment?.apply {
-            requestShowNetworkSyncMode(false)
-
             val dacSession = openDocInfo.docSession
             setPdfFileInfo(
                 dacSession.pdfFile,
@@ -233,159 +321,121 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
             }
         }
-        //trans.show( viewModel.pdfViewerFragment!!)
-        trans.add(R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
-        trans.commitNowAllowingStateLoss()
-    }
 
-    /** ---------------------------
-     *  PdfViewerFragment 표시
-     *  --------------------------- */
-//    private fun loadPdfViewer(openDocInfo: PSOpenDocumentInfo) {
-//        webSocketConnection.stop()
-//        viewModel.openDocInfo = openDocInfo
-//        val fm = childFragmentManager
-//        val trans = fm.beginTransaction()
-//
-//        //if (viewModel.pdfViewerFragment == null) {
-//        viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
-//
-//        viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
-//            if (viewLifecycleOwner == null) return@observe
-//            //viewModel.downloadOverlay(openDocInfo.pdfInfo)
-//            viewModel.pdfViewerFragment!!.loadPdfFile(
-//                openDocInfo.File,
-//                null,
-//                openDocInfo.overlayInfo,
-//                openDocInfo.constraintsInfo,
-//                userPermission
-//            )
-//
-//            viewLifecycleOwner.lifecycleScope.launch {
-//                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-//                    viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
-//                        oldCtrLog?.apply {
-//                            if (ctrlLog.ctrl.id == ctrl.id &&
-//                                ctrlLog.ctrl.type == ctrl.type &&
-//                                ctrlLog.doc.pageNo == doc.pageNo &&
-//                                ctrlLog.doc.id == doc.id &&
-//                                ctrlLog.doc.publishId == doc.publishId &&
-//                                ctrlLog.value == value &&
-//                                ctrlLog.user == user &&
-//                                ctrlLog.createTime == createTime) return@collect
-//                        }
-//
-//                        ctrlLog.createTime = nowTimeKorea()
-//                        ctrlLog.doc.publishId = viewModel.openDocInfo?.pdfInfo?.TST_UNQ_KY_VAL.toString()
-//                        if(ctrlLog.ctrl.type == "drawing") {
-//                            Log.d("test", "[drawing event] viewModel.pdfViewerFragment?.getPPCEvent()?.collect")
-//                            PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
-//                        }
-//
-//                        if (isApplyingRemoteSync) return@collect
-//                        currentRoomId()?.let { rid ->
-//                            try {
-//                                val payload = webSocketMessageBuilder.buildBroadcastSetForm(
-//                                    roomId = rid,
-//                                    formId = ctrlLog.ctrl.id,
-//                                    value = ctrlLog.value,
-//                                    page = ctrlLog.doc.pageNo,
-//                                    ctrlType = ctrlLog.ctrl.type,
-//                                )
-//                                val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
-//                                webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
-//                            } catch (e: Exception) {
-//                                Log.e("DO_WS", "send setForm failed: ${e.message}")
-//                            }
-//                        }
-//
-//                        oldCtrLog = ctrlLog
-//                    }
-//                }
-//            }
-//
-//            //페이지 값 변경 이벤트
-//            viewModel.pdfViewerFragment?.listenerChangePageNum = { number ->
-//                if (!isApplyingRemoteSync) {
-//
-//                    // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
-//                    val now = System.currentTimeMillis()
-//                    if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
-//                        Log.d(
-//                            "DO_WS",
-//                            "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
-//                        )
-//                    } else {
-//
-//                        val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
-//                        Log.d("control eventChangePageNum : ", "$number $doc_info")
-//                        currentRoomId()?.let { rid ->
-//                            val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
-//                            try {
-//                                webSocketSender.sendRaw(
-//                                    data,
-//                                    purpose = "movePage",
-//                                    extraLog = "page=$number"
-//                                )
-//                            } catch (e: Exception) {
-//                                Log.e("DO_WS", "send movePage failed: ${e.message}")
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-//
-//            viewModel.pdfViewerFragment?.listenerClickSyncIndicator = {
-//                val roomId = currentRoomId()
-//                if (roomId!=null) {
-//                    val message = webSocketMessageBuilder.buildRequest(roomId)
-//
-//                    webSocketSender.sendRaw(message, purpose = "request")
-//                }
-//            }
-//
-//            viewModel.pdfViewerFragment?.listenerBtnSyncMember = {
-//                requestClientList()
-//            }
-//
-//            viewModel.pdfViewerFragment?.chatViewModel?.sendEvent?.observe(viewLifecycleOwner) { item ->
-//                val roomId = currentRoomId() ?: return@observe
-//                when(item) {
-//                    is ChatItem.Message ->{
-//                        chatMessageSender.sendMessage(roomId, item.message).onSuccess {
-//                            addMessage(it)
-//                        }
-//                    }
-//                    is ChatItem.MemberEvent -> {
-//
-//                    }
-//                }
-//
-//            }
-//
-//            viewModel.pdfViewerFragment?.listenerClosePage = {
-//                val isPdfVisible = viewModel.pdfViewerFragment?.isVisible == true
-//                if (isPdfVisible) {
-//                    showDialogSaveDoc()
-//                }
-//            }
-//        }
-//
-//        trans.add(com.procedure.mobile.R.id.containerLayout, viewModel.pdfViewerFragment!!, "PdfViewer")
-//        //} else {
-//        //    viewModel.pdfViewerFragment?.updatePdfFile(file.path) // 이미 존재하면 내용 변경 처리
-//        //}
-//
-//        // 리스트 숨기기
-//        viewModel.pdfListFragment.let { trans.hide(it) }
-//
-//        // PDF show
-//        trans.show( viewModel.pdfViewerFragment!!)
-//        trans.commitNowAllowingStateLoss()
-//
-//        //chatUIController.startObservingUnreadCount()
-//        webSocketConnection.start()
-//    }
+        viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
+            if (viewLifecycleOwner == null) return@observe
+
+            viewModel.pdfViewerFragment?.setUserNum(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
+            viewModel.pdfViewerFragment?.setUserName(PelsLoginSessionStore.getLoginResponse()?.userName ?: "")
+
+            viewLifecycleOwner.lifecycleScope.launch {
+                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                    viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
+                        oldCtrLog?.apply {
+                            if (ctrlLog.ctrl.id == ctrl.id &&
+                                ctrlLog.ctrl.type == ctrl.type &&
+                                ctrlLog.doc.pageNo == doc.pageNo &&
+                                ctrlLog.doc.id == doc.id &&
+                                ctrlLog.doc.publishId == doc.publishId &&
+                                ctrlLog.value == value &&
+                                ctrlLog.user == user &&
+                                ctrlLog.createTime == createTime) return@collect
+                        }
+
+                        ctrlLog.createTime = nowKorea()
+                        ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL.toString()
+                        if(ctrlLog.ctrl.type == "drawing") {
+                            Log.d("test", "[drawing event] viewModel.pdfViewerFragment?.getPPCEvent()?.collect")
+                            StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                        }
+
+                        if (isApplyingRemoteSync) return@collect
+                        currentRoomId()?.let { rid ->
+                            try {
+                                val payload = webSocketMessageBuilder.buildBroadcastSetForm(
+                                    roomId = rid,
+                                    formId = ctrlLog.ctrl.id,
+                                    value = ctrlLog.value,
+                                    page = ctrlLog.doc.pageNo,
+                                    ctrlType = ctrlLog.ctrl.type,
+                                )
+                                val extra = "formId=${ctrlLog.ctrl.id} page=${ctrlLog.doc.pageNo} type=${ctrlLog.ctrl.type}"
+                                webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
+                            } catch (e: Exception) {
+                                Log.e("DO_WS", "send setForm failed: ${e.message}")
+                            }
+                        }
+
+                        oldCtrLog = ctrlLog
+                    }
+                }
+            }
+
+            //페이지 값 변경 이벤트
+            viewModel.pdfViewerFragment?.listenerChangePageNum = { number ->
+                if (!isApplyingRemoteSync) {
+
+                    // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
+                    val now = System.currentTimeMillis()
+                    if (number == lastRemoteSyncPage && (now - lastRemoteSyncTime) < 1000) {
+                        Log.d(
+                            "DO_WS",
+                            "skip movePage page=$number (recently synced, timeSinceSync=${now - lastRemoteSyncTime}ms)"
+                        )
+                    } else {
+
+                        val doc_id = viewModel.docInfo!!.docInfo.TST_UNQ_KY_VAL
+                        Log.d("control eventChangePageNum : ", "$number $doc_id")
+                        currentRoomId()?.let { rid ->
+                            val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
+                            try {
+                                webSocketSender.sendRaw(
+                                    data,
+                                    purpose = "movePage",
+                                    extraLog = "page=$number"
+                                )
+                            } catch (e: Exception) {
+                                Log.e("DO_WS", "send movePage failed: ${e.message}")
+                            }
+                        }
+                    }
+                }
+            }
+
+            viewModel.pdfViewerFragment?.listenerClickSyncIndicator = {
+                val roomId = currentRoomId()
+                if (roomId!=null) {
+                    val message = webSocketMessageBuilder.buildRequest(roomId)
+
+                    webSocketSender.sendRaw(message, purpose = "request")
+                }
+            }
+
+            viewModel.pdfViewerFragment?.listenerBtnSyncMember = {
+                requestClientList()
+            }
+
+            viewModel.pdfViewerFragment?.chatViewModel?.listenerSendChatItem = { item ->
+                val roomId = currentRoomId()
+                if (!roomId.isNullOrEmpty()) {
+                    when (item) {
+                        is ChatItem.Message -> {
+                            chatMessageSender.sendMessage(roomId, item.message)
+                                .onSuccess {
+                                    addMessage(it)
+                                }
+                        }
+
+                        is ChatItem.MemberEvent -> {
+
+                        }
+                    }
+                }
+            }
+        }
+
+        webSocketConnection.start()
+    }
 
     /***********************채팅 송신 관련 사항***********************/
     /**
@@ -406,7 +456,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         message = message.content,
                         time = message.datetime)
 
-                    viewModel.pdfViewerFragment?.chatViewModel?.addChatMessage(newItem)
+                    viewModel.pdfViewerFragment?.addChatMessage(newItem)
                 }
                 MessageType.SYSTEM -> {
                     val memberType = if(message.content == "in") ChatItem.MemberEvent.Type.ENTER else ChatItem.MemberEvent.Type.LEAVE
@@ -573,5 +623,10 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         } catch (e: Exception) {
             Log.e("DO_WS", "DOUserListController.handleClientListMessage error: ${e.message}")
         }
+    }
+
+    fun setDocInfo(docInf: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
+        preDocInfo = docInf
+        preUserPermission = userPermission
     }
 }

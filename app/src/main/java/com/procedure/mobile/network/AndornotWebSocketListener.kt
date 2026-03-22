@@ -36,7 +36,7 @@ class AndornotWebSocketListener(
 
             webSocket.send(message)
         } catch (e: Exception) {
-            Log.e("DAON ws", "onOpen: ${e.message}")
+            Log.e("DO_WS", "onOpen: ${e.message}")
         }
     }
 
@@ -46,7 +46,7 @@ class AndornotWebSocketListener(
         try {
             eventHandler.onMessageReceived(text)
         } catch (e: Exception) {
-            Log.e("DAON ws", "onMessage: ${e.message}")
+            Log.e("DO_WS", "onMessage: ${e.message}")
         }
     }
 
@@ -56,7 +56,7 @@ class AndornotWebSocketListener(
         try {
             syncMode(false)
         } catch (e: Exception) {
-            Log.e("DAON ws", "onClosing: ${e.message}")
+            Log.e("DO_WS", "onClosing: ${e.message}")
         }
     }
 
@@ -68,7 +68,7 @@ class AndornotWebSocketListener(
 
             attemptReconnect()
         } catch (e: Exception) {
-            Log.e("DAON ws", "onFailure: ${e.message}")
+            Log.e("DO_WS", "onFailure: ${e.message}")
         }
     }
 
@@ -80,7 +80,7 @@ class AndornotWebSocketListener(
                 delay(5000)
                 createWebSocket()
             } catch (e: Exception) {
-                Log.e("DAON ws", "attemptReconnect: ${e.message}")
+                Log.e("DO_WS", "attemptReconnect: ${e.message}")
             }
         }
     }

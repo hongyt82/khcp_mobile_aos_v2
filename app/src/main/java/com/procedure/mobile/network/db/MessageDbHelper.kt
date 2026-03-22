@@ -9,7 +9,6 @@ import com.google.gson.Gson
 import com.daon.pdf_frame.data.CtrlLog
 
 class CtrlLogDbHelper(context: Context) : SQLiteOpenHelper(context, "ctrl_log.db", null, 1) {
-
     private val gson = Gson()
     private val TABLE = "logs"
     private val COL_ID = "id"

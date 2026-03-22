@@ -106,6 +106,10 @@ class MenuBarView  @JvmOverloads constructor(
         viewModel.networkSyncMode.postValue(show)
     }
 
+    fun getNetworkSyncMode(): Boolean{
+        return viewModel.networkSyncMode.value == true
+    }
+
     fun showMemberPopup(userList: List<String>) {
         val anchor = binding.btnSyncMember
 

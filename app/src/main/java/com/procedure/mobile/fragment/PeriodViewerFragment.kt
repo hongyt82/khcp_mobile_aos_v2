@@ -264,7 +264,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
                 }
             }
         } catch (e: Exception) {
-            Log.e("DAON ws", "syncMode: ${e.message}")
+            Log.e("DO_WS", "syncMode: ${e.message}")
         }
     }
 
@@ -487,7 +487,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
             webSocket?.send(data)
         } catch (e: Exception) {
-            Log.e("DAON ws", "sendMessage: ${e.message}")
+            Log.e("DO_WS", "sendMessage: ${e.message}")
         }
     }
 
@@ -525,7 +525,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
                                 )
                             )
                         } catch (ee: Exception) {
-                            Log.e("DAON ws", "chat error : ${ee.toString()}")
+                            Log.e("DO_WS", "chat error : ${ee.toString()}")
                         }
                     } else if (!readOnly && msgType == "request") {
                         if (UserInfo.USER_ID == CHKPR_ID) {
@@ -720,7 +720,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
                             }
                         }
 
-                        Log.e("DAON ws", "userList.size, ${userList.size}")
+                        Log.e("DO_WS", "userList.size, ${userList.size}")
 
                         badgeUser.visibility = View.VISIBLE
                         badgeUser.text = userList.size.toString()
@@ -929,9 +929,9 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
                 try {
                     webSocket?.send(message)
-                    Log.e("DAON ws", message)
+                    Log.e("DO_WS", message)
                 } catch (e: Exception) {
-                    Log.e("DAON ws", "error: ${e.message}")
+                    Log.e("DO_WS", "error: ${e.message}")
                 }
 
             }
@@ -1412,7 +1412,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                    try {
 //                        webSocket?.send(message)
 //                    } catch (e: Exception) {
-//                        Log.e("DAON ws", e.toString())
+//                        Log.e("DO_WS", e.toString())
 //                    }
 //                }
 //            }
@@ -1439,7 +1439,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                        webSocket?.send(message)
 //                    }
 //                } catch (e: Exception) {
-//                    Log.e("DAON ws", e.toString())
+//                    Log.e("DO_WS", e.toString())
 //                }
 //            }
 //
@@ -1494,7 +1494,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                        """.trimIndent()
 //                        )
 //                    } catch (e: Exception) {
-//                        Log.e("DAON ws", e.toString())
+//                        Log.e("DO_WS", e.toString())
 //                    }
 //                } else if (s == "movePage") {
 //                    topViewer?.Script("movepage=1")
@@ -1573,7 +1573,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                }
 //
 //                if (s2 == "OnValueChanged" || s2 == "OnKillFocus") {
-//                    Log.e("DAON ws", "${TST_UNQ_KY_VAL}, ${s1}, ${s2}")
+//                    Log.e("DO_WS", "${TST_UNQ_KY_VAL}, ${s1}, ${s2}")
 //
 //                    val message = """
 //                            {
@@ -1587,14 +1587,14 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                            }
 //                        """.trimIndent()
 //
-//                    Log.d("DAON ws-sign", message)
+//                    Log.d("DO_WS-sign", message)
 //
 //                    try {
 //                        webSocket?.send(message)
-//                        Log.d("DAON ws", message)
+//                        Log.d("DO_WS", message)
 //                    } catch (e: Exception) {
 //                        showMessageDialog(requireContext(), "동기화 오류", e.message ?: "알려지지 않은 문제")
-//                        Log.e("DAON ws", "error: ${e.message}")
+//                        Log.e("DO_WS", "error: ${e.message}")
 //                    }
 //                }
 //
@@ -1617,7 +1617,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                    try {
 //                        webSocket?.send(message)
 //                    } catch (e: Exception) {
-//                        Log.e("DAON ws", e.toString())
+//                        Log.e("DO_WS", e.toString())
 //                    }
 //                    return;
 //                }

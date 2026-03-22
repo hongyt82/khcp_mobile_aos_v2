@@ -22,6 +22,8 @@ import com.pels.mobile.viewmodel.PelsSharedViewModel
 
 class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
     private var eventOpenDocument: MutableLiveData<DownloadedDocumentInfo>? = null
+    private var eventDeleteDocument: MutableLiveData<List<DownloadedDocumentInfo>>? = null
+    private var eventRequestUpdatedDocument: MutableLiveData<List<DownloadedDocumentInfo>>? = null
 
     private lateinit var binding: FragmentPdfListBinding
 
@@ -110,6 +112,14 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         this.eventOpenDocument = eventOpenDocument
     }
 
+    fun setEventDeleteDocument(eventDeleteDocument: MutableLiveData<List<DownloadedDocumentInfo>>) {
+        this.eventDeleteDocument = eventDeleteDocument
+    }
+
+    fun setEventRequestUpdatedDocument(eventRequestUpdatedDocument: MutableLiveData<List<DownloadedDocumentInfo>>) {
+        this.eventRequestUpdatedDocument = eventRequestUpdatedDocument
+    }
+
     private fun setupObservers() {
         sharedViewModel.eventChangeLists.observe(viewLifecycleOwner) {
             reloadList()
@@ -130,14 +140,17 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             adapter.apply {
                 val selectedItems = getSelectedItems()
                 //1. 문서뷰어에서 열린 문서 닫음
-
+                eventDeleteDocument?.postValue(selectedItems)
                 //2. db와 파일 삭제
                 viewModel.deleteDocument(selectedItems)
                 //3. 리스트 뷰어 업데이트
                 sharedViewModel.loadDownloadList()
                 reloadList()
-
             }
+        }
+
+        viewModel.eventRequestUpdateDocument.observe(viewLifecycleOwner) { updateList ->
+            eventRequestUpdatedDocument?.postValue(updateList)
         }
 
         binding.gridView.setOnItemClickListener { _, _, position, _ ->

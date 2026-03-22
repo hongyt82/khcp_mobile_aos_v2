@@ -49,7 +49,7 @@ class MessageViewModel : ViewModel() {
 
             _messagesMap.value = _messagesMap.value?.apply { put(roomId, messagesLiveData) }
         } catch (e: Exception) {
-            Log.e("DAON ws-exp", e.toString())
+            Log.e("DO_WS-exp", e.toString())
         }
     }
 

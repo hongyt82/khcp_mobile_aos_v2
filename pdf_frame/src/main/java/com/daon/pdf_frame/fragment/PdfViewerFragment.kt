@@ -28,6 +28,7 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
@@ -269,6 +270,8 @@ class PdfViewerFragment : Fragment() {
 
         model.eventChangeChattingView.observe(viewLifecycleOwner) { isShowing ->
             if(model.enableMenuToolTop?.NETWORK_SYNC_MODE == false) return@observe
+            if (binding.menuBarView.getNetworkSyncMode()==false) return@observe
+
             binding.chattingView.visibility = if (isShowing) View.VISIBLE else View.GONE
             binding.layoutShowChat.visibility = if (isShowing) View.GONE else View.VISIBLE
             if(isShowing) model.notReadChatCount.postValue(0)
@@ -1065,6 +1068,18 @@ class PdfViewerFragment : Fragment() {
                 binding.chattingView.visibility = View.GONE
             }
         }
+    }
+
+    fun addChatMessage(item: ChatItem.Message) {
+        chatViewModel.addChatMessage(item)
+    }
+
+    fun setUserNum(userNumber:String){
+        binding.leftMenubarView.setUserNum(userNumber)
+    }
+
+    fun setUserName(userName:String){
+        binding.leftMenubarView.setUserName(userName)
     }
 
     enum class SUBBAR_TYPE {

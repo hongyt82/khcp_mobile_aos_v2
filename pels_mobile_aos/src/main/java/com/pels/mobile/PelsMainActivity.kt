@@ -22,20 +22,25 @@ import com.pels.mobile.fragments.menu.PelsPdfListFragment
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.PelsMainFragmentNavigator
 import com.pels.mobile.manager.PelsMainFragmentRegistry.PdfListMode
+import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.manager.task.PelsTaskNavigator
 import com.pels.mobile.model.PelsMenuType
+import com.pels.mobile.network.NetworkMonitor
 import com.pels.mobile.screen.PelsScreenOrientation
 import com.pels.mobile.screen.PelsScreenOrientationController
 import com.pels.mobile.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
+import com.pels.mobile.websocket.DOWebSocketUserInfo
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: PelsMainViewModel by viewModels()
     private val sharedViewModel: PelsSharedViewModel by viewModels()
+
+    private lateinit var networkMonitor: NetworkMonitor
 
     // Activity 최초 생성 시점의 기본 방향 (ScreenOrientationController 복원용)
     private var defaultOrientation: Int = PelsScreenOrientation.PORTRAIT
@@ -57,6 +62,9 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         binding.includeHeader.lifecycleOwner = this
         binding.includeHeader.viewModel = viewModel
 
+        networkMonitor = NetworkMonitor(this)
+        networkMonitor.register()
+
         defaultOrientation = requestedOrientation
 
         DOFileManager.getInstance().init(this)
@@ -69,6 +77,14 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventOpenDocument(viewModel.eventOpenDocument)
         PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventOpenDocument(viewModel.eventOpenDocument)
 
+        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventDeleteDocument(viewModel.eventDeleteDocument)
+        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventDeleteDocument(viewModel.eventDeleteDocument)
+        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventDeleteDocument(viewModel.eventDeleteDocument)
+
+        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
+        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
+        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
+
         setupBackPressed()
         observeViewModel()
         setupDrawer()
@@ -79,6 +95,14 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         }
 
         reloadLocalLists()
+
+        StrokeSendQueueManager.newInstance(this)
+        StrokeSendQueueManager.retryAll()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        networkMonitor.unregister()
     }
 
     override fun onActivityStart() {
@@ -130,6 +154,16 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     private fun observeViewModel() {
+        viewModel.errorMessage.observe( this) { errorMessage ->
+            errorMessage?.let {
+                //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("에러")
+                    .setMessage(it)
+                    .setPositiveButton("확인", null)
+                    .show()
+            }
+        }
         viewModel.navigateToMenu.observe(this) { menuType ->
             ImeUtils.hideKeyboard(this)
             when (menuType) {
@@ -157,6 +191,30 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             binding.root.post {
                 showDocTabFragment(docInfo)
             }
+        }
+        viewModel.eventDeleteDocument.observe(this){ listDocInfo->
+            PelsDocTabFragment.getInstance().removeTabByListDoumentInfo(listDocInfo)
+            reloadLocalLists()
+        }
+        viewModel.eventRequestUpdateDocument.observe(this){ listDocInfo->
+            //열린 문서 닫기
+            PelsDocTabFragment.getInstance().removeTabByListDoumentInfo(listDocInfo)
+            //열린문서 리스트 업데이트
+            listDocInfo.forEach { upDoc ->
+                viewModel.updateDocument(upDoc)
+            }
+
+            reloadLocalLists()
+
+            PelsPdfListFragment.getInstance(PdfListMode.PENDING).reloadList()
+            PelsPdfListFragment.getInstance(PdfListMode.PROGRESS).reloadList()
+            PelsPdfListFragment.getInstance(PdfListMode.COMPLETE).reloadList()
+
+            android.app.AlertDialog.Builder(this)
+                .setTitle("알림")
+                .setMessage("업데이트 완료")
+                .setPositiveButton("확인", null)
+                .show()
         }
     }
 

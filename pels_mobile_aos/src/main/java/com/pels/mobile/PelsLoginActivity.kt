@@ -47,6 +47,8 @@ class PelsLoginActivity : PelsBaseActivity() {
         if (isFirstCreate) {
             focusAndShowKeyboardWhenReady()
         }
+
+        binding.etEmployeeId.setText("M1EU0004")
     }
 
     private fun restoreState(savedInstanceState: Bundle?) {

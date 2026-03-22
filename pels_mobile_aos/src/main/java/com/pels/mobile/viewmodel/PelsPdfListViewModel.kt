@@ -5,7 +5,12 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.daon.pdf_frame.data.OverlayInfo
+import com.google.gson.Gson
+import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.PdfItemInfo
+import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
+import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
 import kotlinx.coroutines.launch
@@ -22,8 +27,8 @@ class PelsPdfListViewModel(
     private val _items = MutableLiveData<MutableList<DownloadedDocumentInfo>>(emptyArray<DownloadedDocumentInfo>().toMutableList())
     val items: LiveData<MutableList<DownloadedDocumentInfo>> = _items
 
-    private val _eventUpdateDocument = MutableLiveData<Unit>()
-    val eventUpdateDocument: LiveData<Unit> = _eventUpdateDocument
+    private val _eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
+    val eventRequestUpdateDocument: LiveData<List<DownloadedDocumentInfo>> = _eventRequestUpdateDocument
 
     private val _eventDeleteDocument = MutableLiveData<Unit>()
     val eventDeleteDocument: LiveData<Unit> = _eventDeleteDocument
@@ -47,7 +52,8 @@ class PelsPdfListViewModel(
     }
 
     fun onClickedUpdate(){
-        refresh()
+        val updateList = items.value ?: return
+        _eventRequestUpdateDocument.postValue(updateList)
     }
 
     fun onClickedDelete(){

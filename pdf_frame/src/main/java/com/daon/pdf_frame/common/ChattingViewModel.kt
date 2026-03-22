@@ -26,8 +26,7 @@ class ChattingViewModel : ViewModel() {
     private val _closeEvent = MutableLiveData<Unit>()
     val closeEvent: LiveData<Unit> = _closeEvent
 
-    private val _sendEvent = MutableLiveData<ChatItem>()
-    val sendEvent: LiveData<ChatItem> = _sendEvent
+    var listenerSendChatItem: ((ChatItem) -> Unit)? = null
 
     fun onClickedClose() {
         _closeEvent.value = Unit
@@ -45,8 +44,7 @@ class ChattingViewModel : ViewModel() {
                 .format(Date())
         )
 
-
-        _sendEvent.postValue(newItem)
+        listenerSendChatItem?.invoke(newItem)
 
         editText.value = ""
     }

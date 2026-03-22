@@ -17,7 +17,9 @@ import com.pels.mobile.R
 import com.pels.mobile.databinding.FragmentDocTabBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.TabItem
+import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
+import com.pels.mobile.websocket.DOWebSocketUserInfo
 import kotlin.getValue
 
 class PelsDocTabFragment : Fragment() {
@@ -125,12 +127,25 @@ class PelsDocTabFragment : Fragment() {
         }
     }
 
+    fun removeTabByListDoumentInfo(listDD: List<DownloadedDocumentInfo>){
+        if (!isAdded || isDetached) return
+        val listTab = viewModel.tabs.value ?: return
+        listDD.forEach { dd ->
+            for (tabItem in listTab) {
+                if (tabItem.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
+                    removeTabById(tabItem.id)
+                    break
+                }
+            }
+        }
+    }
+
     fun openDocument(dd: DownloadedDocumentInfo) {
-        val lsitTab = viewModel.tabs.value
+        val listTab = viewModel.tabs.value
 
         //열린 문서에 같은 문서가 있는지 검색
-        if(lsitTab!=null) {
-            for ((index, tabItem) in lsitTab.withIndex()){
+        if(listTab!=null) {
+            for ((index, tabItem) in listTab.withIndex()){
                 if (tabItem.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
                     viewModel.selectedTabIndex.value = index
                     return
@@ -138,7 +153,7 @@ class PelsDocTabFragment : Fragment() {
             }
         }
 
-        val nowPdfViewer = loadPdfViewer(dd)
+        val nowPdfViewer = setDocumentInfo(dd)
         //새로운 문서를 연다
         val selIndex = viewModel.addTab(nowPdfViewer, dd.docInfo)
         val newTabItem = viewModel.getTabInfo(selIndex)
@@ -178,22 +193,36 @@ class PelsDocTabFragment : Fragment() {
     /** ---------------------------
      *  PdfViewerFragment 표시
      *  --------------------------- */
-    private fun loadPdfViewer(openDocInfo: DownloadedDocumentInfo): PelsDocTabContainerFragment {
+    private fun setDocumentInfo(openDocInfo: DownloadedDocumentInfo): PelsDocTabContainerFragment {
         val containerFragment = PelsDocTabContainerFragment()
+
+        PelsLoginSessionStore.getLoginResponse()?.let{ loginInfo ->
+            val wsUserInfo = DOWebSocketUserInfo(
+                loginInfo.userId ?: "",
+                loginInfo.userName ?: "",
+                loginInfo.deptCode ?: "",
+                loginInfo.jikje5 ?: "",
+                )
+            val args = Bundle()
+            args.putParcelable("do_ws_user", wsUserInfo)
+            containerFragment.arguments = args
+        }
 
         containerFragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner == null) return@observe
             containerFragment.listenerOpenedDocument = {
                 listenerOpenedDocument?.invoke()
             }
-            containerFragment.loadPdfFile(openDocInfo, userPermission)
+
             containerFragment.listenerCloseDocument = { fragment ->
                 val tabId = viewModel.findTabIdForFragment(fragment)
-                if (tabId != null){
+                if (tabId != null) {
                     removeTabById(tabId)
                 }
             }
         }
+
+        containerFragment.setDocInfo(openDocInfo, userPermission)
 
         return containerFragment
     }

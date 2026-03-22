@@ -39,9 +39,9 @@ class DOAndornotWebSocketListener(
         if (!syncActivate) return
 
         try {
-            Log.i("DAON ws", "✓ onOpen connected roomId=$tstUnqKyVal")
+            Log.i("DO_WS", "✓ onOpen connected roomId=$tstUnqKyVal")
             syncMode(true)
-            Log.d("DAON ws", "syncMode(true) called, waiting for room join...")
+            Log.d("DO_WS", "syncMode(true) called, waiting for room join...")
 
             // Room 입장 알림: type=newClient, getCurrentUser()로 받은 사용자 정보 사용
             val user = getCurrentUser()
@@ -55,9 +55,9 @@ class DOAndornotWebSocketListener(
                         """.trimIndent()
 
             webSocket.send(message)
-            Log.i("DAON ws", "✓ send newClient roomId=$tstUnqKyVal (room join request sent)")
+            Log.i("DO_WS", "✓ send newClient roomId=$tstUnqKyVal (room join request sent)")
         } catch (e: Exception) {
-            Log.e("DAON ws", "onOpen error: ${e.message}")
+            Log.e("DO_WS", "onOpen error: ${e.message}")
         }
     }
 
@@ -71,7 +71,7 @@ class DOAndornotWebSocketListener(
         try {
             eventHandler.onMessageReceived(text)
         } catch (e: Exception) {
-            Log.e("DAON ws", "onMessage: ${e.message}")
+            Log.e("DO_WS", "onMessage: ${e.message}")
         }
     }
 
@@ -83,7 +83,7 @@ class DOAndornotWebSocketListener(
         if (!syncActivate) return
 
         try {
-            Log.i("DAON ws", "onClosing roomId=$tstUnqKyVal code=$code reason=$reason")
+            Log.i("DO_WS", "onClosing roomId=$tstUnqKyVal code=$code reason=$reason")
             // 서버에서 (roomId, clientKey) 중복으로 새 연결을 거절한 경우: code 4000
             if (code == 4000) {
                 syncMode(false)
@@ -92,7 +92,7 @@ class DOAndornotWebSocketListener(
             }
             syncMode(false)
         } catch (e: Exception) {
-            Log.e("DAON ws", "onClosing error: ${e.message}")
+            Log.e("DO_WS", "onClosing error: ${e.message}")
         }
     }
 
@@ -104,12 +104,12 @@ class DOAndornotWebSocketListener(
         if (!syncActivate) return
 
         try {
-            Log.e("DAON ws", "onFailure roomId=$tstUnqKyVal msg=${t.message}")
+            Log.e("DO_WS", "onFailure roomId=$tstUnqKyVal msg=${t.message}")
             syncMode(false)
 
             attemptReconnect()
         } catch (e: Exception) {
-            Log.e("DAON ws", "onFailure error: ${e.message}")
+            Log.e("DO_WS", "onFailure error: ${e.message}")
         }
     }
 
@@ -125,7 +125,7 @@ class DOAndornotWebSocketListener(
                 delay(5000)
                 createWebSocket()
             } catch (e: Exception) {
-                Log.e("DAON ws", "attemptReconnect: ${e.message}")
+                Log.e("DO_WS", "attemptReconnect: ${e.message}")
             }
         }
     }

@@ -4,5 +4,6 @@
     <domain-config cleartextTrafficPermitted="true">
         <!-- 지침서 WebView 에서 사용하는 HTTP 서버 -->
         <domain includeSubdomains="false">218.157.239.4</domain>
+        <domain includeSubdomains="false">192.168.0.83</domain>
     </domain-config>
 </network-security-config>

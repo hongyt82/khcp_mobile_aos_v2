@@ -380,19 +380,21 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                 requestClientList()
             }
 
-            viewModel.pdfViewerFragment?.chatViewModel?.sendEvent?.observe(viewLifecycleOwner) { item ->
-                val roomId = currentRoomId() ?: return@observe
-                when(item) {
-                    is ChatItem.Message ->{
-                        chatMessageSender.sendMessage(roomId, item.message).onSuccess {
-                            addMessage(it)
+            viewModel.pdfViewerFragment?.chatViewModel?.listenerSendChatItem = {item ->
+                val roomId = currentRoomId()
+                if (!roomId.isNullOrEmpty()) {
+                    when (item) {
+                        is ChatItem.Message -> {
+                            chatMessageSender.sendMessage(roomId, item.message).onSuccess {
+                                addMessage(it)
+                            }
+                        }
+
+                        is ChatItem.MemberEvent -> {
+
                         }
                     }
-                    is ChatItem.MemberEvent -> {
-
-                    }
                 }
-
             }
 
             viewModel.pdfViewerFragment?.listenerClosePage = {

@@ -43,4 +43,12 @@ class LeftMenuBarView @JvmOverloads constructor(
         binding.btnClosePage.visibility = if (emtt.MENU_CLOSE_PAGE) VISIBLE else GONE
         binding.layoutEtcDocList.visibility = if (emtt.MENU_ETC_DOC_LIST) VISIBLE else GONE
     }
+
+    fun setUserNum(userNum:String){
+        binding.tvUserNumber.text = userNum
+    }
+
+    fun setUserName(userName:String){
+        binding.tvUserName.text = userName
+    }
 }

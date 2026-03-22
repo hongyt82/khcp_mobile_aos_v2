@@ -157,7 +157,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
                 }
             }
         } catch (e: Exception) {
-            Log.e("DAON ws", "syncMode: ${e.message}")
+            Log.e("DO_WS", "syncMode: ${e.message}")
         }
     }
 
@@ -192,7 +192,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
 
             webSocket?.send(data)
         } catch (e: Exception) {
-            Log.e("DAON ws", "sendMessage: ${e.message}")
+            Log.e("DO_WS", "sendMessage: ${e.message}")
         }
     }
 
@@ -229,7 +229,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
                                 )
                             )
                         } catch (ee: Exception) {
-                            Log.e("DAON ws", "chat error : ${ee.toString()}")
+                            Log.e("DO_WS", "chat error : ${ee.toString()}")
                         }
                     } else if (msgType == "request") {
                         if (UserInfo.USER_ID == masterId) {
@@ -733,7 +733,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
                 try {
                     webSocket?.send(message)
                 } catch (e: Exception) {
-                    Log.e("DAON ws.exp", "${e.message}")
+                    Log.e("DO_WS.exp", "${e.message}")
                 }
             }
 
@@ -913,7 +913,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
 //                    try {
 //                        webSocket?.send(message)
 //                    } catch (e: Exception) {
-//                        Log.e("DAON ws", e.toString())
+//                        Log.e("DO_WS", e.toString())
 //                    }
 //                }
 //            }
@@ -942,7 +942,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
 //                        webSocket?.send(message)
 //                    }
 //                } catch (e: Exception) {
-//                    Log.e("DAON ws", "error: ${e.message}")
+//                    Log.e("DO_WS", "error: ${e.message}")
 //                }
 //            }
 //
@@ -991,7 +991,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
 //                    try {
 //                        webSocket?.send(message)
 //                    } catch (e: Exception) {
-//                        Log.e("DAON ws", e.toString())
+//                        Log.e("DO_WS", e.toString())
 //                    }
 //                }
 //
