@@ -44,6 +44,7 @@ class DocUploadQueueManager(private val context: Context) {
     private val db = UploadQueueDao(DOFileManager.getInstance().getPELSDatabase().writableDatabase)
 
     companion object {
+        @Volatile
         private lateinit var instance: DocUploadQueueManager
         val chageUpdateQueueStatus = MutableLiveData<UPDATE_DOC_QUEUE_STATUS>()
 
