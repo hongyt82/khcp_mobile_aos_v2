@@ -18,7 +18,7 @@ object PelsRetrofitProvider {
 
     private fun okHttpClient(): OkHttpClient {
         return OkHttpClient.Builder()
-            .addInterceptor(PelsApiDummyBypassInterceptor())
+//            .addInterceptor(PelsApiDummyBypassInterceptor())
             .addInterceptor(PelsApiLoggingInterceptor())
             .connectTimeout(PelsApiConfig.connectTimeoutMs, TimeUnit.MILLISECONDS)
             .readTimeout(PelsApiConfig.readTimeoutMs, TimeUnit.MILLISECONDS)

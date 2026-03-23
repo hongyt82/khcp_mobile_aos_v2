@@ -48,19 +48,27 @@ class StrokeSendQueueManager(private val context: Context) {
 
 
     companion object {
-        private lateinit var instance: StrokeSendQueueManager
+        @Volatile
+        private var instance: StrokeSendQueueManager? = null
         val chageSendQueueStatus = MutableLiveData<SEND_QUEUE_STATUS>(SEND_QUEUE_STATUS.done)
 
         fun newInstance(context: Context): StrokeSendQueueManager {
-            instance = StrokeSendQueueManager(context).also { instance = it }
-            return instance
+            return synchronized(this) {
+                instance ?: StrokeSendQueueManager(context.applicationContext).also { instance = it }
+            }
         }
 
-        fun getInstance(): StrokeSendQueueManager = instance
+        fun getInstance(): StrokeSendQueueManager =
+            instance ?: throw IllegalStateException("StrokeSendQueueManager is not initialized")
 
-        fun retryAll() {
+        fun retryAll(context: Context? = null) {
             //Log.d("STROKE", "load retryAll() - enqueue()")
-            getInstance().processQueue()
+            val manager = if (context != null) newInstance(context) else instance
+            if (manager == null) {
+                Log.w("STROKE", "retryAll skipped: manager is not initialized")
+                return
+            }
+            manager.processQueue()
         }
     }
 

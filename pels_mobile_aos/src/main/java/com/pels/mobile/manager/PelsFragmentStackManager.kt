@@ -44,7 +44,10 @@ class PelsFragmentStackManager(
      * 이미 추가된 경우 show만 수행한다.
      */
     fun showFragment(tag: String, fragment: Fragment) {
+        if (fragmentManager.isStateSaved) return
+        fragmentManager.executePendingTransactions()
         val transaction = fragmentManager.beginTransaction()
+        transaction.setReorderingAllowed(true)
         fragmentManager.fragments.forEach { transaction.hide(it) }
         val existing = fragmentManager.findFragmentByTag(tag)
         if (existing == null) {
@@ -52,7 +55,7 @@ class PelsFragmentStackManager(
         } else {
             transaction.show(existing)
         }
-        transaction.commit()
+        transaction.commitNowAllowingStateLoss()
     }
 
     /**

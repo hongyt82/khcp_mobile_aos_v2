@@ -10,7 +10,7 @@ class StrokeSendQueueWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        StrokeSendQueueManager.retryAll()
+        StrokeSendQueueManager.retryAll(applicationContext)
         return Result.success()
     }
 }

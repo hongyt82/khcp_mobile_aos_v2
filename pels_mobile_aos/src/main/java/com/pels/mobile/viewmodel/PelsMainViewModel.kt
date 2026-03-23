@@ -41,9 +41,9 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
         PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
         PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_sample),
-        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending)+" (0)",
-        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress)+" (0)",
-        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed)+" (0)",
+        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending) + " (0)",
+        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress) + " (0)",
+        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed) + " (0)",
         PelsMenuType.ORDER_INPUT to app.getString(R.string.menu_order_input),
         PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order),
         PelsMenuType.CUSTOM1 to app.getString(R.string.menu_custom1),
@@ -55,7 +55,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     val categoryTitles = mutableMapOf(
         "SEARCH" to app.getString(R.string.category_search),
         "MY_DOCS" to app.getString(R.string.category_my_docs),
-        "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box)+" (0)",
+        "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box) + " (0)",
         "ORDER" to app.getString(R.string.category_order),
         "OTHER" to app.getString(R.string.category_other)
     )
@@ -110,6 +110,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     // 초기 상태: 모두 접힘
     val isSearchExpanded = MutableLiveData(false)
+
     //val isMyDocsExpanded = MutableLiveData(false)
     val isMyDocsBoxExpanded = MutableLiveData(false)
     val isOrderSearchExpanded = MutableLiveData(false)
@@ -204,14 +205,14 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                     jjtxt5,
                     4
                 )
-            }"
+            })"
 
             userName.isNotEmpty() -> userName
             else -> app.getString(R.string.header_work_user)
         }
     }
 
-    fun onClickedMyDocs(){
+    fun onClickedMyDocs() {
         eventOpenMyDocs.postValue(true)
     }
 
@@ -220,7 +221,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     //fun toggleMyDocs() = isMyDocsExpanded.postValue(!(isMyDocsExpanded.value ?: false))
 
     fun toggleMyDocsBox() = isMyDocsBoxExpanded.postValue(!(isMyDocsBoxExpanded.value ?: false))
-    fun toggleOrderSearch() = isOrderSearchExpanded.postValue(!(isOrderSearchExpanded.value ?: false))
+    fun toggleOrderSearch() =
+        isOrderSearchExpanded.postValue(!(isOrderSearchExpanded.value ?: false))
 
 
     fun toggleOtherForms() = isOtherFormsExpanded.postValue(!(isOtherFormsExpanded.value ?: false))
@@ -229,7 +231,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             try {
                 val TST_UNQ_KY_VAL = dd.docInfo.TST_UNQ_KY_VAL
-                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(TST_UNQ_KY_VAL ?: 0))
+                val response =
+                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(TST_UNQ_KY_VAL ?: 0))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 업데이트하는데 실패했습니다."
                     return@launch
@@ -238,19 +241,25 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                 val examDetail: PelsExamDetailMResponse? = response.getOrNull()
 
                 val overlayInfo = Gson().fromJson(examDetail?.frmOverJson, OverlayInfo::class.java)
-                val constraintsInfo = null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
+                val constraintsInfo =
+                    null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = examDetail?.pdfPath
 
-                if (TST_UNQ_KY_VAL == null){
+                if (TST_UNQ_KY_VAL == null) {
                     throw IllegalStateException("TST_UNQ_KY_VAL is null")
-                }else {
-                    val docSession = DOFileManager.getInstance().getDocument(TST_UNQ_KY_VAL)?.docSession ?: return@launch
+                } else {
+                    val docSession =
+                        DOFileManager.getInstance().getDocument(TST_UNQ_KY_VAL)?.docSession
+                            ?: return@launch
                     docSession.overlayFile.delete()
-                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!)
+                    if (overlayInfo != null) saveFileOverly(
+                        docSession.overlayFile,
+                        examDetail?.frmOverJson!!
+                    )
 //                    docSession.constraintsFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
                 }
-            }catch(e: Exception){
+            } catch (e: Exception) {
                 _errorMessage.value = "데이터를 업데이트하는데 실패했습니다.\n${e.message}"
             }
         }
@@ -259,13 +268,13 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     // ======================
     // Overly.xml, Constraints.xml 저장하기
     // ======================
-    fun saveFileOverly(overlayfile:File, overlayStr: String) {
+    fun saveFileOverly(overlayfile: File, overlayStr: String) {
         viewModelScope.launch {
             overlayfile.writeText(overlayStr)
         }
     }
 
-    fun saveFileConstraints(constraintsfile:File, constraintsStr: String) {
+    fun saveFileConstraints(constraintsfile: File, constraintsStr: String) {
         viewModelScope.launch {
             constraintsfile.writeText(constraintsStr)
         }

@@ -42,8 +42,8 @@
     <!-- MainViewModel: header state (sample/placeholder) -->
     <string name="header_operating_title">운영절차서 조회</string>
     <string name="header_operating_sub">현황: 실시간</string>
-    <string name="header_work_time">2026-02-12 16:37</string>
-    <string name="header_work_user">이동연(1919****)</string>
+    <string name="header_work_time">0000–00-00 00:00</string>
+    <string name="header_work_user">아무개(1234****)</string>
     <string name="header_order_title">오더 번호 입력</string>
     <string name="header_order_sub">시스템 연결됨</string>
     <string name="header_custom_title">커스텀 양식 A</string>

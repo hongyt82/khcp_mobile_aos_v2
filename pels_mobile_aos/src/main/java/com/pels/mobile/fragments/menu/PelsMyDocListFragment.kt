@@ -17,6 +17,7 @@ import com.pels.mobile.adapters.MyDocListAdapter
 import com.pels.mobile.databinding.FragmentMydocListBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ExamItem
+import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
 import com.pels.mobile.viewmodel.PelsMyDocListViewModel
@@ -96,7 +97,21 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
     }
 
     override fun releaseStaticRefOnDestroy() {
-        TODO("Not yet implemented")
+        if (instance === this) instance = null
+    }
+
+    override fun releaseStaticRefOnDetach(isRemoving: Boolean) {
+        if (isRemoving && instance === this) instance = null
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        PelsFragmentCleanup.onDetach(this)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        PelsFragmentCleanup.onDestroy(this)
     }
 
     fun setEventDownloadedDocument(eventDownloadedDocument: MutableLiveData<DownloadedDocumentInfo>){
