@@ -85,9 +85,6 @@ class PdfRendererView @JvmOverloads constructor(
     var editMode: Boolean = false
         private set
 
-    var documentMode: DOCUMENT_MODE = DOCUMENT_MODE.READ_ONLY
-
-
     companion object {
         private const val LOG_TAG = "PdfRendererCore"
 
@@ -230,7 +227,8 @@ class PdfRendererView @JvmOverloads constructor(
         lifecycleCoroutineScope: LifecycleCoroutineScope,
         lifecycle: Lifecycle,
         userPermission: USER_PERMISSION = USER_PERMISSION.viewer,
-        cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE
+        cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE,
+        isReadOnly: Boolean = false
     ) {
         lifecycle.addObserver(this) // Register as LifecycleObserver
         this.cacheStrategy = cacheStrategy
@@ -247,7 +245,7 @@ class PdfRendererView @JvmOverloads constructor(
                 },
                 onSuccess = {
                     try {
-                        initWithFile(it, userPermission, cacheStrategy)
+                        initWithFile(it, userPermission, isReadOnly, cacheStrategy)
                         statusListener?.onPdfLoadSuccess(it.absolutePath)
                     } catch (e: Exception) {
                         statusListener?.onError(e)
@@ -263,7 +261,7 @@ class PdfRendererView @JvmOverloads constructor(
      * @param file The PDF file to render.
      * @param cacheStrategy Cache strategy to apply.
      */
-    fun initWithFile(file: File, userPermission: USER_PERMISSION = USER_PERMISSION.viewer, cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE) {
+    fun initWithFile(file: File, userPermission: USER_PERMISSION = USER_PERMISSION.viewer, isReadOnly: Boolean=false, cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE) {
         this.cacheStrategy = cacheStrategy
         val cacheIdentifier = file.name
         this.userPermission = userPermission
@@ -292,7 +290,7 @@ class PdfRendererView @JvmOverloads constructor(
      *
      * @param uri The Uri to the PDF file.
      */
-    fun initWithUri(uri: Uri, userPermission: USER_PERMISSION = USER_PERMISSION.viewer) {
+    fun initWithUri(uri: Uri, userPermission: USER_PERMISSION = USER_PERMISSION.viewer, isReadOnly: Boolean = false) {
         val cacheIdentifier = uri.toString().hashCode().toString()
         this.userPermission = userPermission
 
@@ -345,7 +343,6 @@ class PdfRendererView @JvmOverloads constructor(
             overlayManager,
             constraintsManager,
             drawingSettings,
-            documentMode,
             listenerRequestCameraOpen,
             listenerRequestGalleryOpen,
             listenerSetNACircleSlash,

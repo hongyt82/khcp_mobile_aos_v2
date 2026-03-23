@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.databinding.ViewMenubarLeftBinding
 
 class LeftMenuBarView @JvmOverloads constructor(
@@ -13,7 +14,7 @@ class LeftMenuBarView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs){
     private val binding = ViewMenubarLeftBinding.inflate(LayoutInflater.from(context), this, true)
 
-    var listenerClosePage: (() -> Unit)? = null
+    var listenerCloseDocument: (() -> Unit)? = null
     var listenerSave: (() -> Unit)? = null
     var listenerCamplain: (() -> Unit)? = null
     var listenerComplete: (() -> Unit)? = null
@@ -26,7 +27,7 @@ class LeftMenuBarView @JvmOverloads constructor(
     }
 
     private fun initCtrl(){
-        binding.btnClosePage.setOnClickListener { listenerClosePage?.invoke() }
+        binding.btnClosePage.setOnClickListener { listenerCloseDocument?.invoke() }
         binding.btnSave.setOnClickListener { listenerSave?.invoke() }
         binding.btnCamplain.setOnClickListener { listenerCamplain?.invoke() }
         binding.btnComplete.setOnClickListener { listenerComplete?.invoke() }
@@ -43,8 +44,20 @@ class LeftMenuBarView @JvmOverloads constructor(
         binding.btnClosePage.visibility = if (emtt.MENU_CLOSE_PAGE) VISIBLE else GONE
         binding.layoutEtcDocList.visibility = if (emtt.MENU_ETC_DOC_LIST) VISIBLE else GONE
     }
+    fun settingUserPermission(userPermission: USER_PERMISSION, isReadOnly: Boolean){
+        val emtt = this.enableMenuToolTop
+        if (emtt == null) return
+        binding.btnEcap.visibility = if (!isReadOnly && emtt.MENU_E_CAP && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnAddIssue.visibility = if (!isReadOnly &&emtt.MENU_ADD_ISUE && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnAddBest.visibility = if (!isReadOnly &&emtt.MENU_ADD_BEST && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnCamplain.visibility = if (!isReadOnly &&emtt.MENU_CAMPLAIN && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnComplete.visibility = if (!isReadOnly &&emtt.MENU_COMPLETE && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnSave.visibility = if (!isReadOnly && emtt.MENU_SAVE && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnClosePage.visibility = if (emtt.MENU_CLOSE_PAGE) VISIBLE else GONE
+        binding.layoutEtcDocList.visibility = if (emtt.MENU_ETC_DOC_LIST) VISIBLE else GONE
+    }
 
-    fun setUserNum(userNum:String){
+    fun setUserId(userNum:String){
         binding.tvUserNumber.text = userNum
     }
 

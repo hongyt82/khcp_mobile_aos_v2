@@ -10,6 +10,13 @@ package com.pels.mobile.api.data.dto.request
 enum class PelsPrstsCfy(val code: String) {
     Ready("R"),
     Performing("F"),
-    Completed("C")
+    Completed("C");
+
+    companion object {
+        fun fromCode(code: String): PelsPrstsCfy {
+            return values().find { it.code == code }
+                ?: throw IllegalArgumentException("Invalid code: $code")
+        }
+    }
 }
 

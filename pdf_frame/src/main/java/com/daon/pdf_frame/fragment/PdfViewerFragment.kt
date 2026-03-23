@@ -19,16 +19,13 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
-import androidx.compose.ui.unit.Constraints
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.exifinterface.media.ExifInterface
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
@@ -39,15 +36,12 @@ import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
-import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
-import com.daon.pdf_frame.data.DOCUMENT_MODE
-import com.daon.pdf_frame.data.DOControlType
-import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PdfTextLineManager
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
@@ -85,7 +79,12 @@ class PdfViewerFragment : Fragment() {
     var listenerChangePageNum: ((Int)->Unit)? = null
     var listenerClickSyncIndicator: (()->Unit)? = null
     var listenerBtnSyncMember: (()->Unit)? = null
-    var listenerClosePage: (()->Unit)? = null
+    var listenerCloseDocument: (()->Unit)? = null
+
+    var listenerSaveDocument: (()->Unit)? = null
+
+    var listenerCompleteDocument: (()->Unit)? = null
+
 
     var listenerPdfRenderEnd: ((Boolean)->Unit)? = null
     var listenerPdfRenderStart: (()->Unit)? = null
@@ -155,7 +154,7 @@ class PdfViewerFragment : Fragment() {
 
         if (model.pdfFile!=null && model.userPermission!=null){
 
-            binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!)
+            binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!, model.isReadOnly)
 
             needEnableMenuToolTop?.let {
                 setEnableMenuToolTop(it)
@@ -373,8 +372,16 @@ class PdfViewerFragment : Fragment() {
             showSubBarView(SUBBAR_TYPE.none)
         }
 
-        binding.leftMenubarView.listenerClosePage = {
-            listenerClosePage?.invoke()
+        binding.leftMenubarView.listenerCloseDocument = {
+            listenerCloseDocument?.invoke()
+        }
+
+        binding.leftMenubarView.listenerSave = {
+            listenerSaveDocument?.invoke()
+        }
+
+        binding.leftMenubarView.listenerComplete = {
+            listenerCompleteDocument?.invoke()
         }
     }
 
@@ -557,10 +564,11 @@ class PdfViewerFragment : Fragment() {
         pdfFilePath: String,
         pdfPassword: String? = null,
         overlayJsonPath: String? = null,
-        constraintsJsonPath: String? = null
+        constraintsJsonPath: String? = null,
+        isReadOnly: Boolean = false
     ) {
         copyPdfFromAssetsToCache(pdfFilePath)?.let { pdfFile ->
-            model.loadPdfFileFromAssets(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
+            model.loadPdfFileFromAssets(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly)
             model.pdfFile?.let {
                 binding.pdfRenderView.initWithFile(it)
             }
@@ -772,11 +780,12 @@ class PdfViewerFragment : Fragment() {
         pdfPassword: String? = null,
         overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null,
-        userPermission: USER_PERMISSION
+        userPermission: USER_PERMISSION,
+        isReadOnly: Boolean
     ) {
         val pdfFile = File(pdfFilePath)
 
-        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission)
+        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission, isReadOnly)
     }
 
     fun setPdfFileInfo(
@@ -784,13 +793,14 @@ class PdfViewerFragment : Fragment() {
         pdfPassword: String? = null,
         overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null,
-        userPermission: USER_PERMISSION
+        userPermission: USER_PERMISSION,
+        isReadOnly: Boolean
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
-        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly)
         model.userPermission = userPermission
     }
 
@@ -799,17 +809,21 @@ class PdfViewerFragment : Fragment() {
         pdfPassword: String? = null,
         overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null,
-        userPermission: USER_PERMISSION
+        userPermission: USER_PERMISSION,
+        isReadOnly: Boolean
     ) {
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath)
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly)
 
         model.pdfFile?.let {
-            binding.pdfRenderView.initWithFile(it, userPermission)
+            binding.pdfRenderView.initWithFile(
+                file=it,
+                userPermission=userPermission,
+                isReadOnly=isReadOnly)
         }
 
         val fileOverlay = File(overlayJsonPath)
@@ -832,16 +846,20 @@ class PdfViewerFragment : Fragment() {
         pdfPassword: String? = null,
         overlayJson: OverlayInfo? = null,
         constraintsJson: ConstraintsForTemplate? = null,
-        userPermission: USER_PERMISSION
+        userPermission: USER_PERMISSION,
+        isReadOnly: Boolean
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, null, null)
+        model.loadPdfFile(pdfFile, pdfPassword, null, null, isReadOnly)
 
-        binding.pdfRenderView.initWithFile(pdfFile, userPermission)
+        binding.pdfRenderView.initWithFile(
+            file = pdfFile,
+            userPermission = userPermission,
+            isReadOnly = isReadOnly)
         overlayJson?.let{binding.pdfRenderView.overlayManager.set(it)}
         constraintsJson?.let{binding.pdfRenderView.constraintsManager.set(it)}
     }
@@ -1001,10 +1019,6 @@ class PdfViewerFragment : Fragment() {
         showPageNavigate()
     }
 
-    fun setDocumentMode(mode: DOCUMENT_MODE){
-        binding.pdfRenderView.documentMode = mode
-    }
-
     fun showSubBarView(intype:SUBBAR_TYPE) {
         var type = intype
         if (type == SUBBAR_TYPE.page_navigate) {
@@ -1054,6 +1068,7 @@ class PdfViewerFragment : Fragment() {
         model.enableMenuToolTop = emtt
 
         setEnableMenuToolTop()
+        settingUserPermission()
     }
 
     private fun setEnableMenuToolTop(){
@@ -1070,16 +1085,28 @@ class PdfViewerFragment : Fragment() {
         }
     }
 
+    private fun settingUserPermission(){
+        model.userPermission?.let { userPermission ->
+            binding.leftMenubarView.settingUserPermission(userPermission, model.isReadOnly)
+            binding.rightMenuBarView.settingUserPermission(userPermission, model.isReadOnly)
+            binding.menuBarView.settingUserPermission(userPermission, model.isReadOnly)
+        }
+    }
+
     fun addChatMessage(item: ChatItem.Message) {
         chatViewModel.addChatMessage(item)
     }
 
-    fun setUserNum(userNumber:String){
-        binding.leftMenubarView.setUserNum(userNumber)
+    fun setUserId(userNumber:String){
+        binding.leftMenubarView.setUserId(userNumber)
     }
 
     fun setUserName(userName:String){
         binding.leftMenubarView.setUserName(userName)
+    }
+
+    fun getOverlayManager(): OverlayManager? {
+        return model.overlayManager
     }
 
     enum class SUBBAR_TYPE {

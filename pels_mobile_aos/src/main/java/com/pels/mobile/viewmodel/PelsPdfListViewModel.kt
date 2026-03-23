@@ -20,9 +20,7 @@ import java.io.File
  * PDF 목록 화면용 ViewModel.
  * API 연동이 필요하면 [com.pels.mobile.api.PelsApiClient.getService] 등으로 연동한다.
  */
-class PelsPdfListViewModel(
-    private val application: Application
-) : ViewModel() {
+class PelsPdfListViewModel : ViewModel() {
 
     private val _items = MutableLiveData<MutableList<DownloadedDocumentInfo>>(emptyArray<DownloadedDocumentInfo>().toMutableList())
     val items: LiveData<MutableList<DownloadedDocumentInfo>> = _items

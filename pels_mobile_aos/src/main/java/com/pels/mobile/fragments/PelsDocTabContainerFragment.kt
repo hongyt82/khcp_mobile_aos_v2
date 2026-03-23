@@ -16,12 +16,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
-import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.fragment.PdfViewerFragment
+import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
@@ -30,7 +30,8 @@ import com.pels.mobile.chats.DOChatMessageSender
 import com.pels.mobile.chats.DOChatMessageRecvHandler
 import com.pels.mobile.databinding.FragmentDocTabContainerBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
-import com.pels.mobile.db.StrockeDBHelper
+import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.manager.DocUploadQueueManager
 import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.network.NetworkMonitor
 import com.pels.mobile.session.PelsLoginSessionStore
@@ -48,6 +49,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.io.File
 import kotlin.getValue
 
 
@@ -58,6 +60,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
     var listenerOpenedDocument: (()-> Unit)? = null
     var listenerCloseDocument: ((PelsDocTabContainerFragment)-> Unit)? = null
+    var listenerChangeDocumentStatus: (()-> Unit)? = null
+
 
     private val chatMessageHandler by lazy { DOChatMessageRecvHandler(this::addMessage) }
     private val broadcastMessageParser by lazy { DOBroadcastMessageParser() }
@@ -166,27 +170,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         val fragment = PdfViewerFragment()
         viewModel.pdfViewerFragment = fragment
         viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
-            ENABLE_MENU_TOOL_TOP(
-                MENU_E_CAP = false,
-                MENU_ADD_ISUE = false,
-                MENU_ADD_BEST = false,
-                MENU_CAMPLAIN = false,
-                MENU_COMPLETE = true,
-                MENU_SAVE = true,
-                MENU_CLOSE_PAGE = true,
-                MENU_ETC_DOC_LIST = true,
-                TOOL_SEARCH = true,
-                TOOL_DRAWING = true,
-                TOOL_EDIT_PAGE = true,
-                TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
-                TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
-                TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,
-                TOOL_USING_QR = false,
-                TOOL_USING_GROUP_BOX = false,
-                NETWORK_SYNC_MODE = true,
-                STATUS_NETWORK = true,
-                STATUS_STROKE_UPLOAD = true
-            )
+            viewModel.emtt
         )
 
         childFragmentManager.beginTransaction()
@@ -274,29 +258,12 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         if (viewModel.pdfViewerFragment == null) {
             viewModel.pdfViewerFragment = PdfViewerFragment()
             viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
-                ENABLE_MENU_TOOL_TOP(
-                    MENU_E_CAP = false,
-                    MENU_ADD_ISUE = false,
-                    MENU_ADD_BEST = false,
-                    MENU_CAMPLAIN = false,
-                    MENU_COMPLETE = true,
-                    MENU_SAVE = true,
-                    MENU_CLOSE_PAGE = true,
-                    MENU_ETC_DOC_LIST = true,
-                    TOOL_SEARCH = true,
-                    TOOL_DRAWING = true,
-                    TOOL_EDIT_PAGE = true,
-                    TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
-                    TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
-                    TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,
-                    TOOL_USING_QR = false,
-                    TOOL_USING_GROUP_BOX = false,
-                    NETWORK_SYNC_MODE = true,
-                    STATUS_NETWORK = true,
-                    STATUS_STROKE_UPLOAD = true
-                )
+                viewModel.emtt
             )
         }
+
+        val isReadyOnly = if (userPermission == USER_PERMISSION.inspector
+            &&openDocInfo.docInfo.STATUS=="F") false else true
 
         viewModel.pdfViewerFragment?.apply {
             val dacSession = openDocInfo.docSession
@@ -305,7 +272,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 null,
                 dacSession.overlayFile.absolutePath,
                 dacSession.constraintsFile.absolutePath,
-                userPermission
+                userPermission,
+                isReadyOnly
             )
 
             listenerPdfRenderStart = {
@@ -317,15 +285,37 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 listenerOpenedDocument?.invoke()
             }
 
-            listenerClosePage = {
-                listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
+            listenerCloseDocument = {
+                this@PelsDocTabContainerFragment.listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
+            }
+
+            listenerSaveDocument = {
+                saveOverlayJson()
+                activity?.runOnUiThread {
+                    Toast.makeText(context, "현재 문서가 저장되었습니다.", Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            listenerCompleteDocument = {
+                activity?.runOnUiThread {
+                    AlertDialog.Builder(context)
+                        .setTitle("알림")
+                        .setMessage("현재 문서를 완료하겠습니까? 완료 후 문서가 닫힙니다.")
+                        .setPositiveButton("확인") { _, _ ->
+                            completeDocument()
+                            this@PelsDocTabContainerFragment.listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
+                        }
+                        .setNegativeButton("취소", null)
+                        .create()
+                        .show()
+                }
             }
         }
 
         viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner == null) return@observe
 
-            viewModel.pdfViewerFragment?.setUserNum(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
+            viewModel.pdfViewerFragment?.setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
             viewModel.pdfViewerFragment?.setUserName(PelsLoginSessionStore.getLoginResponse()?.userName ?: "")
 
             viewLifecycleOwner.lifecycleScope.launch {
@@ -434,7 +424,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
         }
 
-        webSocketConnection.start()
+        if (openDocInfo.docInfo.STATUS == "F") webSocketConnection.start()
     }
 
     /***********************채팅 송신 관련 사항***********************/
@@ -628,5 +618,43 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     fun setDocInfo(docInf: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
         preDocInfo = docInf
         preUserPermission = userPermission
+    }
+
+    fun saveOverlayJson(isStart:Boolean = false, isEnd:Boolean = false){
+        if(viewModel.userPermission != USER_PERMISSION.inspector) return
+        val tstUnqKyVal = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL ?: return
+        val overlayManager = viewModel.pdfViewerFragment?.getOverlayManager() ?: return
+        overlayManager.setUpdateDateNow()
+        val overlayInfo = viewModel.pdfViewerFragment?.getOverlayManager()?.getOrNull() ?: return
+        val overlayPath = viewModel.docInfo?.docSession?.overlayFile?.absolutePath ?: return
+        val file = File(overlayPath)
+        val overlayJson = Gson().toJson(overlayInfo)
+        file.writeText(overlayJson)
+
+        DocUploadQueueManager.getInstance().enqueueUpdateDoc(
+            tstUnqKyVal,
+            overlayPath
+        )
+    }
+
+    private fun completeDocument(){
+        if(viewModel.userPermission != USER_PERMISSION.inspector) return
+        saveOverlayJson(isStart = false, isEnd = true)
+
+        val tstUnqKyVal = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL ?: return
+        val status = "C"
+        viewModel.docInfo?.docInfo?.STATUS = status
+        DOFileManager.getInstance().updateDocumentStatus(
+            tstUnqKyVal,
+            status
+        )
+        //문서업데이트 큐에 등록 -> 전송
+        DocUploadQueueManager.getInstance().enqueueChangeStatus(
+            tstUnqKyVal,
+            status
+        )
+
+        //리스트에 알림....
+        listenerChangeDocumentStatus?.invoke()
     }
 }

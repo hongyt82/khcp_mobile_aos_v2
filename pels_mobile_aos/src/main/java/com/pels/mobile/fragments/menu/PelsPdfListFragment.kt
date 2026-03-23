@@ -9,7 +9,9 @@ import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import com.pels.mobile.R
 import com.pels.mobile.adapters.PelsPdfListAdapter
 import com.pels.mobile.manager.PelsMainFragmentRegistry
@@ -18,7 +20,10 @@ import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.viewmodel.PelsPdfListViewModel
 import com.pels.mobile.databinding.FragmentPdfListBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.manager.DocUploadQueueManager
+import com.pels.mobile.manager.UPDATE_DOC_QUEUE_STATUS
 import com.pels.mobile.viewmodel.PelsSharedViewModel
+import kotlin.getValue
 
 class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
     private var eventOpenDocument: MutableLiveData<DownloadedDocumentInfo>? = null
@@ -27,11 +32,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
 
     private lateinit var binding: FragmentPdfListBinding
 
-    private val viewModel: PelsPdfListViewModel by lazy {
-        PelsPdfListViewModel(
-            requireContext().applicationContext as Application
-        )
-    }
+    private val viewModel: PelsPdfListViewModel by viewModels()
 
     private val sharedViewModel: PelsSharedViewModel by activityViewModels()
     private var parentTag: String? = null
@@ -75,6 +76,8 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             updateGridColumns(binding.gridView.width)
         }
 
+        binding.btnUpdate.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+
         return binding.root
     }
 
@@ -83,6 +86,11 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         viewModel.refresh()
 
         val screenWidth = resources.displayMetrics.widthPixels
+
+        sharedViewModel.updateQueueStatusEvent.observe(viewLifecycleOwner) { udqs ->
+            setUpdateDocumentStatus(udqs)
+        }
+
         updateGridColumns(screenWidth)
     }
 
@@ -199,5 +207,18 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         binding.gridView.numColumns = columns
+    }
+
+    fun setUpdateDocumentStatus(udqs: UPDATE_DOC_QUEUE_STATUS){
+        //1. 해당 업데이트 상태 변경된 문서가 해당 리스트에 있는지 검사
+        val ddinfo = viewModel.items.value?.find { it.docInfo.TST_UNQ_KY_VAL == udqs.TST_UNQ_KY_VAL }
+        if(ddinfo == null) return
+        //2. 리스트에 있는 아이템이면 상태 업데이트
+        ddinfo.updateStatus = when(udqs.status){
+            DocUploadQueueManager.SEND_QUEUE_STATUS.done -> "E"
+            DocUploadQueueManager.SEND_QUEUE_STATUS.sending -> "S"
+            else -> ""
+        }
+        reloadList()
     }
 }

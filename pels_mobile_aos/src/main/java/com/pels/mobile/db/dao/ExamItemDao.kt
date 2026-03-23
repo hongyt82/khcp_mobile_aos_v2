@@ -41,6 +41,28 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         )
     }
 
+    fun successUpdateStatus(
+        tstKey: Int,
+        status: String
+    ): Int {
+        val nm = when(status) {
+            "R" -> "준비"
+            "F" -> "수행"
+            "C" -> "완료"
+            else -> "준비"
+        }
+        val cv = ContentValues()
+        cv.put("PRSTS_CFY", status)
+        cv.put("PRSTS_CFY_NM", nm)
+
+        return db.update(
+            TABLE,
+            cv,
+            "TST_UNQ_KY_VAL=?",
+            arrayOf(tstKey.toString())
+        )
+    }
+
     /* ===============================
      * UPDATE ALL
      * =============================== */

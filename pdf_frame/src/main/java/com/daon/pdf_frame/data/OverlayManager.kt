@@ -340,4 +340,16 @@ class OverlayManager {
 
         return false
     }
+
+    fun setUpdateDateNow(){
+        cached?.updateDate = nowKorea()
+    }
+
+    fun setStartDateNow(){
+        cached?.startDate = nowKorea()
+    }
+
+    fun setEndDateNow(){
+        cached?.endDate = nowKorea()
+    }
 }

@@ -8,9 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
@@ -25,7 +23,6 @@ import com.procedure.mobile.adapter.ChatMessage
 import com.procedure.mobile.adapter.MessageType
 import com.procedure.mobile.apiTest.chats.DOChatMessageRecvHandler
 import com.procedure.mobile.apiTest.chats.DOChatMessageSender
-import com.procedure.mobile.apiTest.chats.DOChatViewModel
 import com.procedure.mobile.apiTest.chats.DOMessageCommunicator
 import com.procedure.mobile.apiTest.websocket.DOBroadcastMessageParser
 import com.procedure.mobile.apiTest.websocket.DORoomOpenRegistry
@@ -34,10 +31,8 @@ import com.procedure.mobile.apiTest.websocket.DOWebSocketEventHandler
 import com.procedure.mobile.apiTest.websocket.DOWebSocketMessageBuilder
 import com.procedure.mobile.apiTest.websocket.DOWebSocketSender
 import com.procedure.mobile.apiTest.websocket.DOWebSocketUserInfo
-import com.procedure.mobile.data.SocketUser
 import com.procedure.mobile.databinding.FragmentPsTabLayoutContainerBinding
 import com.procedure.mobile.network.NetworkMonitor
-import com.procedure.mobile.network.SendQueueManager
 import com.procedure.mobile.psTest.api.PSSendQueueManager
 import com.procedure.mobile.websocket.DOBroadcastSyncTarget
 import com.procedure.mobile.websocket.DORoomStateMessageHandler
@@ -45,12 +40,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Date
-import java.util.Locale
 import kotlin.getValue
 
 class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMessageCommunicator,
@@ -397,7 +389,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                 }
             }
 
-            viewModel.pdfViewerFragment?.listenerClosePage = {
+            viewModel.pdfViewerFragment?.listenerCloseDocument = {
                 val isPdfVisible = viewModel.pdfViewerFragment?.isVisible == true
                 if (isPdfVisible) {
                     showDialogSaveDoc()

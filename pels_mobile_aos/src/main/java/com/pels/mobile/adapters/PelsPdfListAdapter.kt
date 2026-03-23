@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.CheckBox
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.MutableLiveData
@@ -45,7 +46,8 @@ class PelsPdfListAdapter(
                 layoutChangeNum = view.findViewById(R.id.layoutChangeNum) as LinearLayout,
                 tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView,
                 layoutInfo = view.findViewById(R.id.layoutInfo) as LinearLayout,
-                checkBox = view.findViewById(R.id.checkBox) as CheckBox
+                checkBox = view.findViewById(R.id.checkBox) as CheckBox,
+                ivUpdateStatus = view.findViewById(R.id.ivUpdateStatus) as ImageView
             )
             view.tag = holder
         } else {
@@ -63,6 +65,15 @@ class PelsPdfListAdapter(
         holder.tvProjectState.text = "(${item.docInfo.PRSTS_CFY_NM ?: "-" })"
         holder.tvCreateDate.text = item.docInfo.FM_RG_DT ?: "0000.00.00"
         //holder.tvTestName.text = item.TITL_NM ?: "-"
+
+        val imageResId = when (item.updateStatus) {
+            "S" -> R.drawable.circle_yellow
+            "E" -> R.drawable.circle_red
+            else -> R.drawable.circle_green
+        }
+
+        holder.ivUpdateStatus.setImageResource(imageResId)
+
 
         val id = item.docInfo.TST_UNQ_KY_VAL?.toLong() ?: -1
         // 기존 리스너 제거 (재사용 대응)
@@ -108,7 +119,8 @@ class PelsPdfListAdapter(
         val layoutChangeNum: View,
         val tvChangeNum: TextView,
         val layoutInfo: View,
-        val checkBox: CheckBox
+        val checkBox: CheckBox,
+        val ivUpdateStatus: ImageView
     )
 }
 

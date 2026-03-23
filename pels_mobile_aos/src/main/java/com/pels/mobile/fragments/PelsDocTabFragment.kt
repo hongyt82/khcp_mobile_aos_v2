@@ -17,6 +17,8 @@ import com.pels.mobile.R
 import com.pels.mobile.databinding.FragmentDocTabBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.TabItem
+import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.manager.DocUploadQueueManager
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
 import com.pels.mobile.websocket.DOWebSocketUserInfo
@@ -40,6 +42,9 @@ class PelsDocTabFragment : Fragment() {
 
     var listenerClose:(()->Unit)?=null
     var listenerOpenedDocument:(()->Unit)?=null
+
+    var listenerChangeDocumentStatus:(()->Unit)?=null
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -220,10 +225,40 @@ class PelsDocTabFragment : Fragment() {
                     removeTabById(tabId)
                 }
             }
+
+            containerFragment.listenerChangeDocumentStatus = {
+                listenerChangeDocumentStatus?.invoke()
+            }
+        }
+
+        userPermission = findUserPermission(openDocInfo)
+
+        //점검자이고 문서상태가 준비상태 이면 진행상태로 변경한다.
+        if (userPermission == USER_PERMISSION.inspector && openDocInfo.docInfo.STATUS == "R"){
+            openDocInfo.docInfo.STATUS = "F"
+            DOFileManager.getInstance().updateDocumentStatus(
+                openDocInfo.docInfo.TST_UNQ_KY_VAL!!,
+                openDocInfo.docInfo.STATUS!!
+            )
+            //문서업데이트 큐에 등록 -> 전송
+            DocUploadQueueManager.getInstance().enqueueChangeStatus(
+                openDocInfo.docInfo.TST_UNQ_KY_VAL,
+                openDocInfo.docInfo.STATUS!!
+            )
+            //리스트에 알림....
+            listenerChangeDocumentStatus?.invoke()
         }
 
         containerFragment.setDocInfo(openDocInfo, userPermission)
 
         return containerFragment
+    }
+
+    private fun findUserPermission(dd: DownloadedDocumentInfo): USER_PERMISSION {
+        val loginId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
+        return if(dd.docInfo.CHKPR_ID == loginId) USER_PERMISSION.inspector
+        else if(dd.docInfo.CNMR_ID == loginId) USER_PERMISSION.verifier
+        else if(dd.docInfo.ATWT_RQST_YN == "Y") USER_PERMISSION.auditor
+        else USER_PERMISSION.viewer
     }
 }
