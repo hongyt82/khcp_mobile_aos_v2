@@ -17,6 +17,9 @@ class ExamItemDao(private val db: SQLiteDatabase) {
      * =============================== */
     fun insert(item: ExamItem): Long {
 
+        val exist = exists(item.TST_UNQ_KY_VAL?.toInt() ?: -1)
+        if (exist) return -1
+
         val cv = toContentValues(item)
 
         return db.insert(TABLE, null, cv)
