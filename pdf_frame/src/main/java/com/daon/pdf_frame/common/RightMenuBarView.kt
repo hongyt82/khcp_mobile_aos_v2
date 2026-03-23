@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.databinding.ViewMenubarRightBinding
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
@@ -91,5 +92,15 @@ class RightMenuBarView @JvmOverloads constructor(
         binding.btnEditPage.visibility = if (emtt.TOOL_EDIT_PAGE) VISIBLE else GONE
         binding.btnQRCode.visibility = if (emtt.TOOL_USING_QR) VISIBLE else GONE
         binding.btnShowGroupBox.visibility = if (emtt.TOOL_USING_GROUP_BOX) VISIBLE else GONE
+    }
+
+    fun settingUserPermission(userPermission: USER_PERMISSION, isReadOnly: Boolean){
+        val emtt = this.enableMenuToolTop
+        if (emtt == null) return
+        binding.btnSearch.visibility = if (emtt.TOOL_SEARCH) VISIBLE else GONE
+        binding.layoutDrawMode.visibility = if (!isReadOnly && emtt.TOOL_DRAWING && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnEditPage.visibility = if (!isReadOnly && emtt.TOOL_EDIT_PAGE && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnQRCode.visibility = if (!isReadOnly && emtt.TOOL_USING_QR && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.btnShowGroupBox.visibility = if (!isReadOnly && emtt.TOOL_USING_GROUP_BOX && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
     }
 }

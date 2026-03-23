@@ -104,7 +104,7 @@ fun PdfRendererViewCompose(
                         hasInit = true
                     }
                     source is PdfSource.LocalFile -> {
-                        view.initWithFile(source.file, USER_PERMISSION.inspector, cacheStrategy)
+                        view.initWithFile(source.file, USER_PERMISSION.inspector, false,cacheStrategy)
                         hasInit = true
                     }
                     source is PdfSource.LocalUri -> {
@@ -112,7 +112,7 @@ fun PdfRendererViewCompose(
                         hasInit = true
                     }
                     source is PdfSource.PdfSourceFromAsset && resolvedFile != null -> {
-                        view.initWithFile(resolvedFile!!, USER_PERMISSION.inspector, cacheStrategy)
+                        view.initWithFile(resolvedFile!!, USER_PERMISSION.inspector, false,cacheStrategy)
                         hasInit = true
                     }
                 }

@@ -4,12 +4,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.manager.UPDATE_DOC_QUEUE_STATUS
 
 class PelsSharedViewModel : ViewModel() {
     val downloadList:MutableList<DownloadedDocumentInfo> = mutableListOf()
     val pendingList:MutableList<DownloadedDocumentInfo> = mutableListOf()
     val progressList:MutableList<DownloadedDocumentInfo> = mutableListOf()
     val completeList:MutableList<DownloadedDocumentInfo> = mutableListOf()
+
+    val updateQueueStatusEvent = MutableLiveData<UPDATE_DOC_QUEUE_STATUS>()
 
     val eventChangeLists:MutableLiveData<Unit> = MutableLiveData()
 
@@ -21,7 +24,10 @@ class PelsSharedViewModel : ViewModel() {
         completeList.clear()
 
         downloadList.forEach { downDocInfo->
-            when(downDocInfo.docInfo.PRSTS_CFY){
+            if(downDocInfo.docInfo.STATUS.isNullOrEmpty()) {
+                downDocInfo.docInfo.STATUS = downDocInfo.docInfo.PRSTS_CFY
+            }
+            when(downDocInfo.docInfo.STATUS){
                 "R"->pendingList.add(downDocInfo)
                 "F"->progressList.add(downDocInfo)
                 "C"->completeList.add(downDocInfo)

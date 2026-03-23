@@ -61,6 +61,7 @@ class DOFileManager() {
     }
 
     fun insertDocument(downloadInfo: DownloadedDocumentInfo){
+        downloadInfo.docInfo.STATUS = downloadInfo.docInfo.PRSTS_CFY
         examItemDao.insert(downloadInfo.docInfo)
         documentFileDao.insert(downloadInfo.docSession.toDocumentFile())
     }
@@ -159,5 +160,30 @@ class DOFileManager() {
             File(dir, "constants.json"),
             File(dir, "images")
         )
+    }
+
+    fun updateDocumentStatus(
+        tstKey: Long,
+        status: String
+    ): Boolean {
+
+        val result = examItemDao.updateStatus(
+            tstKey.toInt(),   // 현재 DAO가 Int라 변환
+            status
+        )
+
+        return result > 0
+    }
+
+    fun successUpdateDocumentStatus(
+        tstKey: Long,
+        status: String
+    ): Boolean{
+        val result = examItemDao.successUpdateStatus(
+            tstKey.toInt(),   // 현재 DAO가 Int라 변환
+            status
+        )
+
+        return result > 0
     }
 }

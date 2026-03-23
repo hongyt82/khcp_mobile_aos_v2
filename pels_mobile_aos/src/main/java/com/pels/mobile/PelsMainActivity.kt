@@ -3,6 +3,7 @@ package com.pels.mobile
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
@@ -20,6 +21,7 @@ import com.pels.mobile.fragments.PelsDocTabFragment
 import com.pels.mobile.fragments.menu.PelsMyDocListFragment
 import com.pels.mobile.fragments.menu.PelsPdfListFragment
 import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.manager.DocUploadQueueManager
 import com.pels.mobile.manager.PelsMainFragmentNavigator
 import com.pels.mobile.manager.PelsMainFragmentRegistry.PdfListMode
 import com.pels.mobile.manager.StrokeSendQueueManager
@@ -98,6 +100,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         StrokeSendQueueManager.newInstance(this)
         StrokeSendQueueManager.retryAll()
+        DocUploadQueueManager.newInstance(this)
+        DocUploadQueueManager.retryAll()
     }
 
     override fun onDestroy() {
@@ -230,6 +234,14 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         PelsDocTabFragment.getInstance().listenerOpenedDocument = {
             binding.layoutLoading.visibility = View.GONE
+        }
+
+        PelsDocTabFragment.getInstance().listenerChangeDocumentStatus = {
+            reloadLocalLists()
+        }
+
+        DocUploadQueueManager.chageUpdateQueueStatus.observe(this) { udqs ->
+            sharedViewModel.updateQueueStatusEvent.value = udqs
         }
     }
 

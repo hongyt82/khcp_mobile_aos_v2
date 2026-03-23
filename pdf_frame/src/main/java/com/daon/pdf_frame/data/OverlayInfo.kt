@@ -22,9 +22,9 @@ import kotlin.math.round
 
 data class OverlayInfo(
     val createDate: String, // 원장 가져와서 시작한 날짜
-    val updateDate: String, // 최종 서식화된 사항 저장된 시간
-    val startDate: String, // 템플레이트 검수 시작 (임의)
-    val endDate: String,// 템플레이트 검수 완료 (임의)
+    var updateDate: String, // 최종 서식화된 사항 저장된 시간
+    var startDate: String, // 템플레이트 검수 시작 (임의)
+    var endDate: String,// 템플레이트 검수 완료 (임의)
     val logVersion: Int, ////수정 버전-문서를 열고 수정할때마다 버전업 (사용처는 안드로이드 <TimeStamp 로그 기록 위한 값>)
     val doc: Document,
     val department: String,

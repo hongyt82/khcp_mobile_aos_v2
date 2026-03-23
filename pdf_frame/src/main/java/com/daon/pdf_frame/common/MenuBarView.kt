@@ -15,6 +15,7 @@ import com.daon.pdf_frame.R
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
+import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.databinding.ViewMenubarBinding
 
 
@@ -154,6 +155,13 @@ class MenuBarView  @JvmOverloads constructor(
         viewModel.enableMenuToolTop = emtt
 
         binding.ivSendQueueStatus.visibility = if (emtt.STATUS_STROKE_UPLOAD) VISIBLE else GONE
+        binding.layoutNetworkSyncMode.visibility = if (emtt.NETWORK_SYNC_MODE) VISIBLE else GONE
+    }
+
+    fun settingUserPermission(userPermission: USER_PERMISSION, isReadOnly: Boolean){
+        val emtt = viewModel.enableMenuToolTop ?: return
+
+        binding.ivSendQueueStatus.visibility = if (emtt.STATUS_STROKE_UPLOAD && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
         binding.layoutNetworkSyncMode.visibility = if (emtt.NETWORK_SYNC_MODE) VISIBLE else GONE
     }
 }

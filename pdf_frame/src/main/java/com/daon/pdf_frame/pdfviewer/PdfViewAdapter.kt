@@ -45,7 +45,6 @@ class PdfViewAdapter(
     private val overlayManager: OverlayManager,
     private val constraintsManager: ConstraintsManager,
     private val drawingInfo: DrawingSettings,
-    private val documentMode: DOCUMENT_MODE = DOCUMENT_MODE.READ_ONLY,
     private val listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null,
     private val listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null,
     private var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null,

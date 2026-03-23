@@ -17,6 +17,7 @@ class PdfViewerViewModel : ViewModel() {
 
     var userPermission: USER_PERMISSION? = null
 
+    var isReadOnly = true
 
     var overlayManager: OverlayManager? = null
 
@@ -33,25 +34,28 @@ class PdfViewerViewModel : ViewModel() {
     var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
 
-    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
+    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean){
         this.pdfFile = File(pdfFilePath)
         this.pdfPassword = pdfPassword
         this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
+        this.isReadOnly = isReadOnly
     }
 
-    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null){
+    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean){
         this.pdfFile = pdfFile
         this.pdfPassword = pdfPassword
         this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
+        this.isReadOnly = isReadOnly
     }
 
-    fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null) {
+    fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean) {
         this.pdfFile = pdfFile
         this.pdfPassword = pdfPassword
         this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
+        this.isReadOnly = isReadOnly
     }
 
     fun onClickedBtnShowChatting(){
