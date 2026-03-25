@@ -1,4 +1,4 @@
-package com.pels.mobile.websocket
+package com.pels.mobile.syncapi.websocket
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize

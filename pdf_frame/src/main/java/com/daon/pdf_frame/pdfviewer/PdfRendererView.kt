@@ -120,6 +120,8 @@ class PdfRendererView @JvmOverloads constructor(
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
 
+    private var userId:String="userId"
+
     val overlayManager = OverlayManager()
     val constraintsManager = ConstraintsManager()
 
@@ -339,6 +341,7 @@ class PdfRendererView @JvmOverloads constructor(
             pdfRendererCore,
             pageMargin,
             enableLoadingForPages,
+            userId,
             userPermission,
             overlayManager,
             constraintsManager,
@@ -346,7 +349,8 @@ class PdfRendererView @JvmOverloads constructor(
             listenerRequestCameraOpen,
             listenerRequestGalleryOpen,
             listenerSetNACircleSlash,
-            listenerMovetoPage
+            listenerMovetoPage,
+
         )
 
         recyclerView.apply {
@@ -418,13 +422,13 @@ class PdfRendererView @JvmOverloads constructor(
                                     overlayManager.getOrNull()?.doc?.id ?: "",
                                     overlayManager.getOrNull()?.doc?.publishId ?: "",
                                     resultPageNo,
-                                    overlayManager?.getOrNull()?.addPageSeq?:0
+                                    overlayManager.getOrNull()?.addPageSeq?:0
                                 ),
                                 CtrlInfo(
                                     item.id,
                                     item.type
                                 ),
-                                "dide",
+                                userId,
                                 "na")
                         )
                     }
@@ -810,14 +814,14 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                overlayManager?.getOrNull()?.addPageSeq?:0
+                overlayManager.getOrNull()?.addPageSeq?:0
             ),
             CtrlInfo(
                 "addPage",
                 "addPage"
             ),
-            "dide",
-            "${pageNum}"
+            userId,
+            "$pageNum"
         )
         ppcEvent.tryEmit(ctrlLog)
     }
@@ -839,14 +843,14 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                overlayManager?.getOrNull()?.addPageSeq?:0
+                overlayManager.getOrNull()?.addPageSeq?:0
             ),
             CtrlInfo(
                 "removePage",
                 "removePage"
             ),
-            "dide",
-            "${pageNum}"
+            userId,
+            "$pageNum"
         )
         ppcEvent.tryEmit(ctrlLog)
     }
@@ -997,5 +1001,9 @@ class PdfRendererView @JvmOverloads constructor(
         val holder = findHolder(pageNum)
         holder?.resetOverlayContainer()
         holder?.changeEditMode(true)
+    }
+
+    fun setUserId(id:String){
+        userId = id
     }
 }

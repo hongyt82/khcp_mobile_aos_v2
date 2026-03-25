@@ -3,13 +3,11 @@ package com.pels.mobile
 import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.base.PelsBaseActivity
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsLogTags
@@ -34,7 +32,6 @@ import com.pels.mobile.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
-import com.pels.mobile.websocket.DOWebSocketUserInfo
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 

@@ -75,7 +75,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private var constraintsCtrlInPage: ConstraintsInPage? = null
     private var curPageNum: Int = 0 //현재 페이지 번호
     var curPdfPageNum:Int = 0 //현재 페이지에 적용된 pdf페이지 번호
-    var userId:String = "dide"
+    private var userId:String = "dide"
     private val listSearchResult:MutableList<SearchLineInfo> = mutableListOf()
     private val listSearchResultCtrl:MutableList<DO_SearchResultBox> = mutableListOf()
     private val SNAP_RANGE = 20.dp
@@ -88,8 +88,9 @@ class OverlayControllerView @JvmOverloads constructor(
     var listenerMovetoPage: ((Int)-> Unit)? = null
 
 
-    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
+    fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner, userId:String) {
         this.lifecycleOwner = lifecycleOwner
+        this.userId = userId
     }
 
     private fun findTypeFromView(view: View): DOControlType? {

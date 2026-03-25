@@ -82,7 +82,8 @@ class DOTabLayoutContainerFragment : Fragment(){
                     null,
                     viewModel.overlayInfo,
                     viewModel.constraintsInfo,
-                        userPermission
+                        userPermission,
+                        false
                     )
                 }
             }

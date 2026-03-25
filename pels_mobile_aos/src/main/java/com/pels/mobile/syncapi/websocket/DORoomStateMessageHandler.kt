@@ -1,4 +1,4 @@
-package com.pels.mobile.websocket
+package com.pels.mobile.syncapi.websocket
 
 import android.util.Log
 import org.json.JSONArray

@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
-import androidx.compose.runtime.traceEventEnd
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -21,7 +20,7 @@ import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.DocUploadQueueManager
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
-import com.pels.mobile.websocket.DOWebSocketUserInfo
+import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
 import kotlin.getValue
 
 class PelsDocTabFragment : Fragment() {

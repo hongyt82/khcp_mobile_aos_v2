@@ -282,7 +282,8 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                 null,
                 openDocInfo.overlayInfo,
                 openDocInfo.constraintsInfo,
-                userPermission
+                userPermission,
+                false
             )
 
             viewLifecycleOwner.lifecycleScope.launch {
@@ -295,7 +296,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                                 ctrlLog.doc.id == doc.id &&
                                 ctrlLog.doc.publishId == doc.publishId &&
                                 ctrlLog.value == value &&
-                                ctrlLog.user == user &&
+                                ctrlLog.userId == userId &&
                                 ctrlLog.createTime == createTime) return@collect
                         }
 

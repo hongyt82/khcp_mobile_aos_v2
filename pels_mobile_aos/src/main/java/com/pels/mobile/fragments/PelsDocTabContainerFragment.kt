@@ -25,9 +25,9 @@ import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
-import com.pels.mobile.chats.DOMessageCommunicator
-import com.pels.mobile.chats.DOChatMessageSender
-import com.pels.mobile.chats.DOChatMessageRecvHandler
+import com.pels.mobile.syncapi.chats.DOMessageCommunicator
+import com.pels.mobile.syncapi.chats.DOChatMessageSender
+import com.pels.mobile.syncapi.chats.DOChatMessageRecvHandler
 import com.pels.mobile.databinding.FragmentDocTabContainerBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
@@ -36,15 +36,15 @@ import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.network.NetworkMonitor
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabContainerViewModel
-import com.pels.mobile.websocket.DOBroadcastSyncTarget
-import com.pels.mobile.websocket.DOWebSocketEventHandler
-import com.pels.mobile.websocket.DOBroadcastMessageParser
-import com.pels.mobile.websocket.DOWebSocketMessageBuilder
-import com.pels.mobile.websocket.DORoomStateMessageHandler
-import com.pels.mobile.websocket.DOWebSocketUserInfo
-import com.pels.mobile.websocket.DOWebSocketConnection
-import com.pels.mobile.websocket.DORoomOpenRegistry
-import com.pels.mobile.websocket.DOWebSocketSender
+import com.pels.mobile.syncapi.websocket.DOBroadcastSyncTarget
+import com.pels.mobile.syncapi.websocket.DOWebSocketEventHandler
+import com.pels.mobile.syncapi.websocket.DOBroadcastMessageParser
+import com.pels.mobile.syncapi.websocket.DOWebSocketMessageBuilder
+import com.pels.mobile.syncapi.websocket.DORoomStateMessageHandler
+import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
+import com.pels.mobile.syncapi.websocket.DOWebSocketConnection
+import com.pels.mobile.syncapi.websocket.DORoomOpenRegistry
+import com.pels.mobile.syncapi.websocket.DOWebSocketSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -328,7 +328,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                                 ctrlLog.doc.id == doc.id &&
                                 ctrlLog.doc.publishId == doc.publishId &&
                                 ctrlLog.value == value &&
-                                ctrlLog.user == user &&
+                                ctrlLog.userId == userId &&
                                 ctrlLog.createTime == createTime) return@collect
                         }
 

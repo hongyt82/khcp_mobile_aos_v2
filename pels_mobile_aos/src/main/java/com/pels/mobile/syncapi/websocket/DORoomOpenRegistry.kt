@@ -1,4 +1,6 @@
-package com.pels.mobile.websocket
+package com.pels.mobile.syncapi.websocket
+
+import android.util.Log
 
 /**
  * DO WebSocket / PdfViewer에서 사용하는 Room 오픈 상태 Registry.
@@ -22,24 +24,24 @@ object DORoomOpenRegistry {
     @Synchronized
     fun isOpen(roomId: String): Boolean {
         val opened = openRooms.contains(roomId)
-        android.util.Log.d("DO_WS", "DORoomOpenRegistry.isOpen roomId=$roomId opened=$opened openRooms=$openRooms")
+        Log.d("DO_WS", "DORoomOpenRegistry.isOpen roomId=$roomId opened=$opened openRooms=$openRooms")
         return opened
     }
 
     /** roomId를 "열려 있음" 상태로 표시한다. */
     @Synchronized
     fun markOpen(roomId: String) {
-        android.util.Log.d("DO_WS", "DORoomOpenRegistry.markOpen roomId=$roomId (before) openRooms=$openRooms")
+        Log.d("DO_WS", "DORoomOpenRegistry.markOpen roomId=$roomId (before) openRooms=$openRooms")
         openRooms.add(roomId)
-        android.util.Log.d("DO_WS", "DORoomOpenRegistry.markOpen roomId=$roomId (after) openRooms=$openRooms")
+        Log.d("DO_WS", "DORoomOpenRegistry.markOpen roomId=$roomId (after) openRooms=$openRooms")
     }
 
     /** roomId를 "닫힘" 상태로 표시한다. */
     @Synchronized
     fun markClosed(roomId: String) {
-        android.util.Log.d("DO_WS", "DORoomOpenRegistry.markClosed roomId=$roomId (before) openRooms=$openRooms")
+        Log.d("DO_WS", "DORoomOpenRegistry.markClosed roomId=$roomId (before) openRooms=$openRooms")
         openRooms.remove(roomId)
-        android.util.Log.d("DO_WS", "DORoomOpenRegistry.markClosed roomId=$roomId (after) openRooms=$openRooms")
+        Log.d("DO_WS", "DORoomOpenRegistry.markClosed roomId=$roomId (after) openRooms=$openRooms")
     }
 }
 

@@ -43,6 +43,7 @@ import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PdfTextLineManager
+import com.daon.pdf_frame.data.SUBBAR_TYPE
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.databinding.FragmentPdfViewerBinding
@@ -1052,7 +1053,7 @@ class PdfViewerFragment : Fragment() {
         binding.searchBarView.visibility = if(type==SUBBAR_TYPE.serach_view) View.VISIBLE else View.GONE
         binding.editPageBarView.visibility = if(type==SUBBAR_TYPE.edit_page_bar_view) View.VISIBLE else View.GONE
         binding.floatingDrawingToolbox.visibility = if(type==SUBBAR_TYPE.drawing_toolbox) View.VISIBLE else View.GONE
-        if (type==SUBBAR_TYPE.drawing_toolbox){
+        if (type== SUBBAR_TYPE.drawing_toolbox){
             binding.pdfRenderView.setEnableDrawing(true)
             binding.rightMenuBarView.drawingMode = true
         }
@@ -1099,6 +1100,7 @@ class PdfViewerFragment : Fragment() {
 
     fun setUserId(userNumber:String){
         binding.leftMenubarView.setUserId(userNumber)
+        binding.pdfRenderView.setUserId(userNumber)
     }
 
     fun setUserName(userName:String){
@@ -1109,13 +1111,5 @@ class PdfViewerFragment : Fragment() {
         return model.overlayManager
     }
 
-    enum class SUBBAR_TYPE {
-        none,
-        page_navigate,
-        left_menu,
-        right_menu,
-        serach_view,
-        edit_page_bar_view,
-        drawing_toolbox
-    }
+
 }
