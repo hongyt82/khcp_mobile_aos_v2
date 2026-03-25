@@ -16,6 +16,10 @@ class PelsSharedViewModel : ViewModel() {
 
     val eventChangeLists:MutableLiveData<Unit> = MutableLiveData()
 
+    val eventOpenDocument = MutableLiveData<DownloadedDocumentInfo>(null)
+    val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>(null)
+    val eventRequestUpdatedDocument = MutableLiveData<List<DownloadedDocumentInfo>>(null)
+
     fun loadDownloadList() {
         downloadList.clear()
         downloadList.addAll(DOFileManager.getInstance().getDocumentList() )

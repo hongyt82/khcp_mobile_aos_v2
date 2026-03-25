@@ -1,8 +1,11 @@
 package com.pels.mobile.datas
 
+import android.os.Parcelable
 import com.pels.mobile.db.dao.DocumentFile
+import kotlinx.parcelize.Parcelize
 import java.io.File
 
+@Parcelize
 data class DocumentSession(
     val tstKey: Long,
     val pdfFile: File,
@@ -10,7 +13,7 @@ data class DocumentSession(
     val constraintsFile: File,
     val imageDir: File,
     val ownerId: String
-)
+) : Parcelable
 
 fun DocumentSession.toDocumentFile(): DocumentFile {
     return DocumentFile(

@@ -1,5 +1,9 @@
 package com.pels.mobile.datas
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class ExamItem(
 
     /* =========================
@@ -61,4 +65,4 @@ data class ExamItem(
     var STATUS: String? = null, //다운로드 문서 상태 (R:준비, F:수행, C:완료, D:다운완료)
     var OWNER_ID: String? = null //다운로드 문서 소유자 ID
 
-)
+) : Parcelable

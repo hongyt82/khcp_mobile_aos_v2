@@ -10,6 +10,7 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
+import androidx.lifecycle.distinctUntilChanged
 import com.pels.mobile.base.PelsBaseActivity
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsLogTags
@@ -77,18 +78,6 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
 
         PelsMyDocListFragment.getInstance().setEventDownloadedDocument(viewModel.eventDownloadComplatedDoc)
-
-        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventOpenDocument(viewModel.eventOpenDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventOpenDocument(viewModel.eventOpenDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventOpenDocument(viewModel.eventOpenDocument)
-
-        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventDeleteDocument(viewModel.eventDeleteDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventDeleteDocument(viewModel.eventDeleteDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventDeleteDocument(viewModel.eventDeleteDocument)
-
-        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
 
         setupBackPressed()
         observeViewModel()
@@ -203,22 +192,34 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 binding.drawerLayout.closeDrawer(GravityCompat.START)
             }
         }
-        viewModel.eventOpenDocument.observe(this){ docInfo ->
-            binding.layoutLoading.visibility = View.VISIBLE
-            binding.root.post {
-                showDocTabFragment(docInfo)
-            }
-        }
-        viewModel.eventDeleteDocument.observe(this){ listDocInfo->
-            PelsDocTabFragment.getInstance().removeTabByListDoumentInfo(listDocInfo)
+
+        viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
+            DOFileManager.getInstance().insertDocument(downDocInfo)
             reloadLocalLists()
         }
-        viewModel.eventRequestUpdateDocument.observe(this){ listDocInfo->
-            //열린 문서 닫기
-            PelsDocTabFragment.getInstance().removeTabByListDoumentInfo(listDocInfo)
-            //열린문서 리스트 업데이트
-            listDocInfo.forEach { upDoc ->
-                viewModel.updateDocument(upDoc)
+
+        sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->
+            if (listDocInfo.isNullOrEmpty()) return@observe
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) as PelsDocTabFragment
+            fragment.removeTabByListDoumentInfo(listDocInfo)
+            reloadLocalLists()
+        }
+
+        sharedViewModel.eventOpenDocument.observe(this){ docInfo ->
+            if (docInfo == null) return@observe
+            onOpenDocument(docInfo)
+        }
+
+        sharedViewModel.eventRequestUpdatedDocument.observe(this){ listDocInfo->
+            if (listDocInfo.isNullOrEmpty()) return@observe
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
+            if (fragment is PelsDocTabFragment) {
+                //열린 문서 닫기
+                fragment.removeTabByListDoumentInfo(listDocInfo)
+                //열린문서 리스트 업데이트
+                listDocInfo.forEach { upDoc ->
+                    viewModel.updateDocument(upDoc)
+                }
             }
 
             reloadLocalLists()
@@ -236,34 +237,24 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     private fun observeOthers(){
-        viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
-            DOFileManager.getInstance().insertDocument(downDocInfo)
-            reloadLocalLists()
-        }
-
-        PelsDocTabFragment.getInstance().listenerClose = {
-            hideDocTabFragment()
-        }
-
-        PelsDocTabFragment.getInstance().listenerOpenedDocument = {
-            binding.layoutLoading.visibility = View.GONE
-        }
-
-        PelsDocTabFragment.getInstance().listenerChangeDocumentStatus = {
-            reloadLocalLists()
-        }
-
         DocUploadQueueManager.chageUpdateQueueStatus.observe(this) { udqs ->
             sharedViewModel.updateQueueStatusEvent.value = udqs
+        }
+    }
+
+    private fun onOpenDocument(dd: DownloadedDocumentInfo?) {
+        if (dd == null) return
+        binding.layoutLoading.visibility = View.VISIBLE
+        binding.root.post {
+            showDocTabFragment(dd)
         }
     }
 
     private fun showDocTabFragment(dd: DownloadedDocumentInfo) {
         val fm = supportFragmentManager
         var fragment = fm.findFragmentByTag(TAG_DOC_VIEWER)
-
         if (fragment == null) {
-            fragment = PelsDocTabFragment.getInstance()
+            fragment = PelsDocTabFragment()
             fm.beginTransaction()
                 .add(R.id.docTabContentContainer, fragment, TAG_DOC_VIEWER)
                 .commit()
@@ -275,11 +266,25 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         fm.executePendingTransactions()
 
-        if(fragment is PelsDocTabFragment){
+        if (fragment is PelsDocTabFragment){
             try {
                 viewModel.isDocViewerOpened = true
-                fragment.openDocument(dd)
                 binding.docTabContentContainer.visibility = View.VISIBLE
+                fragment.apply {
+                    openDocument(dd)
+                    listenerClose = {
+                        hideDocTabFragment()
+                    }
+
+                    listenerOpenedDocument = {
+                        binding.layoutLoading.visibility = View.GONE
+                    }
+
+                    listenerChangeDocumentStatus = {
+                        reloadLocalLists()
+                    }
+                }
+
             }catch (e: Exception){
                 AlertDialog.Builder(this)
                     .setTitle("알림")

@@ -29,10 +29,6 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     private val app = application.applicationContext
 
-    val eventOpenDocument = MutableLiveData<DownloadedDocumentInfo>()
-    val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
-    val eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
-
     var isDocViewerOpened = false
 
     // 1. 메뉴별 라벨 텍스트 관리 맵
