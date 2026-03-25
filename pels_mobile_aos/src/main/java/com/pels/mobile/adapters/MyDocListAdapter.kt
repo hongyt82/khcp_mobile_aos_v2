@@ -1,6 +1,7 @@
 package com.pels.mobile.adapters
 
 import android.content.Context
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,7 +28,7 @@ class MyDocListAdapter (
         val holder: ViewHolder
 
         if (convertView == null) {
-            view = LayoutInflater.from(context).inflate(R.layout.item_mydoc_list_box, parent, false)
+            view = LayoutInflater.from(context).inflate(R.layout.item_mydoc_list, parent, false)
             holder = ViewHolder(
                 tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
                 tvDocNumber = view.findViewById(R.id.tvDocNumber) as TextView,
@@ -36,9 +37,7 @@ class MyDocListAdapter (
                 tvUserName = view.findViewById(R.id.tvUserName) as TextView,
                 tvProjectState = view.findViewById(R.id.tvProjectState) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
-                layoutChangeNum = view.findViewById(R.id.layoutChangeNum) as LinearLayout,
-                tvChangeNum = view.findViewById(R.id.tvChangeNum) as TextView,
-                layoutDownload = view.findViewById(R.id.layoutDownload),
+                tvType = view.findViewById(R.id.tvType) as TextView,
                 tvDownload = view.findViewById(R.id.tvDownload) as TextView
             )
             view.tag = holder
@@ -53,11 +52,16 @@ class MyDocListAdapter (
         holder.tvDocNumber.text = item.PRCDOC_NO ?: "-"
         holder.tvDocName.text = item.PRCDOC_NM ?: "-"
         holder.tvPeriod.text = item.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
+        holder.tvType.text = item.PRCDOC_TYP ?: "-"
         holder.tvUserName.text = item.CHKPR_FNM ?: "-"
         holder.tvProjectState.text = "(${item.PRSTS_CFY_NM ?: "-" })"
+        holder.tvProjectState.setTextColor(
+            if (item.PRSTS_CFY == "C") Color.RED
+            else if (item.PRSTS_CFY == "F") Color.BLUE
+            else Color.BLACK)
         holder.tvCreateDate.text = item.FM_RG_DT ?: "0000.00.00"
-        //holder.tvTestName.text = item.TITL_NM ?: "-"
-        holder.tvDownload.text = if(item.STATUS=="D") "다운로드 완료" else ""
+        holder.tvDownload.text = if(item.STATUS=="D") "다운완료" else ""
+        holder.tvDownload.setTextColor(Color.RED)
 
         return view
     }
@@ -101,9 +105,7 @@ class MyDocListAdapter (
         val tvUserName: TextView,
         val tvProjectState: TextView,
         val tvCreateDate: TextView,
-        val layoutChangeNum: View,
-        val tvChangeNum: TextView,
-        val layoutDownload: View,
+        val tvType: TextView,
         val tvDownload: TextView
     )
 }

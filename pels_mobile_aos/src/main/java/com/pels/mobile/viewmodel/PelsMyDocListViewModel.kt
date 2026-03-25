@@ -57,7 +57,6 @@ class PelsMyDocListViewModel : ViewModel() {
             try {
                 showLoading.value = true
 
-
                 val userId = PelsLoginSessionStore.getLoginResponse()?.userId?.takeIf { it.isNotBlank() }.orEmpty()
                 val response = PelsApiClient.pelsApi().examSearchM(PelsExamSearchMRequest(userId))
 
@@ -72,10 +71,13 @@ class PelsMyDocListViewModel : ViewModel() {
                     return@launch
                 }
 
+                //완료 상태 문서 삭제
+                val filteredList = examList.filter { it.PRSTS_CFY != "C" }
+
                 //다운로드된 파일인지 판단
                 val localList = DOFileManager.getInstance().getDocumentList()
                 localList.forEach { localItem ->
-                    for(item in examList){
+                    for(item in filteredList){
                         if(item.TST_UNQ_KY_VAL == localItem.docInfo.TST_UNQ_KY_VAL) {
                             item.STATUS = "D"
                             break
@@ -83,7 +85,7 @@ class PelsMyDocListViewModel : ViewModel() {
                     }
                 }
 
-                _items.value = examList.toMutableList()
+                _items.value = filteredList.toMutableList()
 
             } catch (e: Exception) {
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
@@ -121,6 +123,8 @@ class PelsMyDocListViewModel : ViewModel() {
                     else docSession.overlayFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
 //                    else docSession.constraintsFile.delete()
+
+                    item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
 
                     val downloadedDocInfo = DownloadedDocumentInfo(
                         item,
@@ -226,5 +230,4 @@ class PelsMyDocListViewModel : ViewModel() {
             ?.substringAfterLast('/')
             ?: ""
     }
-
 }

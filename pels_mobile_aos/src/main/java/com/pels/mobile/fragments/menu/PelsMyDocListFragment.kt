@@ -120,9 +120,9 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
     private fun setupObservers(){
         viewModel.items.observe(viewLifecycleOwner){ items ->
-            //binding.listview.adapter =
-            binding.gridView.adapter =
-                MyDocListAdapter(requireContext(), items)
+            binding.listview.adapter = MyDocListAdapter(requireContext(), items)
+            //binding.gridView.adapter = MyDocGridAdapter(requireContext(), items)
+
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
@@ -138,6 +138,20 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         }
 
         binding.gridView.setOnItemClickListener { parent, view, position, id ->
+            selPdfInfo = viewModel.items.value?.get(position)
+
+            if (selPdfInfo?.STATUS == "D") {
+                Toast.makeText(requireContext(), "이미 다운로드 된 문서입니다. 문서함에서 볼 수 있습니다.", Toast.LENGTH_SHORT).show()
+                return@setOnItemClickListener
+            }
+
+            selPdfInfo?.let { pdfInfo ->
+                viewModel.showLoading.value = true
+                viewModel.getItemInfo(requireActivity().application, pdfInfo)
+            }
+        }
+
+        binding.listview.setOnItemClickListener { parent, view, position, id ->
             selPdfInfo = viewModel.items.value?.get(position)
 
             if (selPdfInfo?.STATUS == "D") {

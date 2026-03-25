@@ -44,7 +44,8 @@ class PELSDatabase(context: Context)
                 FNAME1 TEXT,
                 REGPR_ID TEXT,
                 REGPR_NM TEXT,
-                STATUS TEXT                
+                STATUS TEXT,
+                OWNER_ID TEXT
             )
             """.trimIndent()
         )
@@ -56,7 +57,8 @@ class PELSDatabase(context: Context)
                 TST_UNQ_KY_VAL INTEGER,
                 pdf_path TEXT,
                 overlay_path TEXT,
-                constants_path TEXT
+                constants_path TEXT,
+                OWNER_ID TEXT
             )
             """.trimIndent()
         )
@@ -68,7 +70,8 @@ class PELSDatabase(context: Context)
                 TST_UNQ_KY_VAL INTEGER,
                 page_no INTEGER,
                 image_path TEXT,
-                upload_status TEXT
+                upload_status TEXT,
+                OWNER_ID TEXT
             )
             """.trimIndent()
         )

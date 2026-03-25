@@ -30,6 +30,8 @@ class DOFileManager() {
     private lateinit var imageFileDao: ImageFileDao
     private lateinit var uploadQueueDao: UploadQueueDao
 
+    private var userId:String?=null
+
     fun init(context: Context) {
         this.context = context
         pelsDB = PELSDatabase(context)
@@ -39,6 +41,10 @@ class DOFileManager() {
         uploadQueueDao = UploadQueueDao(pelsDB.writableDatabase)
     }
 
+    fun setUserId(userId:String){
+        this.userId = userId
+    }
+
     fun getPELSDatabase(): PELSDatabase {
         return pelsDB
     }
@@ -46,10 +52,16 @@ class DOFileManager() {
     fun getDocDir(
         tstKey: Long
     ): File {
+        val dirUserId = File(
+            context.filesDir,
+            "documents/$userId"
+        )
+        if (!dirUserId.exists()) dirUserId.mkdirs()
+
 
         val dir = File(
             context.filesDir,
-            "documents/$tstKey"
+            "documents/$userId/$tstKey"
         )
 
         if (!dir.exists()) dir.mkdirs()
@@ -105,8 +117,8 @@ class DOFileManager() {
     }
 
     fun getDocument(tstKey: Long):DownloadedDocumentInfo?{
-        val exam = examItemDao.getByTstKey(tstKey)
-        val docFile = documentFileDao.getByTstKey(tstKey)
+        val exam = examItemDao.getByTstKey(tstKey, userId!!)
+        val docFile = documentFileDao.getByTstKey(tstKey, userId!!)
         if(exam!=null&&docFile!=null) {
             return DownloadedDocumentInfo(
                     docInfo = exam,
@@ -120,11 +132,11 @@ class DOFileManager() {
     fun getDocumentList():List<DownloadedDocumentInfo>{
         val result = mutableListOf<DownloadedDocumentInfo>()
 
-        val examList = examItemDao.getAll()
+        val examList = examItemDao.getAll(userId!!)
 
         for (exam in examList) {
             val tstKey = exam.TST_UNQ_KY_VAL ?: continue
-            val docFile = documentFileDao.getByTstKey(tstKey)
+            val docFile = documentFileDao.getByTstKey(tstKey, userId!!)
 
             val session = if (docFile != null) {
                 DocumentSession(
@@ -132,7 +144,8 @@ class DOFileManager() {
                     pdfFile = File(docFile.pdf_path ?: ""),
                     overlayFile = File(docFile.overlay_path ?: ""),
                     constraintsFile = File(docFile.constants_path ?: ""),
-                    imageDir = File(getDocDir(tstKey), "images")
+                    imageDir = File(getDocDir(tstKey), "images"),
+                    ownerId = docFile.OWNER_ID
                 )
             } else {
                 createSession(tstKey)
@@ -158,7 +171,8 @@ class DOFileManager() {
             File(dir, "main.pdf"),
             File(dir, "overlay.json"),
             File(dir, "constants.json"),
-            File(dir, "images")
+            File(dir, "images"),
+            userId!!
         )
     }
 
@@ -169,6 +183,7 @@ class DOFileManager() {
 
         val result = examItemDao.updateStatus(
             tstKey.toInt(),   // 현재 DAO가 Int라 변환
+            userId!!,
             status
         )
 
@@ -181,6 +196,7 @@ class DOFileManager() {
     ): Boolean{
         val result = examItemDao.successUpdateStatus(
             tstKey.toInt(),   // 현재 DAO가 Int라 변환
+            userId!!,
             status
         )
 

@@ -9,7 +9,8 @@ data class ImageFile(
     val TST_UNQ_KY_VAL: Int?,
     val page_no: Int?,
     val image_path: String?,
-    val upload_status: String?
+    val upload_status: String?,
+    val ownerId: String?
 )
 
 class ImageFileDao(private val db: SQLiteDatabase) {
@@ -24,6 +25,8 @@ class ImageFileDao(private val db: SQLiteDatabase) {
         cv.put("page_no", image.page_no)
         cv.put("image_path", image.image_path)
         cv.put("upload_status", image.upload_status)
+        cv.put("OWNER_ID", image.ownerId)
+
 
         return db.insert(TABLE, null, cv)
     }
@@ -41,17 +44,16 @@ class ImageFileDao(private val db: SQLiteDatabase) {
         )
     }
 
-    fun getByTstKey(tstKey: Int): List<ImageFile> {
+    fun getByTstKey(tstKey: Int, userId: String): List<ImageFile> {
 
         val list = mutableListOf<ImageFile>()
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=? AND OWNER_ID=?",
+            arrayOf(tstKey.toString(), userId)
         )
 
         while (cursor.moveToNext()) {
-
             list.add(cursorToItem(cursor))
         }
 
@@ -60,12 +62,12 @@ class ImageFileDao(private val db: SQLiteDatabase) {
         return list
     }
 
-    fun deleteByTstKey(tstKey: Int): Int {
+    fun deleteByTstKey(tstKey: Int, userId: String): Int {
 
         return db.delete(
             TABLE,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "TST_UNQ_KY_VAL=? AND OWNER_ID=?",
+            arrayOf(tstKey.toString(), userId)
         )
     }
 
@@ -75,7 +77,8 @@ class ImageFileDao(private val db: SQLiteDatabase) {
             TST_UNQ_KY_VAL = c.getInt(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
             page_no = c.getInt(c.getColumnIndexOrThrow("page_no")),
             image_path = c.getString(c.getColumnIndexOrThrow("image_path")),
-            upload_status = c.getString(c.getColumnIndexOrThrow("upload_status"))
+            upload_status = c.getString(c.getColumnIndexOrThrow("upload_status")),
+            ownerId = c.getString(c.getColumnIndexOrThrow("OWNER_ID"))
         )
     }
 }

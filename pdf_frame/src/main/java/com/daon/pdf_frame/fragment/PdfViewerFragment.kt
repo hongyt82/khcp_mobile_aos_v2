@@ -865,9 +865,13 @@ class PdfViewerFragment : Fragment() {
         constraintsJson?.let{binding.pdfRenderView.constraintsManager.set(it)}
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding.pdfRenderView.release()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        binding.pdfRenderView.release()
         searchScope.cancel()
     }
 

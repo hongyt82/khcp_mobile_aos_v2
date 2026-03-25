@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- alert dialog -->
+    <string name="app_alert_title">알림</string>
+    <string name="app_alert_message_back_doctabfragment">"문서리스트 화면으로 이동하시겠습니까?"</string>
+
     <!-- MainActivity: exit dialog -->
     <string name="app_exit_title">앱 종료</string>
     <string name="app_exit_message">디지털 문서수행시스템을 종료하시겠습니까?</string>
     <string name="confirm">확인</string>
-    <string name="cancel">취소</string>
+    <string name="cancel">취소</string>>
 
     <!-- Login -->
     <string name="login_button">로그인</string>
@@ -19,6 +23,7 @@
     <string name="menu_guide">지침서</string>
     <string name="menu_partner">협력사절차서</string>
     <string name="menu_drawing">도면</string>
+    <string name="menu_my_doc">내문서</string>
     <string name="menu_sample">예제</string>
     <string name="menu_pending">대기중</string>
     <string name="menu_in_progress">진행중</string>

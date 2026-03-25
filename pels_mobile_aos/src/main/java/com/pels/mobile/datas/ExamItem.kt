@@ -20,8 +20,8 @@ data class ExamItem(
      * 시험 / 점검 정보
      * ========================= */
     val TITL_NM: String?,          // 시험/점검 제목
-    val PRSTS_CFY: String?,        // 진행 상태 구분
-    val PRSTS_CFY_NM: String?,     // 진행 상태명
+    val PRSTS_CFY: String?,        // 진행 상태 구분 (R, F, C)
+    val PRSTS_CFY_NM: String?,     // 진행 상태명 (준비, 수행, 완료)
     val ATWT_RQST_YN: String?,     // 입회 요청 여부
     val MNTRG_YN: String?,         // 모니터링 여부
     val LISTNUM: Int?,             // 리스트 번호
@@ -58,5 +58,7 @@ data class ExamItem(
     /* =========================
      * 내부 사용 필드
      * ========================= */
-    var STATUS: String? = null //다운로드 문서 상태 (R:준비, F:수행, C:완료, D:다운완료)
+    var STATUS: String? = null, //다운로드 문서 상태 (R:준비, F:수행, C:완료, D:다운완료)
+    var OWNER_ID: String? = null //다운로드 문서 소유자 ID
+
 )

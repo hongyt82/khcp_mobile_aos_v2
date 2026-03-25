@@ -134,7 +134,8 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         viewModel.items.observe(viewLifecycleOwner) { items ->
-            binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, binding.gridView)
+            //binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, binding.gridView)
+            binding.listview.adapter = PelsPdfListAdapter(requireContext(), items)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
@@ -162,6 +163,14 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         binding.gridView.setOnItemClickListener { _, _, position, _ ->
+            selPdfInfo = viewModel.items.value?.get(position)
+            selPdfInfo?.let { pdfInfo ->
+                //viewModel.showLoading.value = true
+                this.eventOpenDocument?.postValue(pdfInfo)
+            }
+        }
+
+        binding.listview.setOnItemClickListener { _, _, position, _ ->
             selPdfInfo = viewModel.items.value?.get(position)
             selPdfInfo?.let { pdfInfo ->
                 //viewModel.showLoading.value = true

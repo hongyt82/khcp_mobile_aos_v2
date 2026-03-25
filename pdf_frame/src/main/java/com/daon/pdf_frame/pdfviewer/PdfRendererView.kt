@@ -349,8 +349,7 @@ class PdfRendererView @JvmOverloads constructor(
             listenerRequestCameraOpen,
             listenerRequestGalleryOpen,
             listenerSetNACircleSlash,
-            listenerMovetoPage,
-
+            listenerMovetoPage
         )
 
         recyclerView.apply {

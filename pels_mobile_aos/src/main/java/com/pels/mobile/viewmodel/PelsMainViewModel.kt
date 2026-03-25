@@ -33,6 +33,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
     val eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
 
+    var isDocViewerOpened = false
 
     // 1. 메뉴별 라벨 텍스트 관리 맵
     val menuLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
@@ -40,7 +41,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
         PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
-        PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_sample),
+        PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_my_doc),
         PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending) + " (0)",
         PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress) + " (0)",
         PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed) + " (0)",
@@ -256,8 +257,9 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                         docSession.overlayFile,
                         examDetail?.frmOverJson!!
                     )
-//                    docSession.constraintsFile.delete()
-//                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
+
+                    //docSession.constraintsFile.delete()
+                    //if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "데이터를 업데이트하는데 실패했습니다.\n${e.message}"

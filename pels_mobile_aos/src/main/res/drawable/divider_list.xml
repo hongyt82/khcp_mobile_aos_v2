@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 선 색 -->
+    <solid android:color="#666666"/>
+
+    <!-- 선 두께 -->
+    <size android:height="1dp"/>
+
+    <!-- 위아래 마진
+    <padding
+        android:top="2dp"
+        android:bottom="2dp"/>-->
+
+</shape>

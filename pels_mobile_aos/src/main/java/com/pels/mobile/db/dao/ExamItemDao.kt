@@ -17,7 +17,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
      * =============================== */
     fun insert(item: ExamItem): Long {
 
-        val exist = exists(item.TST_UNQ_KY_VAL?.toInt() ?: -1)
+        val exist = exists(item.TST_UNQ_KY_VAL?.toInt() ?: 0, item.OWNER_ID ?: "")
         if (exist) return -1
 
         val cv = toContentValues(item)
@@ -30,6 +30,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
      * =============================== */
     fun updateStatus(
         tstKey: Int,
+        userId: String,
         status: String
     ): Int {
 
@@ -39,13 +40,14 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         return db.update(
             TABLE,
             cv,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "TST_UNQ_KY_VAL=? AND OWNER_ID=?",
+            arrayOf(tstKey.toString(), userId)
         )
     }
 
     fun successUpdateStatus(
         tstKey: Int,
+        userId: String,
         status: String
     ): Int {
         val nm = when(status) {
@@ -61,8 +63,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         return db.update(
             TABLE,
             cv,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "TST_UNQ_KY_VAL=? AND OWNER_ID=?",
+            arrayOf(tstKey.toString(), userId)
         )
     }
 
@@ -76,31 +78,31 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         return db.update(
             TABLE,
             cv,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(item.TST_UNQ_KY_VAL.toString())
+            "TST_UNQ_KY_VAL=? AND OWNER_ID=?",
+            arrayOf(item.TST_UNQ_KY_VAL.toString(), item.OWNER_ID)
         )
     }
 
     /* ===============================
      * DELETE
      * =============================== */
-    fun deleteByTstKey(tstKey: Int): Int {
+    fun deleteByTstKey(tstKey: Int, userId: String): Int {
 
         return db.delete(
             TABLE,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "TST_UNQ_KY_VAL=? AND OWNER_ID=",
+            arrayOf(tstKey.toString(), userId)
         )
     }
 
     /* ===============================
      * SELECT ONE
      * =============================== */
-    fun getByTstKey(tstKey: Long): ExamItem? {
+    fun getByTstKey(tstKey: Long, userId: String): ExamItem? {
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=? AND OWNER_ID=? LIMIT 1",
+            arrayOf(tstKey.toString(), userId)
         )
 
         val item =
@@ -117,13 +119,13 @@ class ExamItemDao(private val db: SQLiteDatabase) {
     /* ===============================
      * SELECT ALL
      * =============================== */
-    fun getAll(): List<ExamItem> {
+    fun getAll(userId: String): List<ExamItem> {
 
         val list = mutableListOf<ExamItem>()
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE ORDER BY RG_DT DESC",
-            null
+            "SELECT * FROM $TABLE WHERE OWNER_ID=? ORDER BY RG_DT DESC",
+            arrayOf(userId)
         )
 
         while (cursor.moveToNext()) {
@@ -139,12 +141,12 @@ class ExamItemDao(private val db: SQLiteDatabase) {
     /* ===============================
      * SELECT BY STATUS
      * =============================== */
-    fun getByStatus(status: String): List<ExamItem> {
+    fun getByStatus(status: String, userId: String): List<ExamItem> {
 
         val list = mutableListOf<ExamItem>()
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE STATUS=?",
+            "SELECT * FROM $TABLE WHERE STATUS=? AND OWNER_ID=? ORDER BY RG_DT DESC",
             arrayOf(status)
         )
 
@@ -161,11 +163,11 @@ class ExamItemDao(private val db: SQLiteDatabase) {
     /* ===============================
      * EXIST CHECK
      * =============================== */
-    fun exists(tstKey: Int): Boolean {
+    fun exists(tstKey: Int, userId: String): Boolean {
 
         val cursor = db.rawQuery(
-            "SELECT 1 FROM $TABLE WHERE TST_UNQ_KY_VAL=? LIMIT 1",
-            arrayOf(tstKey.toString())
+            "SELECT 1 FROM $TABLE WHERE TST_UNQ_KY_VAL=? AND OWNER_ID=? LIMIT 1",
+            arrayOf(tstKey.toString(), userId)
         )
 
         val exist = cursor.moveToFirst()
@@ -219,7 +221,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
             REGPR_ID = c.getStringOrNull("REGPR_ID"),
             REGPR_NM = c.getStringOrNull("REGPR_NM"),
 
-            STATUS = c.getStringOrNull("STATUS")
+            STATUS = c.getStringOrNull("STATUS"),
+            OWNER_ID = c.getStringOrNull("OWNER_ID")
         )
     }
 
@@ -268,6 +271,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         cv.put("REGPR_NM", item.REGPR_NM)
 
         cv.put("STATUS", item.STATUS)
+        cv.put("OWNER_ID", item.OWNER_ID)
 
         return cv
     }
