@@ -31,7 +31,7 @@ interface PSApiService {
     //문서 파일 정보 (overly.xml, constraints.xml, pdf url)
     @GET("Exam_Json_M.do")
     suspend fun examJsonM(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int //시험고유키
+        @Query("CHCK_SNO") chckSno: Int //시험고유키
     ): Response<String>
 
     //url 파일 다운로드
@@ -45,7 +45,7 @@ interface PSApiService {
     @Multipart
     @POST("CheckJsonSave_M.do")
     suspend fun checkJsonSaveM(
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody, //시험고유키
+        @Part("CHCK_SNO") chckSno: RequestBody, //시험고유키
         @Part("USER_ID") userId: RequestBody,
         @Part("USER_NM") userNm: RequestBody,
         @Part("PDF_PATH") pdfPath: RequestBody,
@@ -58,7 +58,7 @@ interface PSApiService {
      ***/
     @GET("/api/strokes")
     suspend fun getStrokes(
-        @Query("tstUnqKyVal") tstUnqKyVal: Int
+        @Query("chckSno") chckSno: Int
     ): Response<ResponseBody>
 
     @Multipart
@@ -82,7 +82,7 @@ interface PSApiService {
 }
 
 data class StrokeRequest(
-    val TST_UNQ_KY_VAL: Int,
+    val CHCK_SNO: Int,
     val PAGE_NO : Int,
     val STROKE_SEQ: UInt,
     val STROKE_COLOR: Int?=null,
@@ -109,7 +109,7 @@ data class ExamResponse(
 
 //@Serializable
 //data class StrokeMeta(
-//    val TST_UNQ_KY_VAL: Long,
+//    val CHCK_SNO: Long,
 //    val PAGE_NO: Int,
 //    val STROKE_SEQ: Int,
 //    val STROKE_COLOR: Int,

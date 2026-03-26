@@ -37,7 +37,7 @@ class DOWebSocketConnection(
                 eventHandler = eventHandler,
                 coroutineScope = coroutineScope,
                 createWebSocket = { start() },
-                tstUnqKyVal = roomId,
+                chckSno = roomId,
                 syncMode = { connected ->
                     Log.i("DO_WS", "syncMode callback: connected=$connected roomId=$roomId")
                     onSyncConnectedChange(connected)

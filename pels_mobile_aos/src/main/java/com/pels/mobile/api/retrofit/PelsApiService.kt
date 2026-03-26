@@ -108,12 +108,12 @@ interface PelsApiService {
     /**
      * Exam_Detail_M.do (GET)
      *
-     * - request: TST_UNQ_KY_VAL query param
+     * - request: CHCK_SNO query param
      * - response: JSON object
      */
     @GET("Exam_Detail_M.do")
     suspend fun examDetailM(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Long
+        @Query("CHCK_SNO") chckSno: Long
     ): Response<PelsExamDetailMResponse>
 
     // ========== EXAM_CFY_UPDATE (Exam_CFY_Update_M.do) ==========
@@ -121,13 +121,13 @@ interface PelsApiService {
      * Exam_CFY_Update_M.do (GET)
      *
      * - request:
-     *   - TST_UNQ_KY_VAL
+     *   - CHCK_SNO
      *   - PRSTS_CFY (R/F/C)
      * - response: JSON object (callMethod/resultMsg/resultCd)
      */
     @GET("Exam_CFY_Update_M.do")
     suspend fun examCfyUpdateM(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Long,
+        @Query("CHCK_SNO") chckSno: Long,
         @Query("PRSTS_CFY") prstsCfy: String
     ): Response<PelsExamCfyUpdateMResponse>
 
@@ -136,14 +136,14 @@ interface PelsApiService {
      * Exam_JsonSave_M.do (POST)
      *
      * - request:
-     *   - TST_UNQ_KY_VAL
+     *   - CHCK_SNO
      *   - FRM_OVER_JSON
      * - response: JSON object (callMethod/resultMsg/resultCd)
      */
     @FormUrlEncoded
     @POST("Exam_JsonSave_M.do")
     suspend fun examJsonSaveM(
-        @Field("TST_UNQ_KY_VAL") tstUnqKyVal: Long,
+        @Field("CHCK_SNO") chckSno: Long,
         @Field("FRM_OVER_JSON") frmOverJson: String
     ): Response<PelsExamJsonSaveMResponse>
 }

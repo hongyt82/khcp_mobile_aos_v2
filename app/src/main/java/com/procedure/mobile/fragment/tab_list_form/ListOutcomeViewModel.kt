@@ -21,10 +21,10 @@ class ListOutcomeViewModel(
     var eventBack: MutableLiveData<Unit>? = null
     var eventBackToFormType: MutableLiveData<Unit>? = null
 
-    fun load(TST_UNQ_KY_VAL: Int, FRM_UNQ_KY_VAL: Int) {
+    fun load(CHCK_SNO: Int, FRM_UNQ_KY_VAL: Int) {
         viewModelScope.launch {
             try {
-                val data = repository.loadOutcomeList(TST_UNQ_KY_VAL, FRM_UNQ_KY_VAL)
+                val data = repository.loadOutcomeList(CHCK_SNO, FRM_UNQ_KY_VAL)
                 _items.value = data
             } catch (e: Exception) {
                 _items.value = emptyList()

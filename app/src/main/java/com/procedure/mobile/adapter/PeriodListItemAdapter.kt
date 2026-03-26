@@ -82,7 +82,7 @@ class PeriodListItemAdapter(
                     items[position],
 
                     DocItemData(
-                        items[position].TST_UNQ_KY_VAL,
+                        items[position].CHCK_SNO,
                         items[position].UNQ_KY_VAL,
                         "[PJB] " + items[position].TITL_NM,
                         fileNames.map { it.substringAfterLast("/") },
@@ -132,7 +132,7 @@ class PeriodListItemAdapter(
                 listener.onTestButtonClick(
                     items[position],
                     DocItemData(
-                        items[position].TST_UNQ_KY_VAL,
+                        items[position].CHCK_SNO,
                         items[position].UNQ_KY_VAL,
                         items[position].TITL_NM,
                         fileNames.map { it.substringAfterLast("/") },
@@ -167,7 +167,7 @@ class PeriodListItemAdapter(
 //
 //                    listener.onTestButtonClick(
 //                        items[position], DocItemData(
-//                            items[position].TST_UNQ_KY_VAL,
+//                            items[position].CHCK_SNO,
 //                            items[position].UNQ_KY_VAL,
 //                            items[position].PRCDOC_NM,
 //                            fileNames.map { it.substringAfterLast("/") },

@@ -48,7 +48,7 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
                 onSuccess = { resp ->
                     PelsAppLog.d(
                         PelsLogTags.LOGIN,
-                        "API success. resp.userId=${resp?.userId}, resp.userName=${resp?.userName}, resp.deptCode=${resp?.deptCode}"
+                        "API success. resp.userId=${resp?.userId}, resp.userName=${resp?.userName}, resp.deptName=${resp?.deptNm}"
                     )
                     if (resp != null) {
                         PelsLoginSessionStore.setLoginResponse(resp)

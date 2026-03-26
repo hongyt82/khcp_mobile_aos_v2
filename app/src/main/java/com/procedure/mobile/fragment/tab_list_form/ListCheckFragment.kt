@@ -145,7 +145,7 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
 //                    val fragment = FmeViewerFragment()
 //                    fragment.arguments = Bundle().apply {
 //                        putBoolean("isLeft", isLeft!!)
-//                        putInt("TST_UNQ_KY_VAL", docItem.TST_UNQ_KY_VAL)
+//                        putInt("CHCK_SNO", docItem.CHCK_SNO)
 //                        putString("atctCtfy", docItem.ATCT_CFY)
 //                        putString("title", docItem.TITL_NM)
 //                        putStringArrayList(
@@ -202,7 +202,7 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
 //                    val fragment = FmeViewerFragment()
 //                    fragment.arguments = Bundle().apply {
 //                        putBoolean("isLeft", isLeft!!)
-//                        putInt("TST_UNQ_KY_VAL", docItem.TST_UNQ_KY_VAL)
+//                        putInt("CHCK_SNO", docItem.CHCK_SNO)
 //                        putString("atctCtfy", docItem.ATCT_CFY)
 //                        putString("title", docItem.TITL_NM)
 //                        putStringArrayList(
@@ -300,7 +300,7 @@ class ListCheckFragment : Fragment(), OnReloadInterface, SizableGridView, Master
 //                    putString("tag", parentTag)
 //                    putBoolean("isLeft", isLeft!!)
 //                    putBoolean("isFirst", isFirst)
-//                    putInt("TST_UNQ_KY_VAL", docItem.TST_UNQ_KY_VAL)
+//                    putInt("CHCK_SNO", docItem.CHCK_SNO)
 //                    putString("atctCtfy", docItem.ATCT_CFY)
 //                    putString("title", docItem.PRCDOC_NM)
 //                    putStringArrayList(

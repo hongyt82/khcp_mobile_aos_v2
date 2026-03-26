@@ -41,7 +41,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examDetailM(request: PelsExamDetailMRequest): Result<PelsExamDetailMResponse?> =
         execute {
-            service.examDetailM(request.tstUnqKyVal)
+            service.examDetailM(request.chckSno)
         }
 
     /**
@@ -51,7 +51,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examCfyUpdateM(request: PelsExamCfyUpdateMRequest): Result<PelsExamCfyUpdateMResponse?> =
         execute {
-            service.examCfyUpdateM(request.tstUnqKyVal, request.prstsCfy.code)
+            service.examCfyUpdateM(request.chckSno, request.prstsCfy.code)
         }
 
     /**
@@ -59,6 +59,6 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examJsonSaveM(request: PelsExamJsonSaveMRequest): Result<PelsExamJsonSaveMResponse?> =
         execute {
-            service.examJsonSaveM(request.tstUnqKyVal, request.frmOverJson)
+            service.examJsonSaveM(request.chckSno, request.frmOverJson)
         }
 }

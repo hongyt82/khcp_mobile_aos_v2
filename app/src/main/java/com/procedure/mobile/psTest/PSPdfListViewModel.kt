@@ -78,7 +78,7 @@ class PSPdfListViewModel : ViewModel() {
         viewModelScope.launch {
             try {
                 val apiService = createRetrofitService()
-                val response = apiService.examJsonM(item.TST_UNQ_KY_VAL ?: 0)
+                val response = apiService.examJsonM(item.CHCK_SNO ?: 0)
                 if (!response.isSuccessful) {
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch

@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.GridView
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 import com.pels.mobile.R
 import com.pels.mobile.datas.ExamItem
@@ -21,7 +22,7 @@ class MyDocListAdapter (
 
     override fun getItem(position: Int): ExamItem = items[position]
 
-    override fun getItemId(position: Int): Long = items[position].FRM_UNQ_KY_VAL?.toLong() ?: -1
+    override fun getItemId(position: Int): Long = items[position].CHCK_SNO ?: -1
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view: View
@@ -48,18 +49,18 @@ class MyDocListAdapter (
 
         val item = getItem(position)
 
-        holder.tvProjectName.text = item.TITL_NM ?: "-"
+        holder.tvProjectName.text = item.CHCK_TITL ?: "-"
         holder.tvDocNumber.text = item.PRCDOC_NO ?: "-"
         holder.tvDocName.text = item.PRCDOC_NM ?: "-"
         holder.tvPeriod.text = item.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
-        holder.tvType.text = item.PRCDOC_TYP ?: "-"
+        holder.tvType.text = item.DOC_TYP_CD ?: "-"
         holder.tvUserName.text = item.CHKPR_FNM ?: "-"
         holder.tvProjectState.text = "(${item.PRSTS_CFY_NM ?: "-" })"
         holder.tvProjectState.setTextColor(
             if (item.PRSTS_CFY == "C") Color.RED
             else if (item.PRSTS_CFY == "F") Color.BLUE
             else Color.BLACK)
-        holder.tvCreateDate.text = item.FM_RG_DT ?: "0000.00.00"
+        holder.tvCreateDate.text = item.FM_CHCK_STRT_DT ?: "0000.00.00"
         holder.tvDownload.text = if(item.STATUS=="D") "다운완료" else ""
         holder.tvDownload.setTextColor(Color.RED)
 
@@ -79,19 +80,19 @@ class MyDocListAdapter (
         }
     }
 
-    fun updateDownloadStatus(tstUnqKyVal: Long, status: String, gridView: GridView) {
-        val index = items.indexOfFirst { it.TST_UNQ_KY_VAL == tstUnqKyVal }
+    fun updateDownloadStatus(chckSno: Long, status: String, listView: ListView) {
+        val index = items.indexOfFirst { it.CHCK_SNO == chckSno }
         if (index == -1) return
 
         items[index].STATUS = status
 
-        val first = gridView.firstVisiblePosition
-        val last = gridView.lastVisiblePosition
+        val first = listView.firstVisiblePosition
+        val last = listView.lastVisiblePosition
 
         if (index in first..last) {
-            val view = gridView.getChildAt(index - first)
+            val view = listView.getChildAt(index - first)
             val holder = view.tag as MyDocListAdapter.ViewHolder
-            holder.tvDownload.text = if (status == "D") "다운로드 완료" else ""
+            holder.tvDownload.text = if (status == "D") "다운완료" else ""
         } else {
             notifyDataSetChanged()
         }

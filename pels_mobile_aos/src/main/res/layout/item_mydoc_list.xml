@@ -30,18 +30,16 @@
 
     <TextView
         android:id="@+id/tvDocName"
-        android:layout_width="0dp"
+        android:layout_width="250dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:gravity="start"
         android:minWidth="200dp"
         android:text="절차서명" />
 
     <TextView
         android:id="@+id/tvProjectName"
-        android:layout_width="0dp"
+        android:layout_width="250dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:gravity="start"
         android:minWidth="200dp"
         android:text="시험명" />
@@ -62,7 +60,7 @@
 
     <TextView
         android:id="@+id/tvPeriod"
-        android:layout_width="100dp"
+        android:layout_width="200dp"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="시험기간" />

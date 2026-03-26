@@ -27,7 +27,7 @@ class ListOutcomeFragment : Fragment(), SizableGridView {
     private lateinit var binding: FragmentListOutcomeBinding
     private lateinit var adapter: OutcomeListItemAdapter
 
-    private var TST_UNQ_KY_VAL: Int? = null
+    private var CHCK_SNO: Int? = null
     private var FRM_UNQ_KY_VAL: Int? = null
     private var PRC_NM:String? = null
     private var TITL_NM:String? = null
@@ -41,7 +41,7 @@ class ListOutcomeFragment : Fragment(), SizableGridView {
         fun newInstance(
             tag: String,
             FRM_UNQ_KY_VAL: Int,
-            TST_UNQ_KY_VAL: Int,
+            CHCK_SNO: Int,
             PRC_NM:String,
             TITL_NM:String
         ): ListOutcomeFragment {
@@ -49,7 +49,7 @@ class ListOutcomeFragment : Fragment(), SizableGridView {
             val args = Bundle()
             args.putString("tag", tag)
             args.putInt("FRM_UNQ_KY_VAL", FRM_UNQ_KY_VAL)
-            args.putInt("TST_UNQ_KY_VAL", TST_UNQ_KY_VAL)
+            args.putInt("CHCK_SNO", CHCK_SNO)
             args.putString("PRC_NM",PRC_NM)
             args.putString("TITL_NM",TITL_NM)
             fragment.arguments = args
@@ -74,7 +74,7 @@ class ListOutcomeFragment : Fragment(), SizableGridView {
         super.onViewCreated(view, savedInstanceState)
 
         parentTag = arguments?.getString("tag")
-        TST_UNQ_KY_VAL = arguments?.getInt("TST_UNQ_KY_VAL")
+        CHCK_SNO = arguments?.getInt("CHCK_SNO")
         FRM_UNQ_KY_VAL = arguments?.getInt("FRM_UNQ_KY_VAL")
         PRC_NM = arguments?.getString("PRC_NM")
         TITL_NM = arguments?.getString("TITL_NM")
@@ -133,7 +133,7 @@ class ListOutcomeFragment : Fragment(), SizableGridView {
     }
 
     private fun loadData() {
-        viewModel.load(TST_UNQ_KY_VAL!!, FRM_UNQ_KY_VAL!!)
+        viewModel.load(CHCK_SNO!!, FRM_UNQ_KY_VAL!!)
     }
 
     private val qrScanLauncher =

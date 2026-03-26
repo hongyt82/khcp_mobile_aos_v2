@@ -43,17 +43,17 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:text="@string/test_exam_detail_api_tst_unq_ky_val_label"
+                android:text="@string/test_exam_detail_api_CHCK_SNO_label"
                 android:textStyle="bold" />
 
             <EditText
-                android:id="@+id/et_tst_unq_ky_val"
+                android:id="@+id/et_CHCK_SNO"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="@string/test_exam_detail_api_tst_unq_ky_val_hint"
+                android:hint="@string/test_exam_detail_api_CHCK_SNO_hint"
                 android:inputType="number"
-                android:text="@string/test_exam_detail_api_tst_unq_ky_val_default" />
+                android:text="@string/test_exam_detail_api_CHCK_SNO_default" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btn_run_exam_detail"

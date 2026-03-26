@@ -87,7 +87,7 @@ import java.util.Locale
 
 class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator,
     MasterButtonListener, HistoryAdapter.OnItemClickListener {
-    var TST_UNQ_KY_VAL: Int = 0
+    var CHCK_SNO: Int = 0
     var roomId: String = ""
     private var recentFormId: String = ""
     private lateinit var title: String
@@ -325,7 +325,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
                 try {
                     var xmlData = apiService.setCfy(
-                        TST_UNQ_KY_VAL,
+                        CHCK_SNO,
                         "S",
                         currentPage.toString()
                     )
@@ -356,7 +356,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 
                 try {
                     var xmlData = apiService.setCfy(
-                        TST_UNQ_KY_VAL,
+                        CHCK_SNO,
                         "X",
                         currentPage.toString()
                     )
@@ -414,7 +414,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         val body = MultipartBody.Part.createFormData("file", file.name, requestFile)
 
         val tstUnqKyValRequestBody =
-            TST_UNQ_KY_VAL.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            CHCK_SNO.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val divRequestBody = "UPDATE".toRequestBody("text/plain".toMediaTypeOrNull())
         val classRequestBody = "FRM".toRequestBody("text/plain".toMediaTypeOrNull())
         val unqIdRequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
@@ -817,8 +817,8 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
         isFirst = arguments?.getBoolean("isFirst") ?: false
         readOnly = arguments?.getBoolean("readOnly") ?: false
 
-        TST_UNQ_KY_VAL = arguments?.getInt("TST_UNQ_KY_VAL") ?: -1
-        roomId = "DOC$TST_UNQ_KY_VAL"
+        CHCK_SNO = arguments?.getInt("CHCK_SNO") ?: -1
+        roomId = "DOC$CHCK_SNO"
 
         atctCfy = arguments?.getString("atctCtfy") ?: ""
         title = arguments?.getString("title") ?: ""
@@ -1573,7 +1573,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //                }
 //
 //                if (s2 == "OnValueChanged" || s2 == "OnKillFocus") {
-//                    Log.e("DO_WS", "${TST_UNQ_KY_VAL}, ${s1}, ${s2}")
+//                    Log.e("DO_WS", "${CHCK_SNO}, ${s1}, ${s2}")
 //
 //                    val message = """
 //                            {
@@ -1628,7 +1628,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //
 //                        Log.d(
 //                            "DAON contains(_rdo)",
-//                            "${TST_UNQ_KY_VAL}, ${s1}, ${value}"
+//                            "${CHCK_SNO}, ${s1}, ${value}"
 //                        )
 //
 //                        if (value == "0" || value == "1") {
@@ -1648,7 +1648,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //
 //                        Log.d(
 //                            "DAON txtToDB s1 : ",
-//                            "${TST_UNQ_KY_VAL}, ${s1}, ${value}, ${s2}, ${s3}"
+//                            "${CHCK_SNO}, ${s1}, ${value}, ${s2}, ${s3}"
 //                        )
 //
 //                        txtToDb(s1, value, UserInfo.USER_ID!!, UserInfo.USER_NAME!!)
@@ -1660,7 +1660,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
 //
 //                    Log.d(
 //                        "DAON : 정주기 라디오",
-//                        "${TST_UNQ_KY_VAL}, ${s1}, ${value}"
+//                        "${CHCK_SNO}, ${s1}, ${value}"
 //                    )
 //
 //                    if (value == "0" || value == "1") {
@@ -1873,11 +1873,11 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
             try {
                 Log.d(
                     "DAON-txt svr",
-                    "TST_UNQ_KY_VAL: $TST_UNQ_KY_VAL, s1: $s1, value: $value, regPrId: $regPrId, regPrNm: $regPrNm"
+                    "CHCK_SNO: $CHCK_SNO, s1: $s1, value: $value, regPrId: $regPrId, regPrNm: $regPrNm"
                 )
 
                 var xmlData = service.setToDb(
-                    TST_UNQ_KY_VAL,
+                    CHCK_SNO,
                     s1,
                     atctCfy,
                     value ?: "",
@@ -1914,10 +1914,10 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
             try {
                 Log.d(
                     "DAON-rdo svr",
-                    "TST_UNQ_KY_VAL: $TST_UNQ_KY_VAL, s1: $s1, value: $value, regPrId: $regPrId, regPrNm: $regPrNm"
+                    "CHCK_SNO: $CHCK_SNO, s1: $s1, value: $value, regPrId: $regPrId, regPrNm: $regPrNm"
                 )
                 var xmlData = service.setToDb(
-                    TST_UNQ_KY_VAL,
+                    CHCK_SNO,
                     s1,
                     atctCfy,
                     value ?: "",

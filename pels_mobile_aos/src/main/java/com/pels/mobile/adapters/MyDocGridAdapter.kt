@@ -20,7 +20,7 @@ class MyDocGridAdapter (
 
     override fun getItem(position: Int): ExamItem = items[position]
 
-    override fun getItemId(position: Int): Long = items[position].FRM_UNQ_KY_VAL?.toLong() ?: -1
+    override fun getItemId(position: Int): Long = items[position].CHCK_SNO ?: -1
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view: View
@@ -49,15 +49,15 @@ class MyDocGridAdapter (
 
         val item = getItem(position)
 
-        holder.tvProjectName.text = item.TITL_NM ?: "-"
+        holder.tvProjectName.text = item.CHCK_TITL ?: "-"
         holder.tvDocNumber.text = item.PRCDOC_NO ?: "-"
         holder.tvDocName.text = item.PRCDOC_NM ?: "-"
         holder.tvPeriod.text = item.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
         holder.tvUserName.text = item.CHKPR_FNM ?: "-"
         holder.tvProjectState.text = "(${item.PRSTS_CFY_NM ?: "-" })"
-        holder.tvCreateDate.text = item.FM_RG_DT ?: "0000.00.00"
+        holder.tvCreateDate.text = item.FM_CHCK_STRT_DT ?: "0000.00.00"
         //holder.tvTestName.text = item.TITL_NM ?: "-"
-        holder.tvDownload.text = if(item.STATUS=="D") "다운로드 완료" else ""
+        holder.tvDownload.text = if(item.STATUS=="D") "다운완료" else ""
 
         return view
     }
@@ -75,8 +75,8 @@ class MyDocGridAdapter (
         }
     }
 
-    fun updateDownloadStatus(tstUnqKyVal: Long, status: String, gridView: GridView) {
-        val index = items.indexOfFirst { it.TST_UNQ_KY_VAL == tstUnqKyVal }
+    fun updateDownloadStatus(chckSno: Long, status: String, gridView: GridView) {
+        val index = items.indexOfFirst { it.CHCK_SNO == chckSno }
         if (index == -1) return
 
         items[index].STATUS = status
@@ -87,7 +87,7 @@ class MyDocGridAdapter (
         if (index in first..last) {
             val view = gridView.getChildAt(index - first)
             val holder = view.tag as MyDocGridAdapter.ViewHolder
-            holder.tvDownload.text = if (status == "D") "다운로드 완료" else ""
+            holder.tvDownload.text = if (status == "D") "다운완료" else ""
         } else {
             notifyDataSetChanged()
         }

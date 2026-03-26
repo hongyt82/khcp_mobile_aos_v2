@@ -7,7 +7,7 @@ import android.database.Cursor
 
 data class UploadItem(
     val id: Long? = null,
-    val TST_UNQ_KY_VAL: Long, // 시험 고유키
+    val CHCK_SNO: Long, // 시험 고유키
     val type: String, // DU (문서 업로드), DS (문서상태 업로드)
     val file_path: String?=null, //Overlay.json 파일 경로
     val status: String?=null, // R(준비), F(진행), C(완료), N(아무상태아님)
@@ -25,7 +25,7 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
 
         val cv = ContentValues()
 
-        cv.put("TST_UNQ_KY_VAL", queue.TST_UNQ_KY_VAL)
+        cv.put("CHCK_SNO", queue.CHCK_SNO)
         cv.put("file_path", queue.file_path)
         cv.put("type", queue.type)
         cv.put("status", queue.status)
@@ -51,7 +51,7 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
             if (it.moveToFirst()) {
                 UploadItem(
                     id = it.getLong(it.getColumnIndexOrThrow("id")),
-                    TST_UNQ_KY_VAL = it.getLong(it.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
+                    CHCK_SNO = it.getLong(it.getColumnIndexOrThrow("CHCK_SNO")),
                     file_path = it.getString(it.getColumnIndexOrThrow("file_path")),
                     type = it.getString(it.getColumnIndexOrThrow("type")),
                     status = it.getString(it.getColumnIndexOrThrow("status")),
@@ -81,7 +81,7 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
 
         return UploadItem(
             id = c.getLong(c.getColumnIndexOrThrow("id")),
-            TST_UNQ_KY_VAL = c.getLong(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
+            CHCK_SNO = c.getLong(c.getColumnIndexOrThrow("CHCK_SNO")),
             file_path = c.getString(c.getColumnIndexOrThrow("file_path")),
             type = c.getString(c.getColumnIndexOrThrow("type")),
             status = c.getString(c.getColumnIndexOrThrow("status")),

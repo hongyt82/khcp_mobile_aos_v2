@@ -204,7 +204,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
 
     fun setUpdateDocumentStatus(udqs: UPDATE_DOC_QUEUE_STATUS){
         //1. 해당 업데이트 상태 변경된 문서가 해당 리스트에 있는지 검사
-        val ddinfo = viewModel.items.value?.find { it.docInfo.TST_UNQ_KY_VAL == udqs.TST_UNQ_KY_VAL }
+        val ddinfo = viewModel.items.value?.find { it.docInfo.CHCK_SNO == udqs.CHCK_SNO }
         if(ddinfo == null) return
         //2. 리스트에 있는 아이템이면 상태 업데이트
         ddinfo.updateStatus = when(udqs.status){

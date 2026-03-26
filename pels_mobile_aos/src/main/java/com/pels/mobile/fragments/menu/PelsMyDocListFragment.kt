@@ -172,10 +172,12 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
             val listDoc = viewModel.items.value
             for (item in listDoc!!){
-                if (item.TST_UNQ_KY_VAL == downloadInfo.docInfo.TST_UNQ_KY_VAL) {
+                if (item.CHCK_SNO == downloadInfo.docInfo.CHCK_SNO) {
                     item.STATUS = "D"
-                    val adapter = binding.gridView.adapter as MyDocListAdapter
-                    adapter.updateDownloadStatus(item.TST_UNQ_KY_VAL!!, "D", binding.gridView)
+                    //val adapter = binding.gridView.adapter as MyDocListAdapter
+                    //adapter.updateDownloadStatus(item.CHCK_SNO!!, "D", binding.gridView)
+                    val adapter = binding.listview.adapter as MyDocListAdapter
+                    adapter.updateDownloadStatus(item.CHCK_SNO, "D", binding.listview)
                     Toast.makeText(requireContext(), "문서함에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
                     break
                 }

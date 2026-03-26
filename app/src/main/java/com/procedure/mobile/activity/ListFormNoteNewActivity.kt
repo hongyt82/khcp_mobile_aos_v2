@@ -124,7 +124,7 @@ class ListFormNoteNewActivity : AppCompatActivity() {
 //                        ) {
 //                            val intent = Intent()
 //
-//                            intent.putExtra("TST_UNQ_KY_VAL", items[position].FRM_UNQ_KY_VAL)
+//                            intent.putExtra("CHCK_SNO", items[position].FRM_UNQ_KY_VAL)
 //                            intent.putExtra("fileNames",
 //                                fileNames.map { it.substringAfterLast("/") }
 //                                    .toMutableList() as ArrayList<String>

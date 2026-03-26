@@ -148,7 +148,7 @@ class PelsDocTabFragment : Fragment() {
         val listTab = viewModel.tabs.value ?: return
         listDD.forEach { dd ->
             for (tabItem in listTab) {
-                if (tabItem.docInfo?.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
+                if (tabItem.docInfo?.docInfo?.CHCK_SNO == dd.docInfo.CHCK_SNO) {
                     removeTabById(tabItem.id)
                     break
                 }
@@ -160,8 +160,8 @@ class PelsDocTabFragment : Fragment() {
         val listTab = viewModel.tabs.value
 
         listTab?.forEachIndexed { index, tabItem ->
-            if (tabItem.docInfo?.docInfo?.TST_UNQ_KY_VAL ==
-                dd.docInfo.TST_UNQ_KY_VAL) {
+            if (tabItem.docInfo?.docInfo?.CHCK_SNO ==
+                dd.docInfo.CHCK_SNO) {
 
                 viewModel.selectedTabIndex.value = index
                 return
@@ -216,7 +216,7 @@ class PelsDocTabFragment : Fragment() {
             val wsUserInfo = DOWebSocketUserInfo(
                 loginInfo?.userId ?: "",
                 loginInfo?.userName ?: "",
-                loginInfo?.deptCode ?: "",
+                loginInfo?.deptNm ?: "",
                 loginInfo?.jikje5 ?: "",
             )
 
@@ -246,33 +246,14 @@ class PelsDocTabFragment : Fragment() {
             }
         }
 
-        // 🔥 상태 변경 로직 (중복 방지 위해 fragment 생성 여부와 무관하게 실행) --> 최초 이벤트 발생 시
-//        if (userPermission == USER_PERMISSION.inspector &&
-//            openDocInfo.docInfo.STATUS == "R"
-//        ) {
-//            openDocInfo.docInfo.STATUS = "F"
-//
-//            DOFileManager.getInstance().updateDocumentStatus(
-//                openDocInfo.docInfo.TST_UNQ_KY_VAL!!,
-//                openDocInfo.docInfo.STATUS!!
-//            )
-//
-//            DocUploadQueueManager.getInstance().enqueueChangeStatus(
-//                openDocInfo.docInfo.TST_UNQ_KY_VAL,
-//                openDocInfo.docInfo.STATUS!!
-//            )
-//
-//            listenerChangeDocumentStatus?.invoke()
-//        }
-
         return fragment
     }
 
     private fun findUserPermission(dd: DownloadedDocumentInfo): USER_PERMISSION {
         val loginId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
         return if(dd.docInfo.CHKPR_ID == loginId) USER_PERMISSION.inspector
-        else if(dd.docInfo.CNMR_ID == loginId) USER_PERMISSION.verifier
-        else if(dd.docInfo.ATWT_RQST_YN == "Y") USER_PERMISSION.auditor
+        //else if(dd.docInfo.CNMR_ID == loginId) USER_PERMISSION.verifier
+        //else if(dd.docInfo.ATWT_RQST_YN == "Y") USER_PERMISSION.auditor
         else USER_PERMISSION.viewer
     }
 }

@@ -69,7 +69,7 @@ class NoteViewerFragment : Fragment(), MasterButtonListener {
     ): View? {
         activityStartTime = SystemClock.elapsedRealtime()
 
-        tstUnqKyVal = arguments?.getInt("TST_UNQ_KY_VAL") ?: -1
+        tstUnqKyVal = arguments?.getInt("CHCK_SNO") ?: -1
 
         unqKyVal = arguments?.getInt("UNQ_KY_VAL") ?: -1
         isInsert = (arguments?.getInt("originFileSize") ?: -1) != -1

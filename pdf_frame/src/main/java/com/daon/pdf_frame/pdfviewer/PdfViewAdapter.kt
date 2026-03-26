@@ -19,6 +19,7 @@ import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOCUMENT_MODE
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.OverlayManager
@@ -231,7 +232,7 @@ class PdfViewAdapter(
                             drawingInfos.pageNo,
                             overlayManager.getOrNull()?.addPageSeq?:0
                         ),
-                        CtrlInfo("drawing", "drawing"),
+                        CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,
                         "{\"paths\"=${listPathData}}")
 
@@ -256,7 +257,7 @@ class PdfViewAdapter(
                             pageNo,
                             overlayManager.getOrNull()?.addPageSeq?:0
                         ),
-                        CtrlInfo("drawing", "drawing"),
+                        CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,
                         pathDelta.toString0())
 

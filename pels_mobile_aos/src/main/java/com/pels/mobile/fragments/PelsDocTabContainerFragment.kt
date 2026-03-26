@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
@@ -127,7 +128,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         DOChatMessageSender(webSocketSender, webSocketMessageBuilder) { currentWsUser }
     }
 
-    private fun currentRoomId(): String? = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL?.let { "DOC$it" }
+    private fun currentRoomId(): String? = viewModel.docInfo?.docInfo?.CHCK_SNO?.let { "DOC$it" }
 
     /** 현재 DO 채팅 BottomSheet가 화면에 보이는지 계산 프로퍼티로 확인 */
 //    private val isChatSheetVisible: Boolean
@@ -356,10 +357,29 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         }
 
                         ctrlLog.createTime = nowKorea()
-                        ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL.toString()
-                        if(ctrlLog.ctrl.type == "drawing") {
+                        ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.CHCK_SNO.toString()
+                        if(ctrlLog.ctrl.type == DOControlType.DRAWING.value) {
                             Log.d("test", "[drawing event] pdfViewerFragment?.getPPCEvent()?.collect")
                             StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                        }
+
+                        // 🔥 상태 변경 로직  --> 최초 이벤트 발생 시
+                        if (userPermission == USER_PERMISSION.inspector &&
+                            openDocInfo.docInfo.STATUS == "R"
+                        ) {
+                            openDocInfo.docInfo.STATUS = "F"
+
+                            DOFileManager.getInstance().updateDocumentStatus(
+                                openDocInfo.docInfo.CHCK_SNO,
+                                openDocInfo.docInfo.STATUS!!
+                            )
+
+                            DocUploadQueueManager.getInstance().enqueueChangeStatus(
+                                openDocInfo.docInfo.CHCK_SNO,
+                                openDocInfo.docInfo.STATUS!!
+                            )
+
+                            listenerChangeDocumentStatus?.invoke()
                         }
 
                         if (isApplyingRemoteSync) return@collect
@@ -397,7 +417,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         )
                     } else {
 
-                        val doc_id = viewModel.docInfo!!.docInfo.TST_UNQ_KY_VAL
+                        val doc_id = viewModel.docInfo!!.docInfo.CHCK_SNO
                         Log.d("control eventChangePageNum : ", "$number $doc_id")
                         currentRoomId()?.let { rid ->
                             val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
@@ -640,7 +660,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
     fun saveOverlayJson(isStart:Boolean = false, isEnd:Boolean = false){
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
-        val tstUnqKyVal = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL ?: return
+        val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
         val overlayManager = pdfViewerFragment?.getOverlayManager() ?: return
         overlayManager.setUpdateDateNow()
         val overlayInfo = pdfViewerFragment?.getOverlayManager()?.getOrNull() ?: return
@@ -650,7 +670,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         file.writeText(overlayJson)
 
         DocUploadQueueManager.getInstance().enqueueUpdateDoc(
-            tstUnqKyVal,
+            chckSno,
             overlayPath
         )
     }
@@ -659,16 +679,16 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
         saveOverlayJson(isStart = false, isEnd = true)
 
-        val tstUnqKyVal = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL ?: return
+        val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
         val status = "C"
         viewModel.docInfo?.docInfo?.STATUS = status
         DOFileManager.getInstance().updateDocumentStatus(
-            tstUnqKyVal,
+            chckSno,
             status
         )
         //문서업데이트 큐에 등록 -> 전송
         DocUploadQueueManager.getInstance().enqueueChangeStatus(
-            tstUnqKyVal,
+            chckSno,
             status
         )
 

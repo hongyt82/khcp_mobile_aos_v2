@@ -17,7 +17,7 @@ import okhttp3.WebSocketListener
  * @param eventHandler 수신 메시지를 전달할 핸들러 (예: chat, broadcast 처리)
  * @param coroutineScope 재연결 시 delay 후 createWebSocket 호출에 사용
  * @param createWebSocket 재연결 시 호출할 연결 생성 함수 (DOWebSocketConnection.start 등)
- * @param tstUnqKyVal Room ID (연결/입장 요청에 사용)
+ * @param chckSno Room ID (연결/입장 요청에 사용)
  * @param syncMode 연결 상태 변경 시 호출 (true: 연결됨, false: 끊김)
  * @param getCurrentUser newClient 메시지에 넣을 사용자 정보 (Fragment에서 DOWebSocketUserInfo 전달)
  */
@@ -25,7 +25,7 @@ class DOAndornotWebSocketListener(
     private val eventHandler: DOWebSocketEventHandler,
     private val coroutineScope: CoroutineScope,
     private val createWebSocket: () -> Unit,
-    private val tstUnqKyVal: String,
+    private val chckSno: String,
     private val syncMode: (Boolean) -> Unit,
     private val onDuplicateRoom: (String) -> Unit,
     private val getCurrentUser: () -> DOWebSocketUserInfo,
@@ -39,7 +39,7 @@ class DOAndornotWebSocketListener(
         if (!syncActivate) return
 
         try {
-            Log.i("DO_WS", "✓ onOpen connected roomId=$tstUnqKyVal")
+            Log.i("DO_WS", "✓ onOpen connected roomId=$chckSno")
             syncMode(true)
             Log.d("DO_WS", "syncMode(true) called, waiting for room join...")
 
@@ -47,7 +47,7 @@ class DOAndornotWebSocketListener(
             val user = getCurrentUser()
             val message = """
                             {
-                                "roomId": "$tstUnqKyVal",
+                                "roomId": "$chckSno",
                                 "type": "newClient",
                                 "clientKey": "${user.clientKey}",
                                 "user": { "USER_ID": "${user.userId}", "USER_NAME": "${user.userName}", "DEPT_NM": "${user.deptName}" }
@@ -55,7 +55,7 @@ class DOAndornotWebSocketListener(
                         """.trimIndent()
 
             webSocket.send(message)
-            Log.i("DO_WS", "✓ send newClient roomId=$tstUnqKyVal (room join request sent)")
+            Log.i("DO_WS", "✓ send newClient roomId=$chckSno (room join request sent)")
         } catch (e: Exception) {
             Log.e("DO_WS", "onOpen error: ${e.message}")
         }
@@ -83,11 +83,11 @@ class DOAndornotWebSocketListener(
         if (!syncActivate) return
 
         try {
-            Log.i("DO_WS", "onClosing roomId=$tstUnqKyVal code=$code reason=$reason")
+            Log.i("DO_WS", "onClosing roomId=$chckSno code=$code reason=$reason")
             // 서버에서 (roomId, clientKey) 중복으로 새 연결을 거절한 경우: code 4000
             if (code == 4000) {
                 syncMode(false)
-                onDuplicateRoom(tstUnqKyVal)
+                onDuplicateRoom(chckSno)
                 return
             }
             syncMode(false)
@@ -104,7 +104,7 @@ class DOAndornotWebSocketListener(
         if (!syncActivate) return
 
         try {
-            Log.e("DO_WS", "onFailure roomId=$tstUnqKyVal msg=${t.message}")
+            Log.e("DO_WS", "onFailure roomId=$chckSno msg=${t.message}")
             syncMode(false)
 
             attemptReconnect()

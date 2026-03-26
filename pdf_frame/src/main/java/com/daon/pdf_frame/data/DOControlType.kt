@@ -22,7 +22,10 @@ enum class DOControlType(val value: String) {
     ATTACHMENT_CAMERA("attachment_camera"),
     SEARCH_RESULTBOX("search_resultbox"),
     MOVE_TO_PAGEBOX("move_to_pagebox"),
-    RADIO("radio");
+    RADIO("radio"),
+    DRAWING("drawing"),
+    ADD_PAGE("addPage"),
+    REMOVE_PAGE("removePage");
 
     companion object {
         fun from(type: String): DOControlType =

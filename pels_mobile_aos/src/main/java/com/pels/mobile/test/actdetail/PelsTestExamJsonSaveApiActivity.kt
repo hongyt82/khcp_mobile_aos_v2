@@ -37,10 +37,10 @@ class PelsTestExamJsonSaveApiActivity : PelsTestBaseActivity() {
     }
 
     private fun runSave() {
-        val rawKey = binding.etTstUnqKyVal.text?.toString()?.trim().orEmpty()
-        val tstUnqKyVal = rawKey.toLongOrNull()
-        if (tstUnqKyVal == null) {
-            Toast.makeText(this, "TST_UNQ_KY_VAL 을 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show()
+        val rawKey = binding.etCHCKSNO.text?.toString()?.trim().orEmpty()
+        val chckSno = rawKey.toLongOrNull()
+        if (chckSno == null) {
+            Toast.makeText(this, "CHCK_SNO 을 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show()
             return
         }
         val json = binding.etFrmOverJson.text?.toString().orEmpty()
@@ -51,7 +51,7 @@ class PelsTestExamJsonSaveApiActivity : PelsTestBaseActivity() {
 
         setResultText("호출 중…")
         lifecycleScope.launch {
-            val result = PelsApiClient.pelsApi().examJsonSaveM(PelsExamJsonSaveMRequest(tstUnqKyVal, json))
+            val result = PelsApiClient.pelsApi().examJsonSaveM(PelsExamJsonSaveMRequest(chckSno, json))
             withContext(Dispatchers.Main) {
                 val msg = result.fold(
                     onSuccess = { resp ->

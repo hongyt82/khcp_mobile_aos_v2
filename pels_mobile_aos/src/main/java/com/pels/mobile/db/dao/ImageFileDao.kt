@@ -6,7 +6,7 @@ import android.database.Cursor
 
 data class ImageFile(
     val id: Int? = null,
-    val TST_UNQ_KY_VAL: Int?,
+    val CHCK_SNO: Int?,
     val page_no: Int?,
     val image_path: String?,
     val upload_status: String?,
@@ -21,7 +21,7 @@ class ImageFileDao(private val db: SQLiteDatabase) {
 
         val cv = ContentValues()
 
-        cv.put("TST_UNQ_KY_VAL", image.TST_UNQ_KY_VAL)
+        cv.put("CHCK_SNO", image.CHCK_SNO)
         cv.put("page_no", image.page_no)
         cv.put("image_path", image.image_path)
         cv.put("upload_status", image.upload_status)
@@ -44,13 +44,13 @@ class ImageFileDao(private val db: SQLiteDatabase) {
         )
     }
 
-    fun getByTstKey(tstKey: Int, userId: String): List<ImageFile> {
+    fun getByChckSno(chckSno: Int, userId: String): List<ImageFile> {
 
         val list = mutableListOf<ImageFile>()
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=? AND OWNER_ID=?",
-            arrayOf(tstKey.toString(), userId)
+            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND OWNER_ID=?",
+            arrayOf(chckSno.toString(), userId)
         )
 
         while (cursor.moveToNext()) {
@@ -62,19 +62,19 @@ class ImageFileDao(private val db: SQLiteDatabase) {
         return list
     }
 
-    fun deleteByTstKey(tstKey: Int, userId: String): Int {
+    fun deleteByChckSno(chckSno: Int, userId: String): Int {
 
         return db.delete(
             TABLE,
-            "TST_UNQ_KY_VAL=? AND OWNER_ID=?",
-            arrayOf(tstKey.toString(), userId)
+            "CHCK_SNO=? AND OWNER_ID=?",
+            arrayOf(chckSno.toString(), userId)
         )
     }
 
     private fun cursorToItem(c: Cursor): ImageFile {
         return ImageFile(
             id = c.getInt(c.getColumnIndexOrThrow("id")),
-            TST_UNQ_KY_VAL = c.getInt(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
+            CHCK_SNO = c.getInt(c.getColumnIndexOrThrow("CHCK_SNO")),
             page_no = c.getInt(c.getColumnIndexOrThrow("page_no")),
             image_path = c.getString(c.getColumnIndexOrThrow("image_path")),
             upload_status = c.getString(c.getColumnIndexOrThrow("upload_status")),

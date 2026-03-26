@@ -78,7 +78,7 @@ class PelsMyDocListViewModel : ViewModel() {
                 val localList = DOFileManager.getInstance().getDocumentList()
                 localList.forEach { localItem ->
                     for(item in filteredList){
-                        if(item.TST_UNQ_KY_VAL == localItem.docInfo.TST_UNQ_KY_VAL) {
+                        if(item.CHCK_SNO == localItem.docInfo.CHCK_SNO) {
                             item.STATUS = "D"
                             break
                         }
@@ -103,7 +103,7 @@ class PelsMyDocListViewModel : ViewModel() {
     fun getItemInfo(application: Application, item: ExamItem) {
         viewModelScope.launch {
             try {
-                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.TST_UNQ_KY_VAL ?: 0))
+                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.CHCK_SNO ?: 0))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch
@@ -115,10 +115,10 @@ class PelsMyDocListViewModel : ViewModel() {
                 constraintsInfo = null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = examDetail?.pdfPath
 
-                if (item.TST_UNQ_KY_VAL == null){
-                    throw IllegalStateException("TST_UNQ_KY_VAL is null")
+                if (item.CHCK_SNO == null){
+                    throw IllegalStateException("CHCK_SNO is null")
                 }else {
-                    val docSession = DOFileManager.getInstance().createSession(item.TST_UNQ_KY_VAL)
+                    val docSession = DOFileManager.getInstance().createSession(item.CHCK_SNO)
                     if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!)
                     else docSession.overlayFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)

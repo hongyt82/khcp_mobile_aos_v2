@@ -227,9 +227,9 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     fun updateDocument(dd: DownloadedDocumentInfo) {
         viewModelScope.launch {
             try {
-                val TST_UNQ_KY_VAL = dd.docInfo.TST_UNQ_KY_VAL
+                val CHCK_SNO = dd.docInfo.CHCK_SNO
                 val response =
-                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(TST_UNQ_KY_VAL ?: 0))
+                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(CHCK_SNO ?: 0))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 업데이트하는데 실패했습니다."
                     return@launch
@@ -242,11 +242,11 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                     null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = examDetail?.pdfPath
 
-                if (TST_UNQ_KY_VAL == null) {
-                    throw IllegalStateException("TST_UNQ_KY_VAL is null")
+                if (CHCK_SNO == null) {
+                    throw IllegalStateException("CHCK_SNO is null")
                 } else {
                     val docSession =
-                        DOFileManager.getInstance().getDocument(TST_UNQ_KY_VAL)?.docSession
+                        DOFileManager.getInstance().getDocument(CHCK_SNO)?.docSession
                             ?: return@launch
                     docSession.overlayFile.delete()
                     if (overlayInfo != null) saveFileOverly(

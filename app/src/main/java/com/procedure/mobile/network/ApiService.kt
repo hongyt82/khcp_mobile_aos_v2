@@ -63,7 +63,7 @@ interface ApiService {
 
     @GET("Message_Search_M.do")
     suspend fun getChatMessage(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: String,
+        @Query("CHCK_SNO") tstUnqKyVal: String,
         @Query("FRM_CFY") frmCfy: String
     ): ResponseBody
 
@@ -96,7 +96,7 @@ interface ApiService {
 
     @GET("JobViewer_M.do")
     suspend fun getPjbData(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int,
+        @Query("CHCK_SNO") tstUnqKyVal: Int,
         @Query("USER_ID") userId: String = UserInfo.USER_ID ?: ""
     ): String
 
@@ -110,7 +110,7 @@ interface ApiService {
 
     @GET("Outcome_Item_Search_M.do")
     suspend fun getOutcomeListData(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int,
+        @Query("CHCK_SNO") tstUnqKyVal: Int,
         @Query("FRM_UNQ_KY_VAL") frmUnqKyVal: Int
     ): String
 
@@ -134,7 +134,7 @@ interface ApiService {
 
     @GET("Exam_FormId_Result_M.do")
     suspend fun setToDb(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int,
+        @Query("CHCK_SNO") tstUnqKyVal: Int,
         @Query("FRM_ID") frmId: String,
         @Query("ATCT_CFY") atctCfy: String,
         @Query("AGMST_VAL") agmstVal: String?,
@@ -145,7 +145,7 @@ interface ApiService {
 
     @GET("Exam_CFY_Update.do")
     suspend fun setCfy(
-        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int,
+        @Query("CHCK_SNO") tstUnqKyVal: Int,
         @Query("PRSTS_CFY") prstsCfy: String,
         @Query("FRM_PAGE_NO") frmPageNo: String = "",
         @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
@@ -156,7 +156,7 @@ interface ApiService {
     @Multipart
     @POST("Ozd_Upload.do")
     suspend fun uploadFile(
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("CHCK_SNO") tstUnqKyVal: RequestBody,
         @Part("DIV") divV: RequestBody, // 신규면 INSERT, 수정이면 update
         @Part("CLASS") classV: RequestBody, // FRM:정주기, JOB:작업전회의, FRM_MNT:점검관리, ETC_FRM:일반양식
         @Part("REGPR_ID") regPrId: RequestBody,
@@ -171,7 +171,7 @@ interface ApiService {
     @Multipart
     @POST("Ozd_Upload.do")
     suspend fun uploadFile9039(
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("CHCK_SNO") tstUnqKyVal: RequestBody,
         @Part("DIV") divV: RequestBody, // 신규면 INSERT, 수정이면 update
         @Part("CLASS") classV: RequestBody, // FRM:정주기, JOB:작업전회의, FRM_MNT:점검관리, ETC_FRM:일반양식
         @Part("REGPR_ID") regPrId: RequestBody,
@@ -187,7 +187,7 @@ interface ApiService {
     @POST("Ozd_Upload.do")
     suspend fun uploadFileOutcome(
         @Part("UNQ_KY_VAL") unqKyVal: RequestBody,
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("CHCK_SNO") tstUnqKyVal: RequestBody,
         @Part("DIV") divV: RequestBody, // 신규면 INSERT, 수정이면 update
         @Part("CLASS") classV: RequestBody, // FRM:정주기, JOB:작업전회의, FRM_MNT:점검관리, ETC_FRM:일반양식
         @Part("REGPR_ID") regPrId: RequestBody,
@@ -204,7 +204,7 @@ interface ApiService {
     @Multipart
     @POST("Ozd_Upload.do")
     suspend fun uploadFMEFile(
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("CHCK_SNO") tstUnqKyVal: RequestBody,
         @Part("DIV") divV: RequestBody, // 신규면 INSERT, 수정이면 update
         @Part("CLASS") classV: RequestBody, // FRM:정주기, JOB:작업전회의, FRM_MNT:점검관리, ETC_FRM:일반양식
         @Part("REGPR_ID") regPrId: RequestBody,
@@ -220,7 +220,7 @@ interface ApiService {
     @Multipart
     @POST("Ozd_Upload.do")
     suspend fun uploadPjbFile(
-        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody,
+        @Part("CHCK_SNO") tstUnqKyVal: RequestBody,
         @Part("DIV") divV: RequestBody, // 신규면 INSERT, 수정이면 update
         @Part("CLASS") classV: RequestBody, // FRM:정주기, JOB:작업전회의, FRM_MNT:점검관리, ETC_FRM:일반양식
         @Part("REGPR_ID") regPrId: RequestBody,

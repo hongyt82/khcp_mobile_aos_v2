@@ -17,13 +17,13 @@ class PelsPdfGridAdapter (
     private var items: MutableList<DownloadedDocumentInfo>,
     private val gridView: android.widget.GridView
 ) : BaseAdapter() {
-    private val selectedItems = mutableSetOf<Long>() // TST_UNQ_KY_VAL 기준
+    private val selectedItems = mutableSetOf<Long>() // CHCK_SNO 기준
 
     override fun getCount(): Int = items.size
 
     override fun getItem(position: Int): DownloadedDocumentInfo = items[position]
 
-    override fun getItemId(position: Int): Long = items[position].docInfo.TST_UNQ_KY_VAL?.toLong() ?: -1
+    override fun getItemId(position: Int): Long = items[position].docInfo.CHCK_SNO?.toLong() ?: -1
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view: View
@@ -55,13 +55,13 @@ class PelsPdfGridAdapter (
 
         val item = getItem(position)
 
-        holder.tvProjectName.text = item.docInfo.TITL_NM ?: "-"
+        holder.tvProjectName.text = item.docInfo.CHCK_TITL ?: "-"
         holder.tvDocNumber.text = item.docInfo.PRCDOC_NO ?: "-"
         holder.tvDocName.text = item.docInfo.PRCDOC_NM ?: "-"
         holder.tvPeriod.text = item.docInfo.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
         holder.tvProjectState.text = "(${item.docInfo.PRSTS_CFY_NM ?: "-" })"
-        holder.tvCreateDate.text = item.docInfo.FM_RG_DT ?: "0000.00.00"
+        holder.tvCreateDate.text = item.docInfo.FM_CHCK_STRT_DT ?: "0000.00.00"
         //holder.tvTestName.text = item.TITL_NM ?: "-"
 
         val imageResId = when (item.updateStatus) {
@@ -73,7 +73,7 @@ class PelsPdfGridAdapter (
         holder.ivUpdateStatus.setImageResource(imageResId)
 
 
-        val id = item.docInfo.TST_UNQ_KY_VAL?.toLong() ?: -1
+        val id = item.docInfo.CHCK_SNO?.toLong() ?: -1
         // 기존 리스너 제거 (재사용 대응)
         holder.checkBox.setOnCheckedChangeListener(null)
 
@@ -102,7 +102,7 @@ class PelsPdfGridAdapter (
 
     fun getSelectedItems(): List<DownloadedDocumentInfo> {
         return items.filter {
-            selectedItems.contains(it.docInfo.TST_UNQ_KY_VAL?.toLong())
+            selectedItems.contains(it.docInfo.CHCK_SNO?.toLong())
         }
     }
 

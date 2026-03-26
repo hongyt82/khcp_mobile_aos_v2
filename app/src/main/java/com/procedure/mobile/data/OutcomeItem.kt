@@ -10,7 +10,7 @@ data class OutcomeHistoryItem(
 
 data class OutcomeItem(
     val REGPR_ID: String,
-    val TST_UNQ_KY_VAL: Int,
+    val CHCK_SNO: Int,
     val RMK_NM: String,
     val TH1_ITM_NM: String,
     val REGPR_NM: String,
@@ -56,7 +56,7 @@ fun parseJsonOutcomeList(jsonData: String): List<OutcomeItem> {
         val jsonObject = jsonArray.getJSONObject(i)
         val item = OutcomeItem(
             REGPR_ID = jsonObject.optString("REGPR_ID"),
-            TST_UNQ_KY_VAL = jsonObject.optInt("TST_UNQ_KY_VAL"),
+            CHCK_SNO = jsonObject.optInt("CHCK_SNO"),
             RMK_NM = jsonObject.optString("RMK_NM"),
             TH1_ITM_NM = jsonObject.optString("TH1_ITM_NM"),
             REGPR_NM = jsonObject.optString("REGPR_NM"),

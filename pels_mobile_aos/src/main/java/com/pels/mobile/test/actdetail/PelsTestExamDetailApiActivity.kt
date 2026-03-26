@@ -37,15 +37,15 @@ class PelsTestExamDetailApiActivity : PelsTestBaseActivity() {
     }
 
     private fun runExamDetail() {
-        val raw = binding.etTstUnqKyVal.text?.toString()?.trim().orEmpty()
-        val tstUnqKyVal = raw.toLongOrNull()
-        if (tstUnqKyVal == null) {
-            Toast.makeText(this, "TST_UNQ_KY_VAL 을 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show()
+        val raw = binding.etCHCKSNO.text?.toString()?.trim().orEmpty()
+        val chckSno = raw.toLongOrNull()
+        if (chckSno == null) {
+            Toast.makeText(this, "CHCK_SNO 을 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show()
             return
         }
         setResultText("호출 중…")
         lifecycleScope.launch {
-            val result = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(tstUnqKyVal))
+            val result = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(chckSno))
             withContext(Dispatchers.Main) {
                 val msg = result.fold(
                     onSuccess = { resp ->

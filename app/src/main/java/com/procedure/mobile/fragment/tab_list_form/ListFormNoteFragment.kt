@@ -80,7 +80,7 @@ class ListFormNoteFragment : Fragment(),
 
                 val fragment = NoteViewerFragment()
                 fragment.arguments = Bundle().apply {
-                    putInt("TST_UNQ_KY_VAL", data.getIntExtra("TST_UNQ_KY_VAL", -1))
+                    putInt("CHCK_SNO", data.getIntExtra("CHCK_SNO", -1))
                     putString("title", "")
                     putStringArrayList("fileNames", data.getStringArrayListExtra("fileNames"))
                     putInt("originFileSize", data.getIntExtra("originFileSize", -1))
@@ -152,7 +152,7 @@ class ListFormNoteFragment : Fragment(),
 
             val fragment = NoteViewerFragment()
             fragment.arguments = Bundle().apply {
-                putInt("TST_UNQ_KY_VAL", item.FRM_UNQ_KY_VAL)
+                putInt("CHCK_SNO", item.FRM_UNQ_KY_VAL)
                 putString("title", item.TITL_NM)
                 putStringArrayList("fileNames", ArrayList(fileNames))
                 putInt("originFileSize", -1)
