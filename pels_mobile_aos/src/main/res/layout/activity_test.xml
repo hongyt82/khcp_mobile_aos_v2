@@ -79,6 +79,20 @@
                 android:text="@string/test_section_api" />
 
             <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_file_upload_camera"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_file_upload_camera" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_camera_capture_and_upload"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_camera_capture_and_upload" />
+
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/test_section_login_api"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

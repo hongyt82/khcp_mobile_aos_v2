@@ -120,6 +120,8 @@
     <string name="test_section_dimension_utils">DimensionUtils (dp ⇄ px)</string>
     <string name="test_section_view_layout_utils">ViewLayoutUtils (레이아웃 정보 읽기)</string>
     <string name="test_section_api">API (com.pels.mobile.api)</string>
+    <string name="test_section_file_upload_camera">FileUpload.do (카메라 촬영 → 업로드)</string>
+    <string name="test_section_camera_capture_and_upload">CameraCaptureAndUploadController (촬영+업로드 1회)</string>
     <string name="test_section_search_match_prefs">SearchMatch EditText · Preferences</string>
     <string name="test_section_enc_prefs">Encrypted Preferences (preferences.enc)</string>
     <string name="test_section_identified_list">Identified List (정렬·필터·선택·삭제)</string>
@@ -323,4 +325,23 @@
     <string name="test_ping_network_type_initial">알 수 없음</string>
     <string name="test_ping_stats_label">Ping 통계 (실시간 RTT)</string>
     <string name="test_ping_stats_initial">시도: 0회, 성공: 0회, RTT 데이터 없음</string>
+
+    <!-- FileUpload.do 카메라 업로드 테스트 -->
+    <string name="test_file_upload_camera_title">FileUpload.do 카메라 업로드 테스트</string>
+    <string name="test_file_upload_camera_desc">1) 카메라 인텐트로 사진 촬영 → 2) FileUpload.do로 업로드 → 3) 응답 FILE_PATH(URL/경로) 확인</string>
+    <string name="test_file_upload_camera_take_photo">사진 촬영</string>
+    <string name="test_file_upload_camera_upload">업로드</string>
+    <string name="test_file_upload_camera_filename_hint">저장 파일명(선택, 예: DOC_12345_01)</string>
+    <string name="test_file_upload_camera_local_path_placeholder">LOCAL: (촬영 전)</string>
+    <string name="test_file_upload_camera_uploaded_url_placeholder">UPLOADED: (업로드 전)</string>
+
+    <!-- CameraCaptureAndUploadController 테스트 -->
+    <string name="test_camera_capture_and_upload_title">촬영 + 업로드 (공용 컨트롤러) 테스트</string>
+    <string name="test_camera_capture_and_upload_desc">PelsCameraCaptureAndUploadController로 촬영 후 즉시 FileUpload.do 업로드를 수행하고 FILE_PATH를 확인합니다.</string>
+    <string name="test_camera_capture_and_upload_filename_hint">저장 파일명(선택, 예: WORK_20260326)</string>
+    <string name="test_camera_capture_and_upload_button">촬영 후 바로 업로드</string>
+    <string name="test_camera_capture_and_upload_status_placeholder">STATUS: (대기)</string>
+    <string name="test_camera_capture_and_upload_local_path_placeholder">LOCAL: (촬영 전)</string>
+    <string name="test_camera_capture_and_upload_image_info_placeholder">IMAGE: (촬영 전)</string>
+    <string name="test_camera_capture_and_upload_uploaded_url_placeholder">UPLOADED: (업로드 전)</string>
 </resources>

@@ -5,6 +5,8 @@ import com.pels.mobile.api.base.PelsBaseApi
 import com.pels.mobile.api.data.SampleItem
 import com.pels.mobile.api.data.SamplePostRequest
 import com.pels.mobile.api.data.SamplePostResponse
+import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 
 /**
@@ -53,5 +55,15 @@ class PelsSampleApi : PelsBaseApi() {
     /** POST 예시 3: 응답 없음 */
     suspend fun executeAction(id: Int, request: SamplePostRequest): Result<Unit?> = execute {
         service.executeAction(id, request)
+    }
+
+    /**
+     * FileUpload.do 테스트용 업로드.
+     *
+     * - [multipartFile]은 `MultipartBody.Part.createFormData(...)`로 생성한다.
+     * - host는 [PelsApiConfig.baseUrl]을 사용한다. (별도 10.53.0.21:8200 고정 사용 안 함)
+     */
+    suspend fun fileUpload(multipartFile: MultipartBody.Part): Result<PelsFileUploadResponse?> = execute {
+        service.fileUpload(multipartFile)
     }
 }
