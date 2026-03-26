@@ -42,8 +42,9 @@
 
     // ACK / Promise 버전 호출
     function sendAlertWithAck() {
+      const msgObj = { item_page: [40,41,42,43], type: "doc_operation" };
       PelsAndroidBridge.ui
-        .showAlertWithAck('ACK 포함 Alert 예시입니다.')
+        .showAlertWithAck(JSON.stringify(msgObj))
         .then(function (res) {
           console.log('[Web] showAlertWithAck OK', res);
         })
