@@ -80,6 +80,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     private val QR_DIALOG_TAG = "QRDialogGroupInPdfPage"
 
+
     private lateinit var userPermission: USER_PERMISSION
 
     var editMode: Boolean = false

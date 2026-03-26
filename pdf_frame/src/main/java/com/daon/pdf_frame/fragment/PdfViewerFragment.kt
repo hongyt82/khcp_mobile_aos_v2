@@ -63,7 +63,7 @@ import kotlin.math.abs
 class PdfViewerFragment : Fragment() {
     private lateinit var binding: FragmentPdfViewerBinding
 
-    private val model: PdfViewerViewModel = PdfViewerViewModel()
+    private val model: PdfViewerViewModel by viewModels()
     val chatViewModel: ChattingViewModel by viewModels()
 
     private val TAG: String = "PdfViewerFragment"
@@ -502,6 +502,14 @@ class PdfViewerFragment : Fragment() {
                     pdfTextLineManager.extractTextPdfFile(requireContext(), it)
                     listenerPdfRenderEnd?.invoke(true)
                 }
+
+                val savedPageNum = model.savedPageNum
+                Log.d("savepage", "savedPageNum=$savedPageNum")
+                if (savedPageNum>1){
+                    if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+                        binding.pdfRenderView.jumpToPage(savedPageNum-1, false)
+                    }
+                }
             }
 
             override fun onError(error: Throwable) {
@@ -867,6 +875,9 @@ class PdfViewerFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        model.savedPageNum = binding.pageNaigate.lastCurPageNumber
+        Log.d("savepage", "set -> savedPageNum=$model.savedPageNum")
+        listenerSaveDocument?.invoke()
         binding.pdfRenderView.release()
     }
 
