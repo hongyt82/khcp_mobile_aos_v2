@@ -43,6 +43,8 @@ class DocUploadQueueManager(private val context: Context) {
 
     private val db = UploadQueueDao(DOFileManager.getInstance().getPELSDatabase().writableDatabase)
 
+    val eventSuccessDocStatusCompleted = MutableLiveData<Long>()
+
     companion object {
         @Volatile
         private lateinit var instance: DocUploadQueueManager
@@ -193,6 +195,8 @@ class DocUploadQueueManager(private val context: Context) {
                         )
                     )
                     DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, PRSTS_CFY)
+
+                    if (PRSTS_CFY == "C") eventSuccessDocStatusCompleted.postValue(CHCK_SNO)
                 }else{
                     Log.e(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}")
                     db.increaseRetry(id)

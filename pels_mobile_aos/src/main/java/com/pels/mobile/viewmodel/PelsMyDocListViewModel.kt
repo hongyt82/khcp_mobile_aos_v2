@@ -6,7 +6,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daon.pdf_frame.data.ConstraintsForTemplate
+import com.daon.pdf_frame.data.Document
 import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.pels.mobile.datas.ExamItem
 import com.pels.mobile.api.ExamJsonResponse
@@ -119,7 +121,7 @@ class PelsMyDocListViewModel : ViewModel() {
                     throw IllegalStateException("CHCK_SNO is null")
                 }else {
                     val docSession = DOFileManager.getInstance().createSession(item.CHCK_SNO)
-                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!)
+                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, item)
                     else docSession.overlayFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
 //                    else docSession.constraintsFile.delete()
@@ -142,9 +144,11 @@ class PelsMyDocListViewModel : ViewModel() {
     // ======================
     // Overly.xml, Constraints.xml 저장하기
     // ======================
-    fun saveFileOverly(overlayfile:File, overlayStr: String) {
+    fun saveFileOverly(overlayfile:File, overlayStr: String, item: ExamItem) {
+        val reOverlayStr = setInsertDocBasicInfo(overlayStr, item)
+
         viewModelScope.launch {
-            overlayfile.writeText(overlayStr)
+            overlayfile.writeText(reOverlayStr)
         }
     }
 
@@ -152,6 +156,22 @@ class PelsMyDocListViewModel : ViewModel() {
         viewModelScope.launch {
             constraintsfile.writeText(constraintsStr)
         }
+    }
+
+    fun setInsertDocBasicInfo(overlayStr: String, item: ExamItem): String{
+        val overlayInfo = Gson().fromJson(overlayStr, OverlayInfo::class.java)
+
+        if (overlayInfo.createDate == null) overlayInfo.createDate = nowKorea()
+        if(overlayInfo.doc == null){
+            overlayInfo.doc = Document(
+                id = item.PRCDOC_SNO.toString(),
+                publishId = item.CHCK_SNO.toString(),
+                name = item.PRCDOC_NM,
+                doc_type = item.DOC_TYP_CD
+            )
+        }
+
+        return Gson().toJson(overlayInfo)
     }
 
 

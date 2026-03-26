@@ -21,24 +21,25 @@ import kotlin.math.round
 //)
 
 data class OverlayInfo(
-    val createDate: String, // 원장 가져와서 시작한 날짜
-    var updateDate: String, // 최종 서식화된 사항 저장된 시간
-    var startDate: String, // 템플레이트 검수 시작 (임의)
-    var endDate: String,// 템플레이트 검수 완료 (임의)
-    val logVersion: Int, ////수정 버전-문서를 열고 수정할때마다 버전업 (사용처는 안드로이드 <TimeStamp 로그 기록 위한 값>)
-    val doc: Document,
+    var createDate: String?, // 원장 가져와서 시작한 날짜
+    var updateDate: String?, // 최종 서식화된 사항 저장된 시간
+    var startDate: String?, // 템플레이트 검수 시작 (임의)
+    var endDate: String?,// 템플레이트 검수 완료 (임의)
+    var logVersion: Int, ////수정 버전-문서를 열고 수정할때마다 버전업 (사용처는 안드로이드 <TimeStamp 로그 기록 위한 값>)
+    var doc: Document?,
     val department: String,
     val pdfInfo:PdfInfo?,
     var addPageSeq: Int=0, //페이지 추가 삭제를 위한 페이지 시퀀스
+    var attachmentsSeq: Int=0, //attachment 컨포넌트 추가를 위한 시퀀스 (id생성에 사용)
     var pages: MutableList<PageTpl>, // 최소 3장 이상
     var removePages: MutableList<PageTpl>?=null // pages에서 삭제된 페이지 정보
 )
 
 data class Document(
-    val id: String, // 문서 id
-    val publishId: String, // 문서 사용 id
-    val name: String, //"주기-2345A || 정기-2345A (default '')" // 예측범위 (실데이터로 대략 이렇게 들어온다고 가정)
-    val doc_type: String //"주기 || 정기", // 문서 유형 W / P)
+    val id: String?, // 문서 id
+    val publishId: String?, // 문서 사용 id
+    val name: String?, //"주기-2345A || 정기-2345A (default '')" // 예측범위 (실데이터로 대략 이렇게 들어온다고 가정)
+    val doc_type: String? //"주기 || 정기", // 문서 유형 W / P)
 )
 
 

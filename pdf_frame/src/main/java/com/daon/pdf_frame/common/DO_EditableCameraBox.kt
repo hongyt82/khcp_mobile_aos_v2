@@ -22,6 +22,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
 
+    var isOnlyCameraMode = true
     var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
     var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
 
@@ -80,20 +81,26 @@ class DO_EditableCameraBox @JvmOverloads constructor(
     }
 
     private fun onClickedCameraButton(){
-        AlertDialog.Builder(context)
-            .setTitle("이미지 선택")
-            .setItems(arrayOf("촬영", "앨범")) { _, which ->
-                when (which) {
-                    0 -> {
-                        listenerRequestCameraOpen?.invoke(this@DO_EditableCameraBox)
-                    }
-                    1 -> {
-                        listenerRequestGalleryOpen?.invoke(this@DO_EditableCameraBox)
+        if(isReadOnly) return
+        if(isOnlyCameraMode){
+            listenerRequestCameraOpen?.invoke(this@DO_EditableCameraBox)
+        }else {
+            AlertDialog.Builder(context)
+                .setTitle("이미지 선택")
+                .setItems(arrayOf("촬영", "앨범")) { _, which ->
+                    when (which) {
+                        0 -> {
+                            listenerRequestCameraOpen?.invoke(this@DO_EditableCameraBox)
+                        }
+
+                        1 -> {
+                            listenerRequestGalleryOpen?.invoke(this@DO_EditableCameraBox)
+                        }
                     }
                 }
-            }
-            .setNegativeButton("취소", null)
-            .show()
+                .setNegativeButton("취소", null)
+                .show()
+        }
     }
 
 

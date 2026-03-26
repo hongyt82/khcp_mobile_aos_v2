@@ -141,6 +141,16 @@
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.pels.mobile.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/filepaths" />
+        </provider>
+
     </application>
 
 </manifest>

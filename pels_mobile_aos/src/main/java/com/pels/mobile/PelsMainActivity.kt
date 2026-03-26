@@ -72,8 +72,11 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         defaultOrientation = requestedOrientation
 
+
         DOFileManager.getInstance().init(this)
         DOFileManager.getInstance().setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
+        StrokeSendQueueManager.newInstance(this)
+        DocUploadQueueManager.newInstance(this)
 
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
 
@@ -91,9 +94,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         reloadLocalLists()
 
-        StrokeSendQueueManager.newInstance(this)
         StrokeSendQueueManager.retryAll()
-        DocUploadQueueManager.newInstance(this)
         DocUploadQueueManager.retryAll()
 
         val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER)
@@ -239,6 +240,17 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     private fun observeOthers(){
         DocUploadQueueManager.chageUpdateQueueStatus.observe(this) { udqs ->
             sharedViewModel.updateQueueStatusEvent.value = udqs
+        }
+        DocUploadQueueManager.getInstance().eventSuccessDocStatusCompleted.observe(this){ chckSno->
+            val dd = sharedViewModel.findDocument(chckSno) ?: return@observe
+            val listDocInfo = listOf(dd)
+            if (listDocInfo.isEmpty()) return@observe
+            listDocInfo.forEach { (docInfo, docSession) ->
+                docInfo.CHCK_SNO.let { chckSno ->
+                    DOFileManager.getInstance().deleteDocument(chckSno)
+                }
+            }
+            sharedViewModel.eventDeleteDocument.value = listDocInfo
         }
     }
 

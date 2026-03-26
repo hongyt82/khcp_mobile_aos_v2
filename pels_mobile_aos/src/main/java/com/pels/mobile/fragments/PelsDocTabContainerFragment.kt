@@ -283,7 +283,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         }
 
         val isReadyOnly = if (userPermission == USER_PERMISSION.inspector
-            &&openDocInfo.docInfo.STATUS=="F") false else true
+            &&(openDocInfo.docInfo.STATUS=="R"||openDocInfo.docInfo.STATUS=="F")) false else true
 
         pdfViewerFragment?.apply {
             requestEnableMenuToolTop(
@@ -346,6 +346,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
+                        //재등록 방지
                         oldCtrLog?.apply {
                             if (ctrlLog.ctrl.id == ctrl.id &&
                                 ctrlLog.ctrl.type == ctrl.type &&

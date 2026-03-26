@@ -73,6 +73,9 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         binding.btnUpdate.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+        binding.btnDeleteSelected.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+        binding.listview.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+
 
         return binding.root
     }

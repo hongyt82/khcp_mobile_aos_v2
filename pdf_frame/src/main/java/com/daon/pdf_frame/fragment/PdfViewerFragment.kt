@@ -431,10 +431,14 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber + 1}페이지에 새로운 페이지를 추가하시겠습니까?"
             showAlertDialog("알림", message) {
-                if (binding.pdfRenderView.addPdfPage(curPageNumber)) {
+                val pagPtl = binding.pdfRenderView.addPdfPage(curPageNumber)
+                if (pagPtl != null) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
-                    binding.pdfRenderView.sendPPCEventAddPdfPage(curPageNumber + 1)
+                    binding.pdfRenderView.sendPPCEventAddPdfPage(
+                        pagPtl.pdfPageNo,
+                        pagPtl.addPageSeq,
+                        pagPtl.pdfPageNo)
                 }
             }
         }
@@ -443,10 +447,14 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
             showAlertDialog("알림", message) {
-                if (binding.pdfRenderView.removePdfPage(curPageNumber)) {
+                val pagPtl = binding.pdfRenderView.removePdfPage(curPageNumber)
+                if (pagPtl != null) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
-                    binding.pdfRenderView.sendPPCEventRemovePdfPage(curPageNumber)
+                    binding.pdfRenderView.sendPPCEventRemovePdfPage(
+                        pagPtl.pdfPageNo,
+                        pagPtl.addPageSeq,
+                        pagPtl.pdfPageNo)
                 }
             }
         }

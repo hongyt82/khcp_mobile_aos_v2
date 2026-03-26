@@ -130,10 +130,10 @@ class OverlayManager {
         return 0
     }
 
-    fun insertPage(pageNum:Int): Boolean{
+    fun insertPage(pageNum:Int): PageTpl?{
         if (cached != null) {
-            if(pageNum < 1 || pageNum > cached!!.pages.count()+1) return false
-            val pagePtl0 = getPageTpl(1) ?: return false
+            if(pageNum < 1 || pageNum > cached!!.pages.count()+1) return null
+            val pagePtl0 = getPageTpl(1) ?: return null
 
             val newPagePtl = PageTpl(
                 page = pageNum,
@@ -152,17 +152,17 @@ class OverlayManager {
             for ((index, pt) in cached!!.pages.withIndex()) {
                 if (pageNum-1 <= index) pt.page = index+1
             }
-            return true
+            return newPagePtl
         }
 
-        return false
+        return null
     }
 
-    fun removePage(pageNum:Int): Boolean{
+    fun removePage(pageNum:Int): PageTpl?{
         if (cached != null) {
-            if (pageNum < 1 || pageNum > cached!!.pages.count()) return false
+            if (pageNum < 1 || pageNum > cached!!.pages.count()) return null
 
-            val pageTpl = getPageTpl(pageNum) ?: return false
+            val pageTpl = getPageTpl(pageNum) ?: return null
             pageTpl.removeDate = nowKorea()
             if (cached!!.removePages==null) cached!!.removePages = mutableListOf()
             cached?.removePages?.add(pageTpl)
@@ -171,9 +171,9 @@ class OverlayManager {
             for (pt in cached!!.pages) {
                 if (pageNum <= pt.page) pt.page--
             }
-            return true
+            return pageTpl
         }
-        return false
+        return null
     }
 
     /**
@@ -192,8 +192,7 @@ class OverlayManager {
 
             if(pt.attachments == null) pt.attachments = mutableListOf<Attachment>()
 
-            val now = LocalDateTime.now()
-            val ctrlId = cached!!.doc.id+cached!!.doc.publishId+pageNum.toString().padStart(3, '0')+now.second.toString()
+            val ctrlId = cached!!.doc?.id+cached!!.doc?.publishId+pageNum.toString().padStart(3, '0')+(++cached!!.addPageSeq).toString().padStart(3, '0')
 
             val attachment = Attachment(
                 id = ctrlId,
