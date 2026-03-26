@@ -65,6 +65,28 @@ class PelsTestAndroidJsBridgeAllActivity : PelsTestBaseActivity() {
             PelsWebViewBridgeHandler(
                 object : PelsWebViewBridgeHandler.Listener {
                     override fun onShowNativeAlert(message: String?, rawPayload: String?) {
+                        if (message.isNullOrBlank()) return
+                        val obj = try {
+                            JSONObject(message)
+                        } catch (e: Exception) {
+                            null
+                        } ?: return
+                        val type = obj.optString("type", "")
+                        val pagesJson = obj.optJSONArray("item_page")
+                        val pages = mutableListOf<Int>()
+                        if (pagesJson != null) {
+                            for (i in 0 until pagesJson.length()) pages += pagesJson.optInt(i)
+                        }
+
+                        PelsAppLog.d(
+                            PelsLogTags.WEB_VIEW,
+                            "AndroidJsBridgeAll onShowNativeAlert pages element=${pagesJson[0]} pagesJsonType=$type payload=${
+                                rawPayload?.take(
+                                    200
+                                )
+                            }"
+                        )
+
                         PelsAppLog.d(
                             PelsLogTags.WEB_VIEW,
                             "AndroidJsBridgeAll onShowNativeAlert message=$message payload=${
