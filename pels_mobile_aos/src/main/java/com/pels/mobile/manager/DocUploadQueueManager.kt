@@ -114,7 +114,6 @@ class DocUploadQueueManager(private val context: Context) {
                     db.increaseRetry(item.id!!)
                     scheduleRetry()
                 }
-
         }
     }
 
@@ -138,13 +137,26 @@ class DocUploadQueueManager(private val context: Context) {
             if (!file.exists()) throw Exception("File not found: $filePath")
             val overlayStr = file.readText()
 
-            val request = PelsExamJsonSaveMRequest(CHCK_SNO.toLong(), overlayStr)
+            val request = PelsExamJsonSaveMRequest(CHCK_SNO, overlayStr)
             val response = PelsApiClient.pelsApi().examJsonSaveM(request)
 
             if (response.isSuccess) {
-                Log.d(TAG, "✅ success id=${id}, CHCK_SNO=${CHCK_SNO}, filepath=${filePath}")
-                scope.launch { mutex.withLock { db.delete(id) } }
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.done))
+                val result = response.getOrNull()
+                if (result?.resultCd == true) {
+                    Log.d(TAG, "✅ success id=${id}, CHCK_SNO=${CHCK_SNO}, filepath=${filePath}")
+                    scope.launch { mutex.withLock { db.delete(id) } }
+                    chageUpdateQueueStatus.postValue(
+                        UPDATE_DOC_QUEUE_STATUS(
+                            CHCK_SNO,
+                            SEND_QUEUE_STATUS.done
+                        )
+                    )
+                }else{
+                    Log.e(TAG, "❌ examJsonSaveM fail ${result?.resultMsg}")
+                    db.increaseRetry(id)
+                    scheduleRetry()
+                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
                 db.increaseRetry(id)
@@ -170,10 +182,23 @@ class DocUploadQueueManager(private val context: Context) {
             val response = PelsApiClient.pelsApi().examCfyUpdateM(request)
 
             if (response.isSuccess) {
-                Log.d(TAG, "✅ success id=${id}, CHCK_SNO=${CHCK_SNO}, PRSTS_CFY=${PRSTS_CFY}")
-                scope.launch { mutex.withLock { db.delete(id) } }
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.done))
-                DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, PRSTS_CFY)
+                val result = response.getOrNull()
+                if (result?.resultCd == true) {
+                    Log.d(TAG, "✅ success id=${id}, CHCK_SNO=${CHCK_SNO}, PRSTS_CFY=${PRSTS_CFY}")
+                    scope.launch { mutex.withLock { db.delete(id) } }
+                    chageUpdateQueueStatus.postValue(
+                        UPDATE_DOC_QUEUE_STATUS(
+                            CHCK_SNO,
+                            SEND_QUEUE_STATUS.done
+                        )
+                    )
+                    DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, PRSTS_CFY)
+                }else{
+                    Log.e(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}")
+                    db.increaseRetry(id)
+                    scheduleRetry()
+                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
                 db.increaseRetry(id)

@@ -172,16 +172,14 @@ class PelsMyDocListViewModel : ViewModel() {
                     return@launch
                 }
 
-                val apiService = createRetrofitService()
-
                 withContext(Dispatchers.IO) {
-                    val response = apiService.downloadFile(pdfuri)
+                    val response = PelsApiClient.pelsApi().downloadFile(fileUrl = pdfuri)
 
-                    if (!response.isSuccessful) {
-                        throw IllegalStateException("서버 오류 ${response.code()}")
+                    if (!response.isSuccess) {
+                        throw IllegalStateException("서버 오류 ${response.getOrNull()}")
                     }
 
-                    val body = response.body() ?: throw IllegalStateException("PDF body null")
+                    val body = response.getOrNull() ?: throw IllegalStateException("PDF body null")
                     val totalSize = body.contentLength()
 
                     body.byteStream().use { input ->

@@ -20,6 +20,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
+import retrofit2.http.Url
 
 /**
  * Retrofit API 서비스 인터페이스 (견본).
@@ -146,4 +147,17 @@ interface PelsApiService {
         @Field("CHCK_SNO") chckSno: Long,
         @Field("FRM_OVER_JSON") frmOverJson: String
     ): Response<PelsExamJsonSaveMResponse>
+
+    /**
+     * downloadFile(streaming)
+     *
+     * - request:
+     *   - fileUrl     *
+     * - response: ResponseBody -> 파일
+     */
+    @GET
+    @Streaming
+    suspend fun downloadFile(
+        @Url fileUrl: String
+    ): Response<ResponseBody>
 }

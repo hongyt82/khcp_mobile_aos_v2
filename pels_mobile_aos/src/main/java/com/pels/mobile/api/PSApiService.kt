@@ -20,40 +20,6 @@ import retrofit2.http.Url
 
 interface PSApiService {
     /***
-     * 포커스택 테스트 api
-     */
-    //리스트 조회
-    @GET("Exam_Search_M.do")
-    suspend fun examSearchM(
-
-    ): Response<String>
-
-    //문서 파일 정보 (overly.xml, constraints.xml, pdf url)
-    @GET("Exam_Json_M.do")
-    suspend fun examJsonM(
-        @Query("CHCK_SNO") chckSno: Int //시험고유키
-    ): Response<String>
-
-    //url 파일 다운로드
-    @GET
-    @Streaming
-    suspend fun downloadFile(
-        @Url fileUrl: String
-    ): Response<ResponseBody>
-
-    //overlay.xml 등록
-    @Multipart
-    @POST("CheckJsonSave_M.do")
-    suspend fun checkJsonSaveM(
-        @Part("CHCK_SNO") chckSno: RequestBody, //시험고유키
-        @Part("USER_ID") userId: RequestBody,
-        @Part("USER_NM") userNm: RequestBody,
-        @Part("PDF_PATH") pdfPath: RequestBody,
-        @Part("FRM_OVER_JSON") frmOverJson: RequestBody,
-        @Part("FRM_CONS_JSON") frmConsJson: RequestBody,
-    ): Response<String>
-
-    /***
      * stroke 관련 api
      ***/
     @GET("/api/strokes")

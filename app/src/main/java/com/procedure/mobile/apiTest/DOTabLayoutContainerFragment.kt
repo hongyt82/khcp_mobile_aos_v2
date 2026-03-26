@@ -79,9 +79,9 @@ class DOTabLayoutContainerFragment : Fragment(){
                 viewModel.openDocInfo?.let { openDocInfo ->
                     viewModel.pdfViewerFragment?.loadPdfFile(
                         openDocInfo.File,
-                    null,
-                    viewModel.overlayInfo,
-                    viewModel.constraintsInfo,
+                        null,
+                        viewModel.overlayInfo,
+                        viewModel.constraintsInfo,
                         userPermission,
                         false
                     )
@@ -163,13 +163,12 @@ class DOTabLayoutContainerFragment : Fragment(){
         val trans = fm.beginTransaction()
 
         //if (viewModel.pdfViewerFragment == null) {
-            viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
-
-            viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
-                if (viewLifecycleOwner != null) {
-                    viewModel.downloadOverlay(openDocInfo.pdfInfo)
-                }
+        viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
+        viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
+            if (viewLifecycleOwner != null) {
+                viewModel.downloadOverlay(openDocInfo.pdfInfo)
             }
+        }
 
         //컨트롤 값 변경 이벤트
         viewLifecycleOwner.lifecycleScope.launch {

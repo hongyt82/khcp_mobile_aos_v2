@@ -28,6 +28,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.RecyclerView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
@@ -158,8 +159,10 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!, model.isReadOnly)
 
             needEnableMenuToolTop?.let {
-                setEnableMenuToolTop(it)
+                model.enableMenuToolTop = it
             }
+            setEnableMenuToolTop()
+            settingUserPermission()
             showNetworkSyncMode(needShowNetworkMode)
 
             if(model.overlayJsonPath!=null){
@@ -1078,13 +1081,11 @@ class PdfViewerFragment : Fragment() {
 
     fun requestEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
         needEnableMenuToolTop = emtt
-    }
-
-    fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
-        model.enableMenuToolTop = emtt
-
-        setEnableMenuToolTop()
-        settingUserPermission()
+        if (this.view != null){
+            model.enableMenuToolTop = emtt
+            setEnableMenuToolTop()
+            settingUserPermission()
+        }
     }
 
     private fun setEnableMenuToolTop(){

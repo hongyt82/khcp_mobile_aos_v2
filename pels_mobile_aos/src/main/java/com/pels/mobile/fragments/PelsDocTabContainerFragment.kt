@@ -280,15 +280,16 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
         if (pdfViewerFragment == null) {
             pdfViewerFragment = PdfViewerFragment()
-            pdfViewerFragment?.requestEnableMenuToolTop(
-                viewModel.emtt
-            )
         }
 
         val isReadyOnly = if (userPermission == USER_PERMISSION.inspector
             &&openDocInfo.docInfo.STATUS=="F") false else true
 
         pdfViewerFragment?.apply {
+            requestEnableMenuToolTop(
+                viewModel.emtt
+            )
+
             val dacSession = openDocInfo.docSession
             setPdfFileInfo(
                 dacSession.pdfFile,
