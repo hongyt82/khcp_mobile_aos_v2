@@ -2,14 +2,15 @@ package com.pels.mobile
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.os.PersistableBundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
+import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
-import com.daon.pdf_frame.fragment.PdfViewerFragment
+import androidx.lifecycle.distinctUntilChanged
 import com.pels.mobile.base.PelsBaseActivity
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsLogTags
@@ -30,17 +31,19 @@ import com.pels.mobile.model.PelsMenuType
 import com.pels.mobile.network.NetworkMonitor
 import com.pels.mobile.screen.PelsScreenOrientation
 import com.pels.mobile.screen.PelsScreenOrientationController
+import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
-import com.pels.mobile.websocket.DOWebSocketUserInfo
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
     private lateinit var binding: ActivityMainBinding
     private val viewModel: PelsMainViewModel by viewModels()
     private val sharedViewModel: PelsSharedViewModel by viewModels()
+
+    private val TAG_DOC_VIEWER = "DOC_VIEWER_TAB"
 
     private lateinit var networkMonitor: NetworkMonitor
 
@@ -69,23 +72,15 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         defaultOrientation = requestedOrientation
 
+
         DOFileManager.getInstance().init(this)
+        DOFileManager.getInstance().setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
+        StrokeSendQueueManager.newInstance(this)
+        DocUploadQueueManager.newInstance(this)
 
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
 
         PelsMyDocListFragment.getInstance().setEventDownloadedDocument(viewModel.eventDownloadComplatedDoc)
-
-        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventOpenDocument(viewModel.eventOpenDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventOpenDocument(viewModel.eventOpenDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventOpenDocument(viewModel.eventOpenDocument)
-
-        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventDeleteDocument(viewModel.eventDeleteDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventDeleteDocument(viewModel.eventDeleteDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventDeleteDocument(viewModel.eventDeleteDocument)
-
-        PelsPdfListFragment.newInstance(PdfListMode.PENDING).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.PROGRESS).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
-        PelsPdfListFragment.newInstance(PdfListMode.COMPLETE).setEventRequestUpdatedDocument(viewModel.eventRequestUpdateDocument)
 
         setupBackPressed()
         observeViewModel()
@@ -93,15 +88,23 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         observeOthers()
 
         if (savedInstanceState == null) {
-            fragmentNavigator.showWorkInfo()
+            //fragmentNavigator.showWorkInfo()
+            viewModel.onMenuSelected(PelsMenuType.DOC_MYDOCS)
         }
 
         reloadLocalLists()
 
-        StrokeSendQueueManager.newInstance(this)
         StrokeSendQueueManager.retryAll()
-        DocUploadQueueManager.newInstance(this)
         DocUploadQueueManager.retryAll()
+
+        val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER)
+        if (fragment != null && fragment.isVisible) {
+            binding.docTabContentContainer.visibility = View.VISIBLE
+            viewModel.isDocViewerOpened = true
+        } else {
+            binding.docTabContentContainer.visibility = View.GONE
+            viewModel.isDocViewerOpened = false
+        }
     }
 
     override fun onDestroy() {
@@ -190,22 +193,34 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 binding.drawerLayout.closeDrawer(GravityCompat.START)
             }
         }
-        viewModel.eventOpenDocument.observe(this){ docInfo ->
-            binding.layoutLoading.visibility = View.VISIBLE
-            binding.root.post {
-                showDocTabFragment(docInfo)
-            }
-        }
-        viewModel.eventDeleteDocument.observe(this){ listDocInfo->
-            PelsDocTabFragment.getInstance().removeTabByListDoumentInfo(listDocInfo)
+
+        viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
+            DOFileManager.getInstance().insertDocument(downDocInfo)
             reloadLocalLists()
         }
-        viewModel.eventRequestUpdateDocument.observe(this){ listDocInfo->
-            //열린 문서 닫기
-            PelsDocTabFragment.getInstance().removeTabByListDoumentInfo(listDocInfo)
-            //열린문서 리스트 업데이트
-            listDocInfo.forEach { upDoc ->
-                viewModel.updateDocument(upDoc)
+
+        sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->
+            if (listDocInfo.isNullOrEmpty()) return@observe
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) as PelsDocTabFragment
+            fragment.removeTabByListDoumentInfo(listDocInfo)
+            reloadLocalLists()
+        }
+
+        sharedViewModel.eventOpenDocument.observe(this){ docInfo ->
+            if (docInfo == null) return@observe
+            onOpenDocument(docInfo)
+        }
+
+        sharedViewModel.eventRequestUpdatedDocument.observe(this){ listDocInfo->
+            if (listDocInfo.isNullOrEmpty()) return@observe
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
+            if (fragment is PelsDocTabFragment) {
+                //열린 문서 닫기
+                fragment.removeTabByListDoumentInfo(listDocInfo)
+                //열린문서 리스트 업데이트
+                listDocInfo.forEach { upDoc ->
+                    viewModel.updateDocument(upDoc)
+                }
             }
 
             reloadLocalLists()
@@ -223,47 +238,65 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     private fun observeOthers(){
-        viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
-            DOFileManager.getInstance().insertDocument(downDocInfo)
-            reloadLocalLists()
-        }
-
-        PelsDocTabFragment.getInstance().listenerClose = {
-            hideDocTabFragment()
-        }
-
-        PelsDocTabFragment.getInstance().listenerOpenedDocument = {
-            binding.layoutLoading.visibility = View.GONE
-        }
-
-        PelsDocTabFragment.getInstance().listenerChangeDocumentStatus = {
-            reloadLocalLists()
-        }
-
         DocUploadQueueManager.chageUpdateQueueStatus.observe(this) { udqs ->
             sharedViewModel.updateQueueStatusEvent.value = udqs
+        }
+        DocUploadQueueManager.getInstance().eventSuccessDocStatusCompleted.observe(this){ chckSno->
+            val dd = sharedViewModel.findDocument(chckSno) ?: return@observe
+            val listDocInfo = listOf(dd)
+            if (listDocInfo.isEmpty()) return@observe
+            listDocInfo.forEach { (docInfo, docSession) ->
+                docInfo.CHCK_SNO.let { chckSno ->
+                    DOFileManager.getInstance().deleteDocument(chckSno)
+                }
+            }
+            sharedViewModel.eventDeleteDocument.value = listDocInfo
+        }
+    }
+
+    private fun onOpenDocument(dd: DownloadedDocumentInfo?) {
+        if (dd == null) return
+        binding.layoutLoading.visibility = View.VISIBLE
+        binding.root.post {
+            showDocTabFragment(dd)
         }
     }
 
     private fun showDocTabFragment(dd: DownloadedDocumentInfo) {
         val fm = supportFragmentManager
-        var fragment = fm.findFragmentByTag("DOC_TAB")
-
+        var fragment = fm.findFragmentByTag(TAG_DOC_VIEWER)
         if (fragment == null) {
-            fragment = PelsDocTabFragment.getInstance()
+            fragment = PelsDocTabFragment()
             fm.beginTransaction()
-                .add(R.id.docTabContentContainer, fragment, "DOC_TAB")
+                .add(R.id.docTabContentContainer, fragment, TAG_DOC_VIEWER)
                 .commit()
         } else {
-            fm.beginTransaction().show(fragment).commit()
+            fm.beginTransaction()
+                .show(fragment)
+                .commit()
         }
 
         fm.executePendingTransactions()
 
-        if(fragment is PelsDocTabFragment){
+        if (fragment is PelsDocTabFragment){
             try {
-                fragment.openDocument(dd)
+                viewModel.isDocViewerOpened = true
                 binding.docTabContentContainer.visibility = View.VISIBLE
+                fragment.apply {
+                    openDocument(dd)
+                    listenerClose = {
+                        hideDocTabFragment()
+                    }
+
+                    listenerOpenedDocument = {
+                        binding.layoutLoading.visibility = View.GONE
+                    }
+
+                    listenerChangeDocumentStatus = {
+                        reloadLocalLists()
+                    }
+                }
+
             }catch (e: Exception){
                 AlertDialog.Builder(this)
                     .setTitle("알림")
@@ -275,8 +308,17 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     fun hideDocTabFragment() {
+        val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER)
+
+        fragment?.let {
+            supportFragmentManager.beginTransaction()
+                .hide(it)
+                .commit()
+        }
+
         binding.docTabContentContainer.visibility = View.GONE
         binding.layoutLoading.visibility = View.GONE
+        viewModel.isDocViewerOpened = false
     }
 
     private fun reloadLocalLists(){
@@ -313,6 +355,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                     )
                     ImeUtils.hideKeyboard(this@PelsMainActivity)
                     fragmentNavigator.popBackStack()
+                } else if (binding.docTabContentContainer.isVisible) {
+                    PelsAppLog.d(
+                        PelsLogTags.WEB_VIEW,
+                        "MainActivity.handleOnBackPressed: DocTabFragment BackStack"
+                    )
+                    showDocBackDialog()
                 } else {
                     PelsAppLog.d(
                         PelsLogTags.WEB_VIEW,
@@ -322,6 +370,18 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 }
             }
         })
+    }
+
+    private fun showDocBackDialog() {
+        PelsAppAlertDialog.showConfirm(
+            context = this,
+            titleRes = R.string.app_alert_title,
+            messageRes = R.string.app_alert_message_back_doctabfragment,
+            onPositive = {
+                hideDocTabFragment()
+            },
+            onNegative = {}
+        )
     }
 
     private fun showExitDialog() {

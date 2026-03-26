@@ -23,7 +23,7 @@ fun parseJsonChatMessages(jsonData: String): List<ChatMessageItem> {
         val jsonObject = jsonArray.getJSONObject(i)
         val item = ChatMessageItem(
             REGPR_ID = jsonObject.optString("REGPR_ID"),
-            TST_UNQ_KY_VAL = jsonObject.optInt("TST_UNQ_KY_VAL"),
+            TST_UNQ_KY_VAL = jsonObject.optInt("CHCK_SNO"),
             FRM_CFY = StringEscapeUtils.unescapeHtml4(jsonObject.optString("FRM_CFY")),
             MSG_CTT = StringEscapeUtils.unescapeHtml4(jsonObject.optString("MSG_CTT")),
             RELTN_SCTN_NM = StringEscapeUtils.unescapeHtml4(jsonObject.optString("RELTN_SCTN_NM")),

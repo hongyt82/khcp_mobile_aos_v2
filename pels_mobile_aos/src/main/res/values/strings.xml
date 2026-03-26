@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- alert dialog -->
+    <string name="app_alert_title">알림</string>
+    <string name="app_alert_message_back_doctabfragment">"문서리스트 화면으로 이동하시겠습니까?"</string>
+
     <!-- MainActivity: exit dialog -->
     <string name="app_exit_title">앱 종료</string>
     <string name="app_exit_message">디지털 문서수행시스템을 종료하시겠습니까?</string>
     <string name="confirm">확인</string>
-    <string name="cancel">취소</string>
+    <string name="cancel">취소</string>>
 
     <!-- Login -->
     <string name="login_button">로그인</string>
@@ -19,6 +23,7 @@
     <string name="menu_guide">지침서</string>
     <string name="menu_partner">협력사절차서</string>
     <string name="menu_drawing">도면</string>
+    <string name="menu_my_doc">내문서</string>
     <string name="menu_sample">예제</string>
     <string name="menu_pending">대기중</string>
     <string name="menu_in_progress">진행중</string>
@@ -280,10 +285,10 @@
     <!-- Exam_Detail_M API 테스트 -->
     <string name="test_section_exam_detail_api">Exam_Detail_M API</string>
     <string name="test_exam_detail_api_title">Exam_Detail_M.do API 테스트</string>
-    <string name="test_exam_detail_api_description">`PelsApiClient.pelsApi().examDetailM(ExamDetailMRequest)` 를 통해 Exam_Detail_M.do (GET, TST_UNQ_KY_VAL 쿼리) 응답(JSON object)을 확인하는 화면입니다.\n\n- TST_UNQ_KY_VAL 을 입력하고 호출하면 응답(JSON object)을 DTO로 파싱한 결과를 표시합니다.</string>
-    <string name="test_exam_detail_api_tst_unq_ky_val_label">TST_UNQ_KY_VAL</string>
-    <string name="test_exam_detail_api_tst_unq_ky_val_hint">예: 5</string>
-    <string name="test_exam_detail_api_tst_unq_ky_val_default">5</string>
+    <string name="test_exam_detail_api_description">`PelsApiClient.pelsApi().examDetailM(ExamDetailMRequest)` 를 통해 Exam_Detail_M.do (GET, CHCK_SNO 쿼리) 응답(JSON object)을 확인하는 화면입니다.\n\n- CHCK_SNO 을 입력하고 호출하면 응답(JSON object)을 DTO로 파싱한 결과를 표시합니다.</string>
+    <string name="test_exam_detail_api_CHCK_SNO_label">CHCK_SNO</string>
+    <string name="test_exam_detail_api_CHCK_SNO_hint">예: 5</string>
+    <string name="test_exam_detail_api_CHCK_SNO_default">5</string>
     <string name="test_exam_detail_api_run_button">Exam_Detail_M.do 호출</string>
     <string name="test_exam_detail_api_result_title">결과</string>
     <string name="test_exam_detail_api_result_placeholder">(버튼을 눌러 호출)</string>
@@ -291,10 +296,10 @@
     <!-- Exam_CFY_Update_M API 테스트 -->
     <string name="test_section_exam_cfy_update_api">Exam_CFY_Update_M API</string>
     <string name="test_exam_cfy_update_api_title">Exam_CFY_Update_M.do API 테스트</string>
-    <string name="test_exam_cfy_update_api_description">`PelsApiClient.pelsApi().examCfyUpdateM(ExamCfyUpdateMRequest)` 를 통해 Exam_CFY_Update_M.do (GET, TST_UNQ_KY_VAL + PRSTS_CFY 쿼리) 호출을 검증하는 화면입니다.\n\n- PRSTS_CFY: R(준비), F(수행), C(완료)\n- 현재 서버는 404일 수 있으나, 파라미터/DTO/호출 경로를 미리 맞춰둡니다.</string>
-    <string name="test_exam_cfy_update_api_tst_unq_ky_val_label">TST_UNQ_KY_VAL</string>
-    <string name="test_exam_cfy_update_api_tst_unq_ky_val_hint">예: 5</string>
-    <string name="test_exam_cfy_update_api_tst_unq_ky_val_default">5</string>
+    <string name="test_exam_cfy_update_api_description">`PelsApiClient.pelsApi().examCfyUpdateM(ExamCfyUpdateMRequest)` 를 통해 Exam_CFY_Update_M.do (GET, CHCK_SNO + PRSTS_CFY 쿼리) 호출을 검증하는 화면입니다.\n\n- PRSTS_CFY: R(준비), F(수행), C(완료)\n- 현재 서버는 404일 수 있으나, 파라미터/DTO/호출 경로를 미리 맞춰둡니다.</string>
+    <string name="test_exam_cfy_update_api_CHCK_SNO_label">CHCK_SNO</string>
+    <string name="test_exam_cfy_update_api_CHCK_SNO_hint">예: 5</string>
+    <string name="test_exam_cfy_update_api_CHCK_SNO_default">5</string>
     <string name="test_exam_cfy_update_api_prsts_cfy_label">PRSTS_CFY</string>
     <string name="test_exam_cfy_update_api_run_button">Exam_CFY_Update_M.do 호출</string>
     <string name="test_exam_cfy_update_api_result_title">결과</string>
@@ -303,10 +308,10 @@
     <!-- Exam_JsonSave_M API 테스트 -->
     <string name="test_section_exam_json_save_api">Exam_JsonSave_M API</string>
     <string name="test_exam_json_save_api_title">Exam_JsonSave_M.do API 테스트</string>
-    <string name="test_exam_json_save_api_description">`PelsApiClient.pelsApi().examJsonSaveM(ExamJsonSaveMRequest)` 를 통해 Exam_JsonSave_M.do (POST, TST_UNQ_KY_VAL + FRM_OVER_JSON) 호출을 선적용으로 검증하는 화면입니다.\n\n- 서비스 URL은 `PELS_API_URL` 베이스를 사용합니다.</string>
-    <string name="test_exam_json_save_api_tst_unq_ky_val_label">TST_UNQ_KY_VAL</string>
-    <string name="test_exam_json_save_api_tst_unq_ky_val_hint">예: 5</string>
-    <string name="test_exam_json_save_api_tst_unq_ky_val_default">5</string>
+    <string name="test_exam_json_save_api_description">`PelsApiClient.pelsApi().examJsonSaveM(ExamJsonSaveMRequest)` 를 통해 Exam_JsonSave_M.do (POST, CHCK_SNO + FRM_OVER_JSON) 호출을 선적용으로 검증하는 화면입니다.\n\n- 서비스 URL은 `PELS_API_URL` 베이스를 사용합니다.</string>
+    <string name="test_exam_json_save_api_CHCK_SNO_label">CHCK_SNO</string>
+    <string name="test_exam_json_save_api_CHCK_SNO_hint">예: 5</string>
+    <string name="test_exam_json_save_api_CHCK_SNO_default">5</string>
     <string name="test_exam_json_save_api_frm_over_json_label">FRM_OVER_JSON</string>
     <string name="test_exam_json_save_api_frm_over_json_hint">예: { ... }</string>
     <string name="test_exam_json_save_api_run_button">Exam_JsonSave_M.do 호출</string>

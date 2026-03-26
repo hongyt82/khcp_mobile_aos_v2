@@ -6,7 +6,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.daon.pdf_frame.data.ConstraintsForTemplate
+import com.daon.pdf_frame.data.Document
 import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.pels.mobile.datas.ExamItem
 import com.pels.mobile.api.ExamJsonResponse
@@ -57,7 +59,6 @@ class PelsMyDocListViewModel : ViewModel() {
             try {
                 showLoading.value = true
 
-
                 val userId = PelsLoginSessionStore.getLoginResponse()?.userId?.takeIf { it.isNotBlank() }.orEmpty()
                 val response = PelsApiClient.pelsApi().examSearchM(PelsExamSearchMRequest(userId))
 
@@ -72,18 +73,21 @@ class PelsMyDocListViewModel : ViewModel() {
                     return@launch
                 }
 
+                //완료 상태 문서 삭제
+                val filteredList = examList.filter { it.PRSTS_CFY != "C" }
+
                 //다운로드된 파일인지 판단
                 val localList = DOFileManager.getInstance().getDocumentList()
                 localList.forEach { localItem ->
-                    for(item in examList){
-                        if(item.TST_UNQ_KY_VAL == localItem.docInfo.TST_UNQ_KY_VAL) {
+                    for(item in filteredList){
+                        if(item.CHCK_SNO == localItem.docInfo.CHCK_SNO) {
                             item.STATUS = "D"
                             break
                         }
                     }
                 }
 
-                _items.value = examList.toMutableList()
+                _items.value = filteredList.toMutableList()
 
             } catch (e: Exception) {
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
@@ -101,7 +105,7 @@ class PelsMyDocListViewModel : ViewModel() {
     fun getItemInfo(application: Application, item: ExamItem) {
         viewModelScope.launch {
             try {
-                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.TST_UNQ_KY_VAL ?: 0))
+                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.CHCK_SNO ?: 0))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch
@@ -113,14 +117,16 @@ class PelsMyDocListViewModel : ViewModel() {
                 constraintsInfo = null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = examDetail?.pdfPath
 
-                if (item.TST_UNQ_KY_VAL == null){
-                    throw IllegalStateException("TST_UNQ_KY_VAL is null")
+                if (item.CHCK_SNO == null){
+                    throw IllegalStateException("CHCK_SNO is null")
                 }else {
-                    val docSession = DOFileManager.getInstance().createSession(item.TST_UNQ_KY_VAL)
-                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!)
+                    val docSession = DOFileManager.getInstance().createSession(item.CHCK_SNO)
+                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, item)
                     else docSession.overlayFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
 //                    else docSession.constraintsFile.delete()
+
+                    item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
 
                     val downloadedDocInfo = DownloadedDocumentInfo(
                         item,
@@ -138,9 +144,11 @@ class PelsMyDocListViewModel : ViewModel() {
     // ======================
     // Overly.xml, Constraints.xml 저장하기
     // ======================
-    fun saveFileOverly(overlayfile:File, overlayStr: String) {
+    fun saveFileOverly(overlayfile:File, overlayStr: String, item: ExamItem) {
+        val reOverlayStr = setInsertDocBasicInfo(overlayStr, item)
+
         viewModelScope.launch {
-            overlayfile.writeText(overlayStr)
+            overlayfile.writeText(reOverlayStr)
         }
     }
 
@@ -148,6 +156,22 @@ class PelsMyDocListViewModel : ViewModel() {
         viewModelScope.launch {
             constraintsfile.writeText(constraintsStr)
         }
+    }
+
+    fun setInsertDocBasicInfo(overlayStr: String, item: ExamItem): String{
+        val overlayInfo = Gson().fromJson(overlayStr, OverlayInfo::class.java)
+
+        if (overlayInfo.createDate == null) overlayInfo.createDate = nowKorea()
+        if(overlayInfo.doc == null){
+            overlayInfo.doc = Document(
+                id = item.PRCDOC_SNO.toString(),
+                publishId = item.CHCK_SNO.toString(),
+                name = item.PRCDOC_NM,
+                doc_type = item.DOC_TYP_CD
+            )
+        }
+
+        return Gson().toJson(overlayInfo)
     }
 
 
@@ -168,16 +192,14 @@ class PelsMyDocListViewModel : ViewModel() {
                     return@launch
                 }
 
-                val apiService = createRetrofitService()
-
                 withContext(Dispatchers.IO) {
-                    val response = apiService.downloadFile(pdfuri)
+                    val response = PelsApiClient.pelsApi().downloadFile(fileUrl = pdfuri)
 
-                    if (!response.isSuccessful) {
-                        throw IllegalStateException("서버 오류 ${response.code()}")
+                    if (!response.isSuccess) {
+                        throw IllegalStateException("서버 오류 ${response.getOrNull()}")
                     }
 
-                    val body = response.body() ?: throw IllegalStateException("PDF body null")
+                    val body = response.getOrNull() ?: throw IllegalStateException("PDF body null")
                     val totalSize = body.contentLength()
 
                     body.byteStream().use { input ->
@@ -226,5 +248,4 @@ class PelsMyDocListViewModel : ViewModel() {
             ?.substringAfterLast('/')
             ?: ""
     }
-
 }

@@ -95,7 +95,7 @@ class PeriodListFragment : Fragment(), OnReloadInterface, PeriodListItemListener
 //        fragment.arguments = Bundle().apply {
 //            putBoolean("isLeft", isLeft!!)
 //            putBoolean("readOnly", false)
-//            putInt("TST_UNQ_KY_VAL", data.TST_UNQ_KY_VAL)
+//            putInt("CHCK_SNO", data.CHCK_SNO)
 //            putString("atctCtfy", data.atctCtfy)
 //            putString("title", data.title)
 //            putStringArrayList("procedureFileList", data.fileNames.toMutableList() as ArrayList<String>)

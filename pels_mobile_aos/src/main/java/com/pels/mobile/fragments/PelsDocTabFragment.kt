@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
-import androidx.compose.runtime.traceEventEnd
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -21,19 +20,10 @@ import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.DocUploadQueueManager
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
-import com.pels.mobile.websocket.DOWebSocketUserInfo
+import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
 import kotlin.getValue
 
 class PelsDocTabFragment : Fragment() {
-    companion object {
-        @Volatile
-        private var instance: PelsDocTabFragment? = null
-
-        fun getInstance(): PelsDocTabFragment =
-            instance ?: synchronized(this) {
-                instance ?: PelsDocTabFragment().also { instance = it }
-            }
-    }
 
     private lateinit var binding: FragmentDocTabBinding
     private val viewModel: PelsDocTabViewModel by viewModels()
@@ -62,11 +52,14 @@ class PelsDocTabFragment : Fragment() {
         binding.viewModel = viewModel
 
         setupObservers()
-        setupAddTabButton()
+
+        // 🔥 핵심: 회전 복구
+        restoreAfterRotation()
     }
 
     private fun setupObservers() {
         viewModel.tabs.observe(viewLifecycleOwner) { tabs ->
+            restoreTabs(tabs)
         }
 
         viewModel.selectedTabIndex.observe(viewLifecycleOwner) { index ->
@@ -93,11 +86,15 @@ class PelsDocTabFragment : Fragment() {
         })
     }
 
-    private fun setupAddTabButton() {
-//        binding.btnAddTab.setOnClickListener {
-//            val newIndex = viewModel.addTab()
-//            binding.tabLayout.getTabAt(newIndex)?.select()
-//        }
+    private fun restoreTabs(tabs: List<TabItem>) {
+        binding.tabLayout.removeAllTabs()
+
+        tabs.forEachIndexed { index, tabItem ->
+            val tab = binding.tabLayout.newTab()
+            tab.tag = tabItem.id
+            tab.customView = createTabView(tabItem, index)
+            binding.tabLayout.addTab(tab)
+        }
     }
 
     private fun createTabView(tabItem: TabItem, index: Int): View {
@@ -112,6 +109,20 @@ class PelsDocTabFragment : Fragment() {
         }
 
         return tabView
+    }
+
+    private fun restoreAfterRotation() {
+        val tabs = viewModel.tabs.value ?: return
+        if (tabs.isEmpty()) return
+
+        restoreTabs(tabs)
+
+        val index = viewModel.selectedTabIndex.value ?: 0
+
+        binding.root.post {
+            // ❗ 여기서 openDocument 절대 호출하면 안됨
+            showSelectedTabFragment(index)
+        }
     }
 
     private fun removeTabById(tabId: String){
@@ -137,7 +148,7 @@ class PelsDocTabFragment : Fragment() {
         val listTab = viewModel.tabs.value ?: return
         listDD.forEach { dd ->
             for (tabItem in listTab) {
-                if (tabItem.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
+                if (tabItem.docInfo?.docInfo?.CHCK_SNO == dd.docInfo.CHCK_SNO) {
                     removeTabById(tabItem.id)
                     break
                 }
@@ -145,49 +156,43 @@ class PelsDocTabFragment : Fragment() {
         }
     }
 
-    fun openDocument(dd: DownloadedDocumentInfo) {
+    fun openDocument(dd: DownloadedDocumentInfo){
         val listTab = viewModel.tabs.value
 
-        //열린 문서에 같은 문서가 있는지 검색
-        if(listTab!=null) {
-            for ((index, tabItem) in listTab.withIndex()){
-                if (tabItem.docInfo?.TST_UNQ_KY_VAL == dd.docInfo.TST_UNQ_KY_VAL) {
-                    viewModel.selectedTabIndex.value = index
-                    return
-                }
+        listTab?.forEachIndexed { index, tabItem ->
+            if (tabItem.docInfo?.docInfo?.CHCK_SNO ==
+                dd.docInfo.CHCK_SNO) {
+
+                viewModel.selectedTabIndex.value = index
+                return
             }
         }
 
-        val nowPdfViewer = setDocumentInfo(dd)
-        //새로운 문서를 연다
-        val selIndex = viewModel.addTab(nowPdfViewer, dd.docInfo)
-        val newTabItem = viewModel.getTabInfo(selIndex)
-
-        val tab = binding.tabLayout.newTab()
-        tab.tag = newTabItem.id
-        tab.customView = createTabView(newTabItem, selIndex)
-        binding.tabLayout.addTab(tab)
+        val selIndex = viewModel.addTab(dd)
     }
+
     fun showSelectedTabFragment(tabIndex: Int) {
-        val listTab = viewModel.tabs.value
-        if (listTab == null || listTab.size <= tabIndex) return
+        val listTab = viewModel.tabs.value ?: return
+        if (listTab.size <= tabIndex) return
 
         val tab = listTab[tabIndex]
-        val fragment = viewModel.getFragment(tab.id) ?: return
+        val tag = tab.id
 
-        // replace 대신 show/hide 방식으로 기존 Fragment 재사용
-        val transaction = childFragmentManager.beginTransaction()
+        val fm = childFragmentManager
+        val transaction = fm.beginTransaction()
 
-        // 이미 추가된 Fragment는 hide
-        viewModel.tabs.value!!.forEach {
-            val frag = viewModel.getFragment(it.id)
-            if (frag != null && frag.isAdded) transaction.hide(frag)
-        }
+        // 🔥 기존 fragment 모두 hide
+        fm.fragments.forEach { transaction.hide(it) }
 
-        if (fragment.isAdded) {
-            transaction.show(fragment)
+        var fragment = fm.findFragmentByTag(tag) as? PelsDocTabContainerFragment
+
+        if (fragment == null) {
+            // 🔥 기존 fragment 못 찾았을 때만 생성
+            fragment = setDocumentInfo(tab.docInfo!!, tag)
+            transaction.add(R.id.fragmentContainer, fragment, tag)
         } else {
-            transaction.add(R.id.fragmentContainer, fragment, tab.id)
+            // 🔥 이미 존재하면 show만
+            transaction.show(fragment)
         }
 
         transaction.commitAllowingStateLoss()
@@ -198,67 +203,57 @@ class PelsDocTabFragment : Fragment() {
     /** ---------------------------
      *  PdfViewerFragment 표시
      *  --------------------------- */
-    private fun setDocumentInfo(openDocInfo: DownloadedDocumentInfo): PelsDocTabContainerFragment {
-        val containerFragment = PelsDocTabContainerFragment()
+    private fun setDocumentInfo(openDocInfo: DownloadedDocumentInfo, tabId: String): PelsDocTabContainerFragment {
+        val fm = childFragmentManager
 
-        PelsLoginSessionStore.getLoginResponse()?.let{ loginInfo ->
+        // 🔥 기존 Fragment 재사용 (핵심)
+        var fragment = fm.findFragmentByTag(tabId) as? PelsDocTabContainerFragment
+
+        if (fragment == null) {
+
+            val loginInfo = PelsLoginSessionStore.getLoginResponse()
+
             val wsUserInfo = DOWebSocketUserInfo(
-                loginInfo.userId ?: "",
-                loginInfo.userName ?: "",
-                loginInfo.deptCode ?: "",
-                loginInfo.jikje5 ?: "",
-                )
-            val args = Bundle()
-            args.putParcelable("do_ws_user", wsUserInfo)
-            containerFragment.arguments = args
-        }
+                loginInfo?.userId ?: "",
+                loginInfo?.userName ?: "",
+                loginInfo?.deptNm ?: "",
+                loginInfo?.jikje5 ?: "",
+            )
 
-        containerFragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { viewLifecycleOwner ->
-            if (viewLifecycleOwner == null) return@observe
-            containerFragment.listenerOpenedDocument = {
-                listenerOpenedDocument?.invoke()
-            }
+            userPermission = findUserPermission(openDocInfo)
 
-            containerFragment.listenerCloseDocument = { fragment ->
-                val tabId = viewModel.findTabIdForFragment(fragment)
-                if (tabId != null) {
+            fragment = PelsDocTabContainerFragment.newInstance(
+                openDocInfo,
+                userPermission,
+                wsUserInfo
+            )
+
+            // 🔥 최초 생성 시에만 listener 연결
+            fragment.viewLifecycleOwnerLiveData.observe(viewLifecycleOwner) { owner ->
+                if (owner == null) return@observe
+
+                fragment.listenerOpenedDocument = {
+                    listenerOpenedDocument?.invoke()
+                }
+
+                fragment.listenerCloseDocument = {
                     removeTabById(tabId)
                 }
-            }
 
-            containerFragment.listenerChangeDocumentStatus = {
-                listenerChangeDocumentStatus?.invoke()
+                fragment.listenerChangeDocumentStatus = {
+                    listenerChangeDocumentStatus?.invoke()
+                }
             }
         }
 
-        userPermission = findUserPermission(openDocInfo)
-
-        //점검자이고 문서상태가 준비상태 이면 진행상태로 변경한다.
-        if (userPermission == USER_PERMISSION.inspector && openDocInfo.docInfo.STATUS == "R"){
-            openDocInfo.docInfo.STATUS = "F"
-            DOFileManager.getInstance().updateDocumentStatus(
-                openDocInfo.docInfo.TST_UNQ_KY_VAL!!,
-                openDocInfo.docInfo.STATUS!!
-            )
-            //문서업데이트 큐에 등록 -> 전송
-            DocUploadQueueManager.getInstance().enqueueChangeStatus(
-                openDocInfo.docInfo.TST_UNQ_KY_VAL,
-                openDocInfo.docInfo.STATUS!!
-            )
-            //리스트에 알림....
-            listenerChangeDocumentStatus?.invoke()
-        }
-
-        containerFragment.setDocInfo(openDocInfo, userPermission)
-
-        return containerFragment
+        return fragment
     }
 
     private fun findUserPermission(dd: DownloadedDocumentInfo): USER_PERMISSION {
         val loginId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
         return if(dd.docInfo.CHKPR_ID == loginId) USER_PERMISSION.inspector
-        else if(dd.docInfo.CNMR_ID == loginId) USER_PERMISSION.verifier
-        else if(dd.docInfo.ATWT_RQST_YN == "Y") USER_PERMISSION.auditor
+        //else if(dd.docInfo.CNMR_ID == loginId) USER_PERMISSION.verifier
+        //else if(dd.docInfo.ATWT_RQST_YN == "Y") USER_PERMISSION.auditor
         else USER_PERMISSION.viewer
     }
 }

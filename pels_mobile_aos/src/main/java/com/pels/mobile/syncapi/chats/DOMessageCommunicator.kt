@@ -1,4 +1,4 @@
-package com.pels.mobile.chats
+package com.pels.mobile.syncapi.chats
 
 /**
  * DO 전용 채팅 Communicator 인터페이스.

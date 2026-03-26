@@ -28,6 +28,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.RecyclerView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
@@ -43,6 +44,7 @@ import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PdfTextLineManager
+import com.daon.pdf_frame.data.SUBBAR_TYPE
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.databinding.FragmentPdfViewerBinding
@@ -62,7 +64,7 @@ import kotlin.math.abs
 class PdfViewerFragment : Fragment() {
     private lateinit var binding: FragmentPdfViewerBinding
 
-    private val model: PdfViewerViewModel = PdfViewerViewModel()
+    private val model: PdfViewerViewModel by viewModels()
     val chatViewModel: ChattingViewModel by viewModels()
 
     private val TAG: String = "PdfViewerFragment"
@@ -157,8 +159,10 @@ class PdfViewerFragment : Fragment() {
             binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!, model.isReadOnly)
 
             needEnableMenuToolTop?.let {
-                setEnableMenuToolTop(it)
+                model.enableMenuToolTop = it
             }
+            setEnableMenuToolTop()
+            settingUserPermission()
             showNetworkSyncMode(needShowNetworkMode)
 
             if(model.overlayJsonPath!=null){
@@ -427,10 +431,14 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber + 1}페이지에 새로운 페이지를 추가하시겠습니까?"
             showAlertDialog("알림", message) {
-                if (binding.pdfRenderView.addPdfPage(curPageNumber)) {
+                val pagPtl = binding.pdfRenderView.addPdfPage(curPageNumber)
+                if (pagPtl != null) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
-                    binding.pdfRenderView.sendPPCEventAddPdfPage(curPageNumber + 1)
+                    binding.pdfRenderView.sendPPCEventAddPdfPage(
+                        pagPtl.pdfPageNo,
+                        pagPtl.addPageSeq,
+                        pagPtl.pdfPageNo)
                 }
             }
         }
@@ -439,10 +447,14 @@ class PdfViewerFragment : Fragment() {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
             showAlertDialog("알림", message) {
-                if (binding.pdfRenderView.removePdfPage(curPageNumber)) {
+                val pagPtl = binding.pdfRenderView.removePdfPage(curPageNumber)
+                if (pagPtl != null) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
-                    binding.pdfRenderView.sendPPCEventRemovePdfPage(curPageNumber)
+                    binding.pdfRenderView.sendPPCEventRemovePdfPage(
+                        pagPtl.pdfPageNo,
+                        pagPtl.addPageSeq,
+                        pagPtl.pdfPageNo)
                 }
             }
         }
@@ -500,6 +512,14 @@ class PdfViewerFragment : Fragment() {
                     model.isLoadingListPdfLineInfo.postValue(true)
                     pdfTextLineManager.extractTextPdfFile(requireContext(), it)
                     listenerPdfRenderEnd?.invoke(true)
+                }
+
+                val savedPageNum = model.savedPageNum
+                Log.d("savepage", "savedPageNum=$savedPageNum")
+                if (savedPageNum>1){
+                    if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+                        binding.pdfRenderView.jumpToPage(savedPageNum-1, false)
+                    }
                 }
             }
 
@@ -864,9 +884,16 @@ class PdfViewerFragment : Fragment() {
         constraintsJson?.let{binding.pdfRenderView.constraintsManager.set(it)}
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        model.savedPageNum = binding.pageNaigate.lastCurPageNumber
+        Log.d("savepage", "set -> savedPageNum=$model.savedPageNum")
+        listenerSaveDocument?.invoke()
+        binding.pdfRenderView.release()
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        binding.pdfRenderView.release()
         searchScope.cancel()
     }
 
@@ -1052,7 +1079,7 @@ class PdfViewerFragment : Fragment() {
         binding.searchBarView.visibility = if(type==SUBBAR_TYPE.serach_view) View.VISIBLE else View.GONE
         binding.editPageBarView.visibility = if(type==SUBBAR_TYPE.edit_page_bar_view) View.VISIBLE else View.GONE
         binding.floatingDrawingToolbox.visibility = if(type==SUBBAR_TYPE.drawing_toolbox) View.VISIBLE else View.GONE
-        if (type==SUBBAR_TYPE.drawing_toolbox){
+        if (type== SUBBAR_TYPE.drawing_toolbox){
             binding.pdfRenderView.setEnableDrawing(true)
             binding.rightMenuBarView.drawingMode = true
         }
@@ -1062,13 +1089,11 @@ class PdfViewerFragment : Fragment() {
 
     fun requestEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
         needEnableMenuToolTop = emtt
-    }
-
-    fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
-        model.enableMenuToolTop = emtt
-
-        setEnableMenuToolTop()
-        settingUserPermission()
+        if (this.view != null){
+            model.enableMenuToolTop = emtt
+            setEnableMenuToolTop()
+            settingUserPermission()
+        }
     }
 
     private fun setEnableMenuToolTop(){
@@ -1099,6 +1124,7 @@ class PdfViewerFragment : Fragment() {
 
     fun setUserId(userNumber:String){
         binding.leftMenubarView.setUserId(userNumber)
+        binding.pdfRenderView.setUserId(userNumber)
     }
 
     fun setUserName(userName:String){
@@ -1109,13 +1135,5 @@ class PdfViewerFragment : Fragment() {
         return model.overlayManager
     }
 
-    enum class SUBBAR_TYPE {
-        none,
-        page_navigate,
-        left_menu,
-        right_menu,
-        serach_view,
-        edit_page_bar_view,
-        drawing_toolbox
-    }
+
 }

@@ -10,7 +10,6 @@ import com.pels.mobile.datas.DownloadedDocumentInfo
 class PelsDocTabContainerViewModel : ViewModel() {
     var docInfo: DownloadedDocumentInfo? = null
     var userPermission: USER_PERMISSION? = null
-    var pdfViewerFragment: PdfViewerFragment? = null
 
     /** Room 동기화 연결 여부 (UI 인디케이터용) */
     val syncConnected = MutableLiveData<Boolean>(false)
@@ -26,7 +25,7 @@ class PelsDocTabContainerViewModel : ViewModel() {
         MENU_ETC_DOC_LIST = true,
         TOOL_SEARCH = true,
         TOOL_DRAWING = true,
-        TOOL_EDIT_PAGE = false,
+        TOOL_EDIT_PAGE = true,
         TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
         TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
         TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,

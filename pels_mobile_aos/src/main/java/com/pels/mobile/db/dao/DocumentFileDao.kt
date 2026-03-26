@@ -8,35 +8,37 @@ import java.io.File
 
 data class DocumentFile(
     val id: Long? = null,
-    val TST_UNQ_KY_VAL: Long,
+    val CHCK_SNO: Long,
     val pdf_path: String?,
     val overlay_path: String?,
-    val constants_path: String?
+    val constants_path: String?,
+    val OWNER_ID: String
 )
 
 fun DocumentFile.toSession(): DocumentSession {
 
     return DocumentSession(
-        tstKey = TST_UNQ_KY_VAL,
+        chckSno = CHCK_SNO,
         pdfFile = File(pdf_path ?: ""),
         overlayFile = File(overlay_path ?: ""),
         constraintsFile = File(constants_path ?: ""),
-        imageDir = File(pdf_path ?: "").parentFile!!.resolve("images")
+        imageDir = File(pdf_path ?: "").parentFile!!.resolve("images"),
+        ownerId = OWNER_ID
     )
 }
 
 class DocumentFileDao(private val db: SQLiteDatabase) {
-
     private val TABLE = "document_file"
 
     fun insert(file: DocumentFile): Long {
 
         val cv = ContentValues()
 
-        cv.put("TST_UNQ_KY_VAL", file.TST_UNQ_KY_VAL)
+        cv.put("CHCK_SNO", file.CHCK_SNO)
         cv.put("pdf_path", file.pdf_path)
         cv.put("overlay_path", file.overlay_path)
         cv.put("constants_path", file.constants_path)
+        cv.put("OWNER_ID", file.OWNER_ID)
 
         return db.insert(TABLE, null, cv)
     }
@@ -48,20 +50,23 @@ class DocumentFileDao(private val db: SQLiteDatabase) {
         cv.put("pdf_path", file.pdf_path)
         cv.put("overlay_path", file.overlay_path)
         cv.put("constants_path", file.constants_path)
+        cv.put("OWNER_ID", file.OWNER_ID)
 
         return db.update(
             TABLE,
             cv,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(file.TST_UNQ_KY_VAL.toString())
+            "CHCK_SNO=? AND OWNER_ID=?",
+            arrayOf(
+                file.CHCK_SNO.toString(),
+                file.OWNER_ID)
         )
     }
 
-    fun getByTstKey(tstKey: Long): DocumentFile? {
+    fun getByChckSno(chckSno: Long, userId: String): DocumentFile? {
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND OWNER_ID=? LIMIT 1",
+            arrayOf(chckSno.toString(), userId)
         )
 
         val item =
@@ -75,12 +80,12 @@ class DocumentFileDao(private val db: SQLiteDatabase) {
         return item
     }
 
-    fun deleteByTstKey(tstKey: Long): Int {
+    fun deleteByChckSno(chckSno: Long, userId: String): Int {
 
         return db.delete(
             TABLE,
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "CHCK_SNO=? AND OWNER_ID=?",
+            arrayOf(chckSno.toString(), userId)
         )
     }
 
@@ -88,10 +93,11 @@ class DocumentFileDao(private val db: SQLiteDatabase) {
 
         return DocumentFile(
             id = c.getLong(c.getColumnIndexOrThrow("id")),
-            TST_UNQ_KY_VAL = c.getLong(c.getColumnIndexOrThrow("TST_UNQ_KY_VAL")),
+            CHCK_SNO = c.getLong(c.getColumnIndexOrThrow("CHCK_SNO")),
             pdf_path = c.getString(c.getColumnIndexOrThrow("pdf_path")),
             overlay_path = c.getString(c.getColumnIndexOrThrow("overlay_path")),
-            constants_path = c.getString(c.getColumnIndexOrThrow("constants_path"))
+            constants_path = c.getString(c.getColumnIndexOrThrow("constants_path")),
+            OWNER_ID = c.getString(c.getColumnIndexOrThrow("OWNER_ID"))
         )
     }
 }

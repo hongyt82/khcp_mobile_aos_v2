@@ -1,4 +1,4 @@
-package com.pels.mobile.chats
+package com.pels.mobile.syncapi.chats
 
 import android.util.Log
 import androidx.lifecycle.LiveData

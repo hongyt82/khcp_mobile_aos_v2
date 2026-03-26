@@ -24,7 +24,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 data class UPDATE_DOC_QUEUE_STATUS (
-    val TST_UNQ_KY_VAL: Long, // 시험 고유키
+    val CHCK_SNO: Long, // 시험 고유키
     val status: DocUploadQueueManager.SEND_QUEUE_STATUS
 )
 
@@ -42,6 +42,8 @@ class DocUploadQueueManager(private val context: Context) {
     @Volatile private var isSending = false
 
     private val db = UploadQueueDao(DOFileManager.getInstance().getPELSDatabase().writableDatabase)
+
+    val eventSuccessDocStatusCompleted = MutableLiveData<Long>()
 
     companion object {
         @Volatile
@@ -70,18 +72,18 @@ class DocUploadQueueManager(private val context: Context) {
         }
     }
 
-    fun enqueueUpdateDoc(TST_UNQ_KY_VAL:Long, filePath: String) {
-        enqueue(UploadItem(TST_UNQ_KY_VAL = TST_UNQ_KY_VAL, type = "DU", file_path = filePath))
+    fun enqueueUpdateDoc(CHCK_SNO:Long, filePath: String) {
+        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = "DU", file_path = filePath))
     }
 
-    fun enqueueChangeStatus(TST_UNQ_KY_VAL:Long, status: String) {
-        enqueue(UploadItem(TST_UNQ_KY_VAL = TST_UNQ_KY_VAL, type = "DS", status = status))
+    fun enqueueChangeStatus(CHCK_SNO:Long, status: String) {
+        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = "DS", status = status))
     }
 
     fun enqueue( item: UploadItem) {
         scope.launch {
             mutex.withLock { db.insert(item) }
-            Log.d(TAG, "upload insert db: ${item.TST_UNQ_KY_VAL}, ${item.type}, ${item.file_path}, ${item.status}")
+            Log.d(TAG, "upload insert db: ${item.CHCK_SNO}, ${item.type}, ${item.file_path}, ${item.status}")
             Log.d(TAG, "load processQueue() - enqueue()")
             processQueue()
         }
@@ -94,27 +96,26 @@ class DocUploadQueueManager(private val context: Context) {
         scope.launch {
                 val item = db.getFirstItem() ?: return@launch
 
-                Log.d(TAG, "first item request db: ${item.TST_UNQ_KY_VAL}, ${item.type}, ${item.file_path}, ${item.status}")
+                Log.d(TAG, "first item request db: ${item.CHCK_SNO}, ${item.type}, ${item.file_path}, ${item.status}")
 
                 isSending = true
                 Log.d(TAG, "isSending = true")
 
                 try {
                     if(item.type == "DU" && !item.file_path.isNullOrEmpty()){
-                        sendUploadDocument(item.id!!, item.TST_UNQ_KY_VAL, item.file_path)
+                        sendUploadDocument(item.id!!, item.CHCK_SNO, item.file_path)
                     }else if(item.type == "DS" && !item.status.isNullOrEmpty()){
-                        sendStatusDocument(item.id!!, item.TST_UNQ_KY_VAL, item.status)
+                        sendStatusDocument(item.id!!, item.CHCK_SNO, item.status)
                     }
                     delay(10)
                 } catch (e: Exception) {
-                    Log.d(TAG, "error sendLog: ${item.TST_UNQ_KY_VAL}, ${item.type}, ${item.file_path}, ${item.status}")
+                    Log.d(TAG, "error sendLog: ${item.CHCK_SNO}, ${item.type}, ${item.file_path}, ${item.status}")
                     e.printStackTrace()
                     isSending = false
                     Log.d(TAG, "isSending = false")
                     db.increaseRetry(item.id!!)
                     scheduleRetry()
                 }
-
         }
     }
 
@@ -130,62 +131,90 @@ class DocUploadQueueManager(private val context: Context) {
         )
     }
 
-    private suspend fun sendUploadDocument(id:Long, TST_UNQ_KY_VAL:Long, filePath: String){
-        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.sending))
+    private suspend fun sendUploadDocument(id:Long, CHCK_SNO:Long, filePath: String){
+        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.sending))
 
         try {
             val file = File(filePath)
             if (!file.exists()) throw Exception("File not found: $filePath")
             val overlayStr = file.readText()
 
-            val request = PelsExamJsonSaveMRequest(TST_UNQ_KY_VAL.toLong(), overlayStr)
+            val request = PelsExamJsonSaveMRequest(CHCK_SNO, overlayStr)
             val response = PelsApiClient.pelsApi().examJsonSaveM(request)
 
             if (response.isSuccess) {
-                Log.d(TAG, "✅ success id=${id}, TST_UNQ_KY_VAL=${TST_UNQ_KY_VAL}, filepath=${filePath}")
-                scope.launch { mutex.withLock { db.delete(id) } }
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.done))
+                val result = response.getOrNull()
+                if (result?.resultCd == true) {
+                    Log.d(TAG, "✅ success id=${id}, CHCK_SNO=${CHCK_SNO}, filepath=${filePath}")
+                    scope.launch { mutex.withLock { db.delete(id) } }
+                    chageUpdateQueueStatus.postValue(
+                        UPDATE_DOC_QUEUE_STATUS(
+                            CHCK_SNO,
+                            SEND_QUEUE_STATUS.done
+                        )
+                    )
+                }else{
+                    Log.e(TAG, "❌ examJsonSaveM fail ${result?.resultMsg}")
+                    db.increaseRetry(id)
+                    scheduleRetry()
+                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
                 db.increaseRetry(id)
                 scheduleRetry()
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.error))
+                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
             db.increaseRetry(id)
             scheduleRetry()
-            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.error))
+            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
         } finally {
             isSending = false
         }
     }
 
-    private suspend fun sendStatusDocument(id:Long, TST_UNQ_KY_VAL:Long, PRSTS_CFY:String){
-        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.sending))
+    private suspend fun sendStatusDocument(id:Long, CHCK_SNO:Long, PRSTS_CFY:String){
+        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.sending))
 
         try {
-            val request = PelsExamCfyUpdateMRequest(TST_UNQ_KY_VAL.toLong(), PelsPrstsCfy.fromCode(PRSTS_CFY))
+            val request = PelsExamCfyUpdateMRequest(CHCK_SNO.toLong(), PelsPrstsCfy.fromCode(PRSTS_CFY))
             val response = PelsApiClient.pelsApi().examCfyUpdateM(request)
 
             if (response.isSuccess) {
-                Log.d(TAG, "✅ success id=${id}, TST_UNQ_KY_VAL=${TST_UNQ_KY_VAL}, PRSTS_CFY=${PRSTS_CFY}")
-                scope.launch { mutex.withLock { db.delete(id) } }
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.done))
-                DOFileManager.getInstance().successUpdateDocumentStatus(TST_UNQ_KY_VAL, PRSTS_CFY)
+                val result = response.getOrNull()
+                if (result?.resultCd == true) {
+                    Log.d(TAG, "✅ success id=${id}, CHCK_SNO=${CHCK_SNO}, PRSTS_CFY=${PRSTS_CFY}")
+                    scope.launch { mutex.withLock { db.delete(id) } }
+                    chageUpdateQueueStatus.postValue(
+                        UPDATE_DOC_QUEUE_STATUS(
+                            CHCK_SNO,
+                            SEND_QUEUE_STATUS.done
+                        )
+                    )
+                    DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, PRSTS_CFY)
+
+                    if (PRSTS_CFY == "C") eventSuccessDocStatusCompleted.postValue(CHCK_SNO)
+                }else{
+                    Log.e(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}")
+                    db.increaseRetry(id)
+                    scheduleRetry()
+                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
                 db.increaseRetry(id)
                 scheduleRetry()
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.error))
+                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
             db.increaseRetry(id)
             scheduleRetry()
-            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(TST_UNQ_KY_VAL, SEND_QUEUE_STATUS.error))
+            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
         } finally {
             isSending = false
         }

@@ -47,6 +47,7 @@ import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.GroupDialogProvider
 import com.daon.pdf_frame.data.OverlayManager
+import com.daon.pdf_frame.data.PageTpl
 import com.daon.pdf_frame.data.QRDialogInComponent
 import com.daon.pdf_frame.data.QRDialogProvider
 import com.daon.pdf_frame.data.SearchLineInfo
@@ -79,6 +80,7 @@ class PdfRendererView @JvmOverloads constructor(
     private lateinit var lifecycleOwner: LifecycleOwner
 
     private val QR_DIALOG_TAG = "QRDialogGroupInPdfPage"
+
 
     private lateinit var userPermission: USER_PERMISSION
 
@@ -119,6 +121,8 @@ class PdfRendererView @JvmOverloads constructor(
     private var divider: Drawable? = null
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
+
+    private var userId:String="userId"
 
     val overlayManager = OverlayManager()
     val constraintsManager = ConstraintsManager()
@@ -339,6 +343,7 @@ class PdfRendererView @JvmOverloads constructor(
             pdfRendererCore,
             pageMargin,
             enableLoadingForPages,
+            userId,
             userPermission,
             overlayManager,
             constraintsManager,
@@ -418,13 +423,13 @@ class PdfRendererView @JvmOverloads constructor(
                                     overlayManager.getOrNull()?.doc?.id ?: "",
                                     overlayManager.getOrNull()?.doc?.publishId ?: "",
                                     resultPageNo,
-                                    overlayManager?.getOrNull()?.addPageSeq?:0
+                                    overlayManager.getOrNull()?.addPageSeq?:0
                                 ),
                                 CtrlInfo(
                                     item.id,
                                     item.type
                                 ),
-                                "dide",
+                                userId,
                                 "na")
                         )
                     }
@@ -793,60 +798,62 @@ class PdfRendererView @JvmOverloads constructor(
         lm.scrollToPositionWithOffset(targetPage, finalOffset)
     }
 
-    fun addPdfPage(pageNum:Int): Boolean {
-        if (!overlayManager.isInitialized) return false
+    fun addPdfPage(pageNum:Int): PageTpl? {
+        if (!overlayManager.isInitialized) return null
 
-        if(overlayManager.insertPage(pageNum+1)){
+        val pagePtl = overlayManager.insertPage(pageNum+1)
+        if(pagePtl != null){
             pdfViewAdapter.notifyDataSetChanged()
-            return true
+            return pagePtl
         }
 
-        return false
+        return null
     }
 
-    fun sendPPCEventAddPdfPage(pageNum:Int) {
+    fun sendPPCEventAddPdfPage(pageNum:Int, pageAddSeq:Int, pdfPageNo:Int) {
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                overlayManager?.getOrNull()?.addPageSeq?:0
+                overlayManager.getOrNull()?.addPageSeq?:0
             ),
             CtrlInfo(
-                "addPage",
-                "addPage"
+                DOControlType.ADD_PAGE.value,
+                DOControlType.ADD_PAGE.value
             ),
-            "dide",
-            "${pageNum}"
+            userId,
+            "{\"PAGE_NO\"=$pageNum, \"PAGE_ADD_SEQ\"=$pageAddSeq, \"PDF_PAGE_NO\"=$pdfPageNo}"
         )
         ppcEvent.tryEmit(ctrlLog)
     }
 
-    fun removePdfPage(pageNum:Int): Boolean {
-        if (!overlayManager.isInitialized) return false
+    fun removePdfPage(pageNum:Int): PageTpl? {
+        if (!overlayManager.isInitialized) return null
 
-        if (overlayManager.removePage(pageNum)){
+        val pageTpl = overlayManager.removePage(pageNum)
+        if (pageTpl != null){
             pdfViewAdapter.notifyDataSetChanged()
-            return true
+            return pageTpl
         }
 
-        return false
+        return null
     }
 
-    fun sendPPCEventRemovePdfPage(pageNum: Int){
+    fun sendPPCEventRemovePdfPage(pageNum: Int, pageAddSeq:Int, pdfPageNo:Int){
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                overlayManager?.getOrNull()?.addPageSeq?:0
+                overlayManager.getOrNull()?.addPageSeq?:0
             ),
             CtrlInfo(
-                "removePage",
-                "removePage"
+                DOControlType.REMOVE_PAGE.value,
+                DOControlType.REMOVE_PAGE.value
             ),
-            "dide",
-            "${pageNum}"
+            userId,
+            "{\"PAGE_NO\"=$pageNum, \"PAGE_ADD_SEQ\"=$pageAddSeq, \"PDF_PAGE_NO\"=$pdfPageNo}"
         )
         ppcEvent.tryEmit(ctrlLog)
     }
@@ -997,5 +1004,9 @@ class PdfRendererView @JvmOverloads constructor(
         val holder = findHolder(pageNum)
         holder?.resetOverlayContainer()
         holder?.changeEditMode(true)
+    }
+
+    fun setUserId(id:String){
+        userId = id
     }
 }

@@ -31,8 +31,9 @@ class PdfViewerViewModel : ViewModel() {
     val notReadChatCount: MutableLiveData<Int> = MutableLiveData(0)
     var readChatCount = 0
 
-    var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
+    var savedPageNum = 0
 
+    var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
     fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean){
         this.pdfFile = File(pdfFilePath)

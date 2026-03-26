@@ -1,4 +1,4 @@
-package com.pels.mobile.websocket
+package com.pels.mobile.syncapi.websocket
 
 import android.util.Log
 import okhttp3.WebSocket

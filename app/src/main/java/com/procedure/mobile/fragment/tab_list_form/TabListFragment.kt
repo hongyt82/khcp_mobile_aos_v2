@@ -98,7 +98,7 @@ class TabListFragment : Fragment() {
             viewModel.listOutComFrame = ListOutcomeFragment.newInstance(
                 parentTag ?: "",
                 item.FRM_UNQ_KY_VAL,
-                item.TST_UNQ_KY_VAL,
+                item.CHCK_SNO,
                 "${item.PRCDOC_NO}, ${item.PRCDOC_NM}",
                 item.TITL_NM)
 

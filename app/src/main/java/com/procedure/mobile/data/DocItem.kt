@@ -7,7 +7,7 @@ import java.io.Serializable
 data class DocItem(
     val PRCDOC_NM: String,
     val REGPR_ID: String,
-    val TST_UNQ_KY_VAL: Int,
+    val CHCK_SNO: Int,
     val UNQ_KY_VAL: Int,
     val PRSTS_CFY_NM: String,
     val CHKPR_ID: String,
@@ -55,7 +55,7 @@ fun parseJsonDocList(jsonData: String): List<DocItem> {
         val item = DocItem(
             PRCDOC_NM = StringEscapeUtils.unescapeHtml4(jsonObject.optString("PRCDOC_NM")),
             REGPR_ID = StringEscapeUtils.unescapeHtml4(jsonObject.optString("REGPR_ID")),
-            TST_UNQ_KY_VAL = jsonObject.getInt("TST_UNQ_KY_VAL"),
+            CHCK_SNO = jsonObject.getInt("CHCK_SNO"),
             PRSTS_CFY_NM = StringEscapeUtils.unescapeHtml4(jsonObject.optString("PRSTS_CFY_NM")),
             CHKPR_FNM = StringEscapeUtils.unescapeHtml4(jsonObject.optString("CHKPR_FNM")),
             ATWT_RQST_YN = StringEscapeUtils.unescapeHtml4(jsonObject.optString("ATWT_RQST_YN")),

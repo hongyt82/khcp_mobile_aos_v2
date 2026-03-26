@@ -23,6 +23,7 @@ object PelsRetrofitProvider {
             .connectTimeout(PelsApiConfig.connectTimeoutMs, TimeUnit.MILLISECONDS)
             .readTimeout(PelsApiConfig.readTimeoutMs, TimeUnit.MILLISECONDS)
             .writeTimeout(PelsApiConfig.writeTimeoutMs, TimeUnit.MILLISECONDS)
+            .callTimeout(PelsApiConfig.apiCallTimeOut, TimeUnit.MILLISECONDS)
             .build()
     }
 

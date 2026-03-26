@@ -26,10 +26,6 @@ import com.pels.mobile.viewmodel.PelsSharedViewModel
 import kotlin.getValue
 
 class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
-    private var eventOpenDocument: MutableLiveData<DownloadedDocumentInfo>? = null
-    private var eventDeleteDocument: MutableLiveData<List<DownloadedDocumentInfo>>? = null
-    private var eventRequestUpdatedDocument: MutableLiveData<List<DownloadedDocumentInfo>>? = null
-
     private lateinit var binding: FragmentPdfListBinding
 
     private val viewModel: PelsPdfListViewModel by viewModels()
@@ -77,6 +73,9 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         binding.btnUpdate.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+        binding.btnDeleteSelected.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+        binding.listview.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+
 
         return binding.root
     }
@@ -116,25 +115,14 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
     }
 
-    fun setEventOpenDocument(eventOpenDocument: MutableLiveData<DownloadedDocumentInfo>) {
-        this.eventOpenDocument = eventOpenDocument
-    }
-
-    fun setEventDeleteDocument(eventDeleteDocument: MutableLiveData<List<DownloadedDocumentInfo>>) {
-        this.eventDeleteDocument = eventDeleteDocument
-    }
-
-    fun setEventRequestUpdatedDocument(eventRequestUpdatedDocument: MutableLiveData<List<DownloadedDocumentInfo>>) {
-        this.eventRequestUpdatedDocument = eventRequestUpdatedDocument
-    }
-
     private fun setupObservers() {
         sharedViewModel.eventChangeLists.observe(viewLifecycleOwner) {
             reloadList()
         }
 
         viewModel.items.observe(viewLifecycleOwner) { items ->
-            binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, binding.gridView)
+            //binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, binding.gridView)
+            binding.listview.adapter = PelsPdfListAdapter(requireContext(), items)
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
@@ -148,7 +136,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             adapter.apply {
                 val selectedItems = getSelectedItems()
                 //1. 문서뷰어에서 열린 문서 닫음
-                eventDeleteDocument?.postValue(selectedItems)
+                sharedViewModel.eventDeleteDocument.postValue(selectedItems)
                 //2. db와 파일 삭제
                 viewModel.deleteDocument(selectedItems)
                 //3. 리스트 뷰어 업데이트
@@ -158,14 +146,22 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         viewModel.eventRequestUpdateDocument.observe(viewLifecycleOwner) { updateList ->
-            eventRequestUpdatedDocument?.postValue(updateList)
+            sharedViewModel.eventRequestUpdatedDocument.postValue(updateList)
         }
 
         binding.gridView.setOnItemClickListener { _, _, position, _ ->
             selPdfInfo = viewModel.items.value?.get(position)
             selPdfInfo?.let { pdfInfo ->
                 //viewModel.showLoading.value = true
-                this.eventOpenDocument?.postValue(pdfInfo)
+                sharedViewModel.eventOpenDocument.postValue(pdfInfo)
+            }
+        }
+
+        binding.listview.setOnItemClickListener { _, _, position, _ ->
+            selPdfInfo = viewModel.items.value?.get(position)
+            selPdfInfo?.let { pdfInfo ->
+                //viewModel.showLoading.value = true
+                sharedViewModel.eventOpenDocument.postValue(pdfInfo)
             }
         }
     }
@@ -211,7 +207,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
 
     fun setUpdateDocumentStatus(udqs: UPDATE_DOC_QUEUE_STATUS){
         //1. 해당 업데이트 상태 변경된 문서가 해당 리스트에 있는지 검사
-        val ddinfo = viewModel.items.value?.find { it.docInfo.TST_UNQ_KY_VAL == udqs.TST_UNQ_KY_VAL }
+        val ddinfo = viewModel.items.value?.find { it.docInfo.CHCK_SNO == udqs.CHCK_SNO }
         if(ddinfo == null) return
         //2. 리스트에 있는 아이템이면 상태 업데이트
         ddinfo.updateStatus = when(udqs.status){

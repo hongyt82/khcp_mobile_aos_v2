@@ -30,6 +30,8 @@ class DOFileManager() {
     private lateinit var imageFileDao: ImageFileDao
     private lateinit var uploadQueueDao: UploadQueueDao
 
+    private var userId:String?=null
+
     fun init(context: Context) {
         this.context = context
         pelsDB = PELSDatabase(context)
@@ -39,17 +41,27 @@ class DOFileManager() {
         uploadQueueDao = UploadQueueDao(pelsDB.writableDatabase)
     }
 
+    fun setUserId(userId:String){
+        this.userId = userId
+    }
+
     fun getPELSDatabase(): PELSDatabase {
         return pelsDB
     }
 
     fun getDocDir(
-        tstKey: Long
+        chckSno: Long
     ): File {
+        val dirUserId = File(
+            context.filesDir,
+            "documents/$userId"
+        )
+        if (!dirUserId.exists()) dirUserId.mkdirs()
+
 
         val dir = File(
             context.filesDir,
-            "documents/$tstKey"
+            "documents/$userId/$chckSno"
         )
 
         if (!dir.exists()) dir.mkdirs()
@@ -67,12 +79,12 @@ class DOFileManager() {
     }
 
     fun deleteDocument(
-        tstKey: Long
+        chckSno: Long
     ) {
 
         val dir = File(
             context.filesDir,
-            "documents/$tstKey"
+            "documents/$chckSno"
         )
 
         dir.deleteRecursively()
@@ -81,32 +93,32 @@ class DOFileManager() {
 
         db.delete(
             "exam_item",
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "CHCK_SNO=?",
+            arrayOf(chckSno.toString())
         )
 
         db.delete(
             "document_file",
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "CHCK_SNO=?",
+            arrayOf(chckSno.toString())
         )
 
         db.delete(
             "image_file",
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "CHCK_SNO=?",
+            arrayOf(chckSno.toString())
         )
 
         db.delete(
             "upload_queue",
-            "TST_UNQ_KY_VAL=?",
-            arrayOf(tstKey.toString())
+            "CHCK_SNO=?",
+            arrayOf(chckSno.toString())
         )
     }
 
-    fun getDocument(tstKey: Long):DownloadedDocumentInfo?{
-        val exam = examItemDao.getByTstKey(tstKey)
-        val docFile = documentFileDao.getByTstKey(tstKey)
+    fun getDocument(chckSno: Long):DownloadedDocumentInfo?{
+        val exam = examItemDao.getByChckSno(chckSno, userId!!)
+        val docFile = documentFileDao.getByChckSno(chckSno, userId!!)
         if(exam!=null&&docFile!=null) {
             return DownloadedDocumentInfo(
                     docInfo = exam,
@@ -120,22 +132,23 @@ class DOFileManager() {
     fun getDocumentList():List<DownloadedDocumentInfo>{
         val result = mutableListOf<DownloadedDocumentInfo>()
 
-        val examList = examItemDao.getAll()
+        val examList = examItemDao.getAll(userId!!)
 
         for (exam in examList) {
-            val tstKey = exam.TST_UNQ_KY_VAL ?: continue
-            val docFile = documentFileDao.getByTstKey(tstKey)
+            val chckSno = exam.CHCK_SNO ?: continue
+            val docFile = documentFileDao.getByChckSno(chckSno, userId!!)
 
             val session = if (docFile != null) {
                 DocumentSession(
-                    tstKey = tstKey,
+                    chckSno = chckSno,
                     pdfFile = File(docFile.pdf_path ?: ""),
                     overlayFile = File(docFile.overlay_path ?: ""),
                     constraintsFile = File(docFile.constants_path ?: ""),
-                    imageDir = File(getDocDir(tstKey), "images")
+                    imageDir = File(getDocDir(chckSno), "images"),
+                    ownerId = docFile.OWNER_ID
                 )
             } else {
-                createSession(tstKey)
+                createSession(chckSno)
             }
 
             result.add(
@@ -150,25 +163,27 @@ class DOFileManager() {
     }
 
     fun createSession(
-        tstKey: Long
+        chckSno: Long
     ): DocumentSession {
-        val dir = getDocDir(tstKey)
+        val dir = getDocDir(chckSno)
         return DocumentSession(
-            tstKey,
+            chckSno,
             File(dir, "main.pdf"),
             File(dir, "overlay.json"),
             File(dir, "constants.json"),
-            File(dir, "images")
+            File(dir, "images"),
+            userId!!
         )
     }
 
     fun updateDocumentStatus(
-        tstKey: Long,
+        chckSno: Long,
         status: String
     ): Boolean {
 
         val result = examItemDao.updateStatus(
-            tstKey.toInt(),   // 현재 DAO가 Int라 변환
+            chckSno.toInt(),   // 현재 DAO가 Int라 변환
+            userId!!,
             status
         )
 
@@ -176,11 +191,12 @@ class DOFileManager() {
     }
 
     fun successUpdateDocumentStatus(
-        tstKey: Long,
+        chckSno: Long,
         status: String
     ): Boolean{
         val result = examItemDao.successUpdateStatus(
-            tstKey.toInt(),   // 현재 DAO가 Int라 변환
+            chckSno.toInt(),   // 현재 DAO가 Int라 변환
+            userId!!,
             status
         )
 

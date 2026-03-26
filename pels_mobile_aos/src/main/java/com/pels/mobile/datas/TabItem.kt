@@ -7,5 +7,5 @@ import java.util.UUID
 data class TabItem(
     val id: String = UUID.randomUUID().toString(),
     val title: String = "탭",
-    val docInfo: ExamItem? = null
+    val docInfo: DownloadedDocumentInfo? = null
 )

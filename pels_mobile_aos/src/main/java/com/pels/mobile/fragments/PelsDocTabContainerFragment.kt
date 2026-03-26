@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
@@ -25,9 +26,9 @@ import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
-import com.pels.mobile.chats.DOMessageCommunicator
-import com.pels.mobile.chats.DOChatMessageSender
-import com.pels.mobile.chats.DOChatMessageRecvHandler
+import com.pels.mobile.syncapi.chats.DOMessageCommunicator
+import com.pels.mobile.syncapi.chats.DOChatMessageSender
+import com.pels.mobile.syncapi.chats.DOChatMessageRecvHandler
 import com.pels.mobile.databinding.FragmentDocTabContainerBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
@@ -36,18 +37,19 @@ import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.network.NetworkMonitor
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabContainerViewModel
-import com.pels.mobile.websocket.DOBroadcastSyncTarget
-import com.pels.mobile.websocket.DOWebSocketEventHandler
-import com.pels.mobile.websocket.DOBroadcastMessageParser
-import com.pels.mobile.websocket.DOWebSocketMessageBuilder
-import com.pels.mobile.websocket.DORoomStateMessageHandler
-import com.pels.mobile.websocket.DOWebSocketUserInfo
-import com.pels.mobile.websocket.DOWebSocketConnection
-import com.pels.mobile.websocket.DORoomOpenRegistry
-import com.pels.mobile.websocket.DOWebSocketSender
+import com.pels.mobile.syncapi.websocket.DOBroadcastSyncTarget
+import com.pels.mobile.syncapi.websocket.DOWebSocketEventHandler
+import com.pels.mobile.syncapi.websocket.DOBroadcastMessageParser
+import com.pels.mobile.syncapi.websocket.DOWebSocketMessageBuilder
+import com.pels.mobile.syncapi.websocket.DORoomStateMessageHandler
+import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
+import com.pels.mobile.syncapi.websocket.DOWebSocketConnection
+import com.pels.mobile.syncapi.websocket.DORoomOpenRegistry
+import com.pels.mobile.syncapi.websocket.DOWebSocketSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.parcelize.Parcelize
 import org.json.JSONObject
 import java.io.File
 import kotlin.getValue
@@ -58,10 +60,13 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     private lateinit var binding: FragmentDocTabContainerBinding
     private val viewModel: PelsDocTabContainerViewModel by viewModels()
 
+    private var isPdfLoaded = false
+
     var listenerOpenedDocument: (()-> Unit)? = null
     var listenerCloseDocument: ((PelsDocTabContainerFragment)-> Unit)? = null
     var listenerChangeDocumentStatus: (()-> Unit)? = null
 
+    private var pdfViewerFragment: PdfViewerFragment? = null
 
     private val chatMessageHandler by lazy { DOChatMessageRecvHandler(this::addMessage) }
     private val broadcastMessageParser by lazy { DOBroadcastMessageParser() }
@@ -123,7 +128,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         DOChatMessageSender(webSocketSender, webSocketMessageBuilder) { currentWsUser }
     }
 
-    private fun currentRoomId(): String? = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL?.let { "DOC$it" }
+    private fun currentRoomId(): String? = viewModel.docInfo?.docInfo?.CHCK_SNO?.let { "DOC$it" }
 
     /** 현재 DO 채팅 BottomSheet가 화면에 보이는지 계산 프로퍼티로 확인 */
 //    private val isChatSheetVisible: Boolean
@@ -145,11 +150,18 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
     private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
 
-    var preDocInfo: DownloadedDocumentInfo? = null
-    var preUserPermission: USER_PERMISSION? = null
-
     companion object {
         private const val KEY_WS_USER = "do_ws_user"
+
+        fun newInstance(doc: DownloadedDocumentInfo, userPermission: USER_PERMISSION, wsUser: DOWebSocketUserInfo): PelsDocTabContainerFragment {
+            val f = PelsDocTabContainerFragment()
+            f.arguments = Bundle().apply {
+                putParcelable("do_ws_user", wsUser)
+                putParcelable("docInfo", doc)
+                putSerializable("userPermission", userPermission)
+            }
+            return f
+        }
     }
 
     override fun onCreateView(
@@ -167,19 +179,27 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         binding.lifecycleOwner = viewLifecycleOwner
         binding.viewModel = viewModel
 
-        val fragment = PdfViewerFragment()
-        viewModel.pdfViewerFragment = fragment
-        viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
-            viewModel.emtt
-        )
+        val tag = "PDF_VIEWER"
 
-        childFragmentManager.beginTransaction()
-            .replace(R.id.containerLayout, fragment)
-            .commitNow()   // 🔥 매우 중요
+        val fm = childFragmentManager
+        var fragment = fm.findFragmentByTag(tag)
+
+        if (fragment == null) {
+            fragment = PdfViewerFragment()
+
+            fm.beginTransaction()
+                .add(R.id.containerLayout, fragment, tag)
+                .commitNow()
+        }
+
+        pdfViewerFragment = fragment as PdfViewerFragment
+
+        val docInfo = arguments?.getParcelable<DownloadedDocumentInfo>("docInfo")
+        val userPermission = arguments?.getSerializable("userPermission") as USER_PERMISSION
 
 
-        if (preDocInfo != null && preUserPermission != null) {
-            loadPdfFile(preDocInfo!!, userPermission = preUserPermission!!)
+        if (docInfo != null) {
+            loadPdfFile(docInfo, userPermission = userPermission)
         }
 
         setObservers()
@@ -211,13 +231,14 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         StrokeSendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
             when (status) {
                 StrokeSendQueueManager.SEND_QUEUE_STATUS.done ->{
-                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
+                    pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
+
                 }
                 StrokeSendQueueManager.SEND_QUEUE_STATUS.sending -> {
-                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
+                    pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
                 }
                 else -> {
-                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
+                    pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
                 }
             }
         }
@@ -225,10 +246,10 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         NetworkMonitor.changeNetworkStatus.observe(viewLifecycleOwner) { status ->
             when (status) {
                 NetworkMonitor.NETWORK_STATUS.connected -> {
-                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.connected)
+                    pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.connected)
                 }
                 NetworkMonitor.NETWORK_STATUS.disconnected -> {
-                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.disconnected)
+                    pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.disconnected)
                 }
             }
         }
@@ -237,7 +258,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             // syncIndicator는 이제 MenuBarView에 있음 (ivSendQueueStatus 좌측)
             val roomId = currentRoomId() ?: "unknown"
             Log.i("DO_WS", "syncConnected changed: connected=$connected roomId=$roomId")
-            viewModel.pdfViewerFragment?.showNetworkSyncMode(connected == true)
+            pdfViewerFragment?.showNetworkSyncMode(connected == true)
             //chatUIController.setChatButtonVisible(connected == true)
 
             // 참여자 목록 FAB도 연결 상태에 따라 표시
@@ -251,21 +272,24 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     }
 
     fun loadPdfFile(openDocInfo: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
+        if (isPdfLoaded) return
+
         webSocketConnection.stop()
         viewModel.docInfo = openDocInfo
         viewModel.userPermission = userPermission
 
-        if (viewModel.pdfViewerFragment == null) {
-            viewModel.pdfViewerFragment = PdfViewerFragment()
-            viewModel.pdfViewerFragment?.requestEnableMenuToolTop(
-                viewModel.emtt
-            )
+        if (pdfViewerFragment == null) {
+            pdfViewerFragment = PdfViewerFragment()
         }
 
         val isReadyOnly = if (userPermission == USER_PERMISSION.inspector
-            &&openDocInfo.docInfo.STATUS=="F") false else true
+            &&(openDocInfo.docInfo.STATUS=="R"||openDocInfo.docInfo.STATUS=="F")) false else true
 
-        viewModel.pdfViewerFragment?.apply {
+        pdfViewerFragment?.apply {
+            requestEnableMenuToolTop(
+                viewModel.emtt
+            )
+
             val dacSession = openDocInfo.docSession
             setPdfFileInfo(
                 dacSession.pdfFile,
@@ -281,6 +305,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
 
             listenerPdfRenderEnd = {
+                isPdfLoaded = true
                 binding.loadingLayout.visibility = View.GONE
                 listenerOpenedDocument?.invoke()
             }
@@ -312,15 +337,16 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
         }
 
-        viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
+        pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner == null) return@observe
 
-            viewModel.pdfViewerFragment?.setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
-            viewModel.pdfViewerFragment?.setUserName(PelsLoginSessionStore.getLoginResponse()?.userName ?: "")
+            pdfViewerFragment?.setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
+            pdfViewerFragment?.setUserName(PelsLoginSessionStore.getLoginResponse()?.userName ?: "")
 
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    viewModel.pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
+                    pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
+                        //재등록 방지
                         oldCtrLog?.apply {
                             if (ctrlLog.ctrl.id == ctrl.id &&
                                 ctrlLog.ctrl.type == ctrl.type &&
@@ -328,15 +354,34 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                                 ctrlLog.doc.id == doc.id &&
                                 ctrlLog.doc.publishId == doc.publishId &&
                                 ctrlLog.value == value &&
-                                ctrlLog.user == user &&
+                                ctrlLog.userId == userId &&
                                 ctrlLog.createTime == createTime) return@collect
                         }
 
                         ctrlLog.createTime = nowKorea()
-                        ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL.toString()
-                        if(ctrlLog.ctrl.type == "drawing") {
-                            Log.d("test", "[drawing event] viewModel.pdfViewerFragment?.getPPCEvent()?.collect")
+                        ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.CHCK_SNO.toString()
+                        if(ctrlLog.ctrl.type == DOControlType.DRAWING.value) {
+                            Log.d("test", "[drawing event] pdfViewerFragment?.getPPCEvent()?.collect")
                             StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                        }
+
+                        // 🔥 상태 변경 로직  --> 최초 이벤트 발생 시
+                        if (userPermission == USER_PERMISSION.inspector &&
+                            openDocInfo.docInfo.STATUS == "R"
+                        ) {
+                            openDocInfo.docInfo.STATUS = "F"
+
+                            DOFileManager.getInstance().updateDocumentStatus(
+                                openDocInfo.docInfo.CHCK_SNO,
+                                openDocInfo.docInfo.STATUS!!
+                            )
+
+                            DocUploadQueueManager.getInstance().enqueueChangeStatus(
+                                openDocInfo.docInfo.CHCK_SNO,
+                                openDocInfo.docInfo.STATUS!!
+                            )
+
+                            listenerChangeDocumentStatus?.invoke()
                         }
 
                         if (isApplyingRemoteSync) return@collect
@@ -362,7 +407,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
 
             //페이지 값 변경 이벤트
-            viewModel.pdfViewerFragment?.listenerChangePageNum = { number ->
+            pdfViewerFragment?.listenerChangePageNum = { number ->
                 if (!isApplyingRemoteSync) {
 
                     // 방금 원격으로 맞춘 페이지면 재전송 방지 (3대 단말 루프 방지)
@@ -374,7 +419,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         )
                     } else {
 
-                        val doc_id = viewModel.docInfo!!.docInfo.TST_UNQ_KY_VAL
+                        val doc_id = viewModel.docInfo!!.docInfo.CHCK_SNO
                         Log.d("control eventChangePageNum : ", "$number $doc_id")
                         currentRoomId()?.let { rid ->
                             val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)
@@ -392,7 +437,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 }
             }
 
-            viewModel.pdfViewerFragment?.listenerClickSyncIndicator = {
+            pdfViewerFragment?.listenerClickSyncIndicator = {
                 val roomId = currentRoomId()
                 if (roomId!=null) {
                     val message = webSocketMessageBuilder.buildRequest(roomId)
@@ -401,11 +446,11 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 }
             }
 
-            viewModel.pdfViewerFragment?.listenerBtnSyncMember = {
+            pdfViewerFragment?.listenerBtnSyncMember = {
                 requestClientList()
             }
 
-            viewModel.pdfViewerFragment?.chatViewModel?.listenerSendChatItem = { item ->
+            pdfViewerFragment?.chatViewModel?.listenerSendChatItem = { item ->
                 val roomId = currentRoomId()
                 if (!roomId.isNullOrEmpty()) {
                     when (item) {
@@ -446,7 +491,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         message = message.content,
                         time = message.datetime)
 
-                    viewModel.pdfViewerFragment?.addChatMessage(newItem)
+                    pdfViewerFragment?.addChatMessage(newItem)
                 }
                 MessageType.SYSTEM -> {
                     val memberType = if(message.content == "in") ChatItem.MemberEvent.Type.ENTER else ChatItem.MemberEvent.Type.LEAVE
@@ -457,7 +502,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         type = memberType,
                         time = message.datetime)
 
-                    viewModel.pdfViewerFragment?.chatViewModel?.addMemberEvent(systemItem)
+                    pdfViewerFragment?.chatViewModel?.addMemberEvent(systemItem)
                 }
             }
         }
@@ -518,7 +563,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             isApplyingRemoteSync = true
             Log.d("DO_WS", "isApplyingRemoteSync=true (prevent loop)")
             try {
-                val pdf = viewModel.pdfViewerFragment
+                val pdf = pdfViewerFragment
                 when (action) {
                     is DOBroadcastMessageParser.MovePage -> {
                         val page = action.page
@@ -581,7 +626,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     }
 
     override fun syncJumpToPage(pageNum1Based: Int) {
-        viewModel.pdfViewerFragment?.syncJumpToPage(pageNum1Based)
+        pdfViewerFragment?.syncJumpToPage(pageNum1Based)
     }
 
 
@@ -592,7 +637,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         ctrlType: String?,
         raw: JSONObject?,
     ) {
-        viewModel.pdfViewerFragment?.syncSetControlValue(formId, pageNum, value, ctrlType)
+        pdfViewerFragment?.syncSetControlValue(formId, pageNum, value, ctrlType)
     }
 
     fun handleClientListMessage(json: JSONObject) {
@@ -609,30 +654,25 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 }
             }
 
-            viewModel.pdfViewerFragment?.setChatUserList(newList)
+            pdfViewerFragment?.setChatUserList(newList)
         } catch (e: Exception) {
             Log.e("DO_WS", "DOUserListController.handleClientListMessage error: ${e.message}")
         }
     }
 
-    fun setDocInfo(docInf: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
-        preDocInfo = docInf
-        preUserPermission = userPermission
-    }
-
     fun saveOverlayJson(isStart:Boolean = false, isEnd:Boolean = false){
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
-        val tstUnqKyVal = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL ?: return
-        val overlayManager = viewModel.pdfViewerFragment?.getOverlayManager() ?: return
+        val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
+        val overlayManager = pdfViewerFragment?.getOverlayManager() ?: return
         overlayManager.setUpdateDateNow()
-        val overlayInfo = viewModel.pdfViewerFragment?.getOverlayManager()?.getOrNull() ?: return
+        val overlayInfo = pdfViewerFragment?.getOverlayManager()?.getOrNull() ?: return
         val overlayPath = viewModel.docInfo?.docSession?.overlayFile?.absolutePath ?: return
         val file = File(overlayPath)
         val overlayJson = Gson().toJson(overlayInfo)
         file.writeText(overlayJson)
 
         DocUploadQueueManager.getInstance().enqueueUpdateDoc(
-            tstUnqKyVal,
+            chckSno,
             overlayPath
         )
     }
@@ -641,16 +681,16 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
         saveOverlayJson(isStart = false, isEnd = true)
 
-        val tstUnqKyVal = viewModel.docInfo?.docInfo?.TST_UNQ_KY_VAL ?: return
+        val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
         val status = "C"
         viewModel.docInfo?.docInfo?.STATUS = status
         DOFileManager.getInstance().updateDocumentStatus(
-            tstUnqKyVal,
+            chckSno,
             status
         )
         //문서업데이트 큐에 등록 -> 전송
         DocUploadQueueManager.getInstance().enqueueChangeStatus(
-            tstUnqKyVal,
+            chckSno,
             status
         )
 

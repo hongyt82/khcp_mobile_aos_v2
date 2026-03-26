@@ -68,7 +68,7 @@ import java.util.Locale
 
 class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator,
     MasterButtonListener {
-    private var TST_UNQ_KY_VAL: Int = 0
+    private var CHCK_SNO: Int = 0
 
     private var roomId: String = ""
     var readOnly: Boolean = false
@@ -449,7 +449,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
         val body = MultipartBody.Part.createFormData("file", file.name, requestFile)
 
         val tstUnqKyValRequestBody =
-            TST_UNQ_KY_VAL.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            CHCK_SNO.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val divRequestBody = "UPDATE".toRequestBody("text/plain".toMediaTypeOrNull())
         val classRequestBody = "JOB".toRequestBody("text/plain".toMediaTypeOrNull())
         val unqIdRequestBody = "".toRequestBody("text/plain".toMediaTypeOrNull())
@@ -544,7 +544,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
         val body = MultipartBody.Part.createFormData("file", file.name, requestFile)
 
         val tstUnqKyValRequestBody =
-            TST_UNQ_KY_VAL.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+            CHCK_SNO.toString().toRequestBody("text/plain".toMediaTypeOrNull())
 
         val divRequestBody = "UPDATE".toRequestBody("text/plain".toMediaTypeOrNull())
         val classRequestBody = "JOB".toRequestBody("text/plain".toMediaTypeOrNull())
@@ -581,7 +581,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
         lifecycleScope.launch {
             try {
                 val xmlData = apiService.setCfy(
-                    TST_UNQ_KY_VAL,
+                    CHCK_SNO,
                     "F"
                 )
 
@@ -637,10 +637,10 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        TST_UNQ_KY_VAL = arguments?.getInt("TST_UNQ_KY_VAL") ?: -1
+        CHCK_SNO = arguments?.getInt("CHCK_SNO") ?: -1
 
         readOnly = arguments?.getBoolean("readOnly") ?: false
-        roomId = "PJB$TST_UNQ_KY_VAL"
+        roomId = "PJB$CHCK_SNO"
         masterId = UserInfo.USER_ID ?: ""
 
         atctCfy = arguments?.getString("atctCtfy") ?: ""
@@ -809,7 +809,7 @@ class PjbViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunicator
         val service = createRetrofitService()
 
         return try {
-            val xmlData = service.getPjbData(TST_UNQ_KY_VAL)
+            val xmlData = service.getPjbData(CHCK_SNO)
 
             parsePjbData(xmlData)
         } catch (e: Exception) {

@@ -12,6 +12,7 @@ import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
+import okhttp3.ResponseBody
 
 /**
  * PELS 안에서 사용하는 API 연동 모듈 모두 이곳에 선언되어 있으며 향후에도
@@ -41,7 +42,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examDetailM(request: PelsExamDetailMRequest): Result<PelsExamDetailMResponse?> =
         execute {
-            service.examDetailM(request.tstUnqKyVal)
+            service.examDetailM(request.chckSno)
         }
 
     /**
@@ -51,7 +52,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examCfyUpdateM(request: PelsExamCfyUpdateMRequest): Result<PelsExamCfyUpdateMResponse?> =
         execute {
-            service.examCfyUpdateM(request.tstUnqKyVal, request.prstsCfy.code)
+            service.examCfyUpdateM(request.chckSno, request.prstsCfy.code)
         }
 
     /**
@@ -59,6 +60,10 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examJsonSaveM(request: PelsExamJsonSaveMRequest): Result<PelsExamJsonSaveMResponse?> =
         execute {
-            service.examJsonSaveM(request.tstUnqKyVal, request.frmOverJson)
+            service.examJsonSaveM(request.chckSno, request.frmOverJson)
         }
+
+    suspend fun downloadFile(fileUrl: String): Result<ResponseBody?> = execute {
+        service.downloadFile(fileUrl)
+    }
 }

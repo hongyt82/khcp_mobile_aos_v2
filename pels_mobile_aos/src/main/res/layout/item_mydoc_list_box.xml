@@ -108,7 +108,7 @@
             android:id="@+id/tvDownload"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="다운로드 완료"
+            android:text="다운완료"
             android:textColor="@color/daon_red"
             android:textStyle="bold" />
     </LinearLayout>

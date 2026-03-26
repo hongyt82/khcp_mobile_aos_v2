@@ -29,10 +29,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     private val app = application.applicationContext
 
-    val eventOpenDocument = MutableLiveData<DownloadedDocumentInfo>()
-    val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
-    val eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
-
+    var isDocViewerOpened = false
 
     // 1. 메뉴별 라벨 텍스트 관리 맵
     val menuLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
@@ -40,7 +37,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
         PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
-        PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_sample),
+        PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_my_doc),
         PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending) + " (0)",
         PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress) + " (0)",
         PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed) + " (0)",
@@ -230,9 +227,9 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     fun updateDocument(dd: DownloadedDocumentInfo) {
         viewModelScope.launch {
             try {
-                val TST_UNQ_KY_VAL = dd.docInfo.TST_UNQ_KY_VAL
+                val CHCK_SNO = dd.docInfo.CHCK_SNO
                 val response =
-                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(TST_UNQ_KY_VAL ?: 0))
+                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(CHCK_SNO ?: 0))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 업데이트하는데 실패했습니다."
                     return@launch
@@ -245,19 +242,20 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                     null//Gson().fromJson(examDetail?.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = examDetail?.pdfPath
 
-                if (TST_UNQ_KY_VAL == null) {
-                    throw IllegalStateException("TST_UNQ_KY_VAL is null")
+                if (CHCK_SNO == null) {
+                    throw IllegalStateException("CHCK_SNO is null")
                 } else {
                     val docSession =
-                        DOFileManager.getInstance().getDocument(TST_UNQ_KY_VAL)?.docSession
+                        DOFileManager.getInstance().getDocument(CHCK_SNO)?.docSession
                             ?: return@launch
                     docSession.overlayFile.delete()
                     if (overlayInfo != null) saveFileOverly(
                         docSession.overlayFile,
                         examDetail?.frmOverJson!!
                     )
-//                    docSession.constraintsFile.delete()
-//                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
+
+                    //docSession.constraintsFile.delete()
+                    //if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "데이터를 업데이트하는데 실패했습니다.\n${e.message}"

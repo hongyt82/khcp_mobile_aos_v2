@@ -1,11 +1,11 @@
-package com.pels.mobile.chats
+package com.pels.mobile.syncapi.chats
 
 import android.util.Log
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
-import com.pels.mobile.websocket.DOWebSocketMessageBuilder
-import com.pels.mobile.websocket.DOWebSocketSender
-import com.pels.mobile.websocket.DOWebSocketUserInfo
+import com.pels.mobile.syncapi.websocket.DOWebSocketMessageBuilder
+import com.pels.mobile.syncapi.websocket.DOWebSocketSender
+import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

@@ -134,7 +134,7 @@ class PeriodListCompleteFragment :
         val fragment = PjbViewerFragment().apply {
             arguments = Bundle().apply {
                 putBoolean("readOnly", false)
-                putInt("TST_UNQ_KY_VAL", data.TST_UNQ_KY_VAL)
+                putInt("CHCK_SNO", data.CHCK_SNO)
                 putString("atctCtfy", data.atctCtfy)
                 putString("title", data.title)
                 putStringArrayList("procedureFileList", ArrayList(data.fileNames))
@@ -151,7 +151,7 @@ class PeriodListCompleteFragment :
     override fun onTestButtonClick(item: DocItem, data: DocItemData) {
         val fragment = PeriodViewerFragment().apply {
             arguments = Bundle().apply {
-                putInt("TST_UNQ_KY_VAL", data.TST_UNQ_KY_VAL)
+                putInt("CHCK_SNO", data.CHCK_SNO)
                 putString("atctCtfy", data.atctCtfy)
                 putString("title", data.title)
                 putStringArrayList("procedureFileList", ArrayList(data.fileNames))

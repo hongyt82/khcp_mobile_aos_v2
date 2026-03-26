@@ -19,6 +19,7 @@ import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOCUMENT_MODE
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.OverlayManager
@@ -41,6 +42,7 @@ class PdfViewAdapter(
     private val renderer: PdfRendererCore,
     private val pageSpacing: Rect,
     private val enableLoadingForPages: Boolean,
+    private val userId:String,
     private val userPermission: USER_PERMISSION,
     private val overlayManager: OverlayManager,
     private val constraintsManager: ConstraintsManager,
@@ -122,7 +124,7 @@ class PdfViewAdapter(
 
             itemBinding.pageLoadingLayout.pdfViewPageLoadingProgress.visibility =
                 if (enableLoadingForPages) View.VISIBLE else View.GONE
-            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner)
+            itemBinding.overlayContainer.bindViewModel(owner, lifecycleOwner, userId)
             itemBinding.overlayContainer.overlayManager = overlayManager
             itemBinding.overlayContainer.constraintsManager = constraintsManager
             itemBinding.overlayContainer.listenerRequestCameraOpen = listenerRequestCameraOpen
@@ -230,8 +232,8 @@ class PdfViewAdapter(
                             drawingInfos.pageNo,
                             overlayManager.getOrNull()?.addPageSeq?:0
                         ),
-                        CtrlInfo("drawing", "drawing"),
-                        "dide",
+                        CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
+                        userId,
                         "{\"paths\"=${listPathData}}")
 
                     //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
@@ -255,8 +257,8 @@ class PdfViewAdapter(
                             pageNo,
                             overlayManager.getOrNull()?.addPageSeq?:0
                         ),
-                        CtrlInfo("drawing", "drawing"),
-                        "dide",
+                        CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
+                        userId,
                         pathDelta.toString0())
 
                     Log.d("test", "sendlog pageNo=${pageNo}, path=${pathDelta.toString0()}")
