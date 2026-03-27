@@ -60,9 +60,7 @@ class PelsPdfListViewModel : ViewModel() {
 
     fun deleteDocument(delListDocInfo: List<DownloadedDocumentInfo>) {
         delListDocInfo.forEach { (docInfo, docSession) ->
-            docInfo.CHCK_SNO?.let { chckSno ->
-                DOFileManager.getInstance().deleteDocument(chckSno)
-            }
+            DOFileManager.getInstance().deleteDocument(docInfo.CHCK_SNO)
         }
     }
 }

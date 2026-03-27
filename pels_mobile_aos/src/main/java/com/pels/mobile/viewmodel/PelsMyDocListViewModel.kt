@@ -5,8 +5,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.media.VolumeProviderCompat
 import com.daon.pdf_frame.data.ConstraintsForTemplate
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.Document
+import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
@@ -20,11 +23,13 @@ import com.pels.mobile.api.data.dto.request.PelsExamSearchMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.api.data.dto.response.toExamList
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.ImageDownloadInfo
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.session.PelsLoginSessionStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.http.Url
 import java.io.File
 
 class PelsMyDocListViewModel : ViewModel() {
@@ -50,6 +55,9 @@ class PelsMyDocListViewModel : ViewModel() {
     var constraintsInfo: ConstraintsForTemplate? = null
 
     var application: Application? = null
+
+    private val listDownImage = mutableListOf<ImageDownloadInfo>()
+
 
     // ======================
     // PDF 리스트 조회
@@ -121,10 +129,22 @@ class PelsMyDocListViewModel : ViewModel() {
                     throw IllegalStateException("CHCK_SNO is null")
                 }else {
                     val docSession = DOFileManager.getInstance().createSession(item.CHCK_SNO)
-                    if (overlayInfo!=null) saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, item)
+                    if (overlayInfo!=null){
+                        saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, item)
+                    }
                     else docSession.overlayFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
 //                    else docSession.constraintsFile.delete()
+
+                    //다운로드할 이미지 파일을 찾는다.
+                    listDownImage.clear()
+                    listDownImage.addAll(findDownloadImage(overlayInfo))
+                    if (listDownImage.isNotEmpty()){
+                        val overlayStr = Gson().toJson(overlayInfo)
+                        viewModelScope.launch {
+                            docSession.overlayFile.writeText(overlayStr)
+                        }
+                    }
 
                     item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
 
@@ -139,6 +159,32 @@ class PelsMyDocListViewModel : ViewModel() {
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
             }
         }
+    }
+
+    fun findDownloadImage(overlayInfo: OverlayInfo?):List<ImageDownloadInfo>{
+        val listDownImage = mutableListOf<ImageDownloadInfo>()
+        if (overlayInfo == null) return listDownImage
+
+        for (pageTpl in overlayInfo.pages){
+            val attachments = pageTpl.attachments ?: continue
+            for (ctrl in attachments){
+                if (ctrl.type == DOControlType.ATTACHMENT_CAMERA.value && ctrl.url != null){
+                    val CHCK_SNO = overlayInfo.doc?.publishId?.toLong() ?: continue
+                    val fileName = ctrl.url?.substringAfterLast("/")?.substringBefore("?") ?: continue
+                    val filePath = DOFileManager.getInstance().getImageDir(CHCK_SNO).absolutePath + "/$fileName"
+                    val imgInfo = ImageDownloadInfo(
+                        CHCK_SNO,
+                        pageTpl.pdfPageNo,
+                        ctrl.id,
+                        filePath,
+                        ctrl.url!!
+                        )
+                    listDownImage.add(imgInfo)
+                }
+            }
+        }
+
+        return listDownImage
     }
 
     // ======================
@@ -222,7 +268,11 @@ class PelsMyDocListViewModel : ViewModel() {
                     }
                 }
 
-                _downloadedPdfFile.postValue(downDocInfo)
+                if (listDownImage.isNotEmpty()) {
+                    _downloadedPdfFile.postValue(downDocInfo)
+                }else{
+                    downloadImages(downDocInfo)
+                }
 
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -240,6 +290,56 @@ class PelsMyDocListViewModel : ViewModel() {
                 showLoading.value = false
                 isDownloading.value = false
             }
+        }
+    }
+
+    fun downloadImages(downDocInfo: DownloadedDocumentInfo){
+        viewModelScope.launch {
+            for (imageInfo in listDownImage) {
+                showLoading.value = true
+                isDownloading.value = true
+                downloadProgress.value = 0
+
+                try{
+                    val file = File(imageInfo.filePath)
+                    withContext(Dispatchers.IO) {
+                        val response = PelsApiClient.pelsApi().downloadFile(fileUrl = imageInfo.url)
+                        if (!response.isSuccess) {
+                            throw IllegalStateException("서버 오류 ${response.getOrNull()}")
+                        }
+
+                        val body = response.getOrNull() ?: throw IllegalStateException("PDF body null")
+                        val totalSize = body.contentLength()
+
+                        body.byteStream().use { input ->
+                            file.outputStream().use { output ->
+                                val buffer = ByteArray(8 * 1024)
+                                var bytesRead: Int
+                                var downloaded = 0L
+
+                                while (input.read(buffer).also { bytesRead = it } != -1) {
+                                    output.write(buffer, 0, bytesRead)
+                                    downloaded += bytesRead
+
+                                    if (totalSize > 0) {
+                                        val progress =
+                                            ((downloaded * 100) / totalSize).toInt()
+                                        downloadProgress.postValue(progress)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                    _errorMessage.value = e.message ?: "이미지 다운로드 실패"
+                } finally {
+                    showLoading.value = false
+                    isDownloading.value = false
+                }
+            }
+
+            _downloadedPdfFile.postValue(downDocInfo)
         }
     }
 

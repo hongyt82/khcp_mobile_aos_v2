@@ -12,6 +12,8 @@ import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
+import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
+import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 
 /**
@@ -65,5 +67,15 @@ class PelsApi : PelsBaseApi() {
 
     suspend fun downloadFile(fileUrl: String): Result<ResponseBody?> = execute {
         service.downloadFile(fileUrl)
+    }
+
+    /**
+     * FileUpload.do 테스트용 업로드.
+     *
+     * - [multipartFile]은 `MultipartBody.Part.createFormData(...)`로 생성한다.
+     * - host는 [PelsApiConfig.baseUrl]을 사용한다. (별도 10.53.0.21:8200 고정 사용 안 함)
+     */
+    suspend fun fileUpload(multipartFile: MultipartBody.Part): Result<PelsFileUploadResponse?> = execute {
+        service.fileUpload(multipartFile)
     }
 }

@@ -49,7 +49,6 @@ import com.pels.mobile.syncapi.websocket.DOWebSocketSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.parcelize.Parcelize
 import org.json.JSONObject
 import java.io.File
 import kotlin.getValue
@@ -269,6 +268,11 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 requestClientList()
             }
         }
+
+        DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { imgInfo ->
+            if (imgInfo.CHCK_SNO != viewModel.docInfo?.docInfo?.CHCK_SNO) return@observe
+            pdfViewerFragment?.updateAattachmentCamera(imgInfo)
+        }
     }
 
     fun loadPdfFile(openDocInfo: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
@@ -290,14 +294,15 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 viewModel.emtt
             )
 
-            val dacSession = openDocInfo.docSession
+            val docSession = openDocInfo.docSession
             setPdfFileInfo(
-                dacSession.pdfFile,
+                docSession.pdfFile,
                 null,
-                dacSession.overlayFile.absolutePath,
-                dacSession.constraintsFile.absolutePath,
+                docSession.overlayFile.absolutePath,
+                docSession.constraintsFile.absolutePath,
                 userPermission,
-                isReadyOnly
+                isReadyOnly,
+                docSession.imageDir.absolutePath
             )
 
             listenerPdfRenderStart = {
@@ -334,6 +339,11 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         .create()
                         .show()
                 }
+            }
+
+            listenerNewImageFileSaved = { imgInfo->
+                saveOverlayJson()
+                DocUploadQueueManager.getInstance().enqueueUploadImage(imgInfo)
             }
         }
 

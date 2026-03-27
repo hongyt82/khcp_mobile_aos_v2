@@ -178,4 +178,5 @@ interface PelsApiService {
     suspend fun downloadFile(
         @Url fileUrl: String
     ): Response<ResponseBody>
+
 }

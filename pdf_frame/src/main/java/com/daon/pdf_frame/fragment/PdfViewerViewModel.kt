@@ -19,6 +19,9 @@ class PdfViewerViewModel : ViewModel() {
 
     var isReadOnly = true
 
+    var imagesDir: String? = null
+
+
     var overlayManager: OverlayManager? = null
 
     val isLoadingListPdfLineInfo: MutableLiveData<Boolean> = MutableLiveData(true)
@@ -35,20 +38,18 @@ class PdfViewerViewModel : ViewModel() {
 
     var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
-    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean){
-        this.pdfFile = File(pdfFilePath)
-        this.pdfPassword = pdfPassword
-        this.overlayJsonPath = overlayJsonPath
-        this.constraintsJsonPath = constraintsJsonPath
-        this.isReadOnly = isReadOnly
+    fun loadPdfFile(pdfFilePath:String, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean, imagesDir: String? = null){
+        val pdfFile = File(pdfFilePath)
+        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly, imagesDir)
     }
 
-    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean){
+    fun loadPdfFile(pdfFile:File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean, imagesDir: String? = null){
         this.pdfFile = pdfFile
         this.pdfPassword = pdfPassword
         this.overlayJsonPath = overlayJsonPath
         this.constraintsJsonPath = constraintsJsonPath
         this.isReadOnly = isReadOnly
+        this.imagesDir = imagesDir
     }
 
     fun loadPdfFileFromAssets(pdfFile: File, pdfPassword:String?=null, overlayJsonPath:String?=null, constraintsJsonPath:String?=null, isReadOnly:Boolean) {

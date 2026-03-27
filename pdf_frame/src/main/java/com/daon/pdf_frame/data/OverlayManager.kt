@@ -351,4 +351,8 @@ class OverlayManager {
     fun setEndDateNow(){
         cached?.endDate = nowKorea()
     }
+
+    fun getPublishId():String?{
+        return cached?.doc?.publishId
+    }
 }
