@@ -1,17 +1,21 @@
 package com.pels.mobile
 
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import com.pels.mobile.base.PelsBaseActivity
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsGlobalConfig
 import com.pels.mobile.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityLoginBinding
+import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.utils.PelsKeyboardAvoidance
@@ -34,6 +38,8 @@ class PelsLoginActivity : PelsBaseActivity() {
         binding.lifecycleOwner = this
         binding.viewModel = viewModel
 
+        DOLoginDBManager.getInstance().init(this)
+
         val isFirstCreate = savedInstanceState == null
         restoreState(savedInstanceState)
         setupObservers()
@@ -45,10 +51,13 @@ class PelsLoginActivity : PelsBaseActivity() {
         )
         // 회전 등 재생성 시 키보드가 다시 뜨는 현상 방지
         if (isFirstCreate) {
-            focusAndShowKeyboardWhenReady()
+            //focusAndShowKeyboardWhenReady()
         }
 
-        binding.etEmployeeId.setText("M1EU0004")
+        setAutoCompleteTextView()
+
+        //테스트용
+        //binding.etEmployeeId.setText("M1EU0004")
     }
 
     private fun restoreState(savedInstanceState: Bundle?) {
@@ -97,6 +106,15 @@ class PelsLoginActivity : PelsBaseActivity() {
             binding.ivBottomLogo.visibility = View.VISIBLE
             binding.tvDebugModeLabel.visibility = View.GONE
             PelsTestEntryTrigger.attachTrigger(this, binding.ivBottomLogo)
+        }
+        binding.etEmployeeId.setOnFocusChangeListener { v, hasFocus ->
+            if (hasFocus) {
+                v.post {
+                    if (v.isAttachedToWindow  && v.windowToken != null) {
+                        binding.etEmployeeId.showDropDown()
+                    }
+                }
+            }
         }
     }
 
@@ -157,6 +175,19 @@ class PelsLoginActivity : PelsBaseActivity() {
         val employeeId = binding.etEmployeeId.text?.toString().orEmpty()
         outState.putString(STATE_EMPLOYEE_ID, employeeId)
         PelsAppLog.d(PelsLogTags.LOGIN, "onSaveInstanceState: employeeId=$employeeId")
+    }
+
+    private fun setAutoCompleteTextView(){
+        val items = DOLoginDBManager.getInstance().getListLoginId()
+
+        val adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_dropdown_item_1line,
+            items
+        )
+
+        binding.etEmployeeId.setAdapter(adapter)
+        binding.etEmployeeId.threshold = 0
     }
 
     companion object {

@@ -10,6 +10,7 @@ import com.pels.mobile.api.data.dto.request.PelsLoginMRequest
 import com.pels.mobile.R
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.model.PelsLoginStatus
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.utils.PelsValidationUtils
@@ -52,6 +53,7 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
                     )
                     if (resp != null) {
                         PelsLoginSessionStore.setLoginResponse(resp)
+                        DOLoginDBManager.getInstance().insertLoginUser(resp)
                         PelsAppLog.d(PelsLogTags.LOGIN, "session stored: userId=${resp.userId}")
                     } else {
                         PelsAppLog.e(PelsLogTags.LOGIN, "session not stored: response is null")
