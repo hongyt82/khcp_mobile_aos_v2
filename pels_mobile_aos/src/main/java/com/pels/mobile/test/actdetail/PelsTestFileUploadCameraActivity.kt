@@ -5,8 +5,10 @@ import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
+import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.camera.capture.PelsCameraCaptureUploader
 import com.pels.mobile.camera.file.PelsCameraFileUtils
+import com.pels.mobile.camera.image.PelsUploadedImageLoadUtils
 import com.pels.mobile.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.databinding.ActivityTestFileUploadCameraBinding
 import com.pels.mobile.test.PelsTestBaseActivity
@@ -51,11 +53,18 @@ class PelsTestFileUploadCameraActivity : PelsTestBaseActivity() {
                     is PelsCameraCaptureUploader.CaptureState.Captured -> {
                         val file = state.result.file
                         val uri = state.result.uri
+                        val info = state.result.imageInfo
                         photoFile = file
                         binding.ivPreview.setImageURI(uri)
                         binding.tvLocalPath.text = "LOCAL: ${file.absolutePath}"
+                        binding.tvImageInfo.text = if (info == null) {
+                            "IMAGE: -"
+                        } else {
+                            "IMAGE: raw=${info.rawWidth}x${info.rawHeight}, rot=${info.rotationDegrees}, display=${info.displayWidth}x${info.displayHeight}"
+                        }
                         binding.tvUploadedUrl.text =
                             getString(R.string.test_file_upload_camera_uploaded_url_placeholder)
+                        binding.ivUploadedPreview.setImageDrawable(null)
                         binding.btnUpload.isEnabled = true
                     }
 
@@ -106,6 +115,18 @@ class PelsTestFileUploadCameraActivity : PelsTestBaseActivity() {
                     onSuccess = { resp ->
                         val path = resp?.FILE_PATH
                         binding.tvUploadedUrl.text = "UPLOADED: ${path ?: "-"}"
+                        PelsUploadedImageLoadUtils.loadUploadedImageIntoView(
+                            scope = lifecycleScope,
+                            imageView = binding.ivUploadedPreview,
+                            filePath = path,
+                            baseUrl = PelsApiConfig.baseUrl
+                        ) {
+                            Toast.makeText(
+                                this@PelsTestFileUploadCameraActivity,
+                                "업로드 경로 이미지 로드 실패",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                         Toast.makeText(
                             this@PelsTestFileUploadCameraActivity,
                             "업로드 성공",
@@ -114,6 +135,7 @@ class PelsTestFileUploadCameraActivity : PelsTestBaseActivity() {
                     },
                     onFailure = { e ->
                         binding.tvUploadedUrl.text = "UPLOADED: 실패 (${e.message ?: "unknown"})"
+                        binding.ivUploadedPreview.setImageDrawable(null)
                         Toast.makeText(
                             this@PelsTestFileUploadCameraActivity,
                             "업로드 실패",

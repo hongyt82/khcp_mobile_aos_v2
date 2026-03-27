@@ -32,5 +32,8 @@ object PelsLogTags {
     /** Fragment/DialogFragment GC·메모리 해제 (정적 참조 해제, 생명주기 해제 실행 확인용) */
     const val GC_CLEANUP = "PelsFragmentGC"
 
+    /** 업로드 이미지 경로 해석/로딩 */
+    const val UPLOADED_IMAGE_LOADER = "UploadedImageLoader"
+
 
 }

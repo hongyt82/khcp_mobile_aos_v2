@@ -338,6 +338,7 @@
     <string name="test_file_upload_camera_upload">업로드</string>
     <string name="test_file_upload_camera_filename_hint">저장 파일명(선택, 예: DOC_12345_01)</string>
     <string name="test_file_upload_camera_local_path_placeholder">LOCAL: (촬영 전)</string>
+    <string name="test_file_upload_camera_image_info_placeholder">IMAGE: (촬영 전)</string>
     <string name="test_file_upload_camera_uploaded_url_placeholder">UPLOADED: (업로드 전)</string>
 
     <!-- CameraCaptureAndUploadController 테스트 -->

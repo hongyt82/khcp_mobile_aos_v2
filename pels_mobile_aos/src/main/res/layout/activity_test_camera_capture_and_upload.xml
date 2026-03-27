@@ -98,6 +98,16 @@
                 android:text="@string/test_camera_capture_and_upload_uploaded_url_placeholder"
                 android:textColor="#333333"
                 android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/ivUploadedPreview"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="12dp"
+                android:adjustViewBounds="true"
+                android:background="#EEEEEE"
+                android:scaleType="centerCrop"
+                tools:src="@android:drawable/ic_menu_gallery" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

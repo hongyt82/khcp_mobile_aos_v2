@@ -6,7 +6,9 @@ import androidx.lifecycle.lifecycleScope
 import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
+import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.camera.file.PelsCameraFileUtils
+import com.pels.mobile.camera.image.PelsUploadedImageLoadUtils
 import com.pels.mobile.camera.upload.PelsCameraCaptureAndUploadController
 import com.pels.mobile.databinding.ActivityTestCameraCaptureAndUploadBinding
 import com.pels.mobile.test.PelsTestBaseActivity
@@ -58,6 +60,7 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
                     is PelsCameraCaptureAndUploadController.State.Captured -> {
                         binding.tvLocalPath.text = "LOCAL: ${state.file.absolutePath}"
                         binding.tvStatus.text = "STATUS: captured"
+                        binding.ivUploadedPreview.setImageDrawable(null)
                         val info = state.imageInfo
                         binding.tvImageInfo.text = if (info == null) {
                             "IMAGE: -"
@@ -74,7 +77,20 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
                     is PelsCameraCaptureAndUploadController.State.Uploaded -> {
                         binding.progress.visibility = android.view.View.GONE
                         binding.tvStatus.text = "STATUS: uploaded"
-                        binding.tvUploadedUrl.text = "UPLOADED: ${state.response?.FILE_PATH ?: "-"}"
+                        val path = state.response?.FILE_PATH
+                        binding.tvUploadedUrl.text = "UPLOADED: ${path ?: "-"}"
+                        PelsUploadedImageLoadUtils.loadUploadedImageIntoView(
+                            scope = lifecycleScope,
+                            imageView = binding.ivUploadedPreview,
+                            filePath = path,
+                            baseUrl = PelsApiConfig.baseUrl
+                        ) {
+                            Toast.makeText(
+                                this@PelsTestCameraCaptureAndUploadActivity,
+                                "업로드 경로 이미지 로드 실패",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                         Toast.makeText(this, "업로드 성공", Toast.LENGTH_SHORT).show()
                     }
 
@@ -82,6 +98,7 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
                         binding.progress.visibility = android.view.View.GONE
                         binding.tvStatus.text = "STATUS: upload failed (${state.error.message ?: "unknown"})"
                         binding.tvUploadedUrl.text = "UPLOADED: 실패"
+                        binding.ivUploadedPreview.setImageDrawable(null)
                         Toast.makeText(this, "업로드 실패", Toast.LENGTH_SHORT).show()
                     }
 
@@ -95,6 +112,7 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
             binding.tvLocalPath.text = getString(R.string.test_camera_capture_and_upload_local_path_placeholder)
             binding.tvImageInfo.text = getString(R.string.test_camera_capture_and_upload_image_info_placeholder)
             binding.tvUploadedUrl.text = getString(R.string.test_camera_capture_and_upload_uploaded_url_placeholder)
+            binding.ivUploadedPreview.setImageDrawable(null)
             controller.startCaptureAndUpload()
         }
     }

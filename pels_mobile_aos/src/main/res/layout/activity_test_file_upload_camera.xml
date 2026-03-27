@@ -91,6 +91,15 @@
                 android:textSize="12sp" />
 
             <TextView
+                android:id="@+id/tvImageInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/test_file_upload_camera_image_info_placeholder"
+                android:textColor="#333333"
+                android:textSize="12sp" />
+
+            <TextView
                 android:id="@+id/tvUploadedUrl"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -98,6 +107,16 @@
                 android:text="@string/test_file_upload_camera_uploaded_url_placeholder"
                 android:textColor="#333333"
                 android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/ivUploadedPreview"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="12dp"
+                android:adjustViewBounds="true"
+                android:background="#EEEEEE"
+                android:scaleType="centerCrop"
+                tools:src="@android:drawable/ic_menu_gallery" />
 
         </LinearLayout>
     </ScrollView>

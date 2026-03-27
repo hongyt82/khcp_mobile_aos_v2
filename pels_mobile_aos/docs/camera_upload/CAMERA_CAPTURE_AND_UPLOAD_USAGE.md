@@ -1,259 +1,332 @@
-# Camera Capture + Upload Usage
+# Camera Capture + Upload Guide
 
-`com.pels.mobile.camera` 패키지(하위 패키지 포함)의 공용 컨트롤러를 사용해 **카메라 촬영 → 파일 생성 → (옵션) 업로드**까지를
-Activity/Fragment 어디서든 동일한 패턴으로 재사용하는 방법을 정리한다.
+`com.pels.mobile.camera` 공용 모듈 기준으로, 현재 프로젝트에 반영된 카메라 촬영/업로드/업로드 결과 이미지 표시 흐름을 한 번에 정리한다.
 
-## 전제 조건
-
-### 1) Manifest: FileProvider 등록
-
-카메라 `TakePicture()`는 **쓰기 가능한 Uri**가 필요하므로 `FileProvider`가 필수다.
-
-- `AndroidManifest.xml`:
-  - `<provider android:name="androidx.core.content.FileProvider" ...>`
-  - `authorities="${applicationId}.fileprovider"`
-- `res/xml/file_paths.xml`:
-  - `cache-path`, `external-cache-path`, `external-files-path` 중 1개 이상 필요
-
-현재 프로젝트는 `pels_mobile_aos/src/main/res/xml/file_paths.xml`에 경로가 정의되어 있다.
+이 문서만 보면 작업자가 바로 다음 작업을 진행할 수 있도록 **구성 요소**, **상태 흐름**, **테스트 화면 반영 범위**, **확장 포인트**를 포함한다.
 
 ---
 
-## 공용 구성 요소
+## 1) 현재 반영 범위 (요약)
 
-### A) `PelsCameraCaptureUploader` (촬영만)
+- 촬영 전용 컨트롤러: `PelsCameraCaptureUploader`
+- 촬영+업로드 컨트롤러: `PelsCameraCaptureAndUploadController<R>`
+- EXIF 회전 보정 디코더 공용화: `PelsImageDecodeUtils`
+- 업로드 응답 `FILE_PATH` 로더 공용화: `PelsUploadedImageLoadUtils`
+- 업로드 경로 로더 로그 태그/로그 추가:
+  - 태그: `PelsLogTags.UPLOADED_IMAGE_LOADER`
+  - 로거: `PelsAppLog`
+- 테스트 화면 2곳에 업로드 이미지 미리보기 반영 완료:
+  - `PelsTestFileUploadCameraActivity`
+  - `PelsTestCameraCaptureAndUploadActivity`
 
-- 파일: `pels_mobile_aos/src/main/java/com/pels/mobile/camera/capture/PelsCameraCaptureUploader.kt`
-- 역할:
-  - 카메라 권한 요청
-  - 출력 파일 생성
-  - `FileProvider` Uri 생성
-  - `ActivityResultContracts.TakePicture()` 실행
-  - 결과를 상태 콜백으로 전달
+---
 
-#### 상태 콜백
+## 2) 필수 전제 조건
 
+### FileProvider
+
+카메라 `TakePicture()`는 쓰기 가능한 Uri가 필요하므로 `FileProvider`가 필수다.
+
+- `AndroidManifest.xml`
+  - `<provider android:name="androidx.core.content.FileProvider" ...>`
+  - `authorities="${applicationId}.fileprovider"`
+- `res/xml/file_paths.xml`
+  - `cache-path`, `external-cache-path`, `external-files-path` 중 최소 1개
+
+프로젝트 기준 설정 위치:
+- `pels_mobile_aos/src/main/res/xml/file_paths.xml`
+
+---
+
+## 3) 공용 구성 요소 상세
+
+### A. `PelsCameraCaptureUploader` (촬영만 담당)
+
+파일:
+- `pels_mobile_aos/src/main/java/com/pels/mobile/camera/capture/PelsCameraCaptureUploader.kt`
+
+역할:
+- 카메라 권한 요청/체크
+- 촬영 출력 파일 생성
+- `FileProvider` Uri 생성
+- `TakePicture()` 호출
+- 촬영 결과를 상태 콜백으로 전달
+
+핵심 상태:
 - `PermissionDenied(permission)`
 - `Captured(result: CaptureResult(file, uri, imageInfo))`
 - `CaptureFailed(reason)`
 
-#### 파일명/경로 지정
-
-촬영 결과가 저장될 파일은 아래 중 하나로 제어한다.
-
-- **정확한 파일명/경로가 필요하면**: `fileFactory: (() -> File)?`
-  - 내부에서 `PelsCameraFileUtils.prepareOutputFile(...)`로
-    - 부모 디렉토리 자동 생성
-    - 동일 이름 존재 시 `_1`, `_2` suffix 자동 부여
-- **prefix 정도만 바꾸면 되면**: `fileNameProvider: () -> String` (temp prefix)
-
-#### 이미지 width/height 얻기 (EXIF 회전 반영)
-
-`Captured` 콜백에서 `result.imageInfo`로 바로 확인할 수 있다.
-
-- `rawWidth/rawHeight`: 파일 자체 픽셀 크기 (회전 미반영)
-- `rotationDegrees`: EXIF 회전값(0/90/180/270)
-- `displayWidth/displayHeight`: 회전 반영 후 “표시 기준” 크기
+포인트:
+- `imageInfo`에 EXIF 회전 반영 정보 포함
+  - `rawWidth/rawHeight`
+  - `rotationDegrees`
+  - `displayWidth/displayHeight`
 
 ---
 
-### B) `PelsCameraCaptureAndUploadController<R>` (촬영+업로드 원샷)
+### B. `PelsCameraCaptureAndUploadController<R>` (촬영 후 즉시 업로드)
 
-- 파일: `pels_mobile_aos/src/main/java/com/pels/mobile/camera/upload/PelsCameraCaptureAndUploadController.kt`
-- 역할:
-  - 내부적으로 `PelsCameraCaptureUploader`를 사용해 촬영
-  - 촬영 성공 시 즉시 업로드까지 진행
-  - 업로드 로직은 `upload: suspend (MultipartBody.Part) -> Result<R?>`로 주입
-  - (옵션) 업로드 전 리사이즈/압축은 `resizeOptions`로 제어
+파일:
+- `pels_mobile_aos/src/main/java/com/pels/mobile/camera/upload/PelsCameraCaptureAndUploadController.kt`
 
-#### 상태 콜백
+역할:
+- 내부에서 `PelsCameraCaptureUploader` 호출
+- 촬영 성공 시 multipart 생성 후 업로드까지 진행
+- 업로드 함수 주입 방식:
+  - `upload: suspend (MultipartBody.Part) -> Result<R?>`
 
-- `PermissionDenied(permission)`
-- `CaptureFailed(reason)`
+핵심 상태:
+- `PermissionDenied`
+- `CaptureFailed`
 - `Captured(file, imageInfo)`
 - `Uploading(file, uploadFile)`
 - `Uploaded(file, uploadFile, response)`
 - `UploadFailed(file, uploadFile, error)`
 
-#### 업로드 전 리사이즈/압축 옵션
-
-`resizeOptions: PelsImageResizeOptions`를 사용한다.
-
-- `enabled=false` (기본): 원본 그대로 업로드
-- `enabled=true`: 업로드 전에 JPEG 리사이즈/압축 파일을 생성해 업로드
-  - EXIF 회전 반영 후 `maxWidth/maxHeight`를 넘지 않도록 축소
-  - `jpegQuality` 적용
-  - 이때 `State.Uploading`/`Uploaded`에 전달되는 `uploadFile`이 업로드 실제 파일이다.
+추가 포인트:
+- `resizeOptions.enabled=true`면 업로드 전 리사이즈/압축 파일 생성
+- 실제 업로드 파일은 `uploadFile`
 
 ---
 
-## Activity에서 사용하기
+### C. `PelsImageDecodeUtils` (디코딩 + EXIF 회전 보정 공용)
 
-### 1) 촬영만 (`PelsCameraCaptureUploader`)
+파일:
+- `pels_mobile_aos/src/main/java/com/pels/mobile/camera/image/PelsImageDecodeUtils.kt`
 
-```kotlin
-class MyActivity : AppCompatActivity() {
-  private lateinit var uploader: com.pels.mobile.camera.capture.PelsCameraCaptureUploader
+제공 함수:
+- `decodeBitmapFileWithExifRotation(file)`
+- `decodeBitmapWithExifRotation(bytes)`
+- `rotateBitmapByExif(bitmap, exif)`
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-
-    uploader = com.pels.mobile.camera.capture.PelsCameraCaptureUploader(
-      appContext = applicationContext,
-      caller = this,
-      fileFactory = {
-        val dir = externalCacheDir ?: cacheDir
-        val base = com.pels.mobile.camera.file.PelsCameraFileUtils.sanitizeBaseName("DOC_12345").ifBlank { "PELS_IMG" }
-        com.pels.mobile.camera.file.PelsCameraFileUtils.prepareOutputFile(File(dir, "$base.jpg"))
-      }
-    ).also { ctrl ->
-      ctrl.setStateListener { state ->
-        when (state) {
-          is PelsCameraCaptureUploader.CaptureState.Captured -> {
-            val file = state.result.file
-            val uri = state.result.uri
-            val info = state.result.imageInfo
-            // 예: display size
-            // info?.displayWidth, info?.displayHeight, info?.rotationDegrees
-            // 미리보기/다음 처리
-          }
-          is PelsCameraCaptureUploader.CaptureState.PermissionDenied -> { /* 안내 */ }
-          is PelsCameraCaptureUploader.CaptureState.CaptureFailed -> { /* 안내 */ }
-          else -> Unit
-        }
-      }
-    }
-  }
-
-  fun onClickCapture() {
-    uploader.startCapture()
-  }
-}
-```
-
-### 2) 촬영+업로드 (`PelsCameraCaptureAndUploadController`)
-
-```kotlin
-class MyActivity : AppCompatActivity() {
-  private lateinit var controller: com.pels.mobile.camera.upload.PelsCameraCaptureAndUploadController<PelsFileUploadResponse>
-
-  override fun onCreate(savedInstanceState: Bundle?) {
-    super.onCreate(savedInstanceState)
-
-    controller = com.pels.mobile.camera.upload.PelsCameraCaptureAndUploadController(
-      appContext = applicationContext,
-      caller = this,
-      scope = lifecycleScope,
-      // 업로드 전 리사이즈가 필요하면 enabled=true로 설정
-      // resizeOptions = PelsImageResizeOptions(enabled = true, maxWidth = 1280, maxHeight = 1280, jpegQuality = 85),
-      fileFactory = {
-        val dir = externalCacheDir ?: cacheDir
-        val base = com.pels.mobile.camera.file.PelsCameraFileUtils.sanitizeBaseName("WORK_20260326").ifBlank { "PELS_IMG" }
-        com.pels.mobile.camera.file.PelsCameraFileUtils.prepareOutputFile(File(dir, "$base.jpg"))
-      },
-      upload = { part ->
-        // 예: FileUpload.do (sampleApi)
-        PelsApiClient.sampleApi().fileUpload(part)
-      }
-    ).also { ctrl ->
-      ctrl.setStateListener { state ->
-        when (state) {
-          is PelsCameraCaptureAndUploadController.State.Captured -> {
-            // 촬영 직후 이미지 크기 확인
-            val info = state.imageInfo
-          }
-          is PelsCameraCaptureAndUploadController.State.Uploading -> {
-            // 업로드 실제 파일 = state.uploadFile (리사이즈 enabled 시 원본과 다를 수 있음)
-          }
-          is PelsCameraCaptureAndUploadController.State.Uploaded -> {
-            val uploadedPath = state.response?.FILE_PATH
-            val uploadFileUsed = state.uploadFile
-          }
-          is PelsCameraCaptureAndUploadController.State.UploadFailed -> { /* 에러 */ }
-          else -> Unit
-        }
-      }
-    }
-  }
-
-  fun onClickCaptureAndUpload() {
-    controller.startCaptureAndUpload()
-  }
-}
-```
+용도:
+- 업로드 결과 이미지든 로컬 파일이든, 회전 깨짐(90/180/270)을 일관되게 보정
 
 ---
 
-## Fragment에서 사용하기
+### D. `PelsUploadedImageLoadUtils` (업로드 응답 경로 로더 공용)
 
-Fragment도 `ActivityResultCaller`를 구현하므로 동일하게 구성할 수 있다.
+파일:
+- `pels_mobile_aos/src/main/java/com/pels/mobile/camera/image/PelsUploadedImageLoadUtils.kt`
 
-### 1) 촬영만 (`PelsCameraCaptureUploader`)
+제공 함수:
+- `loadUploadedImageIntoView(scope, imageView, filePath, baseUrl, onLoadFailed)`
+
+재사용성 설계:
+- 특정 화면 바인딩에 종속되지 않도록 `ImageView`를 외부에서 주입
+- `Activity`, `Fragment`, 공용 UI 컴포넌트에서 동일 사용 가능
+- 로드 실패 처리 콜백(`onLoadFailed`) 주입 가능
+
+`decodeUploadedPath` 내부 처리 순서:
+1. `http://` / `https://` → 절대 URL 로드
+2. `/...` → `baseUrl + filePath`
+3. 그 외:
+   - 로컬 파일 경로가 존재하면 로컬 fallback
+   - 없으면 `baseUrl + "/" + filePath`
+
+모든 디코딩은 `PelsImageDecodeUtils`를 사용해 EXIF 회전 보정 적용
+
+---
+
+## 4) 로깅 표준 (업로드 경로 로더)
+
+태그 선언:
+- 파일: `pels_mobile_aos/src/main/java/com/pels/mobile/config/PelsLogTags.kt`
+- 태그: `UPLOADED_IMAGE_LOADER`
+
+로깅 사용:
+- `PelsUploadedImageLoadUtils`에서 `PelsAppLog` 사용
+- 로그 포인트:
+  - 로드 시작/성공/실패
+  - `decodeUploadedPath` 진입
+  - 케이스 분기별 로그
+    - absolute_url
+    - relative_path_with_slash
+    - local_file_fallback
+    - relative_path_without_slash
+  - 예외 발생 시 stack trace 포함 에러 로그
+
+---
+
+## 5) 테스트 화면 반영 현황
+
+### 5.1 `PelsTestFileUploadCameraActivity`
+
+파일:
+- `pels_mobile_aos/src/main/java/com/pels/mobile/test/actdetail/PelsTestFileUploadCameraActivity.kt`
+- `pels_mobile_aos/src/main/res/layout/activity_test_file_upload_camera.xml`
+
+반영 내용:
+- 촬영 후 `imageInfo` 표기 (`IMAGE: raw=..., rot=..., display=...`)
+- 업로드 후 `FILE_PATH` 텍스트 표기
+- 하단 `ivUploadedPreview`에 업로드 이미지 로드
+  - 공용 함수 `PelsUploadedImageLoadUtils.loadUploadedImageIntoView` 사용
+
+### 5.2 `PelsTestCameraCaptureAndUploadActivity`
+
+파일:
+- `pels_mobile_aos/src/main/java/com/pels/mobile/test/actdetail/PelsTestCameraCaptureAndUploadActivity.kt`
+- `pels_mobile_aos/src/main/res/layout/activity_test_camera_capture_and_upload.xml`
+
+반영 내용:
+- `State.Uploaded`에서 `FILE_PATH` 확보 후 공용 로더 호출
+- 하단 `ivUploadedPreview` 추가 및 표시
+- 시작/실패/재촬영 시 미리보기 초기화 처리
+
+---
+
+## 6) 바로 복붙 가능한 사용 패턴
 
 ```kotlin
-class MyFragment : Fragment() {
-  private lateinit var uploader: com.pels.mobile.camera.capture.PelsCameraCaptureUploader
-
-  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    uploader = com.pels.mobile.camera.capture.PelsCameraCaptureUploader(
-      appContext = requireContext().applicationContext,
-      caller = this,
-    )
-    uploader.setStateListener { state ->
-      when (state) {
-        is PelsCameraCaptureUploader.CaptureState.Captured -> {
-          // state.result.file / state.result.uri
-        }
-        else -> Unit
-      }
-    }
-  }
-
-  fun onClickCapture() {
-    uploader.startCapture()
-  }
-}
-```
-
-### 2) 촬영+업로드 (`PelsCameraCaptureAndUploadController`)
-
-```kotlin
-class MyFragment : Fragment() {
-  private lateinit var controller: com.pels.mobile.camera.upload.PelsCameraCaptureAndUploadController<PelsFileUploadResponse>
-
-  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-    controller = com.pels.mobile.camera.upload.PelsCameraCaptureAndUploadController(
-      appContext = requireContext().applicationContext,
-      caller = this,
-      scope = viewLifecycleOwner.lifecycleScope,
-      // resizeOptions = PelsImageResizeOptions(enabled = true, maxWidth = 1280, maxHeight = 1280, jpegQuality = 85),
-      upload = { part -> PelsApiClient.sampleApi().fileUpload(part) }
-    )
-    controller.setStateListener { state ->
-      when (state) {
-        is PelsCameraCaptureAndUploadController.State.Uploaded -> {
-          val path = state.response?.FILE_PATH
-        }
-        else -> Unit
-      }
-    }
-  }
-
-  fun onClickCaptureAndUpload() {
-    controller.startCaptureAndUpload()
-  }
+PelsUploadedImageLoadUtils.loadUploadedImageIntoView(
+    scope = viewLifecycleOwner.lifecycleScope, // 또는 lifecycleScope
+    imageView = binding.ivUploadedPreview,
+    filePath = response?.FILE_PATH,
+    baseUrl = PelsApiConfig.baseUrl
+) {
+    Toast.makeText(requireContext(), "업로드 경로 이미지 로드 실패", Toast.LENGTH_SHORT).show()
 }
 ```
 
 ---
 
-## 팁/운영 기준
+## 7) Activity / Fragment 선언 예시
 
-- **파일명 통제는 `fileFactory` 권장**: 업무 규칙(문서번호/사용자ID/날짜)을 포함시키기 쉽다.
-- **충돌 방지/디렉토리 생성은 `com.pels.mobile.camera.file.PelsCameraFileUtils.prepareOutputFile` 사용**: 테스트/실서버 모두 안정적.
-- **이미지 크기 필요 시 `imageInfo` 사용**: EXIF 회전 반영 display size까지 제공한다.
-- **업로드 최적화(용량/속도)**: `resizeOptions.enabled=true`로 리사이즈/압축 후 업로드한다.
-- **multipart 파트명**은 서버 규격에 따라 다를 수 있다.
-  - 현재 `FileUpload.do` 테스트는 `"file"` 파트명을 사용한다.
-  - 변경 필요 시 업로더에서 `PelsMultipartUploadUtils.createImagePart(... formFieldName=...)`를 조정한다.
+### 7.1 Activity 예시 (`PelsCameraCaptureAndUploadController` + 업로드 미리보기)
+
+```kotlin
+class SampleCaptureUploadActivity : AppCompatActivity() {
+    private lateinit var binding: ActivitySampleBinding
+    private lateinit var controller: PelsCameraCaptureAndUploadController<PelsFileUploadResponse>
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        binding = ActivitySampleBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        controller = PelsCameraCaptureAndUploadController(
+            appContext = applicationContext,
+            caller = this,
+            scope = lifecycleScope,
+            formFieldName = "file",
+            contentType = "image/jpeg",
+            upload = { part -> PelsApiClient.sampleApi().fileUpload(part) }
+        ).also { ctrl ->
+            ctrl.setStateListener { state ->
+                when (state) {
+                    is PelsCameraCaptureAndUploadController.State.Uploaded -> {
+                        val filePath = state.response?.FILE_PATH
+                        PelsUploadedImageLoadUtils.loadUploadedImageIntoView(
+                            scope = lifecycleScope,
+                            imageView = binding.ivUploadedPreview,
+                            filePath = filePath,
+                            baseUrl = PelsApiConfig.baseUrl
+                        ) {
+                            Toast.makeText(this, "이미지 로드 실패", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    is PelsCameraCaptureAndUploadController.State.UploadFailed -> {
+                        binding.ivUploadedPreview.setImageDrawable(null)
+                    }
+                    else -> Unit
+                }
+            }
+        }
+
+        binding.btnCaptureAndUpload.setOnClickListener {
+            binding.ivUploadedPreview.setImageDrawable(null)
+            controller.startCaptureAndUpload()
+        }
+    }
+}
+```
+
+### 7.2 Fragment 예시 (`PelsCameraCaptureUploader` + 업로드 API 별도 호출)
+
+```kotlin
+class SampleCaptureFragment : Fragment(R.layout.fragment_sample_capture) {
+    private var _binding: FragmentSampleCaptureBinding? = null
+    private val binding get() = _binding!!
+
+    private lateinit var uploader: PelsCameraCaptureUploader
+    private var photoFile: File? = null
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        _binding = FragmentSampleCaptureBinding.bind(view)
+
+        uploader = PelsCameraCaptureUploader(
+            appContext = requireContext().applicationContext,
+            caller = this
+        ).also { ctrl ->
+            ctrl.setStateListener { state ->
+                when (state) {
+                    is PelsCameraCaptureUploader.CaptureState.Captured -> {
+                        photoFile = state.result.file
+                        binding.ivPreview.setImageURI(state.result.uri)
+                    }
+                    else -> Unit
+                }
+            }
+        }
+
+        binding.btnCapture.setOnClickListener { uploader.startCapture() }
+
+        binding.btnUpload.setOnClickListener {
+            val file = photoFile ?: return@setOnClickListener
+            viewLifecycleOwner.lifecycleScope.launch {
+                val part = withContext(Dispatchers.IO) {
+                    PelsMultipartUploadUtils.createImagePart(
+                        file = file,
+                        formFieldName = "file",
+                        contentType = "image/jpeg"
+                    )
+                }
+                val result = PelsApiClient.sampleApi().fileUpload(part)
+                result.onSuccess { resp ->
+                    PelsUploadedImageLoadUtils.loadUploadedImageIntoView(
+                        scope = viewLifecycleOwner.lifecycleScope,
+                        imageView = binding.ivUploadedPreview,
+                        filePath = resp?.FILE_PATH,
+                        baseUrl = PelsApiConfig.baseUrl
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        _binding = null
+        super.onDestroyView()
+    }
+}
+```
+
+---
+
+## 8) 작업자가 다음에 확장할 지점
+
+- 대용량 이미지 메모리 최적화
+  - 샘플링 디코드(`inSampleSize`) 옵션 추가
+- EXIF flip/mirror 케이스 확장
+  - 현재는 rotate(90/180/270) 중심
+- 로더 옵션화
+  - placeholder/error drawable 파라미터
+  - timeout/retry 전략
+- 테스트/운영 분리
+  - 테스트 화면 토스트 중심, 운영 화면은 사용자 메시지 정책 분리 권장
+
+---
+
+## 9) 운영 체크리스트
+
+- `file_paths.xml` / `FileProvider` 설정 확인
+- 서버 multipart 파트명 확인 (`file` 고정인지)
+- `FILE_PATH` 반환 형식 확인
+  - 절대 URL인지
+  - 상대 경로(`/...`)인지
+  - 기타 문자열인지
+- 디버그 로그 확인
+  - `UPLOADED_IMAGE_LOADER` 태그로 분기/실패 원인 추적
 
