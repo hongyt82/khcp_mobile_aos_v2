@@ -51,6 +51,7 @@ import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.SizePt
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
+import com.google.gson.Gson
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -304,7 +305,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
     }
 
-    private fun changePosAndSizeAttachmentCtrlInPage(pageSize: SizePt, ctrl:View, pageNo: Int, ctrlId:String){
+    private fun changePosAndSizeAttachmentCtrlInPage(pageSize: SizePt, ctrl:View, pageNo: Int, ctrlId:String):Attachment?{
         val containerWidth = sizeContainer.width.toDouble()
         val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
@@ -315,7 +316,7 @@ class OverlayControllerView @JvmOverloads constructor(
 
         Log.d("test", "listenerChangeLayout(pageNum=${pageNo}, ctrlId=${ctrlId}, x=${xpos}, y=${ypos}, w=${width}, h=${height}) containerWidth=${containerWidth}")
 
-        overlayManager?.changePosAndSizeAttachmentCtrlInPage(
+        return overlayManager?.changePosAndSizeAttachmentCtrlInPage(
             pageNo,
             ctrlId,
             xpos,
@@ -661,6 +662,22 @@ class OverlayControllerView @JvmOverloads constructor(
                     attachment.id,
                     enteredText
                 )
+
+                val ctrlLog = CtrlLog(
+                    DocInfo(
+                        overlayManager?.getOrNull()?.doc?.id ?: "",
+                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                        pageNo,
+                        overlayManager?.getOrNull()?.addPageSeq?:0
+                    ),
+                    CtrlInfo(
+                        attachment.id,
+                        attachment.type
+                    ),
+                    userId,
+                    enteredText
+                )
+                ppcEvent?.tryEmit(ctrlLog)
             }
         }
 
@@ -742,6 +759,22 @@ class OverlayControllerView @JvmOverloads constructor(
                 attachment.id,
                 ctrl.getValue()
             )
+
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    pageNo,
+                    overlayManager?.getOrNull()?.addPageSeq?:0
+                ),
+                CtrlInfo(
+                    attachment.id,
+                    attachment.type
+                ),
+                userId,
+                ctrl.getValue()
+            )
+            ppcEvent?.tryEmit(ctrlLog)
         }
 
         addAttachment(ctrl, pageNo, attachment, pageSize)
@@ -756,13 +789,65 @@ class OverlayControllerView @JvmOverloads constructor(
                 this.requestLayout()
                 this.postInvalidateOnAnimation()
             }
+
+            val attachmentStr = Gson().toJson(attachment)
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    pageNo,
+                    overlayManager?.getOrNull()?.addPageSeq?:0
+                ),
+                CtrlInfo(
+                    attachment.id,
+                    attachment.type
+                ),
+                userId,
+                "{\"eventType\"=\"removeAttachment\", \"attachment\"=${attachmentStr}}"
+            )
+            ppcEvent?.tryEmit(ctrlLog)
         }
 
         ctrl.listenerChangeLayout = {
-            changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
+            val newAttachment = changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
+            newAttachment?.let {
+                val attachmentStr = Gson().toJson(newAttachment)
+                val ctrlLog = CtrlLog(
+                    DocInfo(
+                        overlayManager?.getOrNull()?.doc?.id ?: "",
+                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                        pageNo,
+                        overlayManager?.getOrNull()?.addPageSeq ?: 0
+                    ),
+                    CtrlInfo(
+                        newAttachment.id,
+                        newAttachment.type
+                    ),
+                    userId,
+                    "{\"eventType\"=\"changeLayoutAttachment\", \"attachment\"=${attachmentStr}}"
+                )
+                ppcEvent?.tryEmit(ctrlLog)
+            }
         }
 
         addView(ctrl)
+
+        val attachmentStr = Gson().toJson(attachment)
+        val ctrlLog = CtrlLog(
+            DocInfo(
+                overlayManager?.getOrNull()?.doc?.id ?: "",
+                overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                pageNo,
+                overlayManager?.getOrNull()?.addPageSeq?:0
+            ),
+            CtrlInfo(
+                attachment.id,
+                attachment.type
+            ),
+            userId,
+            "{\"eventType\"=\"addAttachment\", \"attachment\"=${attachmentStr}}"
+        )
+        ppcEvent?.tryEmit(ctrlLog)
     }
 
     private fun setLinkCtrlFromTextBox(targetId:String, value:String){
