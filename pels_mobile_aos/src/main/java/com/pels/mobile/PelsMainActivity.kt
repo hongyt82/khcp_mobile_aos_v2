@@ -201,8 +201,11 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->
             if (listDocInfo.isNullOrEmpty()) return@observe
-            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) as PelsDocTabFragment
-            fragment.removeTabByListDoumentInfo(listDocInfo)
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
+            if (fragment is PelsDocTabFragment) {
+                //열린 문서 닫기
+                fragment.removeTabByListDoumentInfo(listDocInfo)
+            }
             reloadLocalLists()
         }
 

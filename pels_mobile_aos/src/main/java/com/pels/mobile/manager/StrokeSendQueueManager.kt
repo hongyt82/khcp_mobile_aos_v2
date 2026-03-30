@@ -316,7 +316,7 @@ class StrokeSendQueueManager(private val context: Context) {
             // 1. meta JSON
             if(strokeInfo.points.isEmpty()){
                 for(strokeReq in listStroke){
-                    if (strokeReq.CHCK_SNO == log.doc.publishId.toInt()
+                    if (strokeReq.TST_UNQ_KY_VAL == log.doc.publishId.toInt()
                         && strokeReq.PAGE_NO == log.doc.pageNo
                         && strokeReq.STROKE_SEQ == strokeInfo.id) {
                         strokeReq.DLTPR_ID = PelsLoginSessionStore.getLoginResponse()?.userId  ?: "userid"

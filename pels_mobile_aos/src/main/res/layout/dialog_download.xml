@@ -7,10 +7,10 @@
 
     <TextView
         android:id="@+id/tvMessage"
-        android:text="PDF 다운로드 중..."
-        android:textSize="16sp"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"/>
+        android:layout_height="wrap_content"
+        android:text="파일 다운로드 중..."
+        android:textSize="16sp" />
 
     <ProgressBar
         android:id="@+id/progressBar"

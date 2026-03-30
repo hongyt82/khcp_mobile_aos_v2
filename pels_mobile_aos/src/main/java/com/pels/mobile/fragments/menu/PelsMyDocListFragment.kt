@@ -184,6 +184,10 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             }
         }
 
+        viewModel.startDownloadImageList.observe(viewLifecycleOwner) { downDocInfo ->
+            viewModel.downloadImages(downDocInfo)
+        }
+
         viewModel.isDownloading.observe(viewLifecycleOwner) { downloading ->
             if (downloading) showDownloadDialog()
             else hideDownloadDialog()

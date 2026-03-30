@@ -1,6 +1,7 @@
 package com.pels.mobile.manager
 
 import android.content.Context
+import android.util.Log
 import com.pels.mobile.datas.DocumentSession
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.toDocumentFile
@@ -72,6 +73,10 @@ class DOFileManager() {
         return dir
     }
 
+    fun getImageDir(chckSno: Long): File{
+        return File(getDocDir(chckSno), "images")
+    }
+
     fun insertDocument(downloadInfo: DownloadedDocumentInfo){
         downloadInfo.docInfo.STATUS = downloadInfo.docInfo.PRSTS_CFY
         examItemDao.insert(downloadInfo.docInfo)
@@ -81,14 +86,6 @@ class DOFileManager() {
     fun deleteDocument(
         chckSno: Long
     ) {
-
-        val dir = File(
-            context.filesDir,
-            "documents/$chckSno"
-        )
-
-        dir.deleteRecursively()
-
         val db = pelsDB.writableDatabase
 
         db.delete(
@@ -114,6 +111,34 @@ class DOFileManager() {
             "CHCK_SNO=?",
             arrayOf(chckSno.toString())
         )
+
+        val dirfile = getDocDir(chckSno)
+        deleteAllSafe(dirfile)
+    }
+
+    fun deleteAllSafe(file: File) {
+        Log.d("FILE_DELETE", "deleteAllSafe(${file.absolutePath})")
+        if (!file.exists()) {
+            Log.e("FILE_DELETE", "not exists: ${file.absolutePath}")
+            return
+        }
+
+        if (file.isDirectory) {
+            file.listFiles()?.forEach {
+                deleteAllSafe(it)
+            }
+        }
+
+        try {
+            val deleted = file.delete()
+            if (!deleted) {
+                Log.e("FILE_DELETE", "삭제 실패: ${file.absolutePath}")
+            }else{
+                Log.d("FILE_DELETE", "삭제 성공: ${file.absolutePath}")
+            }
+        } catch (e: Exception) {
+            Log.e("FILE_DELETE", "삭제 에러: ${file.absolutePath} / ${e.message}")
+        }
     }
 
     fun getDocument(chckSno: Long):DownloadedDocumentInfo?{
@@ -144,7 +169,7 @@ class DOFileManager() {
                     pdfFile = File(docFile.pdf_path ?: ""),
                     overlayFile = File(docFile.overlay_path ?: ""),
                     constraintsFile = File(docFile.constants_path ?: ""),
-                    imageDir = File(getDocDir(chckSno), "images"),
+                    imageDir = getImageDir(chckSno),
                     ownerId = docFile.OWNER_ID
                 )
             } else {

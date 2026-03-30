@@ -15,8 +15,6 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
-import retrofit2.http.Streaming
-import retrofit2.http.Url
 
 interface PSApiService {
     /***
@@ -47,8 +45,18 @@ interface PSApiService {
     ): Response<String>
 }
 
+data class AR_PageRequest(
+    val EVENT_TYP: Int,
+    val TST_UNQ_KY_VAL: Long,
+    val PAGE_NO: Int,
+    val PAGE_ADD_SEQ: Int,
+    val PDF_PAGE_NO: Int,
+    val USER_ID:String,
+    val EVENT_DT:String
+)
+
 data class StrokeRequest(
-    val CHCK_SNO: Int,
+    val TST_UNQ_KY_VAL: Int,
     val PAGE_NO : Int,
     val STROKE_SEQ: UInt,
     val STROKE_COLOR: Int?=null,

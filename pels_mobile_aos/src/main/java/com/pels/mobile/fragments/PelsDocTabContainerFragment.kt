@@ -13,6 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
@@ -23,6 +24,7 @@ import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.gson.Gson
+import com.google.gson.JsonParser
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
@@ -49,7 +51,6 @@ import com.pels.mobile.syncapi.websocket.DOWebSocketSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.parcelize.Parcelize
 import org.json.JSONObject
 import java.io.File
 import kotlin.getValue
@@ -269,6 +270,11 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 requestClientList()
             }
         }
+
+        DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { imgInfo ->
+            if (imgInfo.CHCK_SNO != viewModel.docInfo?.docInfo?.CHCK_SNO) return@observe
+            pdfViewerFragment?.updateAattachmentCamera(imgInfo)
+        }
     }
 
     fun loadPdfFile(openDocInfo: DownloadedDocumentInfo, userPermission: USER_PERMISSION){
@@ -290,14 +296,15 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 viewModel.emtt
             )
 
-            val dacSession = openDocInfo.docSession
+            val docSession = openDocInfo.docSession
             setPdfFileInfo(
-                dacSession.pdfFile,
+                docSession.pdfFile,
                 null,
-                dacSession.overlayFile.absolutePath,
-                dacSession.constraintsFile.absolutePath,
+                docSession.overlayFile.absolutePath,
+                docSession.constraintsFile.absolutePath,
                 userPermission,
-                isReadyOnly
+                isReadyOnly,
+                docSession.imageDir.absolutePath
             )
 
             listenerPdfRenderStart = {
@@ -335,6 +342,11 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         .show()
                 }
             }
+
+            listenerNewImageFileSaved = { imgInfo->
+                saveOverlayJson()
+                DocUploadQueueManager.getInstance().enqueueUploadImage(imgInfo)
+            }
         }
 
         pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
@@ -365,10 +377,9 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                             StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
                         }
 
-                        // 🔥 상태 변경 로직  --> 최초 이벤트 발생 시
                         if (userPermission == USER_PERMISSION.inspector &&
                             openDocInfo.docInfo.STATUS == "R"
-                        ) {
+                        ) { // 🔥 상태 변경 로직  --> 최초 이벤트 발생 시
                             openDocInfo.docInfo.STATUS = "F"
 
                             DOFileManager.getInstance().updateDocumentStatus(
@@ -382,6 +393,17 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                             )
 
                             listenerChangeDocumentStatus?.invoke()
+                        }
+
+                        val jsonObject = JsonParser.parseString(ctrlLog.value).asJsonObject
+                        if (jsonObject.has("eventType") && jsonObject.has("attachment")){
+                            val attachmentEvent = Gson().fromJson(ctrlLog.value, AttachmentPPCEventInfo::class.java)
+                            when (attachmentEvent.eventType){
+                                "addAttachment" -> {}
+                                "changeLayoutAttachment" -> {}
+                                "removeAttachment" -> {}
+                            }
+                            saveOverlayJson()
                         }
 
                         if (isApplyingRemoteSync) return@collect

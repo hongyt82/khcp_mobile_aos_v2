@@ -32,6 +32,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.RecyclerView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
+import com.daon.pdf_frame.data.Attachment
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.Component
@@ -39,6 +40,7 @@ import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.ControlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
+import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
@@ -59,9 +61,11 @@ import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
+import java.time.LocalTime
 import kotlin.math.abs
 
-class PdfViewerFragment : Fragment() {
+class
+PdfViewerFragment : Fragment() {
     private lateinit var binding: FragmentPdfViewerBinding
 
     private val model: PdfViewerViewModel by viewModels()
@@ -90,6 +94,8 @@ class PdfViewerFragment : Fragment() {
 
     var listenerPdfRenderEnd: ((Boolean)->Unit)? = null
     var listenerPdfRenderStart: (()->Unit)? = null
+
+    var listenerNewImageFileSaved: ((ImageUploadInfo)->Unit)? = null
 
 
     private val hideDelay = 3000L
@@ -705,6 +711,15 @@ class PdfViewerFragment : Fragment() {
                     info.id,
                     savedPath
                 )
+
+                val imgInfo = ImageUploadInfo(
+                    model.overlayManager?.getPublishId()?.toLong() ?: 0,
+                    info.pageNo,
+                    info.id,
+                    savedPath
+                )
+
+                listenerNewImageFileSaved?.invoke(imgInfo)
             }
         }
 
@@ -755,7 +770,9 @@ class PdfViewerFragment : Fragment() {
     }
 
     private fun createTempImageUri(): Uri {
-        val file = File(requireContext().filesDir, "temp_capture.png")
+        val file = if (model.imagesDir.isNullOrEmpty()) File(requireContext().filesDir, "temp_capture.png")
+                   else File(model.imagesDir, "temp_capture.png")
+
 
         return FileProvider.getUriForFile(
             requireContext(),
@@ -785,8 +802,10 @@ class PdfViewerFragment : Fragment() {
     }
 
     fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): String {
-        val fileName = "img_${System.currentTimeMillis()}.png"
-        val file = File(context.filesDir, fileName)
+        val attachmentId = model.tempCameraBox?.controlId ?: ""
+
+        val file = if (model.imagesDir.isNullOrEmpty()) File(context.filesDir, "${attachmentId}_${System.currentTimeMillis()}.png")
+                   else File(model.imagesDir, "${attachmentId}_${System.currentTimeMillis()}.png")
 
         FileOutputStream(file).use { out ->
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
@@ -801,11 +820,12 @@ class PdfViewerFragment : Fragment() {
         overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null,
         userPermission: USER_PERMISSION,
-        isReadOnly: Boolean
+        isReadOnly: Boolean,
+        imagesDir: String? = null
     ) {
         val pdfFile = File(pdfFilePath)
 
-        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission, isReadOnly)
+        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission, isReadOnly, imagesDir)
     }
 
     fun setPdfFileInfo(
@@ -814,13 +834,14 @@ class PdfViewerFragment : Fragment() {
         overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null,
         userPermission: USER_PERMISSION,
-        isReadOnly: Boolean
+        isReadOnly: Boolean,
+        imagesDir: String? = null
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
-        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly)
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly, imagesDir)
         model.userPermission = userPermission
     }
 
@@ -830,14 +851,15 @@ class PdfViewerFragment : Fragment() {
         overlayJsonPath: String? = null,
         constraintsJsonPath: String? = null,
         userPermission: USER_PERMISSION,
-        isReadOnly: Boolean
+        isReadOnly: Boolean,
+        imagesDir: String? = null
     ) {
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly)
+        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly, imagesDir)
 
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(
@@ -867,14 +889,15 @@ class PdfViewerFragment : Fragment() {
         overlayJson: OverlayInfo? = null,
         constraintsJson: ConstraintsForTemplate? = null,
         userPermission: USER_PERMISSION,
-        isReadOnly: Boolean
+        isReadOnly: Boolean,
+        imagesDir: String? = null
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, null, null, isReadOnly)
+        model.loadPdfFile(pdfFile, pdfPassword, null, null, isReadOnly, imagesDir)
 
         binding.pdfRenderView.initWithFile(
             file = pdfFile,
@@ -1135,5 +1158,15 @@ class PdfViewerFragment : Fragment() {
         return model.overlayManager
     }
 
-
+    fun updateAattachmentCamera(imgInfo: ImageUploadInfo){
+        val pageTpl = model.overlayManager?.getPageTpl(imgInfo.pageNo) ?: return
+        val attachments = pageTpl.attachments ?: return
+        for(ctrl in attachments) {
+            if (ctrl.id == imgInfo.attachmentId) {
+                ctrl.url = imgInfo.url
+                listenerSaveDocument?.invoke()
+                break
+            }
+        }
+    }
 }

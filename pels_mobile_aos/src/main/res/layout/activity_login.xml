@@ -68,7 +68,7 @@
                         android:textSize="36sp"
                         android:textStyle="bold" />
 
-                    <EditText
+                    <AutoCompleteTextView
                         android:id="@+id/etEmployeeId"
                         android:layout_width="320dp"
                         android:layout_height="60dp"

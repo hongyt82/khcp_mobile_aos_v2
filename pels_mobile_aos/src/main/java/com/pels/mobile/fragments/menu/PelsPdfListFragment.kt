@@ -132,7 +132,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         viewModel.eventDeleteDocument.observe(viewLifecycleOwner) {
-            val adapter = binding.gridView.adapter as PelsPdfListAdapter
+            val adapter = binding.listview.adapter as PelsPdfListAdapter
             adapter.apply {
                 val selectedItems = getSelectedItems()
                 //1. 문서뷰어에서 열린 문서 닫음

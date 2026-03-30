@@ -7,10 +7,13 @@ import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.daon.pdf_frame.data.ImageUploadInfo
+import com.google.gson.Gson
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.request.PelsPrstsCfy
+import com.pels.mobile.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.db.dao.UploadItem
 import com.pels.mobile.db.dao.UploadQueueDao
 import kotlinx.coroutines.CoroutineScope
@@ -20,6 +23,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.TimeUnit
 
@@ -36,6 +40,12 @@ class DocUploadQueueManager(private val context: Context) {
         error
     }
 
+    enum class ITEM_TYPE(val value: String) {
+        DU("DU"),
+        DS("DS"),
+        DI("DI");
+    }
+
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mutex = Mutex()
     private val TAG = "DOC_UPLOAD"
@@ -44,6 +54,7 @@ class DocUploadQueueManager(private val context: Context) {
     private val db = UploadQueueDao(DOFileManager.getInstance().getPELSDatabase().writableDatabase)
 
     val eventSuccessDocStatusCompleted = MutableLiveData<Long>()
+    val eventSuccessIamgeUploaded = MutableLiveData<ImageUploadInfo>()
 
     companion object {
         @Volatile
@@ -73,11 +84,16 @@ class DocUploadQueueManager(private val context: Context) {
     }
 
     fun enqueueUpdateDoc(CHCK_SNO:Long, filePath: String) {
-        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = "DU", file_path = filePath))
+        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = ITEM_TYPE.DU.value, file_path = filePath))
     }
 
     fun enqueueChangeStatus(CHCK_SNO:Long, status: String) {
-        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = "DS", status = status))
+        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = ITEM_TYPE.DS.value, status = status))
+    }
+
+    fun enqueueUploadImage(imgInfo: ImageUploadInfo) {
+        val json = Gson().toJson(imgInfo)
+        enqueue(UploadItem(CHCK_SNO = imgInfo.CHCK_SNO, type = ITEM_TYPE.DI.value, file_path = json))
     }
 
     fun enqueue( item: UploadItem) {
@@ -102,10 +118,18 @@ class DocUploadQueueManager(private val context: Context) {
                 Log.d(TAG, "isSending = true")
 
                 try {
-                    if(item.type == "DU" && !item.file_path.isNullOrEmpty()){
+                    if(item.type == ITEM_TYPE.DU.value && !item.file_path.isNullOrEmpty()){
                         sendUploadDocument(item.id!!, item.CHCK_SNO, item.file_path)
-                    }else if(item.type == "DS" && !item.status.isNullOrEmpty()){
+                    }else if(item.type == ITEM_TYPE.DS.value && !item.status.isNullOrEmpty()){
                         sendStatusDocument(item.id!!, item.CHCK_SNO, item.status)
+                    }else if(item.type == ITEM_TYPE.DI.value && !item.file_path.isNullOrEmpty()){
+                        val imgInfo = Gson().fromJson(item.file_path, ImageUploadInfo::class.java)
+                        sendUploadImageFile(item.id!!, imgInfo)
+                    }else{
+                        Log.d(TAG, "error sendLog")
+                        db.increaseRetry(item.id!!)
+                        scheduleRetry()
+                        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(item.CHCK_SNO, SEND_QUEUE_STATUS.error))
                     }
                     delay(10)
                 } catch (e: Exception) {
@@ -215,6 +239,53 @@ class DocUploadQueueManager(private val context: Context) {
             db.increaseRetry(id)
             scheduleRetry()
             chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+        } finally {
+            isSending = false
+        }
+    }
+
+    private suspend fun sendUploadImageFile(id:Long, imgInfo: ImageUploadInfo){
+        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.sending))
+
+        try {
+            val file = File(imgInfo.filePath)
+            if (!file.exists()) throw Exception("File not found: $imgInfo.filePath")
+
+            val part = withContext(Dispatchers.IO) {
+                // 서버 파트명이 다르면 "file"을 서버 규격에 맞게 변경 필요
+                PelsMultipartUploadUtils.createImagePart(
+                    file = file,
+                    formFieldName = "file",
+                    contentType = "image/png"
+                )
+            }
+
+            val response = PelsApiClient.pelsApi().fileUpload(part)
+
+            if (response.isSuccess) {
+                val result = response.getOrNull()
+                imgInfo.url = result?.FILE_PATH
+                eventSuccessIamgeUploaded.postValue(imgInfo)
+                Log.d(TAG, "✅send image success id=${id}, CHCK_SNO=${imgInfo.CHCK_SNO}, filepath=${imgInfo.filePath}")
+                scope.launch { mutex.withLock { db.delete(id) } }
+                chageUpdateQueueStatus.postValue(
+                    UPDATE_DOC_QUEUE_STATUS(
+                        imgInfo.CHCK_SNO,
+                        SEND_QUEUE_STATUS.done
+                    )
+                )
+            } else {
+                Log.e(TAG, "❌ server error ${response.getOrNull()}")
+                db.increaseRetry(id)
+                scheduleRetry()
+                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.error))
+            }
+
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ network error  ${e.message}")
+            db.increaseRetry(id)
+            scheduleRetry()
+            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.error))
         } finally {
             isSending = false
         }

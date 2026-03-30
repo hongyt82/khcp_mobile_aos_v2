@@ -231,14 +231,14 @@ class OverlayManager {
         return false
     }
 
-    fun changePosAndSizeAttachmentCtrlInPage(pageNum:Int, ctrlId:String, x:Float, y:Float, width:Float, height:Float): Boolean{
-        val attachment = findAttachmentCtrlInPage(pageNum, ctrlId) ?: return false
+    fun changePosAndSizeAttachmentCtrlInPage(pageNum:Int, ctrlId:String, x:Float, y:Float, width:Float, height:Float): Attachment?{
+        val attachment = findAttachmentCtrlInPage(pageNum, ctrlId) ?: return null
         Log.d("test", "changePosAndSizeAttachmentCtrlInPage(pageNum=${pageNum}, ctrlId=${ctrlId}, x=${x}, y=${y}, w=${width}, h=${height})")
         attachment.x = x
         attachment.y = y
         attachment.width = width
         attachment.height = height
-        return true
+        return attachment
     }
 
     fun changeTextAttachmentCtrlInPage(pageNum:Int, ctrlId:String, text:String): Boolean{
@@ -350,5 +350,9 @@ class OverlayManager {
 
     fun setEndDateNow(){
         cached?.endDate = nowKorea()
+    }
+
+    fun getPublishId():String?{
+        return cached?.doc?.publishId
     }
 }
