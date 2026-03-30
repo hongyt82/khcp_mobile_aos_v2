@@ -117,7 +117,11 @@ class DOFileManager() {
     }
 
     fun deleteAllSafe(file: File) {
-        if (!file.exists()) return
+        Log.d("FILE_DELETE", "deleteAllSafe(${file.absolutePath})")
+        if (!file.exists()) {
+            Log.e("FILE_DELETE", "not exists: ${file.absolutePath}")
+            return
+        }
 
         if (file.isDirectory) {
             file.listFiles()?.forEach {
@@ -129,6 +133,8 @@ class DOFileManager() {
             val deleted = file.delete()
             if (!deleted) {
                 Log.e("FILE_DELETE", "삭제 실패: ${file.absolutePath}")
+            }else{
+                Log.d("FILE_DELETE", "삭제 성공: ${file.absolutePath}")
             }
         } catch (e: Exception) {
             Log.e("FILE_DELETE", "삭제 에러: ${file.absolutePath} / ${e.message}")
