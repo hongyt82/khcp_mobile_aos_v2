@@ -13,6 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
@@ -23,6 +24,7 @@ import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.gson.Gson
+import com.google.gson.JsonParser
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
@@ -375,10 +377,9 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                             StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
                         }
 
-                        // 🔥 상태 변경 로직  --> 최초 이벤트 발생 시
                         if (userPermission == USER_PERMISSION.inspector &&
                             openDocInfo.docInfo.STATUS == "R"
-                        ) {
+                        ) { // 🔥 상태 변경 로직  --> 최초 이벤트 발생 시
                             openDocInfo.docInfo.STATUS = "F"
 
                             DOFileManager.getInstance().updateDocumentStatus(
@@ -392,6 +393,17 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                             )
 
                             listenerChangeDocumentStatus?.invoke()
+                        }
+
+                        val jsonObject = JsonParser.parseString(ctrlLog.value).asJsonObject
+                        if (jsonObject.has("eventType") && jsonObject.has("attachment")){
+                            val attachmentEvent = Gson().fromJson(ctrlLog.value, AttachmentPPCEventInfo::class.java)
+                            when (attachmentEvent.eventType){
+                                "addAttachment" -> {}
+                                "changeLayoutAttachment" -> {}
+                                "removeAttachment" -> {}
+                            }
+                            saveOverlayJson()
                         }
 
                         if (isApplyingRemoteSync) return@collect

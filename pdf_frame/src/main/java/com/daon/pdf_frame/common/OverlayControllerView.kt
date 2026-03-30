@@ -31,6 +31,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.data.Attachment
+import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsInComponent
 import com.daon.pdf_frame.data.ConstraintsInPage
@@ -782,6 +783,11 @@ class OverlayControllerView @JvmOverloads constructor(
 
     private fun addAttachment(ctrl: EditableContainerView, pageNo: Int, attachment: Attachment, pageSize: SizePt){
         ctrl.listenerRemove = {
+            val valueJson = AttachmentPPCEventInfo(
+                "removeAttachment",
+                attachment
+            )
+            val value = Gson().toJson(valueJson)
             overlayManager?.removeAttachmentCtrlInPage(pageNo, attachment.id)
 
             ctrl.post {
@@ -803,7 +809,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     attachment.type
                 ),
                 userId,
-                "{\"eventType\"=\"removeAttachment\", \"attachment\"=${attachmentStr}}"
+                value
             )
             ppcEvent?.tryEmit(ctrlLog)
         }
@@ -811,7 +817,11 @@ class OverlayControllerView @JvmOverloads constructor(
         ctrl.listenerChangeLayout = {
             val newAttachment = changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
             newAttachment?.let {
-                val attachmentStr = Gson().toJson(newAttachment)
+                val valueJson = AttachmentPPCEventInfo(
+                    "changeLayoutAttachment",
+                    newAttachment
+                )
+                val value = Gson().toJson(valueJson)
                 val ctrlLog = CtrlLog(
                     DocInfo(
                         overlayManager?.getOrNull()?.doc?.id ?: "",
@@ -824,7 +834,7 @@ class OverlayControllerView @JvmOverloads constructor(
                         newAttachment.type
                     ),
                     userId,
-                    "{\"eventType\"=\"changeLayoutAttachment\", \"attachment\"=${attachmentStr}}"
+                    value
                 )
                 ppcEvent?.tryEmit(ctrlLog)
             }
@@ -832,7 +842,11 @@ class OverlayControllerView @JvmOverloads constructor(
 
         addView(ctrl)
 
-        val attachmentStr = Gson().toJson(attachment)
+        val valueJson = AttachmentPPCEventInfo(
+            "addAttachment",
+            attachment
+        )
+        val value = Gson().toJson(valueJson)
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager?.getOrNull()?.doc?.id ?: "",
@@ -845,7 +859,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 attachment.type
             ),
             userId,
-            "{\"eventType\"=\"addAttachment\", \"attachment\"=${attachmentStr}}"
+            value
         )
         ppcEvent?.tryEmit(ctrlLog)
     }
