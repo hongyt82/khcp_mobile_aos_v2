@@ -112,7 +112,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
         DOChatMessageSender(webSocketSender, webSocketMessageBuilder) { currentWsUser }
     }
 
-    private fun currentRoomId(): String? = viewModel.openDocInfo?.pdfInfo?.CHCK_SNO?.let { "DOC$it" }
+    private fun currentRoomId(): String? = viewModel.openDocInfo?.pdfInfo?.TST_UNQ_KY_VAL?.let { "DOC$it" }
 
     /** 현재 DO 채팅 BottomSheet가 화면에 보이는지 계산 프로퍼티로 확인 */
 //    private val isChatSheetVisible: Boolean
@@ -301,7 +301,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                         }
 
                         ctrlLog.createTime = nowTimeKorea()
-                        ctrlLog.doc.publishId = viewModel.openDocInfo?.pdfInfo?.CHCK_SNO.toString()
+                        ctrlLog.doc.publishId = viewModel.openDocInfo?.pdfInfo?.TST_UNQ_KY_VAL.toString()
                         if(ctrlLog.ctrl.type == "drawing") {
                             Log.d("test", "[drawing event] viewModel.pdfViewerFragment?.getPPCEvent()?.collect")
                             PSSendQueueManager.getInstance(requireContext()).enqueue(ctrlLog)
@@ -342,7 +342,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
                         )
                     } else {
 
-                        val doc_info = viewModel.openDocInfo!!.pdfInfo.CHCK_SNO
+                        val doc_info = viewModel.openDocInfo!!.pdfInfo.TST_UNQ_KY_VAL
                         Log.d("control eventChangePageNum : ", "$number $doc_info")
                         currentRoomId()?.let { rid ->
                             val data = webSocketMessageBuilder.buildBroadcastMovePage(rid, number)

@@ -33,7 +33,7 @@ interface PSApiService {
     //문서 파일 정보 (overly.xml, constraints.xml, pdf url)
     @GET("Exam_Json_M.do")
     suspend fun examJsonM(
-        @Query("CHCK_SNO") tstUnqKyVal: Int //시험고유키
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int //시험고유키
     ): Response<String>
 
     //url 파일 다운로드
@@ -47,7 +47,7 @@ interface PSApiService {
     @Multipart
     @POST("CheckJsonSave_M.do")
     suspend fun checkJsonSaveM(
-        @Part("CHCK_SNO") tstUnqKyVal: RequestBody, //시험고유키
+        @Part("TST_UNQ_KY_VAL") tstUnqKyVal: RequestBody, //시험고유키
         @Part("USER_ID") userId: RequestBody,
         @Part("USER_NM") userNm: RequestBody,
         @Part("PDF_PATH") pdfPath: RequestBody,
@@ -60,7 +60,7 @@ interface PSApiService {
     ***/
     @GET("/api/strokes")
     suspend fun getStrokes(
-        @Query("tstUnqKyVal") tstUnqKyVal: Int
+        @Query("TST_UNQ_KY_VAL") tstUnqKyVal: Int
     ): Response<ResponseBody>
 
     @Multipart
@@ -121,7 +121,7 @@ data class ExamItem(
     val DOC_TYP: String?,          // 문서 유형
     val DOC_PART_NO: String?,      // 문서 부분 번호
     val FRM_UNQ_KY_VAL: Int?,      // 서식 고유 Key
-    val CHCK_SNO: Int?,      // 시험 고유 Key
+    val TST_UNQ_KY_VAL: Int?,      // 시험 고유 Key
 
     /* =========================
      * 시험 / 점검 정보

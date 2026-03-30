@@ -69,7 +69,7 @@ class DOTabLayoutContainerViewModel (
         viewModelScope.launch {
             val pdfid = pdfInfo?.id ?: 0
             try {
-                val doTemplatedata = loadDOTemplateFile(application, "${overlayInfo!!.doc.id}_${overlayInfo!!.doc.publishId}_template.json")
+                val doTemplatedata = loadDOTemplateFile(application, "${overlayInfo!!.doc!!.id}_${overlayInfo!!.doc!!.publishId}_template.json")
                 if (doTemplatedata == null) return@launch
                 doTemplatedata.template.pages = overlayInfo!!.pages
                 val response = repo.uploadTemplate(pdfid, doTemplatedata)

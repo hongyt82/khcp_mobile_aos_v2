@@ -45,13 +45,13 @@ class PSTabLayoutContainerViewModel()  : ViewModel() {
         val frmOverJson = Gson().toJson(openDoc?.overlayInfo ?: "")
         val frmConsJson = Gson().toJson(openDoc?.constraintsInfo ?: "")
 
-        val file = File(context.filesDir, "overlay_${openDoc?.pdfInfo?.CHCK_SNO}.json")
+        val file = File(context.filesDir, "overlay_${openDoc?.pdfInfo?.TST_UNQ_KY_VAL}.json")
         file.writeText(frmOverJson)
 
         viewModelScope.launch {
             try {
                 val apiService = createRetrofitService()
-                val tstUnqKyValRequestBody = openDoc?.pdfInfo?.CHCK_SNO.toString()
+                val tstUnqKyValRequestBody = openDoc?.pdfInfo?.TST_UNQ_KY_VAL.toString()
                         .toRequestBody("text/plain".toMediaTypeOrNull())
                 val userIdRequestBody = userId.toString()
                         .toRequestBody("text/plain".toMediaTypeOrNull())
