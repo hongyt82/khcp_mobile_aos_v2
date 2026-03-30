@@ -22,6 +22,7 @@ import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamSearchMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.api.data.dto.response.toExamList
+import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ImageDownloadInfo
 import com.pels.mobile.manager.DOFileManager
@@ -50,6 +51,9 @@ class PelsMyDocListViewModel : ViewModel() {
 
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
     val isDownloading = MutableLiveData(false)
+
+    private val _startDownloadImageList = MutableLiveData<DownloadedDocumentInfo>()
+    val startDownloadImageList: LiveData<DownloadedDocumentInfo> = _startDownloadImageList
 
     var overlayInfo: OverlayInfo? = null
     var constraintsInfo: ConstraintsForTemplate? = null
@@ -181,10 +185,11 @@ class PelsMyDocListViewModel : ViewModel() {
         for (pageTpl in overlayInfo.pages){
             val attachments = pageTpl.attachments ?: continue
             for (ctrl in attachments){
-                if (ctrl.type == DOControlType.ATTACHMENT_CAMERA.value && ctrl.url != null){
+                if ((ctrl.type == DOControlType.ATTACHMENT_CAMERA.value || ctrl.type == "camera") && ctrl.url != null){
                     val CHCK_SNO = overlayInfo.doc?.publishId?.toLong() ?: continue
                     val fileName = ctrl.url?.substringAfterLast("/")?.substringBefore("?") ?: continue
                     val filePath = DOFileManager.getInstance().getImageDir(CHCK_SNO).absolutePath + "/$fileName"
+                    if (File(filePath).exists()) continue
                     val imgInfo = ImageDownloadInfo(
                         CHCK_SNO,
                         pageTpl.pdfPageNo,
@@ -281,10 +286,10 @@ class PelsMyDocListViewModel : ViewModel() {
                     }
                 }
 
-                if (listDownImage.isNotEmpty()) {
+                if (listDownImage.isEmpty()) {
                     _downloadedPdfFile.postValue(downDocInfo)
                 }else{
-                    downloadImages(downDocInfo)
+                    _startDownloadImageList.postValue(downDocInfo)
                 }
 
             } catch (e: Exception) {
@@ -316,7 +321,9 @@ class PelsMyDocListViewModel : ViewModel() {
                 try{
                     val file = File(imageInfo.filePath)
                     withContext(Dispatchers.IO) {
-                        val response = PelsApiClient.pelsApi().downloadFile(fileUrl = imageInfo.url)
+                        var fileurl = ensureHttp(imageInfo.url)
+
+                        val response = PelsApiClient.pelsApi().downloadFile(fileUrl = fileurl)
                         if (!response.isSuccess) {
                             throw IllegalStateException("서버 오류 ${response.getOrNull()}")
                         }
@@ -351,8 +358,34 @@ class PelsMyDocListViewModel : ViewModel() {
                     isDownloading.value = false
                 }
             }
-
+            changeInfoDownloadImageOnOverlay(downDocInfo)
             _downloadedPdfFile.postValue(downDocInfo)
+        }
+    }
+
+    private fun changeInfoDownloadImageOnOverlay(downDocInfo: DownloadedDocumentInfo){
+        viewModelScope.launch {
+            var overlayStr = downDocInfo.docSession.overlayFile.readText()
+            if (overlayInfo == null) overlayInfo = Gson().fromJson(overlayStr, OverlayInfo::class.java)
+            for (imageInfo in listDownImage){
+                for(pageTpl in overlayInfo?.pages?: emptyList()){
+                    if (pageTpl.pdfPageNo == imageInfo.pageNo) {
+                        val attachment = pageTpl.attachments?.find { it.id == imageInfo.attachmentId }
+                        attachment?.imagePath = imageInfo.filePath
+                        break
+                    }
+                }
+            }
+            overlayStr = Gson().toJson(overlayInfo)
+            downDocInfo.docSession.overlayFile.writeText(overlayStr)
+        }
+    }
+
+    private fun ensureHttp(url: String): String {
+        return if (url.startsWith("http://") || url.startsWith("https://")) {
+            url
+        } else {
+            PelsApiConfig.baseUrl + "/" + url
         }
     }
 

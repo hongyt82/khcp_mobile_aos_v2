@@ -64,7 +64,8 @@ import kotlinx.coroutines.launch
 import java.time.LocalTime
 import kotlin.math.abs
 
-class PdfViewerFragment : Fragment() {
+class
+PdfViewerFragment : Fragment() {
     private lateinit var binding: FragmentPdfViewerBinding
 
     private val model: PdfViewerViewModel by viewModels()
