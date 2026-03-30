@@ -45,14 +45,42 @@ interface PSApiService {
     ): Response<String>
 }
 
-data class AR_PageRequest(
-    val EVENT_TYP: Int,
+data class TIME_STAMP_ITEM(
+    val EVENT_SNO: Long,
+    val EVENT_TYP: Int, //1 : 페이지 추가, 2 : 페이지 삭제, 3 : 스트로크 추가, 4 : 스트로크 삭제, 5: 사진추가, 6: 사진삭제, 7: 사진 이동
     val TST_UNQ_KY_VAL: Long,
     val PAGE_NO: Int,
     val PAGE_ADD_SEQ: Int,
     val PDF_PAGE_NO: Int,
     val USER_ID:String,
-    val EVENT_DT:String
+    val EVENT_DT:String,
+    val STROKE:TSI_STROKE?=null,
+    val IMAGE:TSI_IMAGE?=null,
+)
+
+enum class TSI_TYPE(val value: Int) {
+    PAGE_ADD(1),
+    PAGE_DEL(2),
+    STROKE_ADD(3),
+    STROKE_DEL(4),
+    IMAGE_ADD(5),
+    IMAGE_DEL(6),
+    IMAGE_MOVE(7);
+}
+
+data class TSI_STROKE(
+    val POS_X:Int,
+    val POS_Y:Int,
+    val STROKE_COLOR:Int,
+    val STROKE_WIDTH:Float,
+)
+
+data class TSI_IMAGE(
+    val POS_X:Int,
+    val POS_Y:Int,
+    val WIDTH:Int,
+    val HEIGHT:Int,
+    val FILE_URL:String?=null
 )
 
 data class StrokeRequest(

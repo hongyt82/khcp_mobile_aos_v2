@@ -25,7 +25,7 @@ class PelsDocTabContainerViewModel : ViewModel() {
         MENU_ETC_DOC_LIST = true,
         TOOL_SEARCH = true,
         TOOL_DRAWING = true,
-        TOOL_EDIT_PAGE = false,
+        TOOL_EDIT_PAGE = true,
         TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
         TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
         TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,

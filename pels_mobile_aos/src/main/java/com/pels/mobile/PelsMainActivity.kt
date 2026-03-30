@@ -4,6 +4,8 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.os.PersistableBundle
 import android.view.View
+import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
@@ -42,6 +44,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     private lateinit var binding: ActivityMainBinding
     private val viewModel: PelsMainViewModel by viewModels()
     private val sharedViewModel: PelsSharedViewModel by viewModels()
+
+    private var downloadDialog: androidx.appcompat.app.AlertDialog? = null
 
     private val TAG_DOC_VIEWER = "DOC_VIEWER_TAB"
 
@@ -199,6 +203,11 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             reloadLocalLists()
         }
 
+        viewModel.isDownloading.observe(this) { downloading ->
+            if (downloading) showDownloadDialog()
+            else hideDownloadDialog()
+        }
+
         sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->
             if (listDocInfo.isNullOrEmpty()) return@observe
             val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
@@ -220,10 +229,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             if (fragment is PelsDocTabFragment) {
                 //열린 문서 닫기
                 fragment.removeTabByListDoumentInfo(listDocInfo)
+                viewModel.listDocDownImages.clear()
                 //열린문서 리스트 업데이트
                 listDocInfo.forEach { upDoc ->
                     viewModel.updateDocument(upDoc)
                 }
+                viewModel.downloadImages()
             }
 
             reloadLocalLists()
@@ -410,5 +421,28 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         viewModel.menuLabels[PelsMenuType.MY_PENDING] = getString(R.string.menu_pending)+" (${pendingCount})"
         viewModel.menuLabels[PelsMenuType.MY_IN_PROGRESS] = getString(R.string.menu_in_progress)+" (${progressCount})"
         viewModel.menuLabels[PelsMenuType.MY_COMPLETED] = getString(R.string.menu_completed)+" (${completedCount})"
+    }
+
+    private fun showDownloadDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_download, null)
+        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
+        val tvPercent = view.findViewById<TextView>(R.id.tvPercent)
+
+        downloadDialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(view)
+            .setCancelable(false) // ❗ 다운로드 중 터치 방지
+            .create()
+
+        viewModel.downloadProgress.observe(this) { progress ->
+            progressBar.progress = progress
+            tvPercent.text = "$progress%"
+        }
+
+        downloadDialog?.show()
+    }
+
+    private fun hideDownloadDialog() {
+        downloadDialog?.dismiss()
+        downloadDialog = null
     }
 }
