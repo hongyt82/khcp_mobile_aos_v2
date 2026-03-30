@@ -84,7 +84,7 @@ interface PSApiService {
 }
 
 data class StrokeRequest(
-    val CHCK_SNO: Int,
+    val TST_UNQ_KY_VAL: Int,
     val PAGE_NO : Int,
     val STROKE_SEQ: UInt,
     val STROKE_COLOR: Int?=null,
