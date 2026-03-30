@@ -6,13 +6,16 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.viewModelScope
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.OverlayInfo
 import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
+import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.ImageDownloadInfo
 import com.pels.mobile.datas.OpenDocumentInfo
 import com.pels.mobile.datas.PelsHeaderState
 import com.pels.mobile.manager.DOFileManager
@@ -22,7 +25,9 @@ import com.pels.mobile.network.PelsNetworkState
 import com.pels.mobile.session.PelsLoginSessionStore
 import com.pels.mobile.utils.MaskingUtils
 import com.pels.mobile.utils.TimeUtils
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
 
 class PelsMainViewModel(application: Application) : AndroidViewModel(application) {
@@ -123,6 +128,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     private val _networkStatusColor =
         MutableLiveData<Int>(PelsNetworkMonitor.stateToColor(PelsNetworkState.UNKNOWN))
     val networkStatusColor: LiveData<Int> = _networkStatusColor
+
+    private val listDownImage = mutableListOf<ImageDownloadInfo>()
 
     private val networkStateObserver = Observer<PelsNetworkState> { state ->
         _networkStatusColor.postValue(PelsNetworkMonitor.stateToColor(state))
@@ -256,6 +263,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
                     //docSession.constraintsFile.delete()
                     //if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
+
                 }
             } catch (e: Exception) {
                 _errorMessage.value = "데이터를 업데이트하는데 실패했습니다.\n${e.message}"
@@ -276,5 +284,116 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             constraintsfile.writeText(constraintsStr)
         }
+    }
+
+    fun findDownloadImage(overlayInfo: OverlayInfo?):List<ImageDownloadInfo>{
+        val listDownImage = mutableListOf<ImageDownloadInfo>()
+        if (overlayInfo == null) return listDownImage
+
+        for (pageTpl in overlayInfo.pages){
+            val attachments = pageTpl.attachments ?: continue
+            for (ctrl in attachments){
+                if ((ctrl.type == DOControlType.ATTACHMENT_CAMERA.value || ctrl.type == "camera") && ctrl.url != null){
+                    val CHCK_SNO = overlayInfo.doc?.publishId?.toLong() ?: continue
+                    val fileName = ctrl.url?.substringAfterLast("/")?.substringBefore("?") ?: continue
+                    val filePath = DOFileManager.getInstance().getImageDir(CHCK_SNO).absolutePath + "/$fileName"
+                    if (File(filePath).exists()) continue
+                    val imgInfo = ImageDownloadInfo(
+                        CHCK_SNO,
+                        pageTpl.pdfPageNo,
+                        ctrl.id,
+                        filePath,
+                        ctrl.url!!
+                    )
+                    listDownImage.add(imgInfo)
+                }
+            }
+        }
+
+        return listDownImage
+    }
+
+//    fun downloadImages(downDocInfo: DownloadedDocumentInfo){
+//        viewModelScope.launch {
+//            for (imageInfo in listDownImage) {
+//                showLoading.value = true
+//                isDownloading.value = true
+//                downloadProgress.value = 0
+//
+//                try{
+//                    val file = File(imageInfo.filePath)
+//                    withContext(Dispatchers.IO) {
+//                        var fileurl = ensureHttp(imageInfo.url)
+//
+//                        val response = PelsApiClient.pelsApi().downloadFile(fileUrl = fileurl)
+//                        if (!response.isSuccess) {
+//                            throw IllegalStateException("서버 오류 ${response.getOrNull()}")
+//                        }
+//
+//                        val body = response.getOrNull() ?: throw IllegalStateException("PDF body null")
+//                        val totalSize = body.contentLength()
+//
+//                        body.byteStream().use { input ->
+//                            file.outputStream().use { output ->
+//                                val buffer = ByteArray(8 * 1024)
+//                                var bytesRead: Int
+//                                var downloaded = 0L
+//
+//                                while (input.read(buffer).also { bytesRead = it } != -1) {
+//                                    output.write(buffer, 0, bytesRead)
+//                                    downloaded += bytesRead
+//
+//                                    if (totalSize > 0) {
+//                                        val progress =
+//                                            ((downloaded * 100) / totalSize).toInt()
+//                                        downloadProgress.postValue(progress)
+//                                    }
+//                                }
+//                            }
+//                        }
+//                    }
+//                } catch (e: Exception) {
+//                    e.printStackTrace()
+//                    _errorMessage.value = e.message ?: "이미지 다운로드 실패"
+//                } finally {
+//                    showLoading.value = false
+//                    isDownloading.value = false
+//                }
+//            }
+//            changeInfoDownloadImageOnOverlay(downDocInfo)
+//            _downloadedPdfFile.postValue(downDocInfo)
+//        }
+//    }
+//
+//    private fun changeInfoDownloadImageOnOverlay(downDocInfo: DownloadedDocumentInfo){
+//        viewModelScope.launch {
+//            var overlayStr = downDocInfo.docSession.overlayFile.readText()
+//            if (overlayInfo == null) overlayInfo = Gson().fromJson(overlayStr, OverlayInfo::class.java)
+//            for (imageInfo in listDownImage){
+//                for(pageTpl in overlayInfo?.pages?: emptyList()){
+//                    if (pageTpl.pdfPageNo == imageInfo.pageNo) {
+//                        val attachment = pageTpl.attachments?.find { it.id == imageInfo.attachmentId }
+//                        attachment?.imagePath = imageInfo.filePath
+//                        break
+//                    }
+//                }
+//            }
+//            overlayStr = Gson().toJson(overlayInfo)
+//            downDocInfo.docSession.overlayFile.writeText(overlayStr)
+//        }
+//    }
+
+    private fun ensureHttp(url: String): String {
+        return if (url.startsWith("http://") || url.startsWith("https://")) {
+            url
+        } else {
+            PelsApiConfig.baseUrl + "/" + url
+        }
+    }
+
+    fun findFileName(inputString: String?): String {
+        return inputString
+            ?.substringAfterLast('/')
+            ?: ""
     }
 }
