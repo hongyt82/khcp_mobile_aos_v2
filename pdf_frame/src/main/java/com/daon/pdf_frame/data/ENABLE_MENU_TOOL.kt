@@ -18,6 +18,7 @@ data class ENABLE_MENU_TOOL_TOP(
     var TOOL_USING_QR: Boolean = true,
     var TOOL_USING_GROUP_BOX: Boolean = true,
     var NETWORK_SYNC_MODE: Boolean = true,
+    var NETWORK_SYNC_SUB_CHAT: Boolean = true,
     var STATUS_NETWORK: Boolean = true,
     var STATUS_STROKE_UPLOAD: Boolean = true
 )

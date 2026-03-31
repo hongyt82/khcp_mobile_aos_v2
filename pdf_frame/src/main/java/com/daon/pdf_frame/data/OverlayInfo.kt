@@ -44,7 +44,7 @@ data class Document(
 
 
 data class PageTpl(
-    var page:Int,
+    var pageNo:Int,
     var pdfPageNo:Int=-1,
     var constraintPageNo:Int=-1,
     var addPageSeq: Int=0, //페이지 추가 시 OverlayInfo.addPagSeq++ 하고 이값을 넣는다.
@@ -218,7 +218,7 @@ fun PathData.toStrokeData(): StrokeData {
 
 fun PageTpl.copyDeep(): PageTpl {
     return PageTpl(
-        page = page,
+        pageNo = pageNo,
         pdfPageNo = pdfPageNo,
         width = width,
         height = height,

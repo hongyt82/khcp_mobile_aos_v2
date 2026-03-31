@@ -14,10 +14,7 @@ import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.pels.mobile.datas.ExamItem
-import com.pels.mobile.api.ExamJsonResponse
-import com.pels.mobile.api.ExamResponse
 import com.pels.mobile.api.PelsApiClient
-import com.pels.mobile.api.createRetrofitService
 import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamSearchMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse

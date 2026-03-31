@@ -8,11 +8,13 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.PathDeltaData
 import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.pels.mobile.api.PSApiService
 import com.pels.mobile.api.StrokeRequest
+import com.pels.mobile.api.TSI_TYPE
 import com.pels.mobile.api.createRetrofitServiceStroke
 import com.pels.mobile.db.StrockeDBHelper
 import com.pels.mobile.session.PelsLoginSessionStore
@@ -42,10 +44,10 @@ class StrokeSendQueueManager(private val context: Context) {
     private val db = StrockeDBHelper(context.applicationContext)
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mutex = Mutex()
-    private val TAG = "STROKE"
+    private val TAG = "TIME_STAMP_LOG"
     @Volatile private var isSending = false
 
-
+    private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
 
     companion object {
         @Volatile
@@ -65,7 +67,7 @@ class StrokeSendQueueManager(private val context: Context) {
             //Log.d("STROKE", "load retryAll() - enqueue()")
             val manager = if (context != null) newInstance(context) else instance
             if (manager == null) {
-                Log.w("STROKE", "retryAll skipped: manager is not initialized")
+                Log.w("TIME_STAMP_LOG", "retryAll skipped: manager is not initialized")
                 return
             }
             manager.processQueue()
@@ -83,12 +85,44 @@ class StrokeSendQueueManager(private val context: Context) {
     }
 
     fun enqueue(log: CtrlLog) {
+        //재등록 방지
+        oldCtrLog?.apply {
+            if (log.ctrl.id == ctrl.id &&
+                log.ctrl.type == ctrl.type &&
+                log.doc.pageNo == doc.pageNo &&
+                log.doc.id == doc.id &&
+                log.doc.publishId == doc.publishId &&
+                log.value == value &&
+                log.userId == userId) return
+        }
+
         scope.launch {
-            mutex.withLock { db.insert(log) }
-            Log.d(TAG, "ps insert db: ${log.ctrl.id}, ${log.value}")
+            val type = classifyType(log)
+            mutex.withLock { db.insert(type, log) }
+            Log.d(TAG, "ps insert db: ${log.ctrl.type}, ${log.ctrl.id}, ${log.value}")
             Log.d(TAG, "load processQueue() - enqueue()")
             processQueue()
+            oldCtrLog = log
         }
+    }
+
+    fun classifyType(log: CtrlLog): Int {
+        when (log.ctrl.type){
+            DOControlType.DRAWING.value -> {
+
+            }
+            DOControlType.ADD_PAGE.value -> {
+                return TSI_TYPE.PAGE_ADD.value
+            }
+            DOControlType.REMOVE_PAGE.value -> {
+                return TSI_TYPE.PAGE_DEL.value
+            }
+            DOControlType.ATTACHMENT_CAMERA.value -> {
+
+            }
+        }
+
+        return -1
     }
 
     fun processQueue() {
@@ -96,46 +130,46 @@ class StrokeSendQueueManager(private val context: Context) {
         if (isSending) return
 
         scope.launch {
-            val listLogPair = mutex.withLock { db.getListLimit(100) }
-
-            if (listLogPair.isNullOrEmpty()) return@launch
-            else if (listLogPair.size == 1) {
-                val (id, log) = listLogPair[0]
-                Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
-
-                isSending = true
-                Log.d(TAG, "isSending = true")
-
-                try {
-                    sendLog(id, log)
-                    delay(10)
-                } catch (e: Exception) {
-                    Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
-                    e.printStackTrace()
-                    isSending = false
-                    Log.d(TAG, "isSending = false")
-                    scheduleRetry()
-                }
-            }else {
-                val listSendLogPair: MutableList<Pair<Long, CtrlLog>> = mutableListOf()
-                for (i in 0 until minOf(100, listLogPair.size)) {
-                    listSendLogPair.add(listLogPair[i])
-                }
-
-                isSending = true
-                Log.d(TAG, "isSending = true")
-
-                try{
-                    sendListLog(listSendLogPair)
-                    delay(10)
-                } catch (e: Exception) {
-                    Log.d(TAG, "error sendListLog: ${listSendLogPair.toLog()}")
-                    e.printStackTrace()
-                    isSending = false
-                    Log.d(TAG, "isSending = false")
-                    scheduleRetry()
-                }
-            }
+//            val listLogPair = mutex.withLock { db.getListLimit(listOf({TSI_TYPE.STROKE_ADD, TSI_TYPE.STROKE_DEL}),100) }
+//
+//            if (listLogPair.isNullOrEmpty()) return@launch
+//            else if (listLogPair.size == 1) {
+//                val (id, log) = listLogPair[0]
+//                Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
+//
+//                isSending = true
+//                Log.d(TAG, "isSending = true")
+//
+//                try {
+//                    sendLog(id, log)
+//                    delay(10)
+//                } catch (e: Exception) {
+//                    Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
+//                    e.printStackTrace()
+//                    isSending = false
+//                    Log.d(TAG, "isSending = false")
+//                    scheduleRetry()
+//                }
+//            }else {
+//                val listSendLogPair: MutableList<Pair<Long, CtrlLog>> = mutableListOf()
+//                for (i in 0 until minOf(100, listLogPair.size)) {
+//                    listSendLogPair.add(listLogPair[i])
+//                }
+//
+//                isSending = true
+//                Log.d(TAG, "isSending = true")
+//
+//                try{
+//                    sendListLog(listSendLogPair)
+//                    delay(10)
+//                } catch (e: Exception) {
+//                    Log.d(TAG, "error sendListLog: ${listSendLogPair.toLog()}")
+//                    e.printStackTrace()
+//                    isSending = false
+//                    Log.d(TAG, "isSending = false")
+//                    scheduleRetry()
+//                }
+//            }
         }
     }
 
@@ -157,31 +191,31 @@ class StrokeSendQueueManager(private val context: Context) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         scope.launch {
-            try {
-                val response = sendUploadStrokeList(apiService, listSendLogPair)
-
-                if (response.isSuccessful) {
-                    Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
-                    scope.launch {
-                        mutex.withLock {
-                            db.deleteLogs(listSendLogPair)
-                            Log.d(TAG, "✅ success delete all()")
-                        }
-                    }
-                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
-                } else {
-                    Log.e(TAG, "❌ server error ${response.code()}")
-                    scheduleRetry()
-                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
-                }
-
-            } catch (e: Exception) {
-                Log.e(TAG, "❌ network error : ${e.message}")
-                scheduleRetry()
-                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
-            } finally {
-                isSending = false
-            }
+//            try {
+//                val response = sendUploadStrokeList(apiService, listSendLogPair)
+//
+//                if (response.isSuccessful) {
+//                    Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
+//                    scope.launch {
+//                        mutex.withLock {
+//                            db.deleteLogs(listSendLogPair)
+//                            Log.d(TAG, "✅ success delete all()")
+//                        }
+//                    }
+//                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+//                } else {
+//                    Log.e(TAG, "❌ server error ${response.code()}")
+//                    scheduleRetry()
+//                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+//                }
+//
+//            } catch (e: Exception) {
+//                Log.e(TAG, "❌ network error : ${e.message}")
+//                scheduleRetry()
+//                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+//            } finally {
+//                isSending = false
+//            }
         }
     }
 
@@ -238,7 +272,8 @@ class StrokeSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendUploadStroke(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+        val plant = PelsLoginSessionStore.getLoginResponse()?.plant
+        Log.d(TAG, "sendUploadStroke(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
         // 1. meta JSON
         val strokeReq = StrokeRequest(
             log.doc.publishId.toInt(),
@@ -279,8 +314,8 @@ class StrokeSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-
-        Log.d(TAG, "sendDeleteStroke(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+        val plant = PelsLoginSessionStore.getLoginResponse()?.plant
+        Log.d(TAG, "sendDeleteStroke(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
 
         val requestObj = StrokeRequest(
             log.doc.publishId.toInt(),
@@ -325,7 +360,8 @@ class StrokeSendQueueManager(private val context: Context) {
                 }
             }
             else{
-                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+                val plant = PelsLoginSessionStore.getLoginResponse()?.plant
+                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
 
                 listStroke.add(StrokeRequest(
                     log.doc.publishId.toInt(),

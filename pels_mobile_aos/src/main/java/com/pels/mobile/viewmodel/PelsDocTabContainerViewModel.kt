@@ -32,6 +32,7 @@ class PelsDocTabContainerViewModel : ViewModel() {
         TOOL_USING_QR = false,
         TOOL_USING_GROUP_BOX = false,
         NETWORK_SYNC_MODE = true,
+        NETWORK_SYNC_SUB_CHAT = false,
         STATUS_NETWORK = true,
         STATUS_STROKE_UPLOAD = true
     )

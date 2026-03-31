@@ -7,18 +7,21 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.daon.pdf_frame.data.CtrlLog
 import com.google.gson.Gson
+import com.pels.mobile.datas.STROKE_EVENT_LOG
 
 class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.db", null, 1) {
     private val gson = Gson()
     private val TABLE = "strokes"
     private val COL_ID = "id"
-    private val COL_LOG = "stroke"
+    private val COL_LOG = "ctrlLog"
+
+    private val COL_TYPE = "type"
 
     var onAfterDelete: ((Long, Long) -> Unit)? = null
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
-            "CREATE TABLE $TABLE ($COL_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COL_LOG TEXT NOT NULL)"
+            "CREATE TABLE $TABLE ($COL_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COL_TYPE INTEGER NOT NULL, $COL_LOG TEXT NOT NULL)"
         )
     }
 
@@ -27,56 +30,87 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
         onCreate(db)
     }
 
-    fun insert(log: CtrlLog): Long {
+    fun insert(type:Int, log: CtrlLog): Long {
         writableDatabase.use { db ->
             val values = ContentValues().apply {
                 put(COL_LOG, gson.toJson(log))
+                put(COL_TYPE, type)
             }
             return db.insert(TABLE, null, values)
         }
     }
 
-    fun getAll(): List<Pair<Long, CtrlLog>> {
-        val list = mutableListOf<Pair<Long, CtrlLog>>()
-        readableDatabase.use { db ->
-            db.query(TABLE, arrayOf(COL_ID, COL_LOG), null, null, null, null, "$COL_ID ASC")
-                .use { cursor ->
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID))
-                        val logJson = cursor.getString(cursor.getColumnIndexOrThrow(COL_LOG))
-                        val log = gson.fromJson(logJson, CtrlLog::class.java)
-                        list.add(Pair(id, log))
-                    }
-                }
-        }
-        return list
-    }
-
-    fun getListLimit(maxCount: Int): List<Pair<Long, CtrlLog>> {
-        val list = mutableListOf<Pair<Long, CtrlLog>>()
+    fun getAll(): List<STROKE_EVENT_LOG> {
+        val list = mutableListOf<STROKE_EVENT_LOG>()
 
         readableDatabase.use { db ->
             db.query(
                 TABLE,
-                arrayOf(COL_ID, COL_LOG),
+                arrayOf(COL_ID, COL_TYPE, COL_LOG), // 🔥 TYPE 추가
                 null,
                 null,
                 null,
                 null,
-                "$COL_ID ASC",          // 🔥 최신순
-                maxCount.toString()      // 🔥 LIMIT
+                "$COL_ID DESC" // 🔥 최신순
             ).use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID))
+                    val type = cursor.getInt(cursor.getColumnIndexOrThrow(COL_TYPE))
                     val logJson = cursor.getString(cursor.getColumnIndexOrThrow(COL_LOG))
                     val log = gson.fromJson(logJson, CtrlLog::class.java)
-                    list.add(Pair(id, log))
+
+                    list.add(
+                        STROKE_EVENT_LOG(
+                            id = id,
+                            type = type,
+                            ctrlLog = log
+                        )
+                    )
                 }
             }
         }
 
-        // 👉 최신 → 과거로 가져왔으니 필요하면 뒤집기
-        return list.reversed()
+        return list
+    }
+
+    fun getListLimit(types: List<Int>, maxCount: Int): List<STROKE_EVENT_LOG> {
+        val list = mutableListOf<STROKE_EVENT_LOG>()
+
+        if (types.isEmpty()) return emptyList()
+
+        val placeholders = types.joinToString(",") { "?" }
+        val selection = "$COL_TYPE IN ($placeholders)"
+        val selectionArgs = types.map { it.toString() }.toTypedArray()
+
+        readableDatabase.use { db ->
+            db.query(
+                TABLE,
+                arrayOf(COL_ID, COL_TYPE, COL_LOG), // 🔥 TYPE도 가져오기
+                selection,
+                selectionArgs,
+                null,
+                null,
+                "$COL_ID DESC", // 🔥 최신순
+                maxCount.toString()
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID))
+                    val type = cursor.getInt(cursor.getColumnIndexOrThrow(COL_TYPE))
+                    val logJson = cursor.getString(cursor.getColumnIndexOrThrow(COL_LOG))
+                    val log = gson.fromJson(logJson, CtrlLog::class.java)
+
+                    list.add(
+                        STROKE_EVENT_LOG(
+                            id = id,
+                            type = type,
+                            ctrlLog = log
+                        )
+                    )
+                }
+            }
+        }
+
+        return list
     }
 
     fun delete(id: Long) {
@@ -90,10 +124,10 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
         }
     }
 
-    fun deleteLogs(items: List<Pair<Long, CtrlLog>>) {
+    fun deleteLogs(items: List<STROKE_EVENT_LOG>) {
         if (items.isEmpty()) return
 
-        val ids = items.map { it.first }
+        val ids = items.map { it.id }
 
         writableDatabase.use { db ->
             db.beginTransaction()
@@ -107,9 +141,59 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
                 )
 
                 db.setTransactionSuccessful()
+
             } finally {
                 db.endTransaction()
-                onAfterDelete?.invoke(ids.first(), ids.last()) // ✅ 삭제 후 콜백 호출
+
+                // ✅ 안전한 범위 계산
+                val minId = ids.minOrNull()
+                val maxId = ids.maxOrNull()
+
+                if (minId != null && maxId != null) {
+                    onAfterDelete?.invoke(minId, maxId)
+                }
+            }
+        }
+    }
+
+    fun getLogCount(types: List<Int>): Int {
+        if (types.isEmpty()) return 0
+
+        val placeholders = types.joinToString(",") { "?" }
+        val selection = "$COL_TYPE IN ($placeholders)"
+        val selectionArgs = types.map { it.toString() }.toTypedArray()
+
+        readableDatabase.use { db ->
+            db.query(
+                TABLE,
+                arrayOf("COUNT(*)"),
+                selection,
+                selectionArgs,
+                null,
+                null,
+                null
+            ).use { cursor ->
+                return if (cursor.moveToFirst()) {
+                    cursor.getInt(0)
+                } else 0
+            }
+        }
+    }
+
+    fun getLogCount(type: Int): Int {
+        readableDatabase.use { db ->
+            db.query(
+                TABLE,
+                arrayOf("COUNT(*)"),
+                "$COL_TYPE = ?",                  // 🔥 WHERE
+                arrayOf(type.toString()),         // 🔥 값
+                null,
+                null,
+                null
+            ).use { cursor ->
+                return if (cursor.moveToFirst()) {
+                    cursor.getInt(0)
+                } else 0
             }
         }
     }

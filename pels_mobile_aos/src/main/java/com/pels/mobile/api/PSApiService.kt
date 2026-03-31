@@ -43,11 +43,42 @@ interface PSApiService {
         @Part("meta") meta: RequestBody,
         @Part files: List<MultipartBody.Part>
     ): Response<String>
+
+    @POST("/api/pages/bulk")
+    suspend fun updatePageList(
+        @Body body: RequestBody
+    ): Response<String>
+
+    @POST("/api/pages")
+    suspend fun updatePage(
+        @Body body: RequestBody
+    ): Response<String>
+
+    @HTTP(method = "DELETE", path = "/api/pages", hasBody = true)
+    suspend fun deletePage(
+        @Body body: RequestBody
+    ): Response<String>
+
+    @POST("/api/pictures/bulk")
+    suspend fun updatePictureList(
+        @Body body: RequestBody
+    ): Response<String>
+
+    @POST("/api/pictures")
+    suspend fun updatePicture(
+        @Body body: RequestBody
+    ): Response<String>
+
+    @HTTP(method = "DELETE", path = "/api/pictures", hasBody = true)
+    suspend fun deletePicture(
+        @Body body: RequestBody
+    ): Response<String>
 }
 
 data class TIME_STAMP_ITEM(
     val EVENT_SNO: Long,
     val EVENT_TYP: Int, //1 : 페이지 추가, 2 : 페이지 삭제, 3 : 스트로크 추가, 4 : 스트로크 삭제, 5: 사진추가, 6: 사진삭제, 7: 사진 이동
+    val PLANT:Int,
     val TST_UNQ_KY_VAL: Long,
     val PAGE_NO: Int,
     val PAGE_ADD_SEQ: Int,
@@ -95,75 +126,12 @@ data class StrokeRequest(
     var DLT_DT: String?=null
 )
 
-
-data class ExamJsonResponse(
-    val FRM_OVER_JSON: String,
-    val FRM_CONS_JSON: String,
-    val PDF_PATH: String
-)
-
-
-data class ExamResponse(
-    val examList: List<ExamItem>
-)
-
-
-
-//@Serializable
-//data class StrokeMeta(
-//    val CHCK_SNO: Long,
-//    val PAGE_NO: Int,
-//    val STROKE_SEQ: Int,
-//    val STROKE_COLOR: Int,
-//    val STROKE_WIDTH: Float,
-//    val CREPR_ID: String,
-//    val CRE_DT: String,
-//    val DLT_DT: String? = null
-//)
-//
-//@Serializable
-//data class StrokeResponse(
-//    val resultCd: String,
-//    val resultMsg: String
-//)
-
-//val baseUrl = "http://10.53.0.21:7200/"
-//var baseUrl = "http://10.53.0.21:8200/"
-val baseUrl = "http://218.157.239.4:18080/"
-val baseUrlStroke = "http://192.168.0.124:8084/"
-val baseUrlLogIn = "http://10.53.0.21/"
-
-fun createRetrofitService(): PSApiService {
-    val retrofit = Retrofit.Builder()
-        .baseUrl(baseUrl)
-        .addConverterFactory(ScalarsConverterFactory.create())
-        .build()
-
-    return retrofit.create(PSApiService::class.java)
-}
+val baseUrlStroke = "http://192.168.0.234:8484/"
 
 fun createRetrofitServiceStroke(): PSApiService {
     val retrofit = Retrofit.Builder()
         .baseUrl(baseUrlStroke)
         .addConverterFactory(ScalarsConverterFactory.create())
-        .build()
-
-    return retrofit.create(PSApiService::class.java)
-}
-
-fun createLogInRetrofitService(): PSApiService {
-    val retrofit = Retrofit.Builder()
-        .baseUrl(baseUrlLogIn)
-        .addConverterFactory(ScalarsConverterFactory.create())
-        .build()
-
-    return retrofit.create(PSApiService::class.java)
-}
-
-fun createRetrofitUploadService(): PSApiService {
-    val retrofit = Retrofit.Builder()
-        .baseUrl(baseUrl)
-        .addConverterFactory(GsonConverterFactory.create())
         .build()
 
     return retrofit.create(PSApiService::class.java)

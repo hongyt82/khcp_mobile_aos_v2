@@ -28,11 +28,9 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.RecyclerView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
-import com.daon.pdf_frame.data.Attachment
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.Component
@@ -61,7 +59,6 @@ import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import kotlin.math.abs
 
 class
@@ -279,6 +276,7 @@ PdfViewerFragment : Fragment() {
 
         model.eventChangeChattingView.observe(viewLifecycleOwner) { isShowing ->
             if(model.enableMenuToolTop?.NETWORK_SYNC_MODE == false) return@observe
+            if(model.enableMenuToolTop?.NETWORK_SYNC_SUB_CHAT == false) return@observe
             if (binding.menuBarView.getNetworkSyncMode()==false) return@observe
 
             binding.chattingView.visibility = if (isShowing) View.VISIBLE else View.GONE
@@ -442,7 +440,7 @@ PdfViewerFragment : Fragment() {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pdfRenderView.sendPPCEventAddPdfPage(
-                        pagPtl.pdfPageNo,
+                        pagPtl.pageNo,
                         pagPtl.addPageSeq,
                         pagPtl.pdfPageNo)
                 }
@@ -978,9 +976,10 @@ PdfViewerFragment : Fragment() {
     @OptIn(ExperimentalBadgeUtils::class)
     fun showNetworkSyncMode(show: Boolean){
         val nwsMode = model.enableMenuToolTop?.NETWORK_SYNC_MODE ?: false
+        val nwsChat = model.enableMenuToolTop?.NETWORK_SYNC_SUB_CHAT ?: false
         binding.menuBarView.showNetworkSyncMode(nwsMode&&show)
 
-        if(nwsMode&&show) {
+        if(nwsMode&&show&&nwsChat) {
             model.eventChangeChattingView.postValue(false)
         }else {
             binding.layoutShowChat.visibility = View.GONE
@@ -1126,7 +1125,7 @@ PdfViewerFragment : Fragment() {
             binding.menuBarView.setEnableMenuToolTop(emtt)
             binding.editPageBarView.setEnableMenuToolTop(emtt)
 
-            if(!emtt.NETWORK_SYNC_MODE){
+            if(!emtt.NETWORK_SYNC_MODE || !emtt.NETWORK_SYNC_SUB_CHAT){
                 binding.layoutShowChat.visibility = View.GONE
                 binding.chattingView.visibility = View.GONE
             }

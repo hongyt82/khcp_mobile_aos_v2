@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
-import java.time.LocalDateTime
 
 /**
  *
@@ -77,7 +76,7 @@ class OverlayManager {
     fun getPageTpl(no:Int):PageTpl? {
         if (cached != null) {
             for (pt in cached!!.pages) {
-                if (no == pt.page) return pt
+                if (no == pt.pageNo) return pt
             }
         }
         return null
@@ -136,7 +135,7 @@ class OverlayManager {
             val pagePtl0 = getPageTpl(1) ?: return null
 
             val newPagePtl = PageTpl(
-                page = pageNum,
+                pageNo = pageNum,
                 pdfPageNo = -1,
                 addPageSeq = ++cached!!.addPageSeq,
                 width = pagePtl0.width,
@@ -150,7 +149,7 @@ class OverlayManager {
             cached!!.pages.add(pageNum-1, newPagePtl)
 
             for ((index, pt) in cached!!.pages.withIndex()) {
-                if (pageNum-1 <= index) pt.page = index+1
+                if (pageNum-1 <= index) pt.pageNo = index+1
             }
             return newPagePtl
         }
@@ -169,12 +168,14 @@ class OverlayManager {
             cached!!.pages.remove(pageTpl)
 
             for (pt in cached!!.pages) {
-                if (pageNum <= pt.page) pt.page--
+                if (pageNum <= pt.pageNo) pt.pageNo--
             }
             return pageTpl
         }
         return null
     }
+
+
 
     /**
      * 지정된 페이지에 새로운 첨부 파일 컨트롤(예: 텍스트, 카메라)을 추가합니다.
@@ -192,7 +193,7 @@ class OverlayManager {
 
             if(pt.attachments == null) pt.attachments = mutableListOf<Attachment>()
 
-            val ctrlId = cached!!.doc?.id+cached!!.doc?.publishId+pageNum.toString().padStart(3, '0')+(++cached!!.addPageSeq).toString().padStart(3, '0')
+            val ctrlId = cached!!.doc?.id+cached!!.doc?.publishId+pageNum.toString().padStart(3, '0')+System.nanoTime().toString()
 
             val attachment = Attachment(
                 id = ctrlId,
@@ -293,7 +294,7 @@ class OverlayManager {
     fun findCtrl(ctrlId: String, pageNum: Int): Component? {
         if (cached != null) {
             for (page in cached!!.pages) {
-                if (page.page != pageNum) continue
+                if (page.pageNo != pageNum) continue
                 page.components.forEach {
                     if (it.id == ctrlId) return it
                 }
@@ -306,7 +307,7 @@ class OverlayManager {
     fun setStrokeValue(pageNum: Int, value: String) : Boolean{
         if (cached != null) {
             for (page in cached!!.pages) {
-                if (page.page != pageNum) continue
+                if (page.pageNo != pageNum) continue
 
                 val pathData = Gson().fromJson(value, PathDeltaData::class.java)
 

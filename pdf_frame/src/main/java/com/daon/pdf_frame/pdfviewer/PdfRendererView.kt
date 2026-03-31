@@ -816,7 +816,7 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                overlayManager.getOrNull()?.addPageSeq?:0
+                pageAddSeq
             ),
             CtrlInfo(
                 DOControlType.ADD_PAGE.value,
@@ -846,7 +846,7 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                overlayManager.getOrNull()?.addPageSeq?:0
+                pageAddSeq
             ),
             CtrlInfo(
                 DOControlType.REMOVE_PAGE.value,

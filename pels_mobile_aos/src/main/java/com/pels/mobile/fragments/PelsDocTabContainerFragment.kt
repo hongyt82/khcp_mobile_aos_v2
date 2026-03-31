@@ -13,13 +13,19 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
+import com.daon.pdf_frame.data.Attachment
 import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
+import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOControlType
+import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
+import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.fragment.PdfViewerFragment
@@ -149,8 +155,6 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     @Volatile
     private var lastRemoteSyncTime: Long = 0
 
-    private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
-
     companion object {
         private const val KEY_WS_USER = "do_ws_user"
 
@@ -274,6 +278,37 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { imgInfo ->
             if (imgInfo.CHCK_SNO != viewModel.docInfo?.docInfo?.CHCK_SNO) return@observe
             pdfViewerFragment?.updateAattachmentCamera(imgInfo)
+
+            val overlayStr = viewModel.docInfo?.docSession?.overlayFile?.readText() ?: return@observe
+            val overlayInfo = Gson().fromJson(overlayStr, OverlayInfo::class.java)
+            val overlayManager = OverlayManager()
+            overlayManager.set(overlayInfo)
+
+            val attachment = overlayManager.findAttachmentCtrlInPage(imgInfo.pageNo, imgInfo.attachmentId) ?: return@observe
+            attachment.url = imgInfo.url
+            val valueJson = AttachmentPPCEventInfo(
+                ATTACHMENT_EVENT_TYPE.CHANGE_URL.value,
+                attachment
+            )
+            val userId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
+            val value = Gson().toJson(valueJson)
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayInfo.doc?.id ?: "",
+                    overlayInfo.doc?.publishId ?: "",
+                    imgInfo.pageNo,
+                    overlayInfo.addPageSeq?:0
+                ),
+                CtrlInfo(
+                    attachment.id,
+                    attachment.type
+                ),
+                userId,
+                value
+            )
+
+            Log.d("TIME_STAMP_LOG", "[change image url event]")
+            StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
         }
     }
 
@@ -358,23 +393,21 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             viewLifecycleOwner.lifecycleScope.launch {
                 viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                     pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
-                        //재등록 방지
-                        oldCtrLog?.apply {
-                            if (ctrlLog.ctrl.id == ctrl.id &&
-                                ctrlLog.ctrl.type == ctrl.type &&
-                                ctrlLog.doc.pageNo == doc.pageNo &&
-                                ctrlLog.doc.id == doc.id &&
-                                ctrlLog.doc.publishId == doc.publishId &&
-                                ctrlLog.value == value &&
-                                ctrlLog.userId == userId &&
-                                ctrlLog.createTime == createTime) return@collect
-                        }
-
                         ctrlLog.createTime = nowKorea()
                         ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.CHCK_SNO.toString()
-                        if(ctrlLog.ctrl.type == DOControlType.DRAWING.value) {
-                            Log.d("test", "[drawing event] pdfViewerFragment?.getPPCEvent()?.collect")
-                            StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                        when(ctrlLog.ctrl.type){
+                            DOControlType.DRAWING.value -> {
+                                Log.d("TIME_STAMP_LOG", "[drawing event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                            }
+                            DOControlType.ADD_PAGE.value -> {
+                                Log.d("TIME_STAMP_LOG", "[add page event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                            }
+                            DOControlType.REMOVE_PAGE.value -> {
+                                Log.d("TIME_STAMP_LOG", "[remove page event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                            }
                         }
 
                         if (userPermission == USER_PERMISSION.inspector &&
@@ -399,9 +432,23 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                         if (jsonObject.has("eventType") && jsonObject.has("attachment")){
                             val attachmentEvent = Gson().fromJson(ctrlLog.value, AttachmentPPCEventInfo::class.java)
                             when (attachmentEvent.eventType){
-                                "addAttachment" -> {}
-                                "changeLayoutAttachment" -> {}
-                                "removeAttachment" -> {}
+                                ATTACHMENT_EVENT_TYPE.ADD.value -> {
+                                    Log.d("TIME_STAMP_LOG", "[addAttachment event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                    StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                }
+                                ATTACHMENT_EVENT_TYPE.CHANGE_LAYOUT.value -> {
+                                    Log.d("TIME_STAMP_LOG", "[changeLayoutAttachment event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                    StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                }
+                                ATTACHMENT_EVENT_TYPE.REMOVE.value -> {
+                                    Log.d("TIME_STAMP_LOG", "[removeAttachment event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                    StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                }
+                                ATTACHMENT_EVENT_TYPE.CHANGE_URL.value -> {
+                                    Log.d("TIME_STAMP_LOG", "[change image url event] pdfViewerFragment?.getPPCEvent()?.collect")
+                                    StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                }
+
                             }
                             saveOverlayJson()
                         }
@@ -422,8 +469,6 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                                 Log.e("DO_WS", "send setForm failed: ${e.message}")
                             }
                         }
-
-                        oldCtrLog = ctrlLog
                     }
                 }
             }

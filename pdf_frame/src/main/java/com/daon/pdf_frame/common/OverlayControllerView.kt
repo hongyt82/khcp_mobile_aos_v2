@@ -25,11 +25,11 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
-import androidx.core.view.forEach
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
 import com.daon.pdf_frame.data.Attachment
 import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.Component
@@ -121,7 +121,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
         overlayInfoTemp?.let{ template ->
             for(tpt in template.pages) {
-                if (tpt.page-1 == pageNo) {
+                if (tpt.pageNo-1 == pageNo) {
                     curPageTpl = tpt
                     break
                 }
@@ -784,7 +784,7 @@ class OverlayControllerView @JvmOverloads constructor(
     private fun addAttachment(ctrl: EditableContainerView, pageNo: Int, attachment: Attachment, pageSize: SizePt){
         ctrl.listenerRemove = {
             val valueJson = AttachmentPPCEventInfo(
-                "removeAttachment",
+                ATTACHMENT_EVENT_TYPE.REMOVE.value,
                 attachment
             )
             val value = Gson().toJson(valueJson)
@@ -818,7 +818,7 @@ class OverlayControllerView @JvmOverloads constructor(
             val newAttachment = changePosAndSizeAttachmentCtrlInPage(pageSize, ctrl, pageNo, attachment.id)
             newAttachment?.let {
                 val valueJson = AttachmentPPCEventInfo(
-                    "changeLayoutAttachment",
+                    ATTACHMENT_EVENT_TYPE.CHANGE_LAYOUT.value,
                     newAttachment
                 )
                 val value = Gson().toJson(valueJson)
@@ -843,7 +843,7 @@ class OverlayControllerView @JvmOverloads constructor(
         addView(ctrl)
 
         val valueJson = AttachmentPPCEventInfo(
-            "addAttachment",
+            ATTACHMENT_EVENT_TYPE.ADD.value,
             attachment
         )
         val value = Gson().toJson(valueJson)
