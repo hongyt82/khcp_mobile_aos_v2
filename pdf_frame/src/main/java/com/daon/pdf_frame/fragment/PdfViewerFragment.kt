@@ -440,7 +440,7 @@ PdfViewerFragment : Fragment() {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pdfRenderView.sendPPCEventAddPdfPage(
-                        pagPtl.pageNo,
+                        pagPtl.page,
                         pagPtl.addPageSeq,
                         pagPtl.pdfPageNo)
                 }
@@ -456,7 +456,7 @@ PdfViewerFragment : Fragment() {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pageNaigate.setPageTotalCount(binding.pdfRenderView.totalPageCount)
                     binding.pdfRenderView.sendPPCEventRemovePdfPage(
-                        pagPtl.pdfPageNo,
+                        pagPtl.page,
                         pagPtl.addPageSeq,
                         pagPtl.pdfPageNo)
                 }

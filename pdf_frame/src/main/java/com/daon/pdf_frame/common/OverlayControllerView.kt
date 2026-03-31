@@ -121,7 +121,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
         overlayInfoTemp?.let{ template ->
             for(tpt in template.pages) {
-                if (tpt.pageNo-1 == pageNo) {
+                if (tpt.page-1 == pageNo) {
                     curPageTpl = tpt
                     break
                 }

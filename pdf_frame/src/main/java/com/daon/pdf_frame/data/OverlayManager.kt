@@ -76,7 +76,7 @@ class OverlayManager {
     fun getPageTpl(no:Int):PageTpl? {
         if (cached != null) {
             for (pt in cached!!.pages) {
-                if (no == pt.pageNo) return pt
+                if (no == pt.page) return pt
             }
         }
         return null
@@ -135,7 +135,7 @@ class OverlayManager {
             val pagePtl0 = getPageTpl(1) ?: return null
 
             val newPagePtl = PageTpl(
-                pageNo = pageNum,
+                page = pageNum,
                 pdfPageNo = -1,
                 addPageSeq = ++cached!!.addPageSeq,
                 width = pagePtl0.width,
@@ -149,7 +149,7 @@ class OverlayManager {
             cached!!.pages.add(pageNum-1, newPagePtl)
 
             for ((index, pt) in cached!!.pages.withIndex()) {
-                if (pageNum-1 <= index) pt.pageNo = index+1
+                if (pageNum-1 <= index) pt.page = index+1
             }
             return newPagePtl
         }
@@ -168,7 +168,7 @@ class OverlayManager {
             cached!!.pages.remove(pageTpl)
 
             for (pt in cached!!.pages) {
-                if (pageNum <= pt.pageNo) pt.pageNo--
+                if (pageNum <= pt.page) pt.page--
             }
             return pageTpl
         }
@@ -294,7 +294,7 @@ class OverlayManager {
     fun findCtrl(ctrlId: String, pageNum: Int): Component? {
         if (cached != null) {
             for (page in cached!!.pages) {
-                if (page.pageNo != pageNum) continue
+                if (page.page != pageNum) continue
                 page.components.forEach {
                     if (it.id == ctrlId) return it
                 }
@@ -307,7 +307,7 @@ class OverlayManager {
     fun setStrokeValue(pageNum: Int, value: String) : Boolean{
         if (cached != null) {
             for (page in cached!!.pages) {
-                if (page.pageNo != pageNum) continue
+                if (page.page != pageNum) continue
 
                 val pathData = Gson().fromJson(value, PathDeltaData::class.java)
 

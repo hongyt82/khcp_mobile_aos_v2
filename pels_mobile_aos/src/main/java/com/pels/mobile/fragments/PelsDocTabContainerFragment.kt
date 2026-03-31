@@ -304,7 +304,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                     attachment.type
                 ),
                 userId,
-                value
+                value,
+                nowKorea()
             )
 
             Log.d("TIME_STAMP_LOG", "[change image url event]")
