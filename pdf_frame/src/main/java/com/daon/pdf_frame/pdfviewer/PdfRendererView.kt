@@ -47,6 +47,7 @@ import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.GroupDialogProvider
 import com.daon.pdf_frame.data.OverlayManager
+import com.daon.pdf_frame.data.PagePPCEventInfo
 import com.daon.pdf_frame.data.PageTpl
 import com.daon.pdf_frame.data.QRDialogInComponent
 import com.daon.pdf_frame.data.QRDialogProvider
@@ -57,6 +58,7 @@ import com.daon.pdf_frame.dialog.DialogInPdfPage
 import com.daon.pdf_frame.pdfviewer.PdfViewAdapter.PdfPageViewHolder
 import com.daon.pdf_frame.pdfviewer.util.CacheManager
 import com.daon.pdf_frame.pdfviewer.util.CacheStrategy
+import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -811,6 +813,14 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun sendPPCEventAddPdfPage(pageNum:Int, pageAddSeq:Int, pdfPageNo:Int) {
+        val pageInfo = PagePPCEventInfo(
+            PAGE_NO = pageNum,
+            PAGE_ADD_SEQ = pageAddSeq,
+            PDF_PAGE_NO = pdfPageNo
+        )
+
+        val value = Gson().toJson(pageInfo)
+
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager.getOrNull()?.doc?.id ?: "",
@@ -823,7 +833,7 @@ class PdfRendererView @JvmOverloads constructor(
                 DOControlType.ADD_PAGE.value
             ),
             userId,
-            "{\"PAGE_NO\"=$pageNum, \"PAGE_ADD_SEQ\"=$pageAddSeq, \"PDF_PAGE_NO\"=$pdfPageNo}"
+            value
         )
         ppcEvent.tryEmit(ctrlLog)
     }
@@ -841,6 +851,15 @@ class PdfRendererView @JvmOverloads constructor(
     }
 
     fun sendPPCEventRemovePdfPage(pageNum: Int, pageAddSeq:Int, pdfPageNo:Int){
+
+        val pageInfo = PagePPCEventInfo(
+            PAGE_NO = pageNum,
+            PAGE_ADD_SEQ = pageAddSeq,
+            PDF_PAGE_NO = pdfPageNo
+        )
+
+        val value = Gson().toJson(pageInfo)
+
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager.getOrNull()?.doc?.id ?: "",
@@ -853,7 +872,7 @@ class PdfRendererView @JvmOverloads constructor(
                 DOControlType.REMOVE_PAGE.value
             ),
             userId,
-            "{\"PAGE_NO\"=$pageNum, \"PAGE_ADD_SEQ\"=$pageAddSeq, \"PDF_PAGE_NO\"=$pdfPageNo}"
+            value
         )
         ppcEvent.tryEmit(ctrlLog)
     }

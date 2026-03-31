@@ -51,7 +51,7 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
                 null,
                 null,
                 null,
-                "$COL_ID DESC" // 🔥 최신순
+                "$COL_ID ASC"
             ).use { cursor ->
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID))
@@ -73,24 +73,56 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
         return list
     }
 
-    fun getListLimit(types: List<Int>, maxCount: Int): List<STROKE_EVENT_LOG> {
-        val list = mutableListOf<STROKE_EVENT_LOG>()
-
-        if (types.isEmpty()) return emptyList()
-
-        val placeholders = types.joinToString(",") { "?" }
-        val selection = "$COL_TYPE IN ($placeholders)"
-        val selectionArgs = types.map { it.toString() }.toTypedArray()
+    fun getFirstLog(): STROKE_EVENT_LOG? {
 
         readableDatabase.use { db ->
             db.query(
                 TABLE,
-                arrayOf(COL_ID, COL_TYPE, COL_LOG), // 🔥 TYPE도 가져오기
+                arrayOf(COL_ID, COL_TYPE, COL_LOG),
+                null,
+                null,
+                null,
+                null,
+                "$COL_ID ASC",   // 🔥 가장 오래된 것
+                "1"              // 🔥 1개만
+            ).use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val id = cursor.getLong(cursor.getColumnIndexOrThrow(COL_ID))
+                    val type = cursor.getInt(cursor.getColumnIndexOrThrow(COL_TYPE))
+                    val logJson = cursor.getString(cursor.getColumnIndexOrThrow(COL_LOG))
+                    val log = gson.fromJson(logJson, CtrlLog::class.java)
+
+                    return STROKE_EVENT_LOG(
+                        id = id,
+                        type = type,
+                        ctrlLog = log
+                    )
+                }
+            }
+        }
+
+        return null
+    }
+
+    fun getListLimit(types: List<Int>, maxCount: Int): List<STROKE_EVENT_LOG> {
+        val list = mutableListOf<STROKE_EVENT_LOG>()
+
+        val (selection, selectionArgs) = if (types.isEmpty()) {
+            null to null // 🔥 전체 조회
+        } else {
+            val placeholders = types.joinToString(",") { "?" }
+            "$COL_TYPE IN ($placeholders)" to types.map { it.toString() }.toTypedArray()
+        }
+
+        readableDatabase.use { db ->
+            db.query(
+                TABLE,
+                arrayOf(COL_ID, COL_TYPE, COL_LOG),
                 selection,
                 selectionArgs,
                 null,
                 null,
-                "$COL_ID DESC", // 🔥 최신순
+                "$COL_ID ASC",
                 maxCount.toString()
             ).use { cursor ->
                 while (cursor.moveToNext()) {
@@ -99,13 +131,7 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
                     val logJson = cursor.getString(cursor.getColumnIndexOrThrow(COL_LOG))
                     val log = gson.fromJson(logJson, CtrlLog::class.java)
 
-                    list.add(
-                        STROKE_EVENT_LOG(
-                            id = id,
-                            type = type,
-                            ctrlLog = log
-                        )
-                    )
+                    list.add(STROKE_EVENT_LOG(id, type, log))
                 }
             }
         }
@@ -160,22 +186,12 @@ class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.
         if (types.isEmpty()) return 0
 
         val placeholders = types.joinToString(",") { "?" }
-        val selection = "$COL_TYPE IN ($placeholders)"
-        val selectionArgs = types.map { it.toString() }.toTypedArray()
+        val sql = "SELECT COUNT(*) FROM $TABLE WHERE $COL_TYPE IN ($placeholders)"
+        val args = types.map { it.toString() }.toTypedArray()
 
         readableDatabase.use { db ->
-            db.query(
-                TABLE,
-                arrayOf("COUNT(*)"),
-                selection,
-                selectionArgs,
-                null,
-                null,
-                null
-            ).use { cursor ->
-                return if (cursor.moveToFirst()) {
-                    cursor.getInt(0)
-                } else 0
+            db.rawQuery(sql, args).use { cursor ->
+                return if (cursor.moveToFirst()) cursor.getInt(0) else 0
             }
         }
     }

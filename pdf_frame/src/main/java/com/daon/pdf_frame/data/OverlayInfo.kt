@@ -230,13 +230,13 @@ fun PageTpl.copyDeep(): PageTpl {
     )
 }
 
-private fun int32ToInt16x2(v: Int): ShortArray {
+fun int32ToInt16x2(v: Int): ShortArray {
     val low = (v and 0xFFFF).toShort()
     val high = ((v ushr 16) and 0xFFFF).toShort()
     return shortArrayOf(low, high)
 }
 
-private fun int16x2ToInt32(low: Short, high: Short): Int {
+fun int16x2ToInt32(low: Short, high: Short): Int {
     return ((high.toInt() and 0xFFFF) shl 16) or
             (low.toInt() and 0xFFFF)
 }

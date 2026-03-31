@@ -22,7 +22,7 @@ interface PSApiService {
      ***/
     @GET("/api/strokes")
     suspend fun getStrokes(
-        @Query("chckSno") chckSno: Int
+        @Query("CHCK_SNO") chckSno: Int
     ): Response<ResponseBody>
 
     @Multipart
@@ -37,7 +37,6 @@ interface PSApiService {
         @Body body: RequestBody
     ): Response<String>
 
-    @Multipart
     @POST("/api/strokes/bulk")
     suspend fun updateStrokeList(
         @Part("meta") meta: RequestBody,
@@ -51,7 +50,7 @@ interface PSApiService {
 
     @POST("/api/pages")
     suspend fun updatePage(
-        @Body body: RequestBody
+        @Body request: RequestBody
     ): Response<String>
 
     @HTTP(method = "DELETE", path = "/api/pages", hasBody = true)
@@ -76,16 +75,17 @@ interface PSApiService {
 }
 
 data class TIME_STAMP_ITEM(
-    val EVENT_SNO: Long,
-    val EVENT_TYP: Int, //1 : 페이지 추가, 2 : 페이지 삭제, 3 : 스트로크 추가, 4 : 스트로크 삭제, 5: 사진추가, 6: 사진삭제, 7: 사진 이동
-    val PLANT:Int,
-    val TST_UNQ_KY_VAL: Long,
-    val PAGE_NO: Int,
-    val PAGE_ADD_SEQ: Int,
-    val PDF_PAGE_NO: Int,
-    val USER_ID:String,
-    val EVENT_DT:String,
+    val EVENT_TYP_SQNO: Int, //1 : 페이지 추가, 2 : 페이지 삭제, 3 : 스트로크 추가, 4 : 스트로크 삭제, 5: 사진추가, 6: 사진삭제, 7: 사진 이동
+    val PWPL_ID: String, //PLANT 발전소 id
+    val CHCK_SNO: Long, //문서번호
+    val PAGE_CNT: Int, //페이지번호
+    val INSRTN_PAGE_CNT: Int, //add 시퀀스 페이지번호
+    val USER_ID:String, //사용자 id
+    val EVENT_CRTE_DT:String, //이벤트 발생 일시
+    val PDF_PAGE_CNT: Int?=null, //Pdf 페이지
+    val STRK_SEQ:Int?=null,
     val STROKE:TSI_STROKE?=null,
+    val IMG_ID: String?=null,
     val IMAGE:TSI_IMAGE?=null,
 )
 
@@ -96,34 +96,23 @@ enum class TSI_TYPE(val value: Int) {
     STROKE_DEL(4),
     IMAGE_ADD(5),
     IMAGE_DEL(6),
-    IMAGE_MOVE(7);
+    IMAGE_CHANGE_URL(7),
+    IMAGE_MOVE(8);
 }
 
 data class TSI_STROKE(
-    val POS_X:Int,
-    val POS_Y:Int,
-    val STROKE_COLOR:Int,
-    val STROKE_WIDTH:Float,
+    val X_CRDNT:Float,
+    val Y_CRDNT:Float,
+    val LINE_SNO:Int, //컬러
+    val LINE_ETT:Float //두께
 )
 
 data class TSI_IMAGE(
-    val POS_X:Int,
-    val POS_Y:Int,
-    val WIDTH:Int,
-    val HEIGHT:Int,
-    val FILE_URL:String?=null
-)
-
-data class StrokeRequest(
-    val TST_UNQ_KY_VAL: Int,
-    val PAGE_NO : Int,
-    val STROKE_SEQ: UInt,
-    val STROKE_COLOR: Int?=null,
-    val STROKE_WIDTH: Float?=null,
-    val CREPR_ID: String?=null,
-    val CRE_DT: String?=null,
-    var DLTPR_ID: String?=null,
-    var DLT_DT: String?=null
+    val X_CRDNT:Float,
+    val Y_CRDNT:Float,
+    val WDTH_NUMV:Float,
+    val HDTH_NUMV:Float,
+    val URL_INFO:String?=null
 )
 
 val baseUrlStroke = "http://192.168.0.234:8484/"

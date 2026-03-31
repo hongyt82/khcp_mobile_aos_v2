@@ -1,21 +1,29 @@
 package com.pels.mobile.manager
 
 import android.content.Context
+import android.graphics.PointF
 import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
+import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOControlType
+import com.daon.pdf_frame.data.PagePPCEventInfo
 import com.daon.pdf_frame.data.PathDeltaData
+import com.daon.pdf_frame.data.int16x2ToInt32
 import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.pels.mobile.api.PSApiService
-import com.pels.mobile.api.StrokeRequest
+import com.pels.mobile.api.TIME_STAMP_ITEM
+import com.pels.mobile.api.TSI_IMAGE
+import com.pels.mobile.api.TSI_STROKE
 import com.pels.mobile.api.TSI_TYPE
 import com.pels.mobile.api.createRetrofitServiceStroke
+import com.pels.mobile.datas.STROKE_EVENT_LOG
 import com.pels.mobile.db.StrockeDBHelper
 import com.pels.mobile.session.PelsLoginSessionStore
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +56,10 @@ class StrokeSendQueueManager(private val context: Context) {
     @Volatile private var isSending = false
 
     private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
+
+    private val apiService = createRetrofitServiceStroke()
+
+    val plant = PelsLoginSessionStore.getLoginResponse()?.plant ?: "0"
 
     companion object {
         @Volatile
@@ -109,7 +121,9 @@ class StrokeSendQueueManager(private val context: Context) {
     fun classifyType(log: CtrlLog): Int {
         when (log.ctrl.type){
             DOControlType.DRAWING.value -> {
-
+                val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
+                if (strokeInfo.points.isEmpty()) return TSI_TYPE.STROKE_DEL.value
+                return TSI_TYPE.STROKE_ADD.value
             }
             DOControlType.ADD_PAGE.value -> {
                 return TSI_TYPE.PAGE_ADD.value
@@ -118,7 +132,21 @@ class StrokeSendQueueManager(private val context: Context) {
                 return TSI_TYPE.PAGE_DEL.value
             }
             DOControlType.ATTACHMENT_CAMERA.value -> {
-
+                val appeInfo = Gson().fromJson(log.value, AttachmentPPCEventInfo::class.java)
+                when(appeInfo.eventType){
+                    ATTACHMENT_EVENT_TYPE.CHANGE_URL.value -> {
+                        return TSI_TYPE.IMAGE_CHANGE_URL.value
+                    }
+                    ATTACHMENT_EVENT_TYPE.REMOVE.value -> {
+                        return TSI_TYPE.IMAGE_DEL.value
+                    }
+                    ATTACHMENT_EVENT_TYPE.CHANGE_LAYOUT.value -> {
+                        return TSI_TYPE.IMAGE_MOVE.value
+                    }
+                    ATTACHMENT_EVENT_TYPE.ADD.value -> {
+                        return TSI_TYPE.IMAGE_ADD.value
+                    }
+                }
             }
         }
 
@@ -130,118 +158,143 @@ class StrokeSendQueueManager(private val context: Context) {
         if (isSending) return
 
         scope.launch {
-//            val listLogPair = mutex.withLock { db.getListLimit(listOf({TSI_TYPE.STROKE_ADD, TSI_TYPE.STROKE_DEL}),100) }
-//
-//            if (listLogPair.isNullOrEmpty()) return@launch
-//            else if (listLogPair.size == 1) {
-//                val (id, log) = listLogPair[0]
-//                Log.d(TAG, "first item request db: ${log.ctrl.id}, ${log.value}")
-//
-//                isSending = true
-//                Log.d(TAG, "isSending = true")
-//
-//                try {
-//                    sendLog(id, log)
-//                    delay(10)
-//                } catch (e: Exception) {
-//                    Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
-//                    e.printStackTrace()
-//                    isSending = false
-//                    Log.d(TAG, "isSending = false")
-//                    scheduleRetry()
-//                }
-//            }else {
-//                val listSendLogPair: MutableList<Pair<Long, CtrlLog>> = mutableListOf()
-//                for (i in 0 until minOf(100, listLogPair.size)) {
-//                    listSendLogPair.add(listLogPair[i])
-//                }
-//
-//                isSending = true
-//                Log.d(TAG, "isSending = true")
-//
-//                try{
-//                    sendListLog(listSendLogPair)
-//                    delay(10)
-//                } catch (e: Exception) {
-//                    Log.d(TAG, "error sendListLog: ${listSendLogPair.toLog()}")
-//                    e.printStackTrace()
-//                    isSending = false
-//                    Log.d(TAG, "isSending = false")
-//                    scheduleRetry()
-//                }
-//            }
+            val count = mutex.withLock { db.getLogCount() }
+            if (count < 1) return@launch
+            else if (count == 1) {
+                val strokeEventLog = mutex.withLock { db.getFirstLog() }
+                if (strokeEventLog==null) return@launch
+
+                Log.d(TAG, "first item request db: ${strokeEventLog.id}, ${strokeEventLog.type}")
+
+                isSending = true
+                Log.d(TAG, "isSending = true")
+
+                try {
+                    sendLog(strokeEventLog)
+                    delay(10)
+                } catch (e: Exception) {
+                    Log.d(TAG, "error sendLog: ${strokeEventLog.id}, ${strokeEventLog.type}")
+                    e.printStackTrace()
+                    isSending = false
+                    Log.d(TAG, "isSending = false")
+                    scheduleRetry()
+                }
+            }else {
+                isSending = true
+                Log.d(TAG, "isSending = true")
+
+                try{
+                    val listTypePage = listOf(TSI_TYPE.STROKE_ADD.value, TSI_TYPE.STROKE_DEL.value)
+                    val listPage = mutex.withLock {db.getListLimit(listTypePage, 100)}
+                    if (listPage.size == 1) sendLog(listPage[0])
+                    else sendPageListLog(listPage)
+                    delay(10)
+
+                    val listTypeImg = listOf(TSI_TYPE.IMAGE_DEL.value,
+                        TSI_TYPE.IMAGE_MOVE.value,
+                        TSI_TYPE.IMAGE_ADD.value,
+                        TSI_TYPE.IMAGE_CHANGE_URL.value)
+                    val listImg = mutex.withLock {db.getListLimit(listTypeImg,100)}
+                    if (listImg.size == 1) sendLog(listImg[0])
+                    else sendImageListLog(listImg)
+                    delay(10)
+
+                    val listTypeStroke = listOf(TSI_TYPE.STROKE_ADD.value, TSI_TYPE.STROKE_DEL.value)
+                    val listStroke = mutex.withLock {db.getListLimit(listTypeStroke, 100)}
+                    if (listStroke.size == 1) sendLog(listStroke[0])
+                    else sendStrockeListLog(listStroke)
+                    delay(10)
+
+                    scheduleRetry()
+                } catch (e: Exception) {
+                    Log.d(TAG, "error sendListLog")
+                    e.printStackTrace()
+                    isSending = false
+                    Log.d(TAG, "isSending = false")
+                    scheduleRetry()
+                }
+            }
         }
     }
 
-    fun sendLog(id: Long, log: CtrlLog) {
-        // CtrlLog → StrokeMeta / Path 변환
-        if (log.ctrl.type == "drawing"){
-            scope.launch {
-                sendStrokeInfo(id, log)
+    fun sendLog(strokeEventLog:STROKE_EVENT_LOG) {
+        val id = strokeEventLog.id
+        val type = strokeEventLog.type
+        val log = strokeEventLog.ctrlLog
+        when(type){
+            TSI_TYPE.STROKE_ADD.value,
+            TSI_TYPE.STROKE_DEL.value -> {
+                scope.launch {
+                    sendStrokeInfo(id, type, log)
+                }
             }
-        }else{
-            scope.launch {
-                mutex.withLock { db.delete(id) }
+            TSI_TYPE.PAGE_ADD.value,
+            TSI_TYPE.PAGE_DEL.value -> {
+                scope.launch {
+                    sendPageInfo(id, type, log)
+                }
+            }
+            TSI_TYPE.IMAGE_ADD.value,
+            TSI_TYPE.IMAGE_DEL.value,
+            TSI_TYPE.IMAGE_MOVE.value,
+            TSI_TYPE.IMAGE_CHANGE_URL.value -> {
+                scope.launch {
+                    sendImageInfo(id, type, log)
+                }
+            }
+            else -> {
+                scope.launch {
+                    mutex.withLock { db.delete(id) }
+                }
             }
         }
     }
 
-    fun sendListLog(listSendLogPair:List<Pair<Long, CtrlLog>>) {
-        val apiService = createRetrofitServiceStroke()
+    /********************************************************************************************
+     * Atatchment_camera EVENT
+     ****************************************************/
+    fun sendStrockeListLog(listSendLogPair:List<STROKE_EVENT_LOG>) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         scope.launch {
-//            try {
-//                val response = sendUploadStrokeList(apiService, listSendLogPair)
-//
-//                if (response.isSuccessful) {
-//                    Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
-//                    scope.launch {
-//                        mutex.withLock {
-//                            db.deleteLogs(listSendLogPair)
-//                            Log.d(TAG, "✅ success delete all()")
-//                        }
-//                    }
-//                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
-//                } else {
-//                    Log.e(TAG, "❌ server error ${response.code()}")
-//                    scheduleRetry()
-//                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
-//                }
-//
-//            } catch (e: Exception) {
-//                Log.e(TAG, "❌ network error : ${e.message}")
-//                scheduleRetry()
-//                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
-//            } finally {
-//                isSending = false
-//            }
+            try {
+                val response = _sendUploadStrokeList(listSendLogPair)
+
+                if (response.isSuccessful) {
+                    Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
+                    scope.launch {
+                        mutex.withLock {
+                            db.deleteLogs(listSendLogPair)
+                            Log.d(TAG, "✅ success delete all()")
+                        }
+                    }
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+                } else {
+                    Log.e(TAG, "❌ server error ${response.code()}")
+                    scheduleRetry()
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ network error : ${e.message}")
+                scheduleRetry()
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+            } finally {
+                isSending = false
+            }
         }
     }
 
-    fun scheduleRetry() {
-        val work = OneTimeWorkRequestBuilder<StrokeSendQueueWorker>()
-            .setInitialDelay(5, TimeUnit.SECONDS)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
-            .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            "PSSendQueueRetry",
-            ExistingWorkPolicy.KEEP,
-            work
-        )
-    }
-
-    private suspend fun sendStrokeInfo(id: Long, log: CtrlLog) {
-        val apiService = createRetrofitServiceStroke()
+    private suspend fun sendStrokeInfo(id: Long, type: Int, log: CtrlLog) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
 
         try {
-            val response = if (isDeleteStroke(strokeInfo)) {
-                sendDeleteStroke(apiService, strokeInfo, log)
+            val response = if (type==TSI_TYPE.STROKE_DEL.value) {
+                _sendDeleteStroke(strokeInfo, log)
             } else {
-                sendUploadStroke(apiService, strokeInfo, log)
+                _sendUploadStroke(strokeInfo, log)
             }
 
             if (response.isSuccessful) {
@@ -262,27 +315,28 @@ class StrokeSendQueueManager(private val context: Context) {
             isSending = false
         }
     }
-
-    private fun isDeleteStroke(storkeInfo: PathDeltaData): Boolean {
-        return storkeInfo.points.isEmpty()
-    }
-
-    private suspend fun sendUploadStroke(
-        apiService: PSApiService,
+    private suspend fun _sendUploadStroke(
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        val plant = PelsLoginSessionStore.getLoginResponse()?.plant
         Log.d(TAG, "sendUploadStroke(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+        val strokeFirstPoint = deltaToPoinf(strokeInfo.points)
         // 1. meta JSON
-        val strokeReq = StrokeRequest(
-            log.doc.publishId.toInt(),
-            log.doc.pageNo,
-            strokeInfo.id,
-            strokeInfo.color,
-            strokeInfo.strokeWidth,
-            PelsLoginSessionStore.getLoginResponse()?.userId  ?: "userid",
-            log.createTime
+        val strokeReq = TIME_STAMP_ITEM(
+            EVENT_TYP_SQNO = TSI_TYPE.STROKE_ADD.value,
+            PWPL_ID = plant,
+            CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+            PAGE_CNT = log.doc.pageNo,
+            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            USER_ID = log.userId,
+            EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+            STRK_SEQ = strokeInfo.id.toInt() ?: 0,
+            STROKE = TSI_STROKE(
+                X_CRDNT = strokeFirstPoint.x,
+                Y_CRDNT = strokeFirstPoint.y,
+                LINE_SNO = strokeInfo.color,
+                LINE_ETT = strokeInfo.strokeWidth
+            )
         )
         val metaJson = Gson().toJson(strokeReq)
 
@@ -301,7 +355,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val pathPart = MultipartBody.Part.createFormData(
             name = "file",
-            filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
+            filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
             body = pathBody
         )
 
@@ -309,87 +363,108 @@ class StrokeSendQueueManager(private val context: Context) {
         return apiService.uploadStroke(metaBody, pathPart)
     }
 
-    private suspend fun sendDeleteStroke(
-        apiService: PSApiService,
+    private suspend fun _sendDeleteStroke(
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        val plant = PelsLoginSessionStore.getLoginResponse()?.plant
         Log.d(TAG, "sendDeleteStroke(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
 
-        val requestObj = StrokeRequest(
-            log.doc.publishId.toInt(),
-            log.doc.pageNo,
-            strokeInfo.id,
-            null,
-            null,
-            null,
-            null,
-            PelsLoginSessionStore.getLoginResponse()?.userId  ?: "userid",
-            log.createTime ?: nowKorea()
+        val strokeReq = TIME_STAMP_ITEM(
+            EVENT_TYP_SQNO = TSI_TYPE.STROKE_DEL.value,
+            PWPL_ID = plant,
+            CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+            PAGE_CNT = log.doc.pageNo,
+            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            USER_ID = log.userId,
+            EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+            STRK_SEQ = strokeInfo.id.toInt() ?: 0
         )
 
-        val json = Gson().toJson(requestObj)
+        val json = Gson().toJson(strokeReq)
+        Log.d(TAG, "sendJson=${json}")
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
         return apiService.deleteStroke(body)
     }
 
-    private suspend fun sendUploadStrokeList(
-        apiService: PSApiService,
-        listSendLogPair:List<Pair<Long, CtrlLog>>
+    private suspend fun _sendUploadStrokeList(
+        listSendLogPair:List<STROKE_EVENT_LOG>
     ): Response<String> {
         val listMultipartBody:MutableList<MultipartBody.Part> = mutableListOf()
-        val listStroke: MutableList<StrokeRequest> = mutableListOf()
+        val listStroke: MutableList<TIME_STAMP_ITEM> = mutableListOf()
 
-        listSendLogPair.forEach { pair->
-            val id = pair.first
-            val log = pair.second
+        listSendLogPair.forEach { eventLog->
+            val id = eventLog.id
+            val type = eventLog.type
+            val log = eventLog.ctrlLog
             val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
 
             // 1. meta JSON
-            if(strokeInfo.points.isEmpty()){
-                for(strokeReq in listStroke){
-                    if (strokeReq.TST_UNQ_KY_VAL == log.doc.publishId.toInt()
-                        && strokeReq.PAGE_NO == log.doc.pageNo
-                        && strokeReq.STROKE_SEQ == strokeInfo.id) {
-                        strokeReq.DLTPR_ID = PelsLoginSessionStore.getLoginResponse()?.userId  ?: "userid"
-                        strokeReq.DLT_DT = log.createTime
-                    }
+            when(type) {
+                TSI_TYPE.STROKE_DEL.value -> {
+                    Log.d(
+                        TAG,
+                        "dbid:${id}, [del] sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})"
+                    )
+
+                    val strokeReq = TIME_STAMP_ITEM(
+                        EVENT_TYP_SQNO = TSI_TYPE.STROKE_DEL.value,
+                        PWPL_ID = plant,
+                        CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+                        PAGE_CNT = log.doc.pageNo,
+                        INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                        USER_ID = log.userId,
+                        EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+                        STRK_SEQ = strokeInfo.id.toInt() ?: 0
+                    )
+                    listStroke.add(strokeReq)
                 }
-            }
-            else{
-                val plant = PelsLoginSessionStore.getLoginResponse()?.plant
-                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
 
-                listStroke.add(StrokeRequest(
-                    log.doc.publishId.toInt(),
-                    log.doc.pageNo,
-                    strokeInfo.id,
-                    strokeInfo.color,
-                    strokeInfo.strokeWidth,
-                    PelsLoginSessionStore.getLoginResponse()?.userId  ?: "userid",
-                    log.createTime
-                ))
+                TSI_TYPE.STROKE_ADD.value -> {
+                    Log.d(
+                        TAG,
+                        "dbid:${id}, [add]sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})"
+                    )
 
-                // 2. path binary (Short → ByteArray)
-                val buffer = ByteBuffer
-                    .allocate(strokeInfo.points.size * 2)
-                    .order(ByteOrder.LITTLE_ENDIAN)
+                    val strokeFirstPoint = deltaToPoinf(strokeInfo.points)
+                    // 1. meta JSON
+                    val strokeReq = TIME_STAMP_ITEM(
+                        EVENT_TYP_SQNO = TSI_TYPE.STROKE_ADD.value,
+                        PWPL_ID = plant,
+                        CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+                        PAGE_CNT = log.doc.pageNo,
+                        INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                        USER_ID = log.userId,
+                        EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+                        STRK_SEQ = strokeInfo.id.toInt() ?: 0,
+                        STROKE = TSI_STROKE(
+                            X_CRDNT = strokeFirstPoint.x,
+                            Y_CRDNT = strokeFirstPoint.y,
+                            LINE_SNO = strokeInfo.color,
+                            LINE_ETT = strokeInfo.strokeWidth
+                        )
+                    )
+                    listStroke.add(strokeReq)
 
-                strokeInfo.points.forEach { buffer.putShort(it) }
+                    // 2. path binary (Short → ByteArray)
+                    val buffer = ByteBuffer
+                        .allocate(strokeInfo.points.size * 2)
+                        .order(ByteOrder.LITTLE_ENDIAN)
 
-                val pathBody = buffer.array()
-                    .toRequestBody("application/json; charset=utf-8".toMediaType())
+                    strokeInfo.points.forEach { buffer.putShort(it) }
 
-                val pathPart = MultipartBody.Part.createFormData(
-                    name = "files",
-                    filename = "stroke_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
-                    body = pathBody
-                )
+                    val pathBody = buffer.array()
+                        .toRequestBody("application/json; charset=utf-8".toMediaType())
 
-                listMultipartBody.add(pathPart)
+                    val pathPart = MultipartBody.Part.createFormData(
+                        name = "files",
+                        filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
+                        body = pathBody
+                    )
+
+                    listMultipartBody.add(pathPart)
+                }
             }
         }
 
@@ -402,13 +477,360 @@ class StrokeSendQueueManager(private val context: Context) {
         return apiService.updateStrokeList(metaBody, listMultipartBody)
     }
 
-    fun List<Pair<Long, CtrlLog>>.toLog():String {
+    /*************************************************
+     * PAGE EVENT
+     **************************************************/
+    fun sendPageListLog(listSendLogPair:List<STROKE_EVENT_LOG>) {
+        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+
+        scope.launch {
+            try {
+                val response = _sendUploadPageList(listSendLogPair)
+
+                if (response.isSuccessful) {
+                    Log.d(TAG, "✅ success listSendLogPair ${listSendLogPair.toLog()}")
+                    scope.launch {
+                        mutex.withLock {
+                            db.deleteLogs(listSendLogPair)
+                            Log.d(TAG, "✅ success delete all()")
+                        }
+                    }
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+                } else {
+                    Log.e(TAG, "❌ server error ${response.code()}")
+                    scheduleRetry()
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ network error : ${e.message}")
+                scheduleRetry()
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+            } finally {
+                isSending = false
+            }
+        }
+    }
+
+    private suspend fun sendPageInfo(id: Long, type: Int, log: CtrlLog) {
+        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+
+        try {
+            val response = if (type==TSI_TYPE.PAGE_DEL.value) {
+                _sendRemovePage(log)
+            } else {
+                _sendAddPage(log)
+            }
+
+            if (response.isSuccessful) {
+                Log.d(TAG, "✅ success Id=${id}")
+                scope.launch { mutex.withLock { db.delete(id) } }
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+            } else {
+                Log.e(TAG, "❌ server error ${response.code()}")
+                scheduleRetry()
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+            }
+
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ network error  ${e.message}")
+            scheduleRetry()
+            chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+        } finally {
+            isSending = false
+        }
+    }
+
+    private suspend fun _sendAddPage(
+        log: CtrlLog
+    ): Response<String> {
+        Log.d(TAG, "sendAddPage(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+
+        val pageInfo = Gson().fromJson(log.value, PagePPCEventInfo::class.java)
+
+        val strokeReq = TIME_STAMP_ITEM(
+            EVENT_TYP_SQNO = TSI_TYPE.PAGE_ADD.value,
+            PWPL_ID = plant,
+            CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+            PAGE_CNT = pageInfo.PAGE_NO,
+            INSRTN_PAGE_CNT = pageInfo.PAGE_ADD_SEQ,
+            PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
+            USER_ID = log.userId,
+            EVENT_CRTE_DT = log.createTime ?: nowKorea()
+        )
+        val json = Gson().toJson(strokeReq)
+        Log.d(TAG, "sendJson=${json}")
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.updatePage(body)
+    }
+
+    private suspend fun _sendRemovePage(
+        log: CtrlLog
+    ): Response<String> {
+        Log.d(TAG, "sendRemovePage(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+
+        val pageInfo = Gson().fromJson(log.value, PagePPCEventInfo::class.java)
+
+        val strokeReq = TIME_STAMP_ITEM(
+            EVENT_TYP_SQNO = TSI_TYPE.PAGE_DEL.value,
+            PWPL_ID = plant,
+            CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+            PAGE_CNT = pageInfo.PAGE_NO,
+            INSRTN_PAGE_CNT = pageInfo.PAGE_ADD_SEQ,
+            PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
+            USER_ID = log.userId,
+            EVENT_CRTE_DT = log.createTime ?: nowKorea()
+        )
+        val json = Gson().toJson(strokeReq)
+        Log.d(TAG, "sendJson=${json}")
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.deletePage(body)
+    }
+
+    private suspend fun _sendUploadPageList(
+        listSendLogPair:List<STROKE_EVENT_LOG>
+    ): Response<String> {
+        Log.d(TAG, "sendUploadPageList(plant:${plant}, size:${listSendLogPair.size})")
+        val listStroke: MutableList<TIME_STAMP_ITEM> = mutableListOf()
+
+        listSendLogPair.forEach { eventLog->
+            val id = eventLog.id
+            val type = eventLog.type
+            val log = eventLog.ctrlLog
+            val pageInfo = Gson().fromJson(log.value, PagePPCEventInfo::class.java)
+            val strokeReq = TIME_STAMP_ITEM(
+                EVENT_TYP_SQNO = type,
+                PWPL_ID = plant,
+                CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+                PAGE_CNT = pageInfo.PAGE_NO,
+                INSRTN_PAGE_CNT = pageInfo.PAGE_ADD_SEQ,
+                PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
+                USER_ID = log.userId,
+                EVENT_CRTE_DT = log.createTime ?: nowKorea()
+            )
+            listStroke.add(strokeReq)
+        }
+
+        val json = Gson().toJson(listStroke)
+        Log.d(TAG, "sendJson=${json}")
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.updatePageList(body)
+    }
+
+    /********************************************************************************************
+     * Atatchment_camera EVENT
+     ****************************************************/
+    fun sendImageListLog(listSendLogPair:List<STROKE_EVENT_LOG>) {
+        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+
+        scope.launch {
+            try {
+                val response = _sendUploadImageList(listSendLogPair)
+
+                if (response.isSuccessful) {
+                    Log.d(TAG, "✅ success listSendLogPair=${listSendLogPair.toLog()}")
+                    scope.launch {
+                        mutex.withLock {
+                            db.deleteLogs(listSendLogPair)
+                            Log.d(TAG, "✅ success delete all()")
+                        }
+                    }
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+                } else {
+                    Log.e(TAG, "❌ server error ${response.code()}")
+                    scheduleRetry()
+                    chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+                }
+
+            } catch (e: Exception) {
+                Log.e(TAG, "❌ network error : ${e.message}")
+                scheduleRetry()
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+            } finally {
+                isSending = false
+            }
+        }
+    }
+
+    private suspend fun sendImageInfo(id: Long, type: Int, log: CtrlLog) {
+        chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+
+        try {
+            val response = if (type==TSI_TYPE.IMAGE_DEL.value) {
+                _sendRemoveImage(log)
+            } else {
+                _sendAddImage(type, log)
+            }
+
+            if (response.isSuccessful) {
+                Log.d(TAG, "✅ success Id=${id}")
+                scope.launch { mutex.withLock { db.delete(id) } }
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
+            } else {
+                Log.e(TAG, "❌ server error ${response.code()}")
+                scheduleRetry()
+                chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+            }
+
+        } catch (e: Exception) {
+            Log.e(TAG, "❌ network error  ${e.message}")
+            scheduleRetry()
+            chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
+        } finally {
+            isSending = false
+        }
+    }
+
+    private suspend fun _sendAddImage(
+        type: Int,
+        log: CtrlLog
+    ): Response<String> {
+        Log.d(TAG, "sendAddImage(type=${type},plant=${plant}, ${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+
+        val appceInfo = Gson().fromJson(log.value, AttachmentPPCEventInfo::class.java)
+        val attachment = appceInfo.attachment
+
+        val strokeReq = TIME_STAMP_ITEM(
+            EVENT_TYP_SQNO = type,
+            PWPL_ID = plant,
+            CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+            PAGE_CNT = log.doc.pageNo,
+            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            USER_ID = log.userId,
+            EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+            IMG_ID = attachment.id,
+            IMAGE = TSI_IMAGE(
+                X_CRDNT = attachment.x,
+                Y_CRDNT = attachment.y,
+                WDTH_NUMV = attachment.width,
+                HDTH_NUMV = attachment.height,
+                URL_INFO = attachment.url
+            )
+        )
+        val json = Gson().toJson(strokeReq)
+        Log.d(TAG, "sendJson=${json}")
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.updatePicture(body)
+    }
+
+    private suspend fun _sendRemoveImage(
+        log: CtrlLog
+    ): Response<String> {
+        Log.d(TAG, "sendRemoveImage(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+
+        val appceInfo = Gson().fromJson(log.value, AttachmentPPCEventInfo::class.java)
+        val attachment = appceInfo.attachment
+
+        val strokeReq = TIME_STAMP_ITEM(
+            EVENT_TYP_SQNO = TSI_TYPE.IMAGE_DEL.value,
+            PWPL_ID = plant,
+            CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+            PAGE_CNT = log.doc.pageNo,
+            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            USER_ID = log.userId,
+            EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+            IMG_ID = attachment.id
+        )
+        val json = Gson().toJson(strokeReq)
+        Log.d(TAG, "sendJson=${json}")
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.deletePicture(body)
+    }
+
+    private suspend fun _sendUploadImageList(
+        listSendLogPair:List<STROKE_EVENT_LOG>
+    ): Response<String> {
+        Log.d(TAG, "sendUploadImageList(plant:${plant}, size:${listSendLogPair.size})")
+        val listStroke: MutableList<TIME_STAMP_ITEM> = mutableListOf()
+
+        listSendLogPair.forEach { eventLog->
+            val id = eventLog.id
+            val type = eventLog.type
+            val log = eventLog.ctrlLog
+            val appceInfo = Gson().fromJson(log.value, AttachmentPPCEventInfo::class.java)
+            val attachment = appceInfo.attachment
+
+            if (type == TSI_TYPE.IMAGE_DEL.value) {
+                val strokeReq = TIME_STAMP_ITEM(
+                    EVENT_TYP_SQNO = TSI_TYPE.IMAGE_DEL.value,
+                    PWPL_ID = plant,
+                    CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+                    PAGE_CNT = log.doc.pageNo,
+                    INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                    USER_ID = log.userId,
+                    EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+                    IMG_ID = attachment.id
+                )
+                listStroke.add(strokeReq)
+            }else{
+                val strokeReq = TIME_STAMP_ITEM(
+                    EVENT_TYP_SQNO = type,
+                    PWPL_ID = plant,
+                    CHCK_SNO = log.doc.publishId.toLong() ?: 0,
+                    PAGE_CNT = log.doc.pageNo,
+                    INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                    USER_ID = log.userId,
+                    EVENT_CRTE_DT = log.createTime ?: nowKorea(),
+                    IMG_ID = attachment.id,
+                    IMAGE = TSI_IMAGE(
+                        X_CRDNT = attachment.x,
+                        Y_CRDNT = attachment.y,
+                        WDTH_NUMV = attachment.width,
+                        HDTH_NUMV = attachment.height,
+                        URL_INFO = attachment.url
+                    )
+                )
+                listStroke.add(strokeReq)
+            }
+        }
+
+        val json = Gson().toJson(listStroke)
+        Log.d(TAG, "sendJson=${json}")
+
+        val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        return apiService.updatePictureList(body)
+    }
+
+    fun scheduleRetry() {
+        val work = OneTimeWorkRequestBuilder<StrokeSendQueueWorker>()
+            .setInitialDelay(5, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "PSSendQueueRetry",
+            ExistingWorkPolicy.KEEP,
+            work
+        )
+    }
+
+    fun List<STROKE_EVENT_LOG>.toLog():String{
         var str = "ides = ["
-        this.forEach { pair ->
-            str += "${pair.first}, "
+        this.forEach { sel ->
+            str += "{id=${sel.id}, type=${sel.type}}, "
         }
         str += "]"
         return str
+    }
+
+    private fun deltaToPoinf(points:List<Short>): PointF {
+        if (points.size < 4) return PointF(0f, 0f)
+
+        var idx = 0
+        var x = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
+        var y = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
+
+        return PointF(x / 100f, y / 100f)
     }
 }
 
