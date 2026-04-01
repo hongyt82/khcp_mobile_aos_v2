@@ -208,6 +208,13 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             else hideDownloadDialog()
         }
 
+        viewModel.changeOverlayFile.observe(this) { CHCK_SNO ->
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
+            if (fragment is PelsDocTabFragment) {
+                fragment.reloadOverlayFile(CHCK_SNO)
+            }
+        }
+
         sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->
             if (listDocInfo.isNullOrEmpty()) return@observe
             val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
@@ -308,6 +315,10 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
                     listenerChangeDocumentStatus = {
                         reloadLocalLists()
+                    }
+
+                    listenerNeedDownloadImage = { imgInfo->
+                        viewModel.addDownloadImage(imgInfo)
                     }
                 }
 

@@ -31,6 +31,9 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.ChattingViewModel
+import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
+import com.daon.pdf_frame.data.Attachment
+import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.ChatItem
 import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.Component
@@ -44,6 +47,7 @@ import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PdfTextLineManager
+import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.daon.pdf_frame.data.SUBBAR_TYPE
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
@@ -93,6 +97,8 @@ PdfViewerFragment : Fragment() {
     var listenerPdfRenderStart: (()->Unit)? = null
 
     var listenerNewImageFileSaved: ((ImageUploadInfo)->Unit)? = null
+
+    var listenerNeedDownloadImage: ((ReqDownloadImageInfo)->Unit)? = null
 
 
     private val hideDelay = 3000L
@@ -1010,6 +1016,8 @@ PdfViewerFragment : Fragment() {
             binding.pdfRenderView.addPdfPage(value.toInt())
         }else if(ctrlId == "removePage") {
             binding.pdfRenderView.removePdfPage(value.toInt())
+        }else if(type == "camera"){
+            syncSetCameraValue(ctrlId, pageNum, value)
         }else {
             binding.pdfRenderView.setCtrlValue(ctrlId, pageNum, value)
         }
@@ -1165,6 +1173,91 @@ PdfViewerFragment : Fragment() {
                 ctrl.url = imgInfo.url
                 listenerSaveDocument?.invoke()
                 break
+            }
+        }
+    }
+
+    fun reloadOverlayFile(){
+        if (model.overlayJsonPath.isNullOrEmpty()) return
+        val fileOverlay = File(model.overlayJsonPath)
+        if (fileOverlay.exists()) {
+            val strOverlay = fileOverlay.readText(Charsets.UTF_8)
+            val overlayJson = Gson().fromJson(strOverlay, OverlayInfo::class.java)
+            overlayJson?.let {
+                binding.pdfRenderView.overlayManager.set(it)
+                model.overlayManager = binding.pdfRenderView.overlayManager
+                binding.pdfRenderView.reDrawing()
+            }
+        }
+    }
+
+    fun syncSetCameraValue(ctrlId:String, pageNum:Int, value:String){
+        val pageTpl = model.overlayManager?.getPageTpl(pageNum) ?: return
+        val appceInfo = Gson().fromJson(value, AttachmentPPCEventInfo::class.java)
+        val attachment = appceInfo.attachment
+
+        when(appceInfo.eventType){
+            ATTACHMENT_EVENT_TYPE.ADD.value -> {
+                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                var existAttachment = false
+                for (am in pageTpl.attachments!!) {
+                    if (am.id == attachment.id) {
+                        existAttachment = true
+                        listenerSaveDocument?.invoke()
+                        binding.pdfRenderView.reDrawing()
+                        break
+                    }
+                }
+                if (!existAttachment) pageTpl.attachments?.add(attachment)
+            }
+            ATTACHMENT_EVENT_TYPE.CHANGE_LAYOUT.value -> {
+                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                for (am in pageTpl.attachments!!) {
+                    if (am.id == attachment.id) {
+                        am.x = attachment.x
+                        am.y = attachment.y
+                        am.width = attachment.width
+                        am.height = attachment.height
+                        listenerSaveDocument?.invoke()
+                        binding.pdfRenderView.reDrawing()
+                        break
+                    }
+                }
+            }
+            ATTACHMENT_EVENT_TYPE.REMOVE.value -> {
+                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                for (am in pageTpl.attachments!!) {
+                    if (am.id == attachment.id) {
+                        pageTpl.attachments!!.remove(am)
+                        listenerSaveDocument?.invoke()
+                        binding.pdfRenderView.reDrawing()
+                        break
+                    }
+                }
+            }
+            ATTACHMENT_EVENT_TYPE.CHANGE_URL.value -> {
+                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                for (am in pageTpl.attachments!!) {
+                    if (am.id == attachment.id) {
+                        am.url = attachment.url
+                        listenerSaveDocument?.invoke()
+                        binding.pdfRenderView.reDrawing()
+
+                        val publishId = model.overlayManager?.getPublishId() ?: break
+                        val imgurl = am.url ?: break
+                        val overlayFilePath = model.overlayJsonPath ?: break
+                        //다운로드 이미지
+                        val imgInfo = ReqDownloadImageInfo(
+                            CHCK_SNO = publishId.toLong(),
+                            ovelayFilePath = overlayFilePath,
+                            pageNo = pageNum,
+                            attachmentId = am.id,
+                            url = imgurl
+                        )
+                        listenerNeedDownloadImage?.invoke(imgInfo)
+                        break
+                    }
+                }
             }
         }
     }

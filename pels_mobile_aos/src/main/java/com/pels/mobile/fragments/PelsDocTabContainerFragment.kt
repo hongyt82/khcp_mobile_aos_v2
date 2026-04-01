@@ -22,10 +22,12 @@ import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
+import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.OverlayManager
+import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.fragment.PdfViewerFragment
@@ -72,6 +74,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     var listenerOpenedDocument: (()-> Unit)? = null
     var listenerCloseDocument: ((PelsDocTabContainerFragment)-> Unit)? = null
     var listenerChangeDocumentStatus: (()-> Unit)? = null
+
+    var listenerNeedDownloadImage: ((ReqDownloadImageInfo)->Unit)? = null
 
     private var pdfViewerFragment: PdfViewerFragment? = null
 
@@ -382,6 +386,10 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             listenerNewImageFileSaved = { imgInfo->
                 saveOverlayJson()
                 DocUploadQueueManager.getInstance().enqueueUploadImage(imgInfo)
+            }
+
+            listenerNeedDownloadImage = { imgInfo->
+                listenerNeedDownloadImage?.invoke(imgInfo)
             }
         }
 
@@ -767,5 +775,9 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
         //리스트에 알림....
         listenerChangeDocumentStatus?.invoke()
+    }
+
+    fun reloadOverlayFile(){
+        pdfViewerFragment?.reloadOverlayFile()
     }
 }

@@ -7,7 +7,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.viewModelScope
 import com.daon.pdf_frame.data.DOControlType
+import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.OverlayInfo
+import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
@@ -112,6 +114,11 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
     val isDownloading = MutableLiveData(false)
+
+    private val _changeOverlayFile = MutableLiveData<Long>()
+    val changeOverlayFile: LiveData<Long> = _changeOverlayFile
+
+
 
 
     // 초기 상태: 모두 접힘
@@ -279,6 +286,20 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun addDownloadImage(imgInfo: ReqDownloadImageInfo){
+        val overlayFile = File(imgInfo.ovelayFilePath)
+        val imageDownloadInfo = ImageDownloadInfo(
+            imgInfo.CHCK_SNO,
+            imgInfo.pageNo,
+            imgInfo.attachmentId,
+            "",
+            imgInfo.url
+        )
+        listDocDownImages[imgInfo.CHCK_SNO] = DocInfoForImageDown(overlayFile, mutableListOf())
+        listDocDownImages[imgInfo.CHCK_SNO]?.listDownList?.add(imageDownloadInfo)
+        downloadImages()
+    }
+
     // ======================
     // Overly.xml, Constraints.xml 저장하기
     // ======================
@@ -370,6 +391,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                 }
                 changeInfoDownloadImageOnOverlay(downDocInfo)
             }
+            listDocDownImages.clear()
         }
     }
 
@@ -388,6 +410,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             }
             overlayStr = Gson().toJson(overlayInfo)
             downDocInfo.overlayFile.writeText(overlayStr)
+            _changeOverlayFile.postValue(overlayInfo.doc?.publishId?.toLong())
         }
     }
 

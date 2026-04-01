@@ -10,6 +10,8 @@ import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.daon.pdf_frame.data.ImageUploadInfo
+import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.google.android.material.tabs.TabLayout
 import com.pels.mobile.R
@@ -34,6 +36,8 @@ class PelsDocTabFragment : Fragment() {
     var listenerOpenedDocument:(()->Unit)?=null
 
     var listenerChangeDocumentStatus:(()->Unit)?=null
+
+    var listenerNeedDownloadImage: ((ReqDownloadImageInfo)->Unit)? = null
 
 
     override fun onCreateView(
@@ -143,6 +147,24 @@ class PelsDocTabFragment : Fragment() {
         }
     }
 
+    fun reloadOverlayFile(CHCK_SNO:Long){
+        val listTab = viewModel.tabs.value
+
+        listTab?.forEachIndexed { index, tabItem ->
+            if (tabItem.docInfo?.docInfo?.CHCK_SNO == CHCK_SNO) {
+                val fm = childFragmentManager
+                val transaction = fm.beginTransaction()
+                val fragment = fm.findFragmentByTag(tabItem.id) as? PelsDocTabContainerFragment
+
+                if (fragment is PelsDocTabContainerFragment){
+                    fragment.reloadOverlayFile()
+                }
+
+                return
+            }
+        }
+    }
+
     fun removeTabByListDoumentInfo(listDD: List<DownloadedDocumentInfo>){
         if (!isAdded || isDetached) return
         val listTab = viewModel.tabs.value ?: return
@@ -242,6 +264,10 @@ class PelsDocTabFragment : Fragment() {
 
                 fragment.listenerChangeDocumentStatus = {
                     listenerChangeDocumentStatus?.invoke()
+                }
+
+                fragment.listenerNeedDownloadImage = { imgInfo->
+                    listenerNeedDownloadImage?.invoke(imgInfo)
                 }
             }
         }
