@@ -59,7 +59,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
     private val apiService = createRetrofitServiceStroke()
 
-    val plant = PelsLoginSessionStore.getLoginResponse()?.plant ?: "0"
+    private var plant:String = "0"
 
     companion object {
         @Volatile
@@ -157,6 +157,10 @@ class StrokeSendQueueManager(private val context: Context) {
         Log.d(TAG, "processQueue(): isSending = ${isSending}")
         if (isSending) return
 
+        if (plant == "0") {
+            plant = PelsLoginSessionStore.getLoginResponse()?.plant ?: "0"
+        }
+
         scope.launch {
             val count = mutex.withLock { db.getLogCount() }
             if (count < 1) return@launch
@@ -184,7 +188,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 Log.d(TAG, "isSending = true")
 
                 try{
-                    val listTypePage = listOf(TSI_TYPE.STROKE_ADD.value, TSI_TYPE.STROKE_DEL.value)
+                    val listTypePage = listOf(TSI_TYPE.PAGE_ADD.value, TSI_TYPE.PAGE_DEL.value)
                     val listPage = mutex.withLock {db.getListLimit(listTypePage, 100)}
                     if (listPage.size == 1) sendLog(listPage[0])
                     else sendPageListLog(listPage)
@@ -270,7 +274,8 @@ class StrokeSendQueueManager(private val context: Context) {
                     }
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
                 } else {
-                    Log.e(TAG, "❌ server error ${response.code()}")
+                    val raw = response.errorBody()?.string()
+                    Log.e(TAG, "❌ server error ${response.code()} $raw")
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
@@ -302,7 +307,8 @@ class StrokeSendQueueManager(private val context: Context) {
                 scope.launch { mutex.withLock { db.delete(id) } }
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
             } else {
-                Log.e(TAG, "❌ server error ${response.code()}")
+                val raw = response.errorBody()?.string()
+                Log.e(TAG, "❌ server error ${response.code()} $raw")
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
@@ -327,7 +333,7 @@ class StrokeSendQueueManager(private val context: Context) {
             PWPL_ID = plant,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
-            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             STRK_SEQ = strokeInfo.id.toInt() ?: 0,
@@ -374,7 +380,7 @@ class StrokeSendQueueManager(private val context: Context) {
             PWPL_ID = plant,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
-            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             STRK_SEQ = strokeInfo.id.toInt() ?: 0
@@ -413,7 +419,7 @@ class StrokeSendQueueManager(private val context: Context) {
                         PWPL_ID = plant,
                         CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                         PAGE_CNT = log.doc.pageNo,
-                        INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                        INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                         USER_ID = log.userId,
                         EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                         STRK_SEQ = strokeInfo.id.toInt() ?: 0
@@ -434,7 +440,7 @@ class StrokeSendQueueManager(private val context: Context) {
                         PWPL_ID = plant,
                         CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                         PAGE_CNT = log.doc.pageNo,
-                        INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                        INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                         USER_ID = log.userId,
                         EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                         STRK_SEQ = strokeInfo.id.toInt() ?: 0,
@@ -497,7 +503,8 @@ class StrokeSendQueueManager(private val context: Context) {
                     }
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
                 } else {
-                    Log.e(TAG, "❌ server error ${response.code()}")
+                    val raw = response.errorBody()?.string()
+                    Log.e(TAG, "❌ server error ${response.code()} $raw")
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
@@ -527,7 +534,8 @@ class StrokeSendQueueManager(private val context: Context) {
                 scope.launch { mutex.withLock { db.delete(id) } }
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
             } else {
-                Log.e(TAG, "❌ server error ${response.code()}")
+                val raw = response.errorBody()?.string()
+                Log.e(TAG, "❌ server error ${response.code()} $raw")
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
@@ -553,7 +561,7 @@ class StrokeSendQueueManager(private val context: Context) {
             PWPL_ID = plant,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = pageInfo.PAGE_NO,
-            INSRTN_PAGE_CNT = pageInfo.PAGE_ADD_SEQ,
+            INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
             PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
             USER_ID = log.userId,
             EVENT_CRTE_DT = log.createTime ?: nowKorea()
@@ -578,7 +586,7 @@ class StrokeSendQueueManager(private val context: Context) {
             PWPL_ID = plant,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = pageInfo.PAGE_NO,
-            INSRTN_PAGE_CNT = pageInfo.PAGE_ADD_SEQ,
+            INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
             PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
             USER_ID = log.userId,
             EVENT_CRTE_DT = log.createTime ?: nowKorea()
@@ -607,7 +615,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 PWPL_ID = plant,
                 CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                 PAGE_CNT = pageInfo.PAGE_NO,
-                INSRTN_PAGE_CNT = pageInfo.PAGE_ADD_SEQ,
+                INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
                 PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
                 USER_ID = log.userId,
                 EVENT_CRTE_DT = log.createTime ?: nowKorea()
@@ -643,7 +651,8 @@ class StrokeSendQueueManager(private val context: Context) {
                     }
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
                 } else {
-                    Log.e(TAG, "❌ server error ${response.code()}")
+                    val raw = response.errorBody()?.string()
+                    Log.e(TAG, "❌ server error ${response.code()} $raw")
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
@@ -673,7 +682,8 @@ class StrokeSendQueueManager(private val context: Context) {
                 scope.launch { mutex.withLock { db.delete(id) } }
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.done)
             } else {
-                Log.e(TAG, "❌ server error ${response.code()}")
+                val raw = response.errorBody()?.string()
+                Log.e(TAG, "❌ server error ${response.code()} $raw")
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
@@ -701,7 +711,7 @@ class StrokeSendQueueManager(private val context: Context) {
             PWPL_ID = plant,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
-            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             IMG_ID = attachment.id,
@@ -734,7 +744,7 @@ class StrokeSendQueueManager(private val context: Context) {
             PWPL_ID = plant,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
-            INSRTN_PAGE_CNT = log.doc.addPageSeq,
+            INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             IMG_ID = attachment.id
@@ -766,7 +776,7 @@ class StrokeSendQueueManager(private val context: Context) {
                     PWPL_ID = plant,
                     CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                     PAGE_CNT = log.doc.pageNo,
-                    INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                    INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                     USER_ID = log.userId,
                     EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                     IMG_ID = attachment.id
@@ -778,7 +788,7 @@ class StrokeSendQueueManager(private val context: Context) {
                     PWPL_ID = plant,
                     CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                     PAGE_CNT = log.doc.pageNo,
-                    INSRTN_PAGE_CNT = log.doc.addPageSeq,
+                    INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                     USER_ID = log.userId,
                     EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                     IMG_ID = attachment.id,

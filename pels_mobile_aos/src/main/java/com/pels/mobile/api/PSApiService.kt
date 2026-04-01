@@ -1,12 +1,10 @@
 package com.pels.mobile.api
 
-import com.pels.mobile.datas.ExamItem
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -37,6 +35,7 @@ interface PSApiService {
         @Body body: RequestBody
     ): Response<String>
 
+    @Multipart
     @POST("/api/strokes/bulk")
     suspend fun updateStrokeList(
         @Part("meta") meta: RequestBody,
@@ -95,9 +94,9 @@ enum class TSI_TYPE(val value: Int) {
     STROKE_ADD(3),
     STROKE_DEL(4),
     IMAGE_ADD(5),
-    IMAGE_DEL(6),
+    IMAGE_MOVE(6),
     IMAGE_CHANGE_URL(7),
-    IMAGE_MOVE(8);
+    IMAGE_DEL(8);
 }
 
 data class TSI_STROKE(
