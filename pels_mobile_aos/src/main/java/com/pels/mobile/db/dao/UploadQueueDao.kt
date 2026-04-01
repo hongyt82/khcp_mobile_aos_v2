@@ -77,6 +77,14 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
         return count
     }
 
+    fun deleteSameItem(type: String, chckSno: Int, filePath: String) {
+        db.delete(
+            "upload_queue",
+            "type = ? AND CHCK_SNO = ? AND file_path = ?",
+            arrayOf(type, chckSno.toString(), filePath)
+        )
+    }
+
     private fun cursorToItem(c: Cursor): UploadItem {
 
         return UploadItem(

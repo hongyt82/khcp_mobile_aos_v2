@@ -400,14 +400,17 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                             DOControlType.DRAWING.value -> {
                                 Log.d("TIME_STAMP_LOG", "[drawing event] pdfViewerFragment?.getPPCEvent()?.collect")
                                 StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                saveOverlayJson()
                             }
                             DOControlType.ADD_PAGE.value -> {
                                 Log.d("TIME_STAMP_LOG", "[add page event] pdfViewerFragment?.getPPCEvent()?.collect")
                                 StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                saveOverlayJson()
                             }
                             DOControlType.REMOVE_PAGE.value -> {
                                 Log.d("TIME_STAMP_LOG", "[remove page event] pdfViewerFragment?.getPPCEvent()?.collect")
                                 StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+                                saveOverlayJson()
                             }
                         }
 

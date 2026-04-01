@@ -120,6 +120,9 @@ class DocUploadQueueManager(private val context: Context) {
                 try {
                     if(item.type == ITEM_TYPE.DU.value && !item.file_path.isNullOrEmpty()){
                         sendUploadDocument(item.id!!, item.CHCK_SNO, item.file_path)
+
+                        //같은 id, chch_sno, file_path 를 갖는 DU 이벤트 삭제....
+                        db.deleteSameItem(item.type, item.CHCK_SNO.toInt(), item.file_path)
                     }else if(item.type == ITEM_TYPE.DS.value && !item.status.isNullOrEmpty()){
                         sendStatusDocument(item.id!!, item.CHCK_SNO, item.status)
                     }else if(item.type == ITEM_TYPE.DI.value && !item.file_path.isNullOrEmpty()){
