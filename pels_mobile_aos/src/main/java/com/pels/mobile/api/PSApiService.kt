@@ -57,17 +57,17 @@ interface PSApiService {
         @Body body: RequestBody
     ): Response<String>
 
-    @POST("/api/pictures/bulk")
+    @POST("/api/images/bulk")
     suspend fun updatePictureList(
         @Body body: RequestBody
     ): Response<String>
 
-    @POST("/api/pictures")
+    @POST("/api/images")
     suspend fun updatePicture(
         @Body body: RequestBody
     ): Response<String>
 
-    @HTTP(method = "DELETE", path = "/api/pictures", hasBody = true)
+    @HTTP(method = "DELETE", path = "/api/images", hasBody = true)
     suspend fun deletePicture(
         @Body body: RequestBody
     ): Response<String>

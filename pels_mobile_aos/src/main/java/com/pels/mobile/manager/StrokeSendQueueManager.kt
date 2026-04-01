@@ -154,12 +154,16 @@ class StrokeSendQueueManager(private val context: Context) {
     }
 
     fun processQueue() {
-        Log.d(TAG, "processQueue(): isSending = ${isSending}")
-        if (isSending) return
-
         if (plant == "0") {
             plant = PelsLoginSessionStore.getLoginResponse()?.plant ?: "0"
+            if (plant == "0"){
+                scheduleRetry()
+                return
+            }
         }
+
+        Log.d(TAG, "processQueue(): isSending = ${isSending}")
+        if (isSending) return
 
         scope.launch {
             val count = mutex.withLock { db.getLogCount() }
@@ -191,7 +195,7 @@ class StrokeSendQueueManager(private val context: Context) {
                     val listTypePage = listOf(TSI_TYPE.PAGE_ADD.value, TSI_TYPE.PAGE_DEL.value)
                     val listPage = mutex.withLock {db.getListLimit(listTypePage, 100)}
                     if (listPage.size == 1) sendLog(listPage[0])
-                    else sendPageListLog(listPage)
+                    else if(!listPage.isEmpty()) sendPageListLog(listPage)
                     delay(10)
 
                     val listTypeImg = listOf(TSI_TYPE.IMAGE_DEL.value,
@@ -200,13 +204,13 @@ class StrokeSendQueueManager(private val context: Context) {
                         TSI_TYPE.IMAGE_CHANGE_URL.value)
                     val listImg = mutex.withLock {db.getListLimit(listTypeImg,100)}
                     if (listImg.size == 1) sendLog(listImg[0])
-                    else sendImageListLog(listImg)
+                    else if(!listImg.isEmpty())sendImageListLog(listImg)
                     delay(10)
 
                     val listTypeStroke = listOf(TSI_TYPE.STROKE_ADD.value, TSI_TYPE.STROKE_DEL.value)
                     val listStroke = mutex.withLock {db.getListLimit(listTypeStroke, 100)}
                     if (listStroke.size == 1) sendLog(listStroke[0])
-                    else sendStrockeListLog(listStroke)
+                    else if(!listStroke.isEmpty())sendStrockeListLog(listStroke)
                     delay(10)
 
                     scheduleRetry()
@@ -720,7 +724,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 Y_CRDNT = attachment.y,
                 WDTH_NUMV = attachment.width,
                 HDTH_NUMV = attachment.height,
-                URL_INFO = attachment.url
+                URL_INFO = attachment.url ?: ""
             )
         )
         val json = Gson().toJson(strokeReq)
@@ -797,7 +801,7 @@ class StrokeSendQueueManager(private val context: Context) {
                         Y_CRDNT = attachment.y,
                         WDTH_NUMV = attachment.width,
                         HDTH_NUMV = attachment.height,
-                        URL_INFO = attachment.url
+                        URL_INFO = attachment.url ?: ""
                     )
                 )
                 listStroke.add(strokeReq)
