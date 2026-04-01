@@ -330,7 +330,7 @@ class PSSendQueueManager(private val context: Context) {
                 }
             }
             else{
-                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+                Log.d(TAG, "dbid:${id}, sendUploadStrokeList(${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id})")
 
                 listStroke.add(StrokeRequest(
                     log.doc.publishId.toInt(),

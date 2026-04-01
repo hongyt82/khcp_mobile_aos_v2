@@ -366,7 +366,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val pathPart = MultipartBody.Part.createFormData(
             name = "file",
-            filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
+            filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id}.bin",
             body = pathBody
         )
 
@@ -417,7 +417,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 TSI_TYPE.STROKE_DEL.value -> {
                     Log.d(
                         TAG,
-                        "dbid:${id}, [del] sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})"
+                        "dbid:${id}, [del] sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id})"
                     )
 
                     val strokeReq = TIME_STAMP_ITEM(
@@ -437,7 +437,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 TSI_TYPE.STROKE_ADD.value -> {
                     Log.d(
                         TAG,
-                        "dbid:${id}, [add]sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})"
+                        "dbid:${id}, [add]sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id})"
                     )
 
                     val strokeFirstPoint = deltaToPoinf(strokeInfo.points)
@@ -473,7 +473,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
                     val pathPart = MultipartBody.Part.createFormData(
                         name = "files",
-                        filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}.bin",
+                        filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id}.bin",
                         body = pathBody
                     )
 
