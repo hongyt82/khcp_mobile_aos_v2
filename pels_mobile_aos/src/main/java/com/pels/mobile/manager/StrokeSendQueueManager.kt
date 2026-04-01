@@ -724,7 +724,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 Y_CRDNT = attachment.y,
                 WDTH_NUMV = attachment.width,
                 HDTH_NUMV = attachment.height,
-                URL_INFO = attachment.url ?: ""
+                URL_INFO = if(type==TSI_TYPE.IMAGE_CHANGE_URL.value) attachment.url else null
             )
         )
         val json = Gson().toJson(strokeReq)
@@ -801,7 +801,7 @@ class StrokeSendQueueManager(private val context: Context) {
                         Y_CRDNT = attachment.y,
                         WDTH_NUMV = attachment.width,
                         HDTH_NUMV = attachment.height,
-                        URL_INFO = attachment.url ?: ""
+                        URL_INFO = if(type==TSI_TYPE.IMAGE_CHANGE_URL.value) attachment.url else null
                     )
                 )
                 listStroke.add(strokeReq)
