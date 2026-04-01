@@ -94,8 +94,8 @@ enum class TSI_TYPE(val value: Int) {
     STROKE_ADD(3),
     STROKE_DEL(4),
     IMAGE_ADD(5),
-    IMAGE_MOVE(6),
-    IMAGE_CHANGE_URL(7),
+    IMAGE_CHANGE_URL(6),
+    IMAGE_MOVE(7),
     IMAGE_DEL(8);
 }
 
