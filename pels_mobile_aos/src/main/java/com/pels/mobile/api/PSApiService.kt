@@ -81,7 +81,7 @@ data class TIME_STAMP_ITEM(
     val INSRTN_PAGE_CNT: Int, //add 시퀀스 페이지번호
     val USER_ID:String, //사용자 id
     val EVENT_CRTE_DT:String, //이벤트 발생 일시
-    val PDF_PAGE_CNT: Int?=null, //Pdf 페이지
+    val PDF_PAGE_CNT: Int, //Pdf 페이지
     val STRK_SEQ:Int?=null,
     val STROKE:TSI_STROKE?=null,
     val IMG_ID: String?=null,

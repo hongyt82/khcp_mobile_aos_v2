@@ -425,7 +425,8 @@ class PdfRendererView @JvmOverloads constructor(
                                     overlayManager.getOrNull()?.doc?.id ?: "",
                                     overlayManager.getOrNull()?.doc?.publishId ?: "",
                                     resultPageNo,
-                                    pageTpl?.addPageSeq?:0
+                                    pageTpl?.addPageSeq?:0,
+                                    pageTpl?.pdfPageNo ?: 0
                                 ),
                                 CtrlInfo(
                                     item.id,
@@ -820,13 +821,14 @@ class PdfRendererView @JvmOverloads constructor(
         )
 
         val value = Gson().toJson(pageInfo)
-
+        val pageTpl = overlayManager.getPageTpl(pageNum)
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                pageAddSeq
+                pageAddSeq,
+                pageTpl?.pdfPageNo ?: 0
             ),
             CtrlInfo(
                 DOControlType.ADD_PAGE.value,
@@ -859,13 +861,14 @@ class PdfRendererView @JvmOverloads constructor(
         )
 
         val value = Gson().toJson(pageInfo)
-
+        val pageTpl = overlayManager.getPageTpl(pageNum)
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager.getOrNull()?.doc?.id ?: "",
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
-                pageAddSeq
+                pageAddSeq,
+                pageTpl?.pdfPageNo ?: 0
             ),
             CtrlInfo(
                 DOControlType.REMOVE_PAGE.value,
