@@ -296,12 +296,13 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             )
             val userId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
             val value = Gson().toJson(valueJson)
+            val pageTpl = overlayManager.getPageTpl(imgInfo.pageNo)
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayInfo.doc?.id ?: "",
                     overlayInfo.doc?.publishId ?: "",
                     imgInfo.pageNo,
-                    overlayInfo.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     attachment.id,

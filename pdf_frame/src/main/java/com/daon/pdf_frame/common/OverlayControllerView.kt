@@ -457,12 +457,13 @@ class OverlayControllerView @JvmOverloads constructor(
             if (ctrl.isRadioButton){
                 val radioGroup = listRadioGroup.find { it.controlId == ctrl.radioButtonId }
                 radioGroup?.setValue(ctrl)
+                val pageTpl = overlayManager?.getPageTpl(pageNo)
                 val ctrlLog = CtrlLog(
                     DocInfo(
                         overlayManager?.getOrNull()?.doc?.id ?: "",
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo,
-                        overlayManager?.getOrNull()?.addPageSeq?:0
+                        pageTpl?.addPageSeq ?:0
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
@@ -474,12 +475,13 @@ class OverlayControllerView @JvmOverloads constructor(
                 ppcEvent?.tryEmit(ctrlLog)
             }else {
                 val value = if (ctrl.isChecked) "y" else "n"
+                val pageTpl = overlayManager?.getPageTpl(pageNo)
                 val ctrlLog = CtrlLog(
                     DocInfo(
                         overlayManager?.getOrNull()?.doc?.id ?: "",
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo,
-                        overlayManager?.getOrNull()?.addPageSeq?:0
+                        pageTpl?.addPageSeq?:0
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
@@ -552,12 +554,13 @@ class OverlayControllerView @JvmOverloads constructor(
                 ctrl.text = enteredText
 
                 val ctrlInfo = ctrl.tag as ControlInfo
+                val pageTpl = overlayManager?.getPageTpl(pageNo)
                 val ctrlLog = CtrlLog(
                     DocInfo(
                         overlayManager?.getOrNull()?.doc?.id ?: "",
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo,
-                        overlayManager?.getOrNull()?.addPageSeq?:0
+                        pageTpl?.addPageSeq?:0
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
@@ -760,13 +763,14 @@ class OverlayControllerView @JvmOverloads constructor(
                 attachment.id,
                 ctrl.getValue()
             )
+            val pageTpl = overlayManager?.getPageTpl(pageNo)
 
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     attachment.id,
@@ -797,12 +801,13 @@ class OverlayControllerView @JvmOverloads constructor(
             }
 
             val attachmentStr = Gson().toJson(attachment)
+            val pageTpl = overlayManager?.getPageTpl(pageNo)
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     attachment.id,
@@ -821,13 +826,14 @@ class OverlayControllerView @JvmOverloads constructor(
                     ATTACHMENT_EVENT_TYPE.CHANGE_LAYOUT.value,
                     newAttachment
                 )
+                val pageTpl = overlayManager?.getPageTpl(pageNo)
                 val value = Gson().toJson(valueJson)
                 val ctrlLog = CtrlLog(
                     DocInfo(
                         overlayManager?.getOrNull()?.doc?.id ?: "",
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         pageNo,
-                        overlayManager?.getOrNull()?.addPageSeq ?: 0
+                        pageTpl?.addPageSeq ?: 0
                     ),
                     CtrlInfo(
                         newAttachment.id,
@@ -846,13 +852,14 @@ class OverlayControllerView @JvmOverloads constructor(
             ATTACHMENT_EVENT_TYPE.ADD.value,
             attachment
         )
+        val pageTpl = overlayManager?.getPageTpl(pageNo)
         val value = Gson().toJson(valueJson)
         val ctrlLog = CtrlLog(
             DocInfo(
                 overlayManager?.getOrNull()?.doc?.id ?: "",
                 overlayManager?.getOrNull()?.doc?.publishId ?: "",
                 pageNo,
-                overlayManager?.getOrNull()?.addPageSeq?:0
+                pageTpl?.addPageSeq?:0
             ),
             CtrlInfo(
                 attachment.id,
@@ -941,12 +948,13 @@ class OverlayControllerView @JvmOverloads constructor(
 
             if (state == DO_CircleSlash.State.NA) setNACircleSlashChildren(treeItem)
 
+            val pageTpl = overlayManager?.getPageTpl(pageNo)
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1007,6 +1015,7 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         addCmponent(component, pageNo, pageSize, DOControlType.CALENDAR, ctrl)
+        val pageTpl = overlayManager?.getPageTpl(pageNo)
         ctrl.listenerChangeCalendarValue = { value ->
             val ctrlInfo = ctrl.tag as ControlInfo
 
@@ -1015,7 +1024,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1051,6 +1060,7 @@ class OverlayControllerView @JvmOverloads constructor(
             }
         }
         addCmponent(component, pageNo, pageSize, DOControlType.SIGNATURE, ctrl)
+        val pageTpl = overlayManager?.getPageTpl(pageNo)
         ctrl.onSignatureSaved = { bitmap ->
             lifecycleOwner.lifecycleScope.launch {
             val value = encodeBitmapToBase64(bitmap)
@@ -1060,7 +1070,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1110,13 +1120,14 @@ class OverlayControllerView @JvmOverloads constructor(
                 DO_SatisfactionBox.State.DISSATISFIED -> value = "bad"
                 else -> value = "na"
             }
+            val pageTpl = overlayManager?.getPageTpl(pageNo)
 
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1173,13 +1184,13 @@ class OverlayControllerView @JvmOverloads constructor(
                 OXButtonType.OXT -> "buttonoxt"
                 OXButtonType.OXTN -> "buttonoxtn"
             }
-
+            val pageTpl = overlayManager?.getPageTpl(pageNo)
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayManager?.getOrNull()?.doc?.id ?: "",
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
-                    overlayManager?.getOrNull()?.addPageSeq?:0
+                    pageTpl?.addPageSeq?:0
                 ),
                 CtrlInfo(
                     ctrlInfo.id,

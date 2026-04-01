@@ -225,12 +225,13 @@ class PdfViewAdapter(
                 //Log.d("test", "DrawingControllerView onTouchEvent ACTION_UP pageNo:${pair.first},paths:${pair.second.toPathDeltaList()}")
                 if (drawingInfo.enableDrawing.value == true) {
                     val listPathData = overlayManager.setPagePath(drawingInfos.pageNo, drawingInfos.paths, drawingInfos.pageDataSeq)
+                    val pageTpl = overlayManager.getPageTpl(drawingInfos.pageNo)
                     val ctrlLog = CtrlLog(
                         DocInfo(
                             overlayManager.getOrNull()?.doc?.id ?: "",
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             drawingInfos.pageNo,
-                            overlayManager.getOrNull()?.addPageSeq?:0
+                            pageTpl?.addPageSeq?:0
                         ),
                         CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,
@@ -250,12 +251,13 @@ class PdfViewAdapter(
                     val path = pair.second
 
                     val pathDelta = path.toPathDelta()
+                    val pageTpl = overlayManager.getPageTpl(pageNo)
                     val ctrlLog = CtrlLog(
                         DocInfo(
                             overlayManager.getOrNull()?.doc?.id ?: "",
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             pageNo,
-                            overlayManager.getOrNull()?.addPageSeq?:0
+                            pageTpl?.addPageSeq?:0
                         ),
                         CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,

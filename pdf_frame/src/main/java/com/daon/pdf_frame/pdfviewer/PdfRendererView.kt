@@ -418,14 +418,14 @@ class PdfRendererView @JvmOverloads constructor(
                 resultItem?.let { item ->
                     if(item.type == "circleslash") {
                         item.value = "na"
-
+                        val pageTpl = overlayManager.getPageTpl(resultPageNo)
                         ppcEvent.tryEmit(
                             CtrlLog(
                                 DocInfo(
                                     overlayManager.getOrNull()?.doc?.id ?: "",
                                     overlayManager.getOrNull()?.doc?.publishId ?: "",
                                     resultPageNo,
-                                    overlayManager.getOrNull()?.addPageSeq?:0
+                                    pageTpl?.addPageSeq?:0
                                 ),
                                 CtrlInfo(
                                     item.id,
