@@ -135,6 +135,11 @@ class DocUploadQueueManager(private val context: Context) {
                         chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(item.CHCK_SNO, SEND_QUEUE_STATUS.error))
                     }
                     delay(10)
+
+                    if (db.getItemCount() > 0) {
+                        scheduleRetry()
+                    }
+
                 } catch (e: Exception) {
                     Log.d(TAG, "error sendLog: ${item.CHCK_SNO}, ${item.type}, ${item.file_path}, ${item.status}")
                     e.printStackTrace()

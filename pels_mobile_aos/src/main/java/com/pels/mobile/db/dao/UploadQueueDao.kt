@@ -85,6 +85,19 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
         )
     }
 
+    fun getItemCount(): Int {
+        val cursor = db.rawQuery(
+            "SELECT COUNT(*) FROM upload_queue",
+            null
+        )
+
+        return cursor.use {
+            if (it.moveToFirst()) {
+                it.getInt(0)
+            } else 0
+        }
+    }
+
     private fun cursorToItem(c: Cursor): UploadItem {
 
         return UploadItem(
