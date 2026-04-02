@@ -17,7 +17,6 @@ import com.daon.pdf_frame.data.PathDeltaData
 import com.daon.pdf_frame.data.int16x2ToInt32
 import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
-import com.pels.mobile.api.PSApiService
 import com.pels.mobile.api.TIME_STAMP_ITEM
 import com.pels.mobile.api.TSI_IMAGE
 import com.pels.mobile.api.TSI_STROKE
@@ -210,7 +209,7 @@ class StrokeSendQueueManager(private val context: Context) {
                     val listTypeStroke = listOf(TSI_TYPE.STROKE_ADD.value, TSI_TYPE.STROKE_DEL.value)
                     val listStroke = mutex.withLock {db.getListLimit(listTypeStroke, 100)}
                     if (listStroke.size == 1) sendLog(listStroke[0])
-                    else if(!listStroke.isEmpty())sendStrockeListLog(listStroke)
+                    else if(!listStroke.isEmpty())sendStrokeListLog(listStroke)
                     delay(10)
 
                     scheduleRetry()
@@ -259,9 +258,9 @@ class StrokeSendQueueManager(private val context: Context) {
     }
 
     /********************************************************************************************
-     * Atatchment_camera EVENT
+     * Stroke EVENT
      ****************************************************/
-    fun sendStrockeListLog(listSendLogPair:List<STROKE_EVENT_LOG>) {
+    fun sendStrokeListLog(listSendLogPair:List<STROKE_EVENT_LOG>) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         scope.launch {
@@ -329,7 +328,7 @@ class StrokeSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendUploadStroke(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+        Log.d(TAG, "sendUploadStroke(${makeStrokeBinFileName(log, strokeInfo.id)})")
         val strokeFirstPoint = deltaToPoinf(strokeInfo.points)
         // 1. meta JSON
         val strokeReq = TIME_STAMP_ITEM(
@@ -366,7 +365,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val pathPart = MultipartBody.Part.createFormData(
             name = "file",
-            filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id}.bin",
+            filename = makeStrokeBinFileName(log, strokeInfo.id),
             body = pathBody
         )
 
@@ -378,7 +377,7 @@ class StrokeSendQueueManager(private val context: Context) {
         strokeInfo: PathDeltaData,
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendDeleteStroke(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id})")
+        Log.d(TAG, "sendDeleteStroke(${makeStrokeBinFileName(log, strokeInfo.id)})")
 
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = TSI_TYPE.STROKE_DEL.value,
@@ -417,7 +416,12 @@ class StrokeSendQueueManager(private val context: Context) {
                 TSI_TYPE.STROKE_DEL.value -> {
                     Log.d(
                         TAG,
-                        "dbid:${id}, [del] sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id})"
+                        "dbid:${id}, [del] sendUploadStrokeList(${
+                            makeStrokeBinFileName(
+                                log,
+                                strokeInfo.id
+                            )
+                        })"
                     )
 
                     val strokeReq = TIME_STAMP_ITEM(
@@ -437,7 +441,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 TSI_TYPE.STROKE_ADD.value -> {
                     Log.d(
                         TAG,
-                        "dbid:${id}, [add]sendUploadStrokeList(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id})"
+                        "dbid:${id}, [add]sendUploadStrokeList(${makeStrokeBinFileName(log, strokeInfo.id)})"
                     )
 
                     val strokeFirstPoint = deltaToPoinf(strokeInfo.points)
@@ -473,7 +477,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
                     val pathPart = MultipartBody.Part.createFormData(
                         name = "files",
-                        filename = "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeInfo.id}.bin",
+                        filename = makeStrokeBinFileName(log, strokeInfo.id),
                         body = pathBody
                     )
 
@@ -853,6 +857,10 @@ class StrokeSendQueueManager(private val context: Context) {
         var y = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
 
         return PointF(x / 100f, y / 100f)
+    }
+
+    fun makeStrokeBinFileName(log: CtrlLog, strokeId:UInt): String{
+        return "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeId}.bin"
     }
 }
 
