@@ -39,7 +39,8 @@ class MyDocListAdapter (
                 tvProjectState = view.findViewById(R.id.tvProjectState) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
                 tvType = view.findViewById(R.id.tvType) as TextView,
-                tvDownload = view.findViewById(R.id.tvDownload) as TextView
+                tvDownload = view.findViewById(R.id.tvDownload) as TextView,
+                tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView
             )
             view.tag = holder
         } else {
@@ -63,6 +64,8 @@ class MyDocListAdapter (
         holder.tvCreateDate.text = item.FM_CHCK_STRT_DT ?: "0000.00.00"
         holder.tvDownload.text = if(item.STATUS=="D") "다운완료" else ""
         holder.tvDownload.setTextColor(Color.RED)
+        holder.tvCheckSno.text = "${item.CHCK_SNO}"
+
 
         return view
     }
@@ -107,6 +110,7 @@ class MyDocListAdapter (
         val tvProjectState: TextView,
         val tvCreateDate: TextView,
         val tvType: TextView,
-        val tvDownload: TextView
+        val tvDownload: TextView,
+        val tvCheckSno: TextView
     )
 }

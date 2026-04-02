@@ -42,7 +42,8 @@ class PelsPdfListAdapter(
                 tvPeriod = view.findViewById(R.id.tvPeriod) as TextView,
                 tvUserName = view.findViewById(R.id.tvUserName) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
-                checkBox = view.findViewById(R.id.checkBox) as CheckBox
+                checkBox = view.findViewById(R.id.checkBox) as CheckBox,
+                tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView
             )
             view.tag = holder
         } else {
@@ -59,6 +60,8 @@ class PelsPdfListAdapter(
         holder.tvPeriod.text = item.docInfo.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
         holder.tvCreateDate.text = item.docInfo.FM_CHCK_STRT_DT ?: "0000.00.00"
+        holder.tvCheckSno.text = "${item.docInfo.CHCK_SNO}"
+
 
 //        val imageResId = when (item.updateStatus) {
 //            "S" -> R.drawable.circle_yellow
@@ -102,7 +105,8 @@ class PelsPdfListAdapter(
         val tvUserName: TextView,
         val tvPeriod: TextView,
         val tvCreateDate: TextView,
-        val checkBox: CheckBox
+        val checkBox: CheckBox,
+        val tvCheckSno: TextView
     )
 }
 

@@ -62,9 +62,17 @@
         android:text="점검자" />
 
     <TextView
+        android:id="@+id/tvCheckSno"
+        android:layout_width="60dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="시험번호" />
+
+    <TextView
         android:id="@+id/tvCreateDate"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
         android:gravity="center"
+        android:visibility="gone"
         android:text="등록일" />
 </LinearLayout>

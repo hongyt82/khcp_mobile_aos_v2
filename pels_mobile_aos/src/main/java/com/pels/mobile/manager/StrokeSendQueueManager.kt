@@ -860,7 +860,11 @@ class StrokeSendQueueManager(private val context: Context) {
     }
 
     fun makeStrokeBinFileName(log: CtrlLog, strokeId:UInt): String{
-        return "stroke_${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${log.doc.pdfPageNo}_${strokeId}.bin"
+        val chckSno = log.doc.publishId.toLong() ?: 0
+        val pageNo = if(log.doc.pageNo < 0) 0 else log.doc.pageNo
+        val addPageSeq = if(log.doc.addPageSeq < 0) 0 else log.doc.addPageSeq
+        val pdfPageNo = if(log.doc.pdfPageNo < 0) 0 else log.doc.pdfPageNo
+        return "stroke_${plant}_${chckSno}_${pageNo}_${addPageSeq}_${pdfPageNo}_${strokeId}.bin"
     }
 }
 

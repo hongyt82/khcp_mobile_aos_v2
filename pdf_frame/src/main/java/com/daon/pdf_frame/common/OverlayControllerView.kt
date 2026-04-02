@@ -310,8 +310,13 @@ class OverlayControllerView @JvmOverloads constructor(
         val containerWidth = sizeContainer.width.toDouble()
         val containerHeight = sizeContainer.width.toDouble()*pageSize.h/pageSize.w
 
-        val xpos = screenToPdf(pageSize.w, containerWidth, ctrl.x.toDouble())
-        val ypos = screenToPdf(pageSize.h, containerHeight, ctrl.y.toDouble())
+        var cx = ctrl.x.toDouble()
+        if (cx<0) cx = 0.0
+        var cy = ctrl.y.toDouble()
+        if (cy<0) cy = 0.0
+
+        val xpos = screenToPdf(pageSize.w, containerWidth, cx)
+        val ypos = screenToPdf(pageSize.h, containerHeight, cy)
         val width = screenToPdf(pageSize.w, containerWidth, ctrl.width.toDouble())
         val height = screenToPdf(pageSize.h, containerHeight, ctrl.height.toDouble())
 

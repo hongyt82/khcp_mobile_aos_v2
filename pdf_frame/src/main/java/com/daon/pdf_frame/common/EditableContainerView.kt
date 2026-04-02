@@ -149,6 +149,9 @@ open class EditableContainerView @JvmOverloads constructor(
                     lp.leftMargin += dx.toInt()
                     lp.topMargin += dy.toInt()
 
+                    if (lp.leftMargin < 0) lp.leftMargin = 0
+                    if (lp.topMargin < 0) lp.topMargin = 0
+
                     layoutParams = lp
 
                     (parent as? OverlayControllerView)?.checkSnap(this)
