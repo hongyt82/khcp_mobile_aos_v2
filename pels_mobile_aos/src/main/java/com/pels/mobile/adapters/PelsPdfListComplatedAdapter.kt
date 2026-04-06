@@ -1,0 +1,106 @@
+package com.pels.mobile.adapters
+
+import android.content.Context
+import android.graphics.Color
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
+import android.widget.TextView
+import com.pels.mobile.R
+import com.pels.mobile.datas.DownloadedDocumentInfo
+
+class PelsPdfListComplatedAdapter(
+    private val context: Context,
+    private var items: MutableList<DownloadedDocumentInfo>
+) : BaseAdapter() {
+    private val selectedItems = mutableSetOf<Long>() // CHCK_SNO 기준
+
+    override fun getCount(): Int = items.size
+
+    override fun getItem(position: Int): DownloadedDocumentInfo = items[position]
+
+    override fun getItemId(position: Int): Long = items[position].docInfo.CHCK_SNO?.toLong() ?: -1
+
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        val view: View
+        val holder: ViewHolder
+
+        if (convertView == null) {
+            view = LayoutInflater.from(context)
+                .inflate(R.layout.item_pdf_list_complated_row, parent, false)
+
+            holder = ViewHolder(
+                tvUploadStatus = view.findViewById(R.id.tvUploadStatus) as TextView,
+                tvType = view.findViewById(R.id.tvType) as TextView,
+                tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
+                tvDocNumber = view.findViewById(R.id.tvDocNumber) as TextView,
+                tvDocName = view.findViewById(R.id.tvDocName) as TextView,
+                tvPeriod = view.findViewById(R.id.tvPeriod) as TextView,
+                tvUserName = view.findViewById(R.id.tvUserName) as TextView,
+                tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
+                tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView
+            )
+            view.tag = holder
+        } else {
+            view = convertView
+            holder = view.tag as ViewHolder
+        }
+
+        val item = getItem(position)
+
+        holder.tvUploadStatus.text = when(item.updateStatus){
+            "W" -> "대기중"
+            "S" -> "전송중"
+            "E" -> "실패"
+            else -> "완료"
+        }
+
+        holder.tvUploadStatus.setTextColor(when(item.updateStatus){
+            "W" -> Color.RED
+            "S" -> Color.GREEN
+            "E" -> Color.BLUE
+            else -> Color.DKGRAY
+        })
+
+        holder.tvProjectName.text = item.docInfo.CHCK_TITL ?: "-"
+        holder.tvType.text = item.docInfo.DOC_TYP_CD ?: "-"
+        holder.tvDocNumber.text = item.docInfo.PRCDOC_NO ?: "-"
+        holder.tvDocName.text = item.docInfo.PRCDOC_NM ?: "-"
+        holder.tvPeriod.text = item.docInfo.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
+        holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
+        holder.tvCreateDate.text = item.docInfo.FM_CHCK_STRT_DT ?: "0000.00.00"
+        holder.tvCheckSno.text = "${item.docInfo.CHCK_SNO}"
+
+
+//        val imageResId = when (item.updateStatus) {
+//            "S" -> R.drawable.circle_yellow
+//            "E" -> R.drawable.circle_red
+//            else -> R.drawable.circle_green
+//        }
+//
+//        holder.ivUpdateStatus.setImageResource(imageResId)
+
+        return view
+    }
+
+    fun getSelectedItems(): List<DownloadedDocumentInfo> {
+        return items.filter {
+            selectedItems.contains(it.docInfo.CHCK_SNO)
+        }
+    }
+
+    data class ViewHolder(
+        val tvUploadStatus: TextView,
+        val tvType: TextView,
+        val tvDocNumber: TextView,
+        val tvDocName: TextView,
+        val tvProjectName: TextView,
+        val tvUserName: TextView,
+        val tvPeriod: TextView,
+        val tvCreateDate: TextView,
+        val tvCheckSno: TextView
+    )
+}
+
+

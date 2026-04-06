@@ -8,6 +8,6 @@ import kotlinx.parcelize.Parcelize
 data class DownloadedDocumentInfo (
     val docInfo: ExamItem,
     val docSession: DocumentSession,
-    var updateStatus: String = "" //"S":전송중, "E":에러, "":전송완료
+    var updateStatus: String = "" //"S":전송중, "E":에러, "":전송완료, "W":대기중
 ) : Parcelable
 

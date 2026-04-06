@@ -15,12 +15,18 @@
         android:clickable="true" />
 
     <TextView
+        android:id="@+id/tvCheckSno"
+        android:layout_width="70dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="시험번호" />
+
+    <TextView
         android:id="@+id/tvType"
         android:layout_width="50dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="타입"
-        android:visibility="gone" />
+        android:text="타입" />
 
     <TextView
         android:id="@+id/tvDocNumber"
@@ -61,12 +67,7 @@
         android:gravity="center"
         android:text="점검자" />
 
-    <TextView
-        android:id="@+id/tvCheckSno"
-        android:layout_width="60dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="시험번호" />
+
 
     <TextView
         android:id="@+id/tvCreateDate"

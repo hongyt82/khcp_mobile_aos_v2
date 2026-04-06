@@ -35,6 +35,9 @@ class PelsSharedViewModel : ViewModel() {
             if(downDocInfo.docInfo.STATUS.isNullOrEmpty()) {
                 downDocInfo.docInfo.STATUS = downDocInfo.docInfo.PRSTS_CFY
             }
+            if (downDocInfo.docInfo.STATUS == "C") {
+                downDocInfo.updateStatus = "W"
+            }
             when(downDocInfo.docInfo.STATUS){
                 "R"->pendingList.add(downDocInfo)
                 "F"->progressList.add(downDocInfo)

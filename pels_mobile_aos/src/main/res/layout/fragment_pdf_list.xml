@@ -32,11 +32,29 @@
                         android:layout_height="match_parent"
                         android:orientation="vertical">
 
-                        <include
-                            layout="@layout/item_pdf_list_header"
+                        <FrameLayout
+                            android:id="@+id/base_header"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content">
+                            <include
+                                layout="@layout/item_pdf_list_header"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="#999999" />
+                        </FrameLayout>
+
+
+                        <FrameLayout
+                            android:id="@+id/complated_header"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:background="#999999" />
+                            android:visibility="gone">
+                        <include
+                            layout="@layout/item_pdf_list_complated_header"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="#999999"/>
+                        </FrameLayout>
 
                         <ListView
                             android:id="@+id/listview"
@@ -60,6 +78,7 @@
             </FrameLayout>
 
             <LinearLayout
+                android:id="@+id/layoutBottomBar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"

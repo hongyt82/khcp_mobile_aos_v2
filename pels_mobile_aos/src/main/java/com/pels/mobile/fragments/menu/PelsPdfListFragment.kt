@@ -6,14 +6,17 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.adapters.PelsPdfListAdapter
+import com.pels.mobile.adapters.PelsPdfListComplatedAdapter
 import com.pels.mobile.manager.PelsMainFragmentRegistry
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
@@ -72,10 +75,8 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             updateGridColumns(binding.gridView.width)
         }
 
-        binding.btnUpdate.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
-        binding.btnDeleteSelected.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+        binding.layoutBottomBar.visibility = if(parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE) View.VISIBLE else View.GONE
         binding.listview.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
-
 
         return binding.root
     }
@@ -85,6 +86,16 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         viewModel.refresh()
 
         val screenWidth = resources.displayMetrics.widthPixels
+
+        if (parentTag ==  PelsMainFragmentRegistry.PdfListMode.COMPLETE) {
+            binding.layoutBottomBar.visibility = View.GONE
+            binding.complatedHeader.visibility = View.VISIBLE
+            binding.baseHeader.visibility = View.GONE
+        } else {
+            binding.layoutBottomBar.visibility = View.VISIBLE
+            binding.complatedHeader.visibility = View.GONE
+            binding.baseHeader.visibility = View.VISIBLE
+        }
 
         sharedViewModel.updateQueueStatusEvent.observe(viewLifecycleOwner) { udqs ->
             setUpdateDocumentStatus(udqs)
@@ -122,7 +133,11 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
 
         viewModel.items.observe(viewLifecycleOwner) { items ->
             //binding.gridView.adapter = PelsPdfListAdapter(requireContext(), items, binding.gridView)
-            binding.listview.adapter = PelsPdfListAdapter(requireContext(), items)
+            if (parentTag == PelsMainFragmentRegistry.PdfListMode.COMPLETE) {
+                binding.listview.adapter = PelsPdfListComplatedAdapter(requireContext(), items)
+            } else {
+                binding.listview.adapter = PelsPdfListAdapter(requireContext(), items)
+            }
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
@@ -211,8 +226,9 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         if(ddinfo == null) return
         //2. 리스트에 있는 아이템이면 상태 업데이트
         ddinfo.updateStatus = when(udqs.status){
-            DocUploadQueueManager.SEND_QUEUE_STATUS.done -> "E"
+            DocUploadQueueManager.SEND_QUEUE_STATUS.waiting -> "W"
             DocUploadQueueManager.SEND_QUEUE_STATUS.sending -> "S"
+            DocUploadQueueManager.SEND_QUEUE_STATUS.error -> "E"
             else -> ""
         }
         reloadList()
