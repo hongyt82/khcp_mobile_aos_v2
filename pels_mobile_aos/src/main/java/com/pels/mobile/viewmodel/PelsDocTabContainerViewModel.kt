@@ -4,7 +4,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.USER_PERMISSION
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.datas.DownloadedDocumentInfo
 
 class PelsDocTabContainerViewModel : ViewModel() {

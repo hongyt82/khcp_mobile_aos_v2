@@ -6,8 +6,8 @@ import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.procedure.mobile.R
 import com.procedure.mobile.network.NetworkMonitor
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.databinding.ActivitySingleMainBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.fragment.single_pdf_view.SingleTabLayoutFragment
 import com.procedure.mobile.network.SendQueueManager
 

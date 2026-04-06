@@ -1,6 +1,5 @@
 package com.pels.mobile.datas
 
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.pels.mobile.fragments.PelsDocTabContainerFragment
 import java.util.UUID
 

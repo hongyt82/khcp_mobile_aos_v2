@@ -11,13 +11,12 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.daon.pdf_frame.data.ChatItem
-import com.daon.pdf_frame.data.ChatUser
+import com.procedure.mobile.data.ChatItem
+import com.procedure.mobile.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.adapter.ChatMessage
 import com.procedure.mobile.adapter.MessageType
@@ -32,6 +31,7 @@ import com.procedure.mobile.apiTest.websocket.DOWebSocketMessageBuilder
 import com.procedure.mobile.apiTest.websocket.DOWebSocketSender
 import com.procedure.mobile.apiTest.websocket.DOWebSocketUserInfo
 import com.procedure.mobile.databinding.FragmentPsTabLayoutContainerBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.psTest.api.PSSendQueueManager
 import com.procedure.mobile.websocket.DOBroadcastSyncTarget

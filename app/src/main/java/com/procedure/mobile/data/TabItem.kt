@@ -1,6 +1,7 @@
 package com.procedure.mobile.data
 
-import com.daon.pdf_frame.fragment.PdfViewerFragment
+
+import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.fragment.tab_layout.TabLayoutContainerFragment
 import java.util.UUID
 

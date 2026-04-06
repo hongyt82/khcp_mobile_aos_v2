@@ -9,11 +9,11 @@ import android.widget.ImageButton
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.android.material.tabs.TabLayout
 import com.procedure.mobile.R
 import com.procedure.mobile.data.SingleTabItem
 import com.procedure.mobile.databinding.FragmentSingleTabLayoutBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 
 class SingleTabLayoutFragment : Fragment() {
 

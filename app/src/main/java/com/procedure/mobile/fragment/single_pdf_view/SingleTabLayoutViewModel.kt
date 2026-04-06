@@ -3,8 +3,8 @@ package com.procedure.mobile.fragment.single_pdf_view
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.data.SingleTabItem
+import com.procedure.mobile.fragment.PdfViewerFragment
 
 class SingleTabLayoutViewModel : ViewModel() {
     var pdfPath:String? = null

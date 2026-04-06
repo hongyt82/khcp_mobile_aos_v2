@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="viewModel"
+            type="com.pels.mobile.viewmodel.FloatingDrawingToolboxViewModel" />
+    </data>
+
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_floating_panel"
+        app:strokeColor="#FF000000"
+        app:strokeWidth="2dp"
+        android:padding="10dp">
+
+        <!-- 축소 상태 -->
+        <ImageButton
+            android:id="@+id/btnExpand"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:onClick="@{()->viewModel.toggleExpand()}"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_expand"/>
+
+        <!-- 확장 상태 -->
+        <LinearLayout
+            android:id="@+id/layoutExpand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:background="@{viewModel.isPenMode ? @drawable/selected_bg : @drawable/unselected_bg}"
+                    android:onClick="@{()->viewModel.selectMode(`pen`)}"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_pen" />
+
+                <ImageButton
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:background="@{viewModel.isHighlighterMode ? @drawable/selected_bg : @drawable/unselected_bg}"
+                    android:onClick="@{()->viewModel.selectMode(`highlighter`)}"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_highlighter" />
+
+                <ImageButton
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:background="@{viewModel.isEraserMode ? @drawable/selected_bg : @drawable/unselected_bg}"
+                    android:onClick="@{()->viewModel.selectMode(`eraser`)}"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_eraser" />
+            </LinearLayout>
+
+            <!-- 펜, 형광펜 모드일 때만 표시 -->
+            <LinearLayout
+                android:id="@+id/layoutColorThincknessPanel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="10dp"
+                android:orientation="vertical">
+
+                <SeekBar
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:progress="@={viewModel.penThickness}"
+                    android:min="@{viewModel.seekbarMin}"
+                    android:max="@{viewModel.seekbarMax}"/>
+
+                <!-- 색상 선택 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:divider="@drawable/divider_space"
+                    android:orientation="horizontal"
+                    android:showDividers="middle">
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnBlack"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_black_checked"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/black)}"/>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnRed"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_red_checked"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/red)}"/>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnYellow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_yellow_checked"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/yellow)}"/>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnGreen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_green_checked"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/green)}"/>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnBlue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/btn_blue_checked"
+                        android:onClick="@{()->viewModel.onColorSelected(@color/blue)}"/>
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <ImageButton
+                android:layout_width="80dp"
+                android:layout_height="80dp"
+                android:layout_gravity="center"
+                android:onClick="@{()->viewModel.toggleExpand()}"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_collapse" />
+        </LinearLayout>
+    </FrameLayout>
+</layout>

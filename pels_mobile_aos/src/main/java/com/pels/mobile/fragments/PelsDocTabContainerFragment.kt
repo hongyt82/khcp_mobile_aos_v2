@@ -14,15 +14,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
-import com.daon.pdf_frame.data.Attachment
 import com.daon.pdf_frame.data.AttachmentPPCEventInfo
-import com.daon.pdf_frame.data.ChatItem
-import com.daon.pdf_frame.data.ChatUser
 import com.daon.pdf_frame.data.CtrlInfo
 import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DocInfo
-import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.OverlayInfo
@@ -30,7 +26,6 @@ import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.daon.pdf_frame.data.nowKorea
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import com.pels.mobile.R
@@ -40,6 +35,8 @@ import com.pels.mobile.syncapi.chats.DOMessageCommunicator
 import com.pels.mobile.syncapi.chats.DOChatMessageSender
 import com.pels.mobile.syncapi.chats.DOChatMessageRecvHandler
 import com.pels.mobile.databinding.FragmentDocTabContainerBinding
+import com.pels.mobile.datas.ChatItem
+import com.pels.mobile.datas.ChatUser
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.DocUploadQueueManager

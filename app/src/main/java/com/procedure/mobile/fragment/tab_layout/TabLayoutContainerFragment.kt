@@ -12,7 +12,7 @@ import com.procedure.mobile.activity.singleTest.SingleMainViewModel
 import com.procedure.mobile.databinding.FragmentTabLayoutContainerBinding
 import com.procedure.mobile.fragment.tab_list_form.TabListFragment
 import androidx.activity.addCallback
-import com.daon.pdf_frame.fragment.PdfViewerFragment
+import com.procedure.mobile.fragment.PdfViewerFragment
 
 class TabLayoutContainerFragment : Fragment() {
     private lateinit var binding: FragmentTabLayoutContainerBinding

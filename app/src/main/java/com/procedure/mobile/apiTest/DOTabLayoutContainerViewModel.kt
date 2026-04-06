@@ -9,12 +9,12 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.OverlayInfo
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.google.gson.Gson
 import com.procedure.mobile.apiTest.api.data.DOPdfInfo
 import com.procedure.mobile.apiTest.api.data.DOTemplateData
 import com.procedure.mobile.apiTest.api.data.loadDOTemplateFile
 import com.procedure.mobile.apiTest.api.repository.DOApiRepository
+import com.procedure.mobile.fragment.PdfViewerFragment
 import kotlinx.coroutines.launch
 
 class DOTabLayoutContainerViewModel (

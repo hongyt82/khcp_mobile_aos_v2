@@ -2,7 +2,6 @@ package com.procedure.mobile.apiTest
 
 import android.app.AlertDialog
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,13 +14,12 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
-import com.daon.pdf_frame.fragment.PdfViewerFragment
 import com.procedure.mobile.R
 import com.procedure.mobile.apiTest.api.data.saveFile
 import com.procedure.mobile.apiTest.api.data.toOverlayInfo
-import com.procedure.mobile.apiTest.api.repository.DOApiPdfListViewModelFactory
 import com.procedure.mobile.apiTest.api.repository.DOApiPdfTabLayoutContainerViewModelFactory
 import com.procedure.mobile.databinding.FragmentDoTabLayoutContainerBinding
+import com.procedure.mobile.fragment.PdfViewerFragment
 import com.procedure.mobile.network.NetworkMonitor
 import com.procedure.mobile.network.SendQueueManager
 import kotlinx.coroutines.launch
