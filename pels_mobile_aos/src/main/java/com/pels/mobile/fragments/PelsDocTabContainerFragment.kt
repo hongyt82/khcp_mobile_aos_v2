@@ -225,7 +225,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
     override fun onResume() {
         super.onResume()
-        webSocketConnection.start()
+        //webSocketConnection.start()
     }
 
     override fun onPause() {
@@ -294,6 +294,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             val userId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
             val value = Gson().toJson(valueJson)
             val pageTpl = overlayManager.getPageTpl(imgInfo.pageNo)
+            val createTime = imgInfo.createImgDatetime
             val ctrlLog = CtrlLog(
                 DocInfo(
                     overlayInfo.doc?.id ?: "",
@@ -308,7 +309,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 ),
                 userId,
                 value,
-                nowKorea()
+                createTime
             )
 
             Log.d("TIME_STAMP_LOG", "[change image url event]")
@@ -547,7 +548,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
         }
 
-        if (openDocInfo.docInfo.STATUS == "F") webSocketConnection.start()
+        //if (openDocInfo.docInfo.STATUS == "F") webSocketConnection.start()
     }
 
     /***********************채팅 송신 관련 사항***********************/

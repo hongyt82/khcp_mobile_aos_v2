@@ -5,5 +5,6 @@ data class ImageUploadInfo(
     val pageNo: Int,
     val attachmentId: String,
     val filePath: String,
-    var url: String? = null
+    var url: String? = null,
+    var createImgDatetime: String? = null
 )

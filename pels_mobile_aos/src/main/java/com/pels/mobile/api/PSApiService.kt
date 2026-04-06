@@ -89,6 +89,7 @@ data class TIME_STAMP_ITEM(
 )
 
 enum class TSI_TYPE(val value: Int) {
+    NONE(0),
     PAGE_ADD(1),
     PAGE_DEL(2),
     STROKE_ADD(3),

@@ -25,6 +25,8 @@ class FloatingDrawingToolbox @JvmOverloads constructor(
     private var colorModePen = Color.BLACK
     private var colorModeHighlighter = Color.YELLOW
 
+    var listenerDismiss:(()->Unit)? = null
+
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[FloatingDrawingToolboxViewModel::class.java]
         binding.viewModel = viewModel
@@ -77,6 +79,12 @@ class FloatingDrawingToolbox @JvmOverloads constructor(
             binding.btnBlack.isSelected = color == Color.BLACK
             binding.btnGreen.isSelected = color == Color.GREEN
             binding.btnYellow.isSelected = color == Color.YELLOW
+        }
+
+        viewModel.dismissDialog.observe(lifecycleOwner){ dismiss ->
+            if(dismiss) {
+                listenerDismiss?.invoke()
+            }
         }
     }
 }

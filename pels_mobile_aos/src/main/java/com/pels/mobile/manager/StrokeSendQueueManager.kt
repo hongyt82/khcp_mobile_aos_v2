@@ -109,9 +109,9 @@ class StrokeSendQueueManager(private val context: Context) {
 
         scope.launch {
             val type = classifyType(log)
+            if(type < 1 || type >= TSI_TYPE.entries.size) return@launch
             mutex.withLock { db.insert(type, log) }
-            Log.d(TAG, "ps insert db: ${log.ctrl.type}, ${log.ctrl.id}, ${log.value}")
-            Log.d(TAG, "load processQueue() - enqueue()")
+            Log.d(TAG, "✅ Stroke SQM insert db: ${log.ctrl.type}, ${log.ctrl.id}, ${log.value}")
             processQueue()
             oldCtrLog = log
         }
@@ -149,7 +149,7 @@ class StrokeSendQueueManager(private val context: Context) {
             }
         }
 
-        return -1
+        return 0
     }
 
     fun processQueue() {
@@ -161,7 +161,7 @@ class StrokeSendQueueManager(private val context: Context) {
             }
         }
 
-        Log.d(TAG, "processQueue(): isSending = ${isSending}")
+        Log.d(TAG, "[Stroke]processQueue(): isSending = ${isSending}")
         if (isSending) return
 
         scope.launch {
@@ -193,18 +193,26 @@ class StrokeSendQueueManager(private val context: Context) {
                 try{
                     val listTypePage = listOf(TSI_TYPE.PAGE_ADD.value, TSI_TYPE.PAGE_DEL.value)
                     val listPage = mutex.withLock {db.getListLimit(listTypePage, 100)}
-                    if (listPage.size == 1) sendLog(listPage[0])
-                    else if(!listPage.isEmpty()) sendPageListLog(listPage)
-                    delay(10)
+                    if (listPage.size > 0) {
+                        if (listPage.size == 1) sendLog(listPage[0])
+                        else if (!listPage.isEmpty()) sendPageListLog(listPage)
+                        delay(10)
+                        scheduleRetry()
+                        return@launch
+                    }
 
                     val listTypeImg = listOf(TSI_TYPE.IMAGE_DEL.value,
                         TSI_TYPE.IMAGE_MOVE.value,
                         TSI_TYPE.IMAGE_ADD.value,
                         TSI_TYPE.IMAGE_CHANGE_URL.value)
                     val listImg = mutex.withLock {db.getListLimit(listTypeImg,100)}
-                    if (listImg.size == 1) sendLog(listImg[0])
-                    else if(!listImg.isEmpty())sendImageListLog(listImg)
-                    delay(10)
+                    if(listImg.size > 0) {
+                        if (listImg.size == 1) sendLog(listImg[0])
+                        else if (!listImg.isEmpty()) sendImageListLog(listImg)
+                        delay(10)
+                        scheduleRetry()
+                        return@launch
+                    }
 
                     val listTypeStroke = listOf(TSI_TYPE.STROKE_ADD.value, TSI_TYPE.STROKE_DEL.value)
                     val listStroke = mutex.withLock {db.getListLimit(listTypeStroke, 100)}

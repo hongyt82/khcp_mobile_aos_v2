@@ -106,7 +106,7 @@ class DocUploadQueueManager(private val context: Context) {
     }
 
     fun processQueue() {
-        Log.d(TAG, "processQueue(): isSending = ${isSending}")
+        Log.d(TAG, "[docUpload]processQueue(): isSending = ${isSending}")
         if (isSending) return
 
         scope.launch {

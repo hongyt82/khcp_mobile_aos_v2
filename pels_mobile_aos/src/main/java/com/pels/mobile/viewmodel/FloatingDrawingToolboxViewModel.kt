@@ -24,6 +24,9 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
     val seekbarMin: LiveData<Int> = drawMode.map { 3 }
     val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 60 else 30 }
 
+    val dismissDialog = MutableLiveData(false)
+
+
     fun toggleExpand() {
         isExpanded.value = !(isExpanded.value ?: false)
     }
@@ -38,5 +41,9 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
 
     fun onColorSelected(color: Int) {
         penColor.value = color
+    }
+
+    fun onClickedCose(){
+        dismissDialog.postValue(true)
     }
 }

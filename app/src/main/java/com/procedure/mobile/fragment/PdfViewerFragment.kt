@@ -720,7 +720,9 @@ PdfViewerFragment : Fragment() {
                     model.overlayManager?.getPublishId()?.toLong() ?: 0,
                     info.pageNo,
                     info.id,
-                    savedPath
+                    savedPath,
+                    null,
+                    nowKorea()
                 )
 
                 listenerNewImageFileSaved?.invoke(imgInfo)
