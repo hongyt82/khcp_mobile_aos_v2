@@ -2,7 +2,7 @@ package com.daon.pdf_frame.data
 
 enum class DOControlType(val value: String) {
     TEXTBOX("textbox"),
-    TEXTBOX_NUM("textbox_number"),
+    TEXTBOX_NUM("textbox_num"),
     TEXTBOX_MULTILINE("textbox_multiline"),
     TEXTBOX_UNUSING("textbox_unusing"),
     TEXTBOX_NAME("textbox_name"),
@@ -10,7 +10,10 @@ enum class DOControlType(val value: String) {
     CHECKBOX("checkbox"),
     CIRCLESLASH("circleslash"),
     CALENDAR("calendar"),
+    CALENDAR_DATE("calendar_date"),
+    CALENDAR_DATETIME("calendar_datetime"),
     SIGNATURE("signature"),
+    SIGNATURE_WORKER("signature_worker"),
     SIGNATURE_VERIFIER("signature_verifier"),
     SATISFACTIONBOX("satisfactionbox"),
     BUTTON_OX("button_ox"),
