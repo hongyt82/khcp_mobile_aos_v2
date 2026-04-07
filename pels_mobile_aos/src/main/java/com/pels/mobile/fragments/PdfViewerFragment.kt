@@ -361,6 +361,13 @@ PdfViewerFragment : Fragment() {
             showSubBarView(SUBBAR_TYPE.right_menu)
         }
 
+        binding.menuBarView.viewModel.eventDrawingMode.observe(viewLifecycleOwner) { drawingMode ->
+            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+                binding.pdfRenderView.setEnableDrawing(drawingMode)
+                if (drawingMode)  showSubBarView(SUBBAR_TYPE.drawing_toolbox)
+                else showSubBarView(SUBBAR_TYPE.none)
+            }
+        }
         binding.rightMenuBarView.listenerDrawingMode = { drawingMode ->
             if (binding.pdfRenderView.pdfRendererCoreInitialised) {
                 binding.pdfRenderView.setEnableDrawing(drawingMode)
@@ -368,9 +375,23 @@ PdfViewerFragment : Fragment() {
             }
         }
 
+        binding.menuBarView.viewModel.eventBtnSearch.observe(viewLifecycleOwner) {
+            showSubBarView(SUBBAR_TYPE.serach_view)
+        }
+
         binding.rightMenuBarView.listenerSearch =  {
             showSubBarView(SUBBAR_TYPE.serach_view)
         }
+
+        binding.menuBarView.viewModel.eventEditingMode.observe(viewLifecycleOwner) { editingMode ->
+            binding.pdfRenderView.changeEditPageMode(editingMode)
+            if (editingMode) {
+                showSubBarView(SUBBAR_TYPE.edit_page_bar_view)
+            }else{
+                showSubBarView(SUBBAR_TYPE.none)
+            }
+        }
+
 
         binding.rightMenuBarView.listenerEditPage = {
             binding.pdfRenderView.changeEditPageMode(true)
@@ -588,6 +609,12 @@ PdfViewerFragment : Fragment() {
         binding.floatingDrawingToolbox.viewModel.penThickness.observe(viewLifecycleOwner) { thickness ->
             binding.pdfRenderView.drawingSettings.thickness.postValue(thickness.toFloat())
 
+        }
+
+        binding.floatingDrawingToolbox.listenerDismiss = {
+            if (binding.pdfRenderView.pdfRendererCoreInitialised) {
+                binding.menuBarView.viewModel.eventDrawingMode.postValue(false)
+            }
         }
     }
 
@@ -1046,7 +1073,6 @@ PdfViewerFragment : Fragment() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        showSubBarView(SUBBAR_TYPE.page_navigate)
     }
 
     private fun setMenuConfigurationChanged(orientation: Int) {
@@ -1059,6 +1085,9 @@ PdfViewerFragment : Fragment() {
             binding.menuBarView.showPageNaigateButton(false)
             showPageNavigate()
         }
+        binding.menuBarView.viewModel.eventDrawingMode.value = false
+        binding.menuBarView.viewModel.eventEditingMode.value = false
+        showSubBarView(SUBBAR_TYPE.none)
     }
     fun showPageNavigate(){
         if (canShowPageNavigateView) {

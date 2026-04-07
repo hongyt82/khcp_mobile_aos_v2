@@ -147,7 +147,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:srcCompat="@drawable/ic_close" />
+                    app:srcCompat="@drawable/ic_close"
+                    android:onClick="@{()->viewModel.onClickedCose()}"/>
             </LinearLayout>
         </LinearLayout>
     </FrameLayout>

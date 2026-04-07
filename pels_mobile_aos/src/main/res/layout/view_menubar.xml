@@ -33,6 +33,14 @@
             android:layout_gravity="center"
             android:layout_marginLeft="10dp" />
 
+        <ImageButton
+            android:id="@+id/btnSearch"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            app:srcCompat="@android:drawable/ic_menu_search"
+            android:onClick="@{()->viewModel.onClickedBtnSearch()}"/>
+
         <Space
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -63,6 +71,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
             android:orientation="horizontal">
 
             <TextView
@@ -125,9 +134,42 @@
             style="@style/Widget.AppCompat.ImageButton"
             android:layout_width="50dp"
             android:layout_height="50dp"
+            android:onClick="@{()->viewModel.onClickedBtnRightMenu()}"
             android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_menu"
-            android:onClick="@{()->viewModel.onClickedBtnRightMenu()}"/>
+            android:visibility="gone"
+            app:srcCompat="@drawable/ic_menu" />
+
+        <LinearLayout
+            android:id="@+id/layoutDrawMode"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnDrawingMode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/baseline_color_lens_24"
+                android:onClick="@{()->viewModel.onClickedDrawingMode()}"/>
+
+            <ImageButton
+                android:id="@+id/btnNoDrawingMode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                app:srcCompat="@drawable/baseline_keyboard_24"
+                android:onClick="@{()->viewModel.onClickedNoDrawingMode()}"/>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnEditPage"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center"
+            android:scaleType="fitXY"
+            app:srcCompat="@drawable/ic_edit_page"
+            android:onClick="@{()->viewModel.onClickedEditingMode()}"/>
 
     </LinearLayout>
 </layout>

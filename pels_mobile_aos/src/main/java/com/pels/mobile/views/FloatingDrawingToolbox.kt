@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelProvider
@@ -26,6 +28,11 @@ class FloatingDrawingToolbox @JvmOverloads constructor(
     private var colorModeHighlighter = Color.YELLOW
 
     var listenerDismiss:(()->Unit)? = null
+
+    // 🔥 이동 관련 변수 추가
+    private var isDragging = false
+    private var dX = 0f
+    private var dY = 0f
 
     fun bindViewModel(owner: ViewModelStoreOwner, lifecycleOwner: LifecycleOwner) {
         viewModel = ViewModelProvider(owner)[FloatingDrawingToolboxViewModel::class.java]
@@ -85,6 +92,46 @@ class FloatingDrawingToolbox @JvmOverloads constructor(
             if(dismiss) {
                 listenerDismiss?.invoke()
             }
+        }
+
+        // =============================
+        // 🔥 이동 기능 추가 (핵심)
+        // =============================
+        binding.btnMove.setOnTouchListener { v, event ->
+            when (event.action) {
+
+                MotionEvent.ACTION_DOWN -> {
+                    isDragging = true
+
+                    // 현재 위치 기준 오프셋 계산
+                    dX = this.x - event.rawX
+                    dY = this.y - event.rawY
+                }
+
+                MotionEvent.ACTION_MOVE -> {
+                    if (isDragging) {
+
+                        val parentView = this.parent as? View
+
+                        if (parentView != null) {
+                            val maxX = parentView.width - this.width
+                            val maxY = parentView.height - this.height
+
+                            this.x = (event.rawX + dX).coerceIn(0f, maxX.toFloat())
+                            this.y = (event.rawY + dY).coerceIn(0f, maxY.toFloat())
+                        } else {
+                            this.x = event.rawX + dX
+                            this.y = event.rawY + dY
+                        }
+                    }
+                }
+
+                MotionEvent.ACTION_UP,
+                MotionEvent.ACTION_CANCEL -> {
+                    isDragging = false
+                }
+            }
+            true
         }
     }
 }

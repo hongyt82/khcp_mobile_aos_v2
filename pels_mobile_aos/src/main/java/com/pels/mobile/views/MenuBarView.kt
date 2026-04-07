@@ -52,7 +52,18 @@ class MenuBarView  @JvmOverloads constructor(
         viewModel.sendQueueStatusResId.observe(lifecycleOwner){ resId ->
             binding.ivSendQueueStatus.setImageResource(resId)
         }
+
+        viewModel.eventDrawingMode.observe(lifecycleOwner) { drawingMode ->
+            binding.btnDrawingMode.visibility = if (drawingMode) GONE else VISIBLE
+            binding.btnNoDrawingMode.visibility = if (drawingMode) VISIBLE else GONE
+        }
     }
+
+    fun setDrawingModeBtn(drawingMode: Boolean){
+        binding.btnDrawingMode.visibility = if (drawingMode) GONE else VISIBLE
+        binding.btnNoDrawingMode.visibility = if (drawingMode) VISIBLE else GONE
+    }
+
 
     fun setNetworkStatus(status: NETWORK_STATUS){
         when (status) {

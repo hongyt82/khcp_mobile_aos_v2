@@ -26,7 +26,6 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
 
     val dismissDialog = MutableLiveData(false)
 
-
     fun toggleExpand() {
         isExpanded.value = !(isExpanded.value ?: false)
     }
