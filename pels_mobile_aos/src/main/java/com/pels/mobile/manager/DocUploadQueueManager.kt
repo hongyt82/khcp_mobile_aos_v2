@@ -99,15 +99,16 @@ class DocUploadQueueManager(private val context: Context) {
     fun enqueue( item: UploadItem) {
         scope.launch {
             mutex.withLock { db.insert(item) }
-            Log.d(TAG, "upload insert db: ${item.CHCK_SNO}, ${item.type}, ${item.file_path}, ${item.status}")
-            Log.d(TAG, "load processQueue() - enqueue()")
+            Log.d(TAG, "enqueue: type=${item.type}, path=${item.file_path}, status=${item.status}, date=${item.create_img_date}")
             processQueue()
         }
     }
 
     fun processQueue() {
-        Log.d(TAG, "[docUpload]processQueue(): isSending = ${isSending}")
         if (isSending) return
+
+        Log.d(TAG, "")
+        Log.d(TAG, "processQueue(): Start")
 
         scope.launch {
                 val item = db.getFirstItem() ?: return@launch

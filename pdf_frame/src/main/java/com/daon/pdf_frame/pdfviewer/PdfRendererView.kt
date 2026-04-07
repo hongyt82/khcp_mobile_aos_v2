@@ -35,6 +35,9 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.DO_EditableCameraBox
+import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
+import com.daon.pdf_frame.data.Attachment
+import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.ControllInfo
@@ -885,10 +888,38 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
+    fun sendEventAddAttachment(attachment: Attachment, pageNo:Int){
+        val valueJson = AttachmentPPCEventInfo(
+            ATTACHMENT_EVENT_TYPE.ADD.value,
+            attachment
+        )
+        val pageTpl = overlayManager?.getPageTpl(pageNo)
+        val value = Gson().toJson(valueJson)
+        val ctrlLog = CtrlLog(
+            DocInfo(
+                overlayManager?.getOrNull()?.doc?.id ?: "",
+                overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                pageNo,
+                pageTpl?.addPageSeq?:0,
+                pageTpl?.pdfPageNo ?: 0
+            ),
+            CtrlInfo(
+                attachment.id,
+                attachment.type
+            ),
+            userId,
+            value
+        )
+        ppcEvent?.tryEmit(ctrlLog)
+    }
+
     fun addTextBoxInPage(pageIndex:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
-        if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.TEXT)){
+        val attachment = overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.TEXT)
+
+        if(attachment != null){
+            sendEventAddAttachment(attachment, pageIndex)
             reDrawPage(pageIndex, true)
             return true
         }
@@ -899,7 +930,10 @@ class PdfRendererView @JvmOverloads constructor(
     fun addCameraBoxInPage(pageIndex:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
-        if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.CAMERA)){
+        val attachment = overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.CAMERA)
+
+        if(attachment != null){
+            sendEventAddAttachment(attachment, pageIndex)
             reDrawPage(pageIndex, true)
             return true
         }
@@ -910,7 +944,10 @@ class PdfRendererView @JvmOverloads constructor(
     fun addAuditorBoxInPage(pageIndex:Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
-        if(overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.AUDITORBOX)){
+        val attachment = overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.AUDITORBOX)
+
+        if(attachment != null){
+            sendEventAddAttachment(attachment, pageIndex)
             reDrawPage(pageIndex, true)
             return true
         }

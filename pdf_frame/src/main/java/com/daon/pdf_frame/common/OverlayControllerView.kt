@@ -861,29 +861,6 @@ class OverlayControllerView @JvmOverloads constructor(
         }
 
         addView(ctrl)
-
-        val valueJson = AttachmentPPCEventInfo(
-            ATTACHMENT_EVENT_TYPE.ADD.value,
-            attachment
-        )
-        val pageTpl = overlayManager?.getPageTpl(pageNo)
-        val value = Gson().toJson(valueJson)
-        val ctrlLog = CtrlLog(
-            DocInfo(
-                overlayManager?.getOrNull()?.doc?.id ?: "",
-                overlayManager?.getOrNull()?.doc?.publishId ?: "",
-                pageNo,
-                pageTpl?.addPageSeq?:0,
-                pageTpl?.pdfPageNo ?: 0
-            ),
-            CtrlInfo(
-                attachment.id,
-                attachment.type
-            ),
-            userId,
-            value
-        )
-        ppcEvent?.tryEmit(ctrlLog)
     }
 
     private fun setLinkCtrlFromTextBox(targetId:String, value:String){

@@ -111,7 +111,7 @@ class StrokeSendQueueManager(private val context: Context) {
             val type = classifyType(log)
             if(type < 1 || type >= TSI_TYPE.entries.size) return@launch
             mutex.withLock { db.insert(type, log) }
-            Log.d(TAG, "✅ Stroke SQM insert db: ${log.ctrl.type}, ${log.ctrl.id}, ${log.value}")
+            Log.d(TAG, "✅enqueue(): type=${type}, logtype=${log.ctrl.type}, id=${log.ctrl.id}, value=${log.value}")
             processQueue()
             oldCtrLog = log
         }
@@ -161,8 +161,11 @@ class StrokeSendQueueManager(private val context: Context) {
             }
         }
 
-        Log.d(TAG, "[Stroke]processQueue(): isSending = ${isSending}")
+
         if (isSending) return
+
+        Log.d(TAG, "")
+        Log.d(TAG, "[Stroke]processQueue(): start")
 
         scope.launch {
             val count = mutex.withLock { db.getLogCount() }
@@ -805,6 +808,8 @@ class StrokeSendQueueManager(private val context: Context) {
                     IMG_ID = attachment.id
                 )
                 listStroke.add(strokeReq)
+                Log.d(TAG, "[imgItem] EVENT_TYP_SQNO=${strokeReq.EVENT_TYP_SQNO}, pageCnt=${strokeReq.PAGE_CNT}, time=${strokeReq.EVENT_CRTE_DT} ")
+
             }else{
                 val strokeReq = TIME_STAMP_ITEM(
                     EVENT_TYP_SQNO = type,
@@ -826,6 +831,7 @@ class StrokeSendQueueManager(private val context: Context) {
                 )
                 listStroke.add(strokeReq)
             }
+
         }
 
         val json = Gson().toJson(listStroke)
