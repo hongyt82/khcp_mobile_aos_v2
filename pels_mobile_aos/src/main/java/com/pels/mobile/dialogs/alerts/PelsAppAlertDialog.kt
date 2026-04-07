@@ -1,8 +1,10 @@
 package com.pels.mobile.dialogs.alerts
 
 import android.content.Context
+import android.view.LayoutInflater
 import android.text.InputType
 import android.widget.EditText
+import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.pels.mobile.R
 import com.pels.mobile.utils.DimensionUtils
@@ -57,6 +59,23 @@ object PelsAppAlertDialog {
         AlertDialog.Builder(context)
             .setTitle(titleRes)
             .setMessage(messageRes)
+            .setPositiveButton(R.string.confirm) { _, _ -> onDismiss?.invoke() }
+            .setCancelable(true)
+            .show()
+    }
+
+    /**
+     * 확인 버튼만 있는 알림 (문자열 직접 표시용).
+     */
+    fun showMessage(
+        context: Context,
+        title: CharSequence,
+        message: CharSequence,
+        onDismiss: (() -> Unit)? = null
+    ) {
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setMessage(message)
             .setPositiveButton(R.string.confirm) { _, _ -> onDismiss?.invoke() }
             .setCancelable(true)
             .show()
@@ -152,6 +171,28 @@ object PelsAppAlertDialog {
             .setPositiveButton(R.string.confirm) { _, _ -> onConfirm() }
             .setNegativeButton(R.string.cancel) { _, _ -> onCancel() }
             .setCancelable(cancelable)
+            .show()
+    }
+
+    /**
+     * 긴 로그/스택트레이스 확인용 커스텀 뷰 다이얼로그.
+     * - monospace + selectable + 넓은 영역으로 가독성 개선
+     */
+    fun showLogViewer(
+        context: Context,
+        title: CharSequence,
+        meta: CharSequence,
+        body: CharSequence
+    ) {
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_log_viewer, null, false)
+        view.findViewById<TextView>(R.id.tv_log_meta).text = meta
+        view.findViewById<TextView>(R.id.tv_log_body).text = body
+
+        AlertDialog.Builder(context)
+            .setTitle(title)
+            .setView(view)
+            .setPositiveButton(R.string.confirm, null)
+            .setCancelable(true)
             .show()
     }
 }

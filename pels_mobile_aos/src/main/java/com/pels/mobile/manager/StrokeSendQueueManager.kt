@@ -3,6 +3,7 @@ package com.pels.mobile.manager
 import android.content.Context
 import android.graphics.PointF
 import android.util.Log
+import com.pels.mobile.config.PelsAppLog
 import androidx.lifecycle.MutableLiveData
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
@@ -290,12 +291,14 @@ class StrokeSendQueueManager(private val context: Context) {
                 } else {
                     val raw = response.errorBody()?.string()
                     Log.e(TAG, "❌ server error ${response.code()} $raw")
+                    PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "❌ network error : ${e.message}")
+                PelsAppLog.captureError(TAG, "❌ network error : ${e.message}", e)
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -323,12 +326,14 @@ class StrokeSendQueueManager(private val context: Context) {
             } else {
                 val raw = response.errorBody()?.string()
                 Log.e(TAG, "❌ server error ${response.code()} $raw")
+                PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
+            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {
@@ -528,12 +533,14 @@ class StrokeSendQueueManager(private val context: Context) {
                 } else {
                     val raw = response.errorBody()?.string()
                     Log.e(TAG, "❌ server error ${response.code()} $raw")
+                    PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "❌ network error : ${e.message}")
+                PelsAppLog.captureError(TAG, "❌ network error : ${e.message}", e)
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -559,12 +566,14 @@ class StrokeSendQueueManager(private val context: Context) {
             } else {
                 val raw = response.errorBody()?.string()
                 Log.e(TAG, "❌ server error ${response.code()} $raw")
+                PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
+            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {
@@ -676,12 +685,14 @@ class StrokeSendQueueManager(private val context: Context) {
                 } else {
                     val raw = response.errorBody()?.string()
                     Log.e(TAG, "❌ server error ${response.code()} $raw")
+                    PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "❌ network error : ${e.message}")
+                PelsAppLog.captureError(TAG, "❌ network error : ${e.message}", e)
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -707,12 +718,14 @@ class StrokeSendQueueManager(private val context: Context) {
             } else {
                 val raw = response.errorBody()?.string()
                 Log.e(TAG, "❌ server error ${response.code()} $raw")
+                PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
+            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {

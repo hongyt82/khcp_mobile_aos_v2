@@ -3,6 +3,7 @@ package com.pels.mobile.syncapi.chats
 import android.util.Log
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
+import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.syncapi.websocket.DOWebSocketMessageBuilder
 import com.pels.mobile.syncapi.websocket.DOWebSocketSender
 import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
@@ -71,6 +72,7 @@ class DOChatMessageSender(
             Result.success(chatMessage)
         } catch (e: Exception) {
             Log.e("DO_WS", "sendMessage error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "sendMessage error: ${e.message}", e)
             Result.failure(e)
         }
     }

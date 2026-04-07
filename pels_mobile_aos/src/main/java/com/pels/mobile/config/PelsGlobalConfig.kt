@@ -30,5 +30,8 @@ object PelsGlobalConfig {
 
     /** 디버그 빌드에서 테스트 화면 진입용 비밀번호 (로그인 화면 하단 로고 롱프레스 후 입력) */
     const val TEST_ENTRY_PASSWORD: String = "daon123!"
+
+    /** prod에서도 진입 가능한 Urgent BugReport 비밀번호 */
+    const val URGENT_ENTRY_PASSWORD: String = "urgent2928!"
 }
 

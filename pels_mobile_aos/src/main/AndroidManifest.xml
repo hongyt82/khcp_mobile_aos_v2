@@ -143,12 +143,22 @@
             android:theme="@style/Theme.Pels.Main" />
 
         <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestBugReportActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+
+        <activity
             android:name="com.pels.mobile.test.actdetail.PelsTestFileUploadCameraActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
 
         <activity
             android:name="com.pels.mobile.test.actdetail.PelsTestCameraCaptureAndUploadActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+
+        <activity
+            android:name="com.pels.mobile.urgent.PelsUrgentBugReportActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
 

@@ -1,6 +1,7 @@
 package com.pels.mobile.syncapi.websocket
 
 import android.util.Log
+import com.pels.mobile.config.PelsAppLog
 import okhttp3.WebSocket
 
 /**
@@ -53,6 +54,7 @@ class DOWebSocketSender(
             true
         } catch (e: Exception) {
             Log.e("DO_WS", "send $purpose failed: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "send $purpose failed: ${e.message}", e)
             false
         }
     }

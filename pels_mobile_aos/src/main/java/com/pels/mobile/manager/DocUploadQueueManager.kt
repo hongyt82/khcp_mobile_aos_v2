@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.ImageUploadInfo
 import com.google.gson.Gson
+import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
@@ -188,12 +189,14 @@ class DocUploadQueueManager(private val context: Context) {
                     )
                 }else{
                     Log.e(TAG, "❌ examJsonSaveM fail ${result?.resultMsg}")
+                    PelsAppLog.captureError(TAG, "❌ examJsonSaveM fail ${result?.resultMsg}", null)
                     db.increaseRetry(id)
                     scheduleRetry()
                     chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
                 }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
+                PelsAppLog.captureError(TAG, "❌ server error ${response.getOrNull()}", null)
                 db.increaseRetry(id)
                 scheduleRetry()
                 chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
@@ -201,6 +204,7 @@ class DocUploadQueueManager(private val context: Context) {
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
+            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             db.increaseRetry(id)
             scheduleRetry()
             chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
@@ -232,12 +236,14 @@ class DocUploadQueueManager(private val context: Context) {
                     if (PRSTS_CFY == "C") eventSuccessDocStatusCompleted.postValue(CHCK_SNO)
                 }else{
                     Log.e(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}")
+                    PelsAppLog.captureError(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}", null)
                     db.increaseRetry(id)
                     scheduleRetry()
                     chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
                 }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
+                PelsAppLog.captureError(TAG, "❌ server error ${response.getOrNull()}", null)
                 db.increaseRetry(id)
                 scheduleRetry()
                 chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
@@ -245,6 +251,7 @@ class DocUploadQueueManager(private val context: Context) {
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
+            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             db.increaseRetry(id)
             scheduleRetry()
             chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
@@ -285,6 +292,7 @@ class DocUploadQueueManager(private val context: Context) {
                 )
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
+                PelsAppLog.captureError(TAG, "❌ server error ${response.getOrNull()}", null)
                 db.increaseRetry(id)
                 scheduleRetry()
                 chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.error))
@@ -292,6 +300,7 @@ class DocUploadQueueManager(private val context: Context) {
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
+            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             db.increaseRetry(id)
             scheduleRetry()
             chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.error))

@@ -16,12 +16,13 @@ import com.pels.mobile.utils.PelsDebugUtils
 object PelsTestEntryTrigger {
 
     /**
-     * 디버그 빌드일 때만 [logoView] 롱프레스 시 비밀번호 다이얼로그를 띄우고,
-     * 비밀번호가 맞으면 [TestActivity]로 이동하도록 연결.
+     * [logoView] 롱프레스 시 비밀번호 다이얼로그를 띄우고 진입을 처리한다.
+     *
+     * - 입력이 [PelsGlobalConfig.URGENT_ENTRY_PASSWORD] 이면 빌드 타입과 무관하게 응급(Urgent) 화면으로 진입
+     * - 디버그 빌드에서만: 기존 테스트 모드 비밀번호([GlobalConfig.TEST_ENTRY_PASSWORD])로 테스트 화면 진입
      */
     @JvmStatic
     fun attachTrigger(activity: Activity, logoView: View) {
-        if (!PelsDebugUtils.isDebuggable(activity)) return
         logoView.setOnLongClickListener {
             showTestEntryPasswordDialog(activity)
             true
@@ -40,7 +41,14 @@ object PelsTestEntryTrigger {
             messageRes = R.string.test_entry_dialog_message,
             hintRes = R.string.test_entry_password_hint,
             onPositive = { input ->
-                if (input == PelsGlobalConfig.TEST_ENTRY_PASSWORD) {
+                if (input == PelsGlobalConfig.URGENT_ENTRY_PASSWORD) {
+                    activity.startActivity(
+                        Intent(
+                            activity,
+                            com.pels.mobile.urgent.PelsUrgentBugReportActivity::class.java
+                        )
+                    )
+                } else if (PelsDebugUtils.isDebuggable(activity) && input == PelsGlobalConfig.TEST_ENTRY_PASSWORD) {
                     activity.startActivity(Intent(activity, PelsTestActivity::class.java))
                 } else {
                     Toast.makeText(activity, R.string.test_entry_password_wrong, Toast.LENGTH_SHORT)

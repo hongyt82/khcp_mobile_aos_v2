@@ -36,5 +36,28 @@ object PelsPrefsKeys {
          * - 표시 포맷은 TimeUtils(yyyy-MM-dd HH:mm) 사용.
          */
         const val LAST_CLOSE_AT_MS = "last_close_at_ms"
+
+        /**
+         * BugReport 기능 활성화 여부.
+         * - true: 크래시/ANR 감시 및 로컬 bugReport 저장 활성화
+         * - false: 완전 비활성화 (기존 앱 동작 영향 최소화 목적)
+         */
+        const val BUG_REPORT_ENABLED = "bug_report_enabled"
+
+        /**
+         * ANR-WatchDog 활성화 여부 (BugReport 기능이 켜져 있어야만 적용).
+         * - true: UI thread hang 감시하여 ANR 순간 스택을 로컬에 저장
+         * - false: ANR-WatchDog 미사용 (크래시 핸들링만 선택적으로 사용 가능)
+         */
+        const val BUG_REPORT_ANR_WATCHDOG_ENABLED = "bug_report_anr_watchdog_enabled"
+
+        /**
+         * 앱 내부 에러 로그 파일 누적 저장 기능 활성화 여부.
+         * - true: PelsAppLog.e(...) 호출을 파일로 누적 (BugReport와 별개)
+         * - false: 미수집
+         *
+         * 응급(Urgent) 화면에서만 제어하는 것을 전제로 한다.
+         */
+        const val BUG_REPORT_ERROR_LOG_ENABLED = "bug_report_error_log_enabled"
     }
 }

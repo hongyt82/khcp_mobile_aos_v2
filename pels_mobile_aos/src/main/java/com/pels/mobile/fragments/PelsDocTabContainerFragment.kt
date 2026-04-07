@@ -31,6 +31,7 @@ import com.google.gson.JsonParser
 import com.pels.mobile.R
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
+import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.syncapi.chats.DOMessageCommunicator
 import com.pels.mobile.syncapi.chats.DOChatMessageSender
 import com.pels.mobile.syncapi.chats.DOChatMessageRecvHandler
@@ -479,6 +480,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                                 webSocketSender.sendRaw(payload, purpose = "setForm", extraLog = extra)
                             } catch (e: Exception) {
                                 Log.e("DO_WS", "send setForm failed: ${e.message}")
+                                PelsAppLog.captureError("DO_WS", "send setForm failed: ${e.message}", e)
                             }
                         }
                     }
@@ -510,6 +512,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                                 )
                             } catch (e: Exception) {
                                 Log.e("DO_WS", "send movePage failed: ${e.message}")
+                                PelsAppLog.captureError("DO_WS", "send movePage failed: ${e.message}", e)
                             }
                         }
                     }
@@ -631,6 +634,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
         } catch (e: Exception) {
             Log.e("DO_WS", "onMessageReceived error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "onMessageReceived error: ${e.message}", e)
         }
     }
 
@@ -687,6 +691,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             Log.d("DO_WS", "→ send clientList request roomId=$roomId")
         } catch (e: Exception) {
             Log.e("DO_WS", "send clientList failed: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "send clientList failed: ${e.message}", e)
         }
     }
 
@@ -736,6 +741,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             pdfViewerFragment?.setChatUserList(newList)
         } catch (e: Exception) {
             Log.e("DO_WS", "DOUserListController.handleClientListMessage error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "DOUserListController.handleClientListMessage error: ${e.message}", e)
         }
     }
 

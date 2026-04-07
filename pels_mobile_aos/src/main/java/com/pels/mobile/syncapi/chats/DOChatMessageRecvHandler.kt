@@ -3,6 +3,7 @@ package com.pels.mobile.syncapi.chats
 import android.util.Log
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
+import com.pels.mobile.config.PelsAppLog
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -48,6 +49,7 @@ class DOChatMessageRecvHandler(
             )
         } catch (e: Exception) {
             Log.e("DO_WS", "chat message parse error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "chat message parse error: ${e.message}", e)
         }
     }
 
@@ -78,6 +80,7 @@ class DOChatMessageRecvHandler(
             )
         } catch (e: Exception) {
             Log.e("DO_WS", "clientLeft parse error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "clientLeft parse error: ${e.message}", e)
         }
     }
 
@@ -107,6 +110,7 @@ class DOChatMessageRecvHandler(
             )
         } catch (e: Exception) {
             Log.e("DO_WS", "newClient parse error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "newClient parse error: ${e.message}", e)
         }
     }
 }

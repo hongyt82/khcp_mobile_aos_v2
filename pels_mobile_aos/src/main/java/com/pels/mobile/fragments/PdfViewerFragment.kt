@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.pels.mobile.config.PelsAppLog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -558,6 +559,7 @@ PdfViewerFragment : Fragment() {
             override fun onError(error: Throwable) {
                 // PDF 렌더 에러
                 Log.e(TAG, "======= ${error.message}")
+                PelsAppLog.captureError(TAG, "======= ${error.message}", error)
             }
 
             override fun onPdfLoadStart() {
@@ -873,6 +875,7 @@ PdfViewerFragment : Fragment() {
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
+            PelsAppLog.captureError("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}", null)
             return
         }
         model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly, imagesDir)
@@ -890,6 +893,7 @@ PdfViewerFragment : Fragment() {
     ) {
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
+            PelsAppLog.captureError("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}", null)
             return
         }
 
@@ -928,6 +932,7 @@ PdfViewerFragment : Fragment() {
     ){
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
+            PelsAppLog.captureError("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}", null)
             return
         }
 

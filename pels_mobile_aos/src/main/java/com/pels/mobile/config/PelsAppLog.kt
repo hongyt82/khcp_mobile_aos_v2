@@ -2,6 +2,7 @@ package com.pels.mobile.config
 
 import android.content.Context
 import android.util.Log as AndroidLog
+import com.pels.mobile.bugreport.PelsErrorLogFeature
 import com.pels.mobile.utils.PelsDebugUtils
 
 /**
@@ -16,11 +17,15 @@ object PelsAppLog {
     @Volatile
     private var debugEnabled: Boolean = false
 
+    @Volatile
+    private var appContext: Context? = null
+
     /**
      * Application 시작 시 한 번 호출. 디버그 가능 여부를 [DebugUtils.isDebuggable]로 설정한다.
      */
     @JvmStatic
     fun init(context: Context) {
+        appContext = context.applicationContext
         debugEnabled = PelsDebugUtils.isDebuggable(context)
     }
 
@@ -48,10 +53,22 @@ object PelsAppLog {
     }
 
     fun e(tag: String, msg: String) {
+        captureError(tag, msg, null)
         if (enabled) AndroidLog.e(tag, msg)
     }
 
     fun e(tag: String, msg: String, tr: Throwable?) {
+        captureError(tag, msg, tr)
         if (enabled) AndroidLog.e(tag, msg, tr)
+    }
+
+    /**
+     * Logcat 출력과 별개로, 에러 로그를 파일 누적 저장한다.
+     * (필요 시 android.util.Log.e(...) 호출부에서도 같이 호출하여 파일 저장 범위를 확장한다.)
+     */
+    fun captureError(tag: String, msg: String, tr: Throwable?) {
+        (appContext as? android.app.Application)?.let { app ->
+            PelsErrorLogFeature.tryCapture(app, tag, msg, tr)
+        }
     }
 }

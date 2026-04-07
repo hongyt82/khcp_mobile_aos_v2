@@ -8,7 +8,7 @@
     <string name="app_exit_title">앱 종료</string>
     <string name="app_exit_message">디지털 문서수행시스템을 종료하시겠습니까?</string>
     <string name="confirm">확인</string>
-    <string name="cancel">취소</string>>
+    <string name="cancel">취소</string>
 
     <!-- Login -->
     <string name="login_button">로그인</string>
@@ -242,6 +242,17 @@
 
     <!-- Masking Utils 테스트 -->
     <string name="test_section_masking_utils">Masking Utils</string>
+    <string name="test_section_bug_report">BugReport (Crash/ANR 로컬 저장)</string>
+    <string name="test_bug_report_title">BugReport (로컬 저장/열람)</string>
+    <string name="test_bug_report_switch_enabled">BugReport 기능 활성화</string>
+    <string name="test_bug_report_switch_anr_watchdog">ANR-WatchDog 활성화 (UI hang 스택 저장)</string>
+    <string name="refresh">새로고침</string>
+    <string name="test_bug_report_simulate_anr">ANR 테스트</string>
+    <string name="test_bug_report_simulate_crash">크래시 테스트 (앱 종료)</string>
+    <string name="test_bug_report_date_dirs">날짜 폴더</string>
+    <string name="urgent_bug_report_title">Urgent BugReport</string>
+    <string name="urgent_bug_report_clear_all">누적 데이터 전체 삭제(초기화)</string>
+    <string name="urgent_bug_report_switch_error_log">에러 로그 파일 누적 저장 (PelsAppLog.e만)</string>
     <string name="test_masking_utils_title">Masking Utils (MaskingUtils)</string>
     <string name="test_masking_utils_description">`MaskingUtils` 의 maskTail/maskRange 기능을 바로 테스트하는 화면입니다.\n\n- maskTail: 뒤에서 N자리 마스킹\n- maskRange: start~end 구간 마스킹(0-based, endExclusive)</string>
     <string name="test_masking_utils_input_label">원본 문자열</string>

@@ -29,6 +29,7 @@ import com.pels.mobile.test.actdetail.PelsTestWebViewBridgeActivity
 import com.pels.mobile.test.actdetail.PelsTestPingActivity
 import com.pels.mobile.test.actdetail.PelsTestJsonUtilsActivity
 import com.pels.mobile.test.actdetail.PelsTestMaskingUtilsActivity
+import com.pels.mobile.test.actdetail.PelsTestBugReportActivity
 
 /**
  * 테스트 모드 진입 시 최초 화면. 섹션별 테스트 Activity로 이동하는 목록을 제공.
@@ -114,6 +115,9 @@ class PelsTestActivity : PelsTestBaseActivity() {
         }
         binding.testSectionMaskingUtils.setOnClickListener {
             startActivity(Intent(this, PelsTestMaskingUtilsActivity::class.java))
+        }
+        binding.testSectionBugReport.setOnClickListener {
+            startActivity(Intent(this, PelsTestBugReportActivity::class.java))
         }
         binding.testSectionFeatureGuide.setOnClickListener {
             PelsAppAlertDialog.showMessage(

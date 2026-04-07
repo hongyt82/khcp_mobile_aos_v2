@@ -2,6 +2,7 @@ package com.pels.mobile.manager
 
 import android.content.Context
 import android.util.Log
+import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.datas.DocumentSession
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.toDocumentFile
@@ -120,6 +121,7 @@ class DOFileManager() {
         Log.d("FILE_DELETE", "deleteAllSafe(${file.absolutePath})")
         if (!file.exists()) {
             Log.e("FILE_DELETE", "not exists: ${file.absolutePath}")
+            PelsAppLog.captureError("FILE_DELETE", "not exists: ${file.absolutePath}", null)
             return
         }
 
@@ -133,11 +135,13 @@ class DOFileManager() {
             val deleted = file.delete()
             if (!deleted) {
                 Log.e("FILE_DELETE", "삭제 실패: ${file.absolutePath}")
+                PelsAppLog.captureError("FILE_DELETE", "삭제 실패: ${file.absolutePath}", null)
             }else{
                 Log.d("FILE_DELETE", "삭제 성공: ${file.absolutePath}")
             }
         } catch (e: Exception) {
             Log.e("FILE_DELETE", "삭제 에러: ${file.absolutePath} / ${e.message}")
+            PelsAppLog.captureError("FILE_DELETE", "삭제 에러: ${file.absolutePath} / ${e.message}", e)
         }
     }
 

@@ -211,6 +211,13 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/test_section_masking_utils" />
 
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_bug_report"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_bug_report" />
+
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"

@@ -1,6 +1,7 @@
 package com.pels.mobile.syncapi.websocket
 
 import android.util.Log
+import com.pels.mobile.config.PelsAppLog
 import kotlinx.coroutines.CoroutineScope
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -52,6 +53,7 @@ class DOWebSocketConnection(
             Log.d("DO_WS", "WebSocket connection initiated, waiting for onOpen...")
         } catch (e: Exception) {
             Log.e("DO_WS", "startWebSocket failed: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "startWebSocket failed: ${e.message}", e)
             onSyncConnectedChange(false)
         }
     }
@@ -67,6 +69,7 @@ class DOWebSocketConnection(
             Log.d("DO_WS", "WebSocket closed and syncConnected set to false")
         } catch (e: Exception) {
             Log.e("DO_WS", "stopWebSocket: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "stopWebSocket: ${e.message}", e)
         }
     }
 }

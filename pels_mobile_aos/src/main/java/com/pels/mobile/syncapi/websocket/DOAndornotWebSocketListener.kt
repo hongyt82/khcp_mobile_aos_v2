@@ -1,6 +1,7 @@
 package com.pels.mobile.syncapi.websocket
 
 import android.util.Log
+import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.syncActivate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -58,6 +59,7 @@ class DOAndornotWebSocketListener(
             Log.i("DO_WS", "✓ send newClient roomId=$chckSno (room join request sent)")
         } catch (e: Exception) {
             Log.e("DO_WS", "onOpen error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "onOpen error: ${e.message}", e)
         }
     }
 
@@ -72,6 +74,7 @@ class DOAndornotWebSocketListener(
             eventHandler.onMessageReceived(text)
         } catch (e: Exception) {
             Log.e("DO_WS", "onMessage: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "onMessage: ${e.message}", e)
         }
     }
 
@@ -93,6 +96,7 @@ class DOAndornotWebSocketListener(
             syncMode(false)
         } catch (e: Exception) {
             Log.e("DO_WS", "onClosing error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "onClosing error: ${e.message}", e)
         }
     }
 
@@ -105,11 +109,13 @@ class DOAndornotWebSocketListener(
 
         try {
             Log.e("DO_WS", "onFailure roomId=$chckSno msg=${t.message}")
+            PelsAppLog.captureError("DO_WS", "onFailure roomId=$chckSno msg=${t.message}", t)
             syncMode(false)
 
             attemptReconnect()
         } catch (e: Exception) {
             Log.e("DO_WS", "onFailure error: ${e.message}")
+            PelsAppLog.captureError("DO_WS", "onFailure error: ${e.message}", e)
         }
     }
 
@@ -126,6 +132,7 @@ class DOAndornotWebSocketListener(
                 createWebSocket()
             } catch (e: Exception) {
                 Log.e("DO_WS", "attemptReconnect: ${e.message}")
+                PelsAppLog.captureError("DO_WS", "attemptReconnect: ${e.message}", e)
             }
         }
     }

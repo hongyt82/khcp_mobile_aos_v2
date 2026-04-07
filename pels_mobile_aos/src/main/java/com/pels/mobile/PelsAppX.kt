@@ -1,6 +1,7 @@
 package com.pels.mobile
 
 import android.app.Application
+import com.pels.mobile.bugreport.PelsBugReportFeature
 import com.pels.mobile.config.PelsAppLog
 import com.pels.mobile.network.PelsNetworkMonitor
 import com.pels.mobile.runtime.PelsAppRuntime
@@ -17,5 +18,6 @@ class PelsAppX : Application() {
         PelsAppLog.init(this)
         PelsAppRuntime.init(this)
         PelsNetworkMonitor.init(this)
+        PelsBugReportFeature.init(this)
     }
 }
