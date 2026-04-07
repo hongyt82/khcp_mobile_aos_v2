@@ -72,7 +72,7 @@ class PelsMyDocListViewModel : ViewModel() {
                 val response = PelsApiClient.pelsApi().examSearchM(PelsExamSearchMRequest(userId))
 
                 if (!response.isSuccess){
-                    _errorMessage.value = "데이터를 불러오는데 실패했습니다."
+                    //_errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch
                 }
 

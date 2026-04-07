@@ -168,7 +168,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
         viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { downloadInfo ->
             viewModel.showLoading.value = false
-            eventDownloadedDocument?.value = downloadInfo
+            eventDownloadedDocument?.postValue(downloadInfo)
 
             val listDoc = viewModel.items.value
             for (item in listDoc!!){
