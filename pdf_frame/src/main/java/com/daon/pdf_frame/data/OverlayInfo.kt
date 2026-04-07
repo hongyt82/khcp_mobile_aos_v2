@@ -20,6 +20,8 @@ import kotlin.math.round
 //    val meta: Map<String, Any>? = null // 선택
 //)
 
+val DOT_NUMBER = 100f //델타바이너리 변환 시 소수점 몇자리까지 기록 할 때 사용 100이면 2자리, 1000이면 3자리...
+
 data class OverlayInfo(
     var createDate: String?, // 원장 가져와서 시작한 날짜
     var updateDate: String?, // 최종 서식화된 사항 저장된 시간
@@ -171,7 +173,7 @@ fun StrokeData.toPathData(): PathData {
     val pm = PathMeasure(path, false)
 
     val coords = FloatArray(2)
-    val step = 5f // 점 간격 조절 (작을수록 정밀)
+    val step = 2.5f // 점 간격 조절 (작을수록 정밀)
 
     var distance = 0f
     while (distance < pm.length) {
@@ -249,16 +251,16 @@ fun PathData.toDelta(): PathDeltaData {
     val shorts = mutableListOf<Short>()
 
     // 첫 포인트 (absolute)
-    var prevX = round(points[0].x * 100f).toInt()
-    var prevY = round(points[0].y * 100f).toInt()
+    var prevX = round(points[0].x * DOT_NUMBER).toInt()
+    var prevY = round(points[0].y * DOT_NUMBER).toInt()
 
     int32ToInt16x2(prevX).forEach { shorts.add(it) }
     int32ToInt16x2(prevY).forEach { shorts.add(it) }
 
     // delta points
     for (i in 1 until points.size) {
-        val x = round(points[i].x * 100f).toInt()
-        val y = round(points[i].y * 100f).toInt()
+        val x = round(points[i].x * DOT_NUMBER).toInt()
+        val y = round(points[i].y * DOT_NUMBER).toInt()
 
         shorts.add((x - prevX).toShort())
         shorts.add((y - prevY).toShort())
@@ -289,7 +291,7 @@ fun PathDeltaData.toPathData(): PathData {
     var x = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
     var y = int16x2ToInt32(points[idx], points[idx + 1]); idx += 2
 
-    restored.add(PointF(x / 100f, y / 100f))
+    restored.add(PointF(x / DOT_NUMBER, y / DOT_NUMBER))
 
     // delta 누적
     while (idx + 1 < points.size) {
@@ -297,7 +299,7 @@ fun PathDeltaData.toPathData(): PathData {
         y += points[idx + 1].toInt()
         idx += 2
 
-        restored.add(PointF(x / 100f, y / 100f))
+        restored.add(PointF(x / DOT_NUMBER, y / DOT_NUMBER))
     }
 
     return PathData(
