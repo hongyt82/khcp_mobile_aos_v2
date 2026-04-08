@@ -30,14 +30,24 @@ object PelsTestEntryTrigger {
     }
 
     /**
-     * 테스트 모드 진입용 비밀번호 입력 다이얼로그 표시.
-     * [GlobalConfig.TEST_ENTRY_PASSWORD]와 일치하면 [TestActivity] 시작.
+     * 로고 롱프레스 후 비밀번호 입력 다이얼로그 표시.
+     *
+     * - 제목: 릴리즈는 에러 수집 모드, 디버그는 테스트·에러 수집 겸용 문구
+     * - [PelsGlobalConfig.URGENT_ENTRY_PASSWORD] → [com.pels.mobile.urgent.PelsUrgentBugReportActivity]
+     * - 디버그에서만 [PelsGlobalConfig.TEST_ENTRY_PASSWORD] → [PelsTestActivity]
      */
     @JvmStatic
     fun showTestEntryPasswordDialog(activity: Activity) {
+        val titleRes = if (PelsDebugUtils.isDebuggable(activity)) {
+            // 디버그: 테스트 모드 + Urgent(에러 수집) 둘 다 가능
+            R.string.entry_dialog_title_test_and_urgent
+        } else {
+            // 릴리즈: Urgent(에러 수집)만 사용
+            R.string.urgent_entry_dialog_title
+        }
         PelsAppAlertDialog.showPasswordInput(
             context = activity,
-            titleRes = R.string.test_entry_dialog_title,
+            titleRes = titleRes,
             messageRes = R.string.test_entry_dialog_message,
             hintRes = R.string.test_entry_password_hint,
             onPositive = { input ->

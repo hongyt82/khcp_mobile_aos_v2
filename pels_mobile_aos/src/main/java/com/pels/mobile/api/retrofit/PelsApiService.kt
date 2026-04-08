@@ -11,7 +11,7 @@ import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
-import retrofit2.Response
+import retrofit2.Call
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -27,9 +27,11 @@ import retrofit2.http.Streaming
 import retrofit2.http.Url
 
 /**
- * Retrofit API 서비스 인터페이스 (견본).
- * 새 API 추가 시 GET(@Path, @Query)·POST(@Body, @Header) 예시를 참고해 정의한다.
- * suspend 함수, 반환 타입 Response<T> 또는 T.
+ * Retrofit API 서비스 인터페이스.
+ *
+ * R8/Proguard + Kotlin `suspend` 조합에서 `Continuation` 제네릭 시그니처가 깨져
+ * Retrofit 내부 `ParameterizedType` 캐스트 크래시가 날 수 있어, **일반 `retrofit2.Call` + `execute()`** 패턴을 사용한다.
+ * 코루틴 호출부는 [com.pels.mobile.api.base.PelsBaseApi.execute] 등에서 IO 디스패처 위에서 처리한다.
  */
 interface PelsApiService {
 
@@ -37,51 +39,51 @@ interface PelsApiService {
 
     /** GET 예시 1: Path 단건 조회 */
     @GET("items/{id}")
-    suspend fun getItem(@Path("id") id: Int): Response<SampleItem>
+    fun getItem(@Path("id") id: Int): Call<SampleItem>
 
     /**
      * GET 예시 2: Query 파라미터만 사용 (목록 조회)
      * 사용: getItemList(type = "A", page = 1)
      */
     @GET("items")
-    suspend fun getItemList(
+    fun getItemList(
         @Query("type") type: String? = null,
         @Query("page") page: Int? = null,
         @Query("size") size: Int? = null
-    ): Response<List<SampleItem>>
+    ): Call<List<SampleItem>>
 
     /** GET 예시 3: Path + Query */
     @GET("items/{category}/list")
-    suspend fun getListByCategory(
+    fun getListByCategory(
         @Path("category") category: String,
         @Query("sort") sort: String? = null
-    ): Response<List<SampleItem>>
+    ): Call<List<SampleItem>>
 
     /** GET 예시 4: 스트리밍 (파일 다운로드) */
     @GET("items/{id}/download")
     @Streaming
-    suspend fun downloadItem(@Path("id") id: Int): Response<ResponseBody>
+    fun downloadItem(@Path("id") id: Int): Call<ResponseBody>
 
     // ========== POST 예시 ==========
 
     /** POST 예시 1: Body 요청/응답 */
     @POST("items")
-    suspend fun createItem(@Body request: SamplePostRequest): Response<SamplePostResponse>
+    fun createItem(@Body request: SamplePostRequest): Call<SamplePostResponse>
 
     /** POST 예시 2: Body + 커스텀 헤더 */
     @POST("items/upload")
     @Headers("Content-Type: application/json")
-    suspend fun uploadItem(
+    fun uploadItem(
         @Header("X-Custom-Id") customId: String,
         @Body request: SamplePostRequest
-    ): Response<SamplePostResponse>
+    ): Call<SamplePostResponse>
 
     /** POST 예시 3: 응답 본문 없음 */
     @POST("items/{id}/action")
-    suspend fun executeAction(
+    fun executeAction(
         @Path("id") id: Int,
         @Body request: SamplePostRequest
-    ): Response<Unit>
+    ): Call<Unit>
 
     // ========== LOGIN (이미지 기준: Login_M.do) ==========
     /**
@@ -93,9 +95,9 @@ interface PelsApiService {
      * 최종 호출 URL = [PelsApiConfig.baseUrl] + "Login_M.do" (+ query)
      */
     @GET("Login_M.do")
-    suspend fun loginM(
+    fun loginM(
         @Query("USER_ID") userId: String
-    ): Response<PelsLoginMResponse>
+    ): Call<PelsLoginMResponse>
 
     // ========== EXAM_SEARCH (Exam_Search_M.do) ==========
     /**
@@ -105,9 +107,9 @@ interface PelsApiService {
      * - response: JSON array
      */
     @GET("Exam_Search_M.do")
-    suspend fun examSearchM(
+    fun examSearchM(
         @Query("USER_ID") userId: String
-    ): Response<List<PelsExamSearchMItemResponse>>
+    ): Call<List<PelsExamSearchMItemResponse>>
 
     // ========== EXAM_DETAIL (Exam_Detail_M.do) ==========
     /**
@@ -117,9 +119,9 @@ interface PelsApiService {
      * - response: JSON object
      */
     @GET("Exam_Detail_M.do")
-    suspend fun examDetailM(
+    fun examDetailM(
         @Query("CHCK_SNO") chckSno: Long
-    ): Response<PelsExamDetailMResponse>
+    ): Call<PelsExamDetailMResponse>
 
     // ========== EXAM_CFY_UPDATE (Exam_CFY_Update_M.do) ==========
     /**
@@ -131,10 +133,10 @@ interface PelsApiService {
      * - response: JSON object (callMethod/resultMsg/resultCd)
      */
     @GET("Exam_CFY_Update_M.do")
-    suspend fun examCfyUpdateM(
+    fun examCfyUpdateM(
         @Query("CHCK_SNO") chckSno: Long,
         @Query("PRSTS_CFY") prstsCfy: String
-    ): Response<PelsExamCfyUpdateMResponse>
+    ): Call<PelsExamCfyUpdateMResponse>
 
     // ========== EXAM_JSON_SAVE (Exam_JsonSave_M.do) ==========
     /**
@@ -147,10 +149,10 @@ interface PelsApiService {
      */
     @FormUrlEncoded
     @POST("Exam_JsonSave_M.do")
-    suspend fun examJsonSaveM(
+    fun examJsonSaveM(
         @Field("CHCK_SNO") chckSno: Long,
         @Field("FRM_OVER_JSON") frmOverJson: String
-    ): Response<PelsExamJsonSaveMResponse>
+    ): Call<PelsExamJsonSaveMResponse>
 
     // ========== FILE_UPLOAD (FileUpload.do) ==========
     /**
@@ -162,9 +164,9 @@ interface PelsApiService {
      */
     @Multipart
     @POST("FileUpload.do")
-    suspend fun fileUpload(
+    fun fileUpload(
         @Part file: MultipartBody.Part
-    ): Response<PelsFileUploadResponse>
+    ): Call<PelsFileUploadResponse>
 
     /**
      * downloadFile(streaming)
@@ -175,8 +177,7 @@ interface PelsApiService {
      */
     @GET
     @Streaming
-    suspend fun downloadFile(
+    fun downloadFile(
         @Url fileUrl: String
-    ): Response<ResponseBody>
-
+    ): Call<ResponseBody>
 }

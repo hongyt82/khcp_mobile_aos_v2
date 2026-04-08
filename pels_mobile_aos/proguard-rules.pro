@@ -26,22 +26,34 @@
 # 2. Retrofit / OkHttp / Gson / DTO
 ########################################
 
-# Retrofit 서비스 인터페이스
--keep interface com.pels.mobile.api.retrofit.PelsApiService
--keepclassmembers interface com.pels.mobile.api.retrofit.PelsApiService {
-    *;
-}
--keep interface com.pels.mobile.api.DOApiService
--keepclassmembers interface com.pels.mobile.api.DOApiService {
-    *;
+# --- Retrofit 2.9.0: META-INF/proguard/retrofit2.pro 와 동일 (명시 적용) ---
+# Kotlin suspend API 는 마지막 파라미터 Continuation<T> 의 제네릭을 리플렉션으로 읽는다.
+# R8 full mode 에서 AAR consumer 규칙만으로는 부족하거나 순서 이슈가 있을 수 있어, 동일 내용을 모듈 규칙에 둔다.
+# (미적용 시 HttpServiceMethod.parseAnnotations 에서 Class -> ParameterizedType 캐스트 크래시)
+-keepattributes Signature, InnerClasses, EnclosingMethod
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+-keepattributes RuntimeInvisibleAnnotations, RuntimeInvisibleParameterAnnotations
+# R8 Option 처리
+-keepclassmembers,allowshrinking,allowobfuscation interface * {
+    @retrofit2.http.* <methods>;
 }
 
-# API 요청/응답 DTO (JSON 매핑용)
--keep class com.timeact.mobile.api.data.** { *; }
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
+-dontwarn javax.annotation.**
+-dontwarn kotlin.Unit
+-dontwarn retrofit2.KotlinExtensions
+-dontwarn retrofit2.KotlinExtensions$*
+# R8 option 처리
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1>
 
-# Gson
--keepattributes Signature
--keepattributes *Annotation*
+# API 요청/응답 DTO (JSON 매핑용) - 현재 소스 기준 패키지
+-keep class com.pels.mobile.api.data.dto.** { *; }
+
+# 견본/샘플 API 모델 (PelsApiService 내 Call<SampleItem> 바디 타입 등)
+-keep class com.pels.mobile.api.data.SampleItem { *; }
+-keep class com.pels.mobile.api.data.SamplePostRequest { *; }
+-keep class com.pels.mobile.api.data.SamplePostResponse { *; }
 
 -keep class com.google.gson.** { *; }
 -dontwarn com.google.gson.**
@@ -60,6 +72,14 @@
 
 -dontwarn okio.**
 -keep class retrofit2.converter.scalars.** { *; }
+
+########################################
+# 2.1 WebView JS Bridge (@JavascriptInterface)
+########################################
+# WebView addJavascriptInterface 로 노출되는 메서드는 난독화/제거되면 웹뷰 브릿지가 깨질 수 있다.
+-keepclassmembers class com.pels.mobile.views.webview.jsbridge.PelsWebViewJsBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
 
 
 ########################################
@@ -93,4 +113,3 @@
 #
 # -keep class org.apache.pdfbox.** { *; }
 # -dontwarn org.apache.pdfbox.**
-
