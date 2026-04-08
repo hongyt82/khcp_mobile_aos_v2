@@ -5,8 +5,8 @@ import android.webkit.JsResult
 import android.webkit.WebView
 import android.widget.EditText
 import androidx.appcompat.app.AlertDialog
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.views.webview.jsdialog.PelsWebViewJsDialogHandler
 
 /**

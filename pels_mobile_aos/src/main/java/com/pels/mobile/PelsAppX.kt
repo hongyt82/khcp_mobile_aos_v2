@@ -1,10 +1,10 @@
 package com.pels.mobile
 
 import android.app.Application
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.network.PelsNetworkMonitor
+import com.pels.mobile.utils.runtime.PelsAppRuntime
 import com.pels.mobile.bugreport.PelsBugReportFeature
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.network.PelsNetworkMonitor
-import com.pels.mobile.runtime.PelsAppRuntime
 
 /**
  * 앱 전역 Application 클래스.

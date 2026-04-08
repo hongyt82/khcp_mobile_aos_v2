@@ -1,8 +1,8 @@
 package com.pels.mobile.api.base
 
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

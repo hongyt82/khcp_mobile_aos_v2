@@ -8,11 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsLoginMRequest
 import com.pels.mobile.R
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.manager.DOLoginDBManager
-import com.pels.mobile.model.PelsLoginStatus
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.utils.model.PelsLoginStatus
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.utils.PelsValidationUtils
 import kotlinx.coroutines.launch
 

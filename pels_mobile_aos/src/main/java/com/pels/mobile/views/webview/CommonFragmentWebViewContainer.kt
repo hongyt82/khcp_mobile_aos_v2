@@ -8,13 +8,13 @@ import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import com.pels.mobile.R
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.FragmentCommonWebviewContainerBinding
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
-import com.pels.mobile.network.PelsNetworkMonitor
-import com.pels.mobile.network.PelsNetworkState
+import com.pels.mobile.utils.network.PelsNetworkMonitor
+import com.pels.mobile.utils.network.PelsNetworkState
 
 /**
  * 공용 WebView 컨테이너 Fragment.

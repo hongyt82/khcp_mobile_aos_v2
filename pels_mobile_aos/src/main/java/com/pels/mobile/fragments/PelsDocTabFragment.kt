@@ -10,7 +10,6 @@ import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.google.android.material.tabs.TabLayout
@@ -18,11 +17,9 @@ import com.pels.mobile.R
 import com.pels.mobile.databinding.FragmentDocTabBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.TabItem
-import com.pels.mobile.manager.DOFileManager
-import com.pels.mobile.manager.DocUploadQueueManager
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
-import com.pels.mobile.syncapi.websocket.DOWebSocketUserInfo
+import com.pels.mobile.api.syncapi.websocket.DOWebSocketUserInfo
 import kotlin.getValue
 
 class PelsDocTabFragment : Fragment() {

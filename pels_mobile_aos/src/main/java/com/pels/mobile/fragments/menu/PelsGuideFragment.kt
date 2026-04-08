@@ -10,8 +10,8 @@ import androidx.fragment.app.Fragment
 import com.pels.mobile.R
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.FragmentGuideBinding
 import com.pels.mobile.views.webview.PelsWebView
 import com.pels.mobile.views.webview.PelsWebViewConfig
@@ -20,8 +20,8 @@ import com.pels.mobile.views.webview.PelsWebViewNavigationController
 import com.pels.mobile.views.webview.PelsWebViewBridgeHandler
 import com.pels.mobile.views.webview.PelsWebViewFrame
 import com.pels.mobile.views.webview.jsdialog.PelsWebViewAppAlertJsDialogHandler
-import com.pels.mobile.network.PelsNetworkMonitor
-import com.pels.mobile.network.PelsNetworkState
+import com.pels.mobile.utils.network.PelsNetworkMonitor
+import com.pels.mobile.utils.network.PelsNetworkState
 
 class PelsGuideFragment : Fragment(), PelsFragmentStaticRefReleasable {
 

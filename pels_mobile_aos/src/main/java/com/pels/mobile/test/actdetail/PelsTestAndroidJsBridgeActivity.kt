@@ -3,8 +3,8 @@ package com.pels.mobile.test.actdetail
 import android.os.Bundle
 import android.webkit.WebSettings
 import com.pels.mobile.R
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityTestWebviewBridgeBinding
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.test.PelsTestBaseActivity
@@ -13,7 +13,6 @@ import com.pels.mobile.views.webview.PelsWebViewBridgeHandler
 import com.pels.mobile.views.webview.PelsWebViewJsCallbacks
 import com.pels.mobile.views.webview.PelsWebViewJsonUtils
 import com.pels.mobile.views.webview.PelsWebViewListener
-import org.json.JSONObject
 
 /**
  * 실무용 JS 브리지 파일(`pels_android_js_bridge.js`)을 기준으로 한 테스트 화면.

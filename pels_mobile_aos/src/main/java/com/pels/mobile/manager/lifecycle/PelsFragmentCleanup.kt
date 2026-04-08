@@ -1,8 +1,8 @@
 package com.pels.mobile.manager.lifecycle
 
 import androidx.fragment.app.Fragment
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 
 /**
  * Fragment 정적 참조 해제를 공용으로 실행하는 진입점.

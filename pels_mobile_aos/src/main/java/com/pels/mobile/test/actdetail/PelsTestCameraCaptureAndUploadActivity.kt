@@ -1,15 +1,16 @@
 package com.pels.mobile.test.actdetail
 
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
-import com.pels.mobile.camera.file.PelsCameraFileUtils
-import com.pels.mobile.camera.image.PelsUploadedImageLoadUtils
-import com.pels.mobile.camera.upload.PelsCameraCaptureAndUploadController
+import com.pels.mobile.utils.camera.file.PelsCameraFileUtils
+import com.pels.mobile.utils.camera.image.PelsUploadedImageLoadUtils
+import com.pels.mobile.utils.camera.upload.PelsCameraCaptureAndUploadController
 import com.pels.mobile.databinding.ActivityTestCameraCaptureAndUploadBinding
 import com.pels.mobile.test.PelsTestBaseActivity
 import java.io.File
@@ -46,13 +47,13 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
             ctrl.setStateListener { state ->
                 when (state) {
                     is PelsCameraCaptureAndUploadController.State.PermissionDenied -> {
-                        binding.progress.visibility = android.view.View.GONE
+                        binding.progress.visibility = View.GONE
                         binding.tvStatus.text = "STATUS: permission denied (${state.permission})"
                         Toast.makeText(this, "카메라 권한이 필요합니다.", Toast.LENGTH_SHORT).show()
                     }
 
                     is PelsCameraCaptureAndUploadController.State.CaptureFailed -> {
-                        binding.progress.visibility = android.view.View.GONE
+                        binding.progress.visibility = View.GONE
                         binding.tvStatus.text = "STATUS: capture failed (${state.reason ?: "-"})"
                         Toast.makeText(this, "촬영 실패", Toast.LENGTH_SHORT).show()
                     }
@@ -70,12 +71,12 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
                     }
 
                     is PelsCameraCaptureAndUploadController.State.Uploading -> {
-                        binding.progress.visibility = android.view.View.VISIBLE
+                        binding.progress.visibility = View.VISIBLE
                         binding.tvStatus.text = "STATUS: uploading…"
                     }
 
                     is PelsCameraCaptureAndUploadController.State.Uploaded -> {
-                        binding.progress.visibility = android.view.View.GONE
+                        binding.progress.visibility = View.GONE
                         binding.tvStatus.text = "STATUS: uploaded"
                         val path = state.response?.FILE_PATH
                         binding.tvUploadedUrl.text = "UPLOADED: ${path ?: "-"}"
@@ -95,7 +96,7 @@ class PelsTestCameraCaptureAndUploadActivity : PelsTestBaseActivity() {
                     }
 
                     is PelsCameraCaptureAndUploadController.State.UploadFailed -> {
-                        binding.progress.visibility = android.view.View.GONE
+                        binding.progress.visibility = View.GONE
                         binding.tvStatus.text = "STATUS: upload failed (${state.error.message ?: "unknown"})"
                         binding.tvUploadedUrl.text = "UPLOADED: 실패"
                         binding.ivUploadedPreview.setImageDrawable(null)

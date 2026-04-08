@@ -14,7 +14,7 @@ import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.request.PelsPrstsCfy
-import com.pels.mobile.camera.upload.PelsMultipartUploadUtils
+import com.pels.mobile.utils.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.db.dao.UploadItem
 import com.pels.mobile.db.dao.UploadQueueDao
 import kotlinx.coroutines.CoroutineScope

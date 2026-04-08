@@ -3,10 +3,10 @@ package com.pels.mobile.views.webview
 import android.widget.ImageButton
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
-import com.pels.mobile.network.PelsNetworkMonitor
-import com.pels.mobile.network.PelsNetworkState
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.utils.network.PelsNetworkMonitor
+import com.pels.mobile.utils.network.PelsNetworkState
 
 /**
  * WebView **외곽(UI 상단 include 등)** 에 위치한 내비게이션 버튼들을 공용 기능으로 묶는 컨트롤러.
