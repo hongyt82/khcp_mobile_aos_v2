@@ -6,12 +6,12 @@ import com.pels.mobile.utils.config.PelsAppLog
 import com.pels.mobile.datas.DocumentSession
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.toDocumentFile
+import com.pels.mobile.datas.toSession
 import com.pels.mobile.db.PELSDatabase
 import com.pels.mobile.db.dao.DocumentFileDao
 import com.pels.mobile.db.dao.ExamItemDao
 import com.pels.mobile.db.dao.ImageFileDao
 import com.pels.mobile.db.dao.UploadQueueDao
-import com.pels.mobile.db.dao.toSession
 import java.io.File
 
 class DOFileManager() {

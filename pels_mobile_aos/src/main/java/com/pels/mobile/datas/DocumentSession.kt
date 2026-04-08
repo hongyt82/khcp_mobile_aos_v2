@@ -1,7 +1,6 @@
 package com.pels.mobile.datas
 
 import android.os.Parcelable
-import com.pels.mobile.db.dao.DocumentFile
 import kotlinx.parcelize.Parcelize
 import java.io.File
 

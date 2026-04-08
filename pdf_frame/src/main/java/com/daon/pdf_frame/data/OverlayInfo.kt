@@ -173,7 +173,7 @@ fun StrokeData.toPathData(): PathData {
     val pm = PathMeasure(path, false)
 
     val coords = FloatArray(2)
-    val step = 2.5f // 점 간격 조절 (작을수록 정밀)
+    val step = 1f // 점 간격 조절 (작을수록 정밀)
 
     var distance = 0f
     while (distance < pm.length) {

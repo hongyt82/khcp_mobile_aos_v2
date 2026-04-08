@@ -3,15 +3,8 @@ package com.pels.mobile.db.dao
 import android.database.sqlite.SQLiteDatabase
 import android.content.ContentValues
 import android.database.Cursor
+import com.pels.mobile.datas.ImageFile
 
-data class ImageFile(
-    val id: Int? = null,
-    val CHCK_SNO: Int?,
-    val page_no: Int?,
-    val image_path: String?,
-    val upload_status: String?,
-    val ownerId: String?
-)
 
 class ImageFileDao(private val db: SQLiteDatabase) {
 

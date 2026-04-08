@@ -9,6 +9,7 @@ import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.databinding.ActivityTestExamJsonSaveApiBinding
 import com.pels.mobile.test.PelsTestBaseActivity
+import com.squareup.moshi.Json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -43,11 +44,12 @@ class PelsTestExamJsonSaveApiActivity : PelsTestBaseActivity() {
             Toast.makeText(this, "CHCK_SNO 을 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show()
             return
         }
-        val json = binding.etFrmOverJson.text?.toString().orEmpty()
-        if (json.isBlank()) {
+        val str = binding.etFrmOverJson.text?.toString().orEmpty()
+        if (str.isBlank()) {
             Toast.makeText(this, "FRM_OVER_JSON 을 입력해 주세요.", Toast.LENGTH_SHORT).show()
             return
         }
+        val json = Json(str)
 
         setResultText("호출 중…")
         lifecycleScope.launch {

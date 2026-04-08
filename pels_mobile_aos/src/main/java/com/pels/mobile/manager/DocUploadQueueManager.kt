@@ -8,15 +8,17 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.ImageUploadInfo
+import com.daon.pdf_frame.data.OverlayInfo
 import com.google.gson.Gson
 import com.pels.mobile.utils.config.PelsAppLog
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.request.PelsPrstsCfy
+import com.pels.mobile.datas.UploadItem
 import com.pels.mobile.utils.camera.upload.PelsMultipartUploadUtils
-import com.pels.mobile.db.dao.UploadItem
 import com.pels.mobile.db.dao.UploadQueueDao
+import com.squareup.moshi.Json
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -172,8 +174,10 @@ class DocUploadQueueManager(private val context: Context) {
             val file = File(filePath)
             if (!file.exists()) throw Exception("File not found: $filePath")
             val overlayStr = file.readText()
+            val overlayJson = Json(overlayStr)
 
-            val request = PelsExamJsonSaveMRequest(CHCK_SNO, overlayStr)
+
+            val request = PelsExamJsonSaveMRequest(CHCK_SNO, overlayJson)
             val response = PelsApiClient.pelsApi().examJsonSaveM(request)
 
             if (response.isSuccess) {

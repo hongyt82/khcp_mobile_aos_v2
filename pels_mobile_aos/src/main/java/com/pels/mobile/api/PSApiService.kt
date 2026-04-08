@@ -5,6 +5,7 @@ import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -121,6 +122,9 @@ fun createRetrofitServiceStroke(): PSApiService {
     val retrofit = Retrofit.Builder()
         .baseUrl(baseUrlStroke)
         .addConverterFactory(ScalarsConverterFactory.create())
+        .addConverterFactory(
+            GsonConverterFactory.create()   // ⭐ 이거 반드시 필요
+        )
         .build()
 
     return retrofit.create(PSApiService::class.java)

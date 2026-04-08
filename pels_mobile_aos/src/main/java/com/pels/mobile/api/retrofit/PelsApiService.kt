@@ -9,6 +9,7 @@ import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
 import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
+import com.squareup.moshi.Json
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Call
@@ -151,7 +152,7 @@ interface PelsApiService {
     @POST("Exam_JsonSave_M.do")
     fun examJsonSaveM(
         @Field("CHCK_SNO") chckSno: Long,
-        @Field("FRM_OVER_JSON") frmOverJson: String
+        @Field("FRM_OVER_JSON") frmOverJson: Json
     ): Call<PelsExamJsonSaveMResponse>
 
     // ========== FILE_UPLOAD (FileUpload.do) ==========

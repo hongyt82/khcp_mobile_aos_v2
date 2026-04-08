@@ -1,5 +1,7 @@
 package com.pels.mobile.api.data.dto.request
 
+import com.squareup.moshi.Json
+
 /**
  * Exam_JsonSave_M.do 요청 DTO.
  *
@@ -9,6 +11,6 @@ package com.pels.mobile.api.data.dto.request
  */
 data class PelsExamJsonSaveMRequest(
     val chckSno: Long,
-    val frmOverJson: String
+    val frmOverJson: Json
 )
 
