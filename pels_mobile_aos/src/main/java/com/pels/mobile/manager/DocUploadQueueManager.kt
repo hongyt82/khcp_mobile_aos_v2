@@ -56,7 +56,7 @@ class DocUploadQueueManager(private val context: Context) {
     private val db = UploadQueueDao(DOFileManager.getInstance().getPELSDatabase().writableDatabase)
 
     val eventSuccessDocStatusCompleted = MutableLiveData<Long>()
-    val eventSuccessIamgeUploaded = MutableLiveData<ImageUploadInfo>()
+    val eventSuccessIamgeUploaded = MutableLiveData<ImageUploadInfo?>()
 
     companion object {
         @Volatile

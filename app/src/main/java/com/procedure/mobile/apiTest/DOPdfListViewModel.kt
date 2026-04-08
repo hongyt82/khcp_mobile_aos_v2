@@ -65,9 +65,9 @@ class DOPdfListViewModel(
     // ======================
     fun downloadPdf(application: Application, pdfInfo: DOPdfInfo) {
         viewModelScope.launch {
-            showLoading.value = true
-            isDownloading.value = true
-            downloadProgress.value = 0
+            showLoading.postValue(true)
+            isDownloading.postValue(true)
+            downloadProgress.postValue(0)
 
             try {
                 val file = File(
@@ -125,8 +125,8 @@ class DOPdfListViewModel(
                     file.delete()
                 }
             } finally {
-                showLoading.value = false
-                isDownloading.value = false
+                showLoading.postValue(false)
+                isDownloading.postValue(false)
             }
         }
     }

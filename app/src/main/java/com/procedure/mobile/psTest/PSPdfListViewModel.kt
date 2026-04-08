@@ -89,25 +89,7 @@ class PSPdfListViewModel : ViewModel() {
                 constraintsInfo =
                     Gson().fromJson(jsonResponse.FRM_CONS_JSON, ConstraintsForTemplate::class.java)
                 val pdfPath = jsonResponse.PDF_PATH
-                //val newPath = pdfPath.replace("211.248.231.206", "218.157.239.4") //임시
-                //downloadPdf(newPath)
                 downloadPdf(pdfPath)
-
-//            val pdfresponse = apiService.downloadFile(
-//                "http://211.248.231.206:18080/GE_MP_FRM_M/20260108141108507_20260108141153108_936.pdf"
-//            )
-//
-//            if (pdfresponse.isSuccessful) {
-//                val file = File(
-//                    application.getExternalFilesDir(null),
-//                    "20260108141108507_20260108141153108_936.pdf"
-//                )
-//                pdfresponse.body()?.byteStream()?.use { input ->
-//                    FileOutputStream(file).use { output ->
-//                        input.copyTo(output)
-//                    }
-//                }
-//            }
             }catch(e: Exception){
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
             }
@@ -119,9 +101,9 @@ class PSPdfListViewModel : ViewModel() {
     // ======================
     fun downloadPdf(pdfuri: String) {
         viewModelScope.launch {
-            showLoading.value = true
-            isDownloading.value = true
-            downloadProgress.value = 0
+            showLoading.postValue(true)
+            isDownloading.postValue(true)
+            downloadProgress.postValue(0)
 
             try {
                 val file = File(
@@ -181,8 +163,8 @@ class PSPdfListViewModel : ViewModel() {
                     file.delete()
                 }
             } finally {
-                showLoading.value = false
-                isDownloading.value = false
+                showLoading.postValue(false)
+                isDownloading.postValue(false)
             }
         }
     }

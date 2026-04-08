@@ -248,11 +248,19 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             PelsPdfListFragment.getInstance(PdfListMode.PROGRESS).reloadList()
             PelsPdfListFragment.getInstance(PdfListMode.COMPLETE).reloadList()
 
-            android.app.AlertDialog.Builder(this)
+            AlertDialog.Builder(this)
                 .setTitle("알림")
                 .setMessage("업데이트 완료")
                 .setPositiveButton("확인", null)
                 .show()
+        }
+
+        sharedViewModel.eventChangeLists.observe(this){
+            val totalCount = sharedViewModel.downloadList.size
+            val pendingCount = sharedViewModel.pendingList.size
+            val progressCount = sharedViewModel.progressList.size
+            val completedCount = sharedViewModel.completeList.size
+            setCountMenuMyDocs(totalCount, pendingCount, progressCount, completedCount)
         }
     }
 

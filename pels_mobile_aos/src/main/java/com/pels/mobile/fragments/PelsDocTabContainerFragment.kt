@@ -277,7 +277,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
         }
 
-        DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { imgInfo ->
+        DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { upimgInfo ->
+            val imgInfo = upimgInfo ?: return@observe
             if (imgInfo.CHCK_SNO != viewModel.docInfo?.docInfo?.CHCK_SNO) return@observe
             pdfViewerFragment?.updateAattachmentCamera(imgInfo)
 
@@ -315,6 +316,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
             Log.d("TIME_STAMP_LOG", "[change image url event]")
             StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
+            DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.postValue(null)
         }
     }
 
