@@ -4,7 +4,7 @@ import android.app.Application
 import com.pels.mobile.utils.config.PelsAppLog
 import com.pels.mobile.utils.network.PelsNetworkMonitor
 import com.pels.mobile.utils.runtime.PelsAppRuntime
-import com.pels.mobile.bugreport.PelsBugReportFeature
+import com.pels.mobile.utils.bugreport.PelsBugReportFeature
 
 /**
  * 앱 전역 Application 클래스.

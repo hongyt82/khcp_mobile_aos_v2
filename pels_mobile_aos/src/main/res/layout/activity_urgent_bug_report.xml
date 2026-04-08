@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:fitsSystemWindows="true"
-    tools:context="com.pels.mobile.urgent.PelsUrgentBugReportActivity">
+    tools:context="com.pels.mobile.test.urgent.PelsUrgentBugReportActivity">
 
     <androidx.appcompat.widget.Toolbar
         android:id="@+id/toolbar"

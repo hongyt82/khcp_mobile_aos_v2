@@ -1,8 +1,8 @@
-package com.pels.mobile.bugreport
+package com.pels.mobile.utils.bugreport
 
 import android.app.Application
-import com.pels.mobile.preferences.PelsPrefsKeys
-import com.pels.mobile.preferences.PelsSharedPrefsProvider
+import com.pels.mobile.utils.preferences.PelsPrefsKeys
+import com.pels.mobile.utils.preferences.PelsSharedPrefsProvider
 
 /**
  * 앱 내부 에러 로그(PelsAppLog.e) 파일 누적 기능.

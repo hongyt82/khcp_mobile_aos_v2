@@ -53,6 +53,7 @@ import com.pels.mobile.api.syncapi.websocket.DOWebSocketUserInfo
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketConnection
 import com.pels.mobile.api.syncapi.websocket.DORoomOpenRegistry
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketSender
+import com.pels.mobile.utils.config.PelsAppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

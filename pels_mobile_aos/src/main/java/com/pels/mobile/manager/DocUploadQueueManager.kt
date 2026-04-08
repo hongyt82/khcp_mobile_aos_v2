@@ -9,7 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.ImageUploadInfo
 import com.google.gson.Gson
-import com.pels.mobile.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsAppLog
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest

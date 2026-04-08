@@ -2,7 +2,7 @@ package com.pels.mobile.utils.config
 
 import android.content.Context
 import android.util.Log as AndroidLog
-import com.pels.mobile.bugreport.PelsErrorLogFeature
+import com.pels.mobile.utils.bugreport.PelsErrorLogFeature
 import com.pels.mobile.utils.PelsDebugUtils
 
 /**

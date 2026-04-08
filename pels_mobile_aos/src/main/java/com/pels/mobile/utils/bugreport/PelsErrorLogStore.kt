@@ -1,4 +1,4 @@
-package com.pels.mobile.bugreport
+package com.pels.mobile.utils.bugreport
 
 import android.content.Context
 import android.util.Log

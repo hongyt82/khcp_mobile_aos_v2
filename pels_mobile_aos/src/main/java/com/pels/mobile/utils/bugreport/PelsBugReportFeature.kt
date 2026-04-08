@@ -1,10 +1,10 @@
-package com.pels.mobile.bugreport
+package com.pels.mobile.utils.bugreport
 
 import android.app.Application
 import com.github.anrwatchdog.ANRWatchDog
-import com.pels.mobile.preferences.PelsPrefsKeys
-import com.pels.mobile.preferences.PelsSharedPrefsProvider
 import com.pels.mobile.utils.PelsDebugUtils
+import com.pels.mobile.utils.preferences.PelsPrefsKeys
+import com.pels.mobile.utils.preferences.PelsSharedPrefsProvider
 
 /**
  * BugReport 기능 진입점.

@@ -3,7 +3,7 @@ package com.pels.mobile.manager
 import android.content.Context
 import android.graphics.PointF
 import android.util.Log
-import com.pels.mobile.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsAppLog
 import androidx.lifecycle.MutableLiveData
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy

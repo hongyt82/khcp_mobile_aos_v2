@@ -8,6 +8,7 @@ import com.pels.mobile.R
 import com.pels.mobile.utils.config.PelsGlobalConfig
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.utils.PelsDebugUtils
+import com.pels.mobile.test.urgent.PelsUrgentBugReportActivity
 
 /**
  * 디버그 빌드에서 로그인 화면 하단 로고 롱프레스 → 비밀번호 입력 → 테스트 전용 Activity 진입을 담당.
@@ -45,7 +46,7 @@ object PelsTestEntryTrigger {
                     activity.startActivity(
                         Intent(
                             activity,
-                            com.pels.mobile.urgent.PelsUrgentBugReportActivity::class.java
+                            PelsUrgentBugReportActivity::class.java
                         )
                     )
                 } else if (PelsDebugUtils.isDebuggable(activity) && input == PelsGlobalConfig.TEST_ENTRY_PASSWORD) {
