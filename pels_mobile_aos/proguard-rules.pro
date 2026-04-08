@@ -31,20 +31,30 @@
 -keepclassmembers interface com.pels.mobile.api.retrofit.PelsApiService {
     *;
 }
--keep interface com.pels.mobile.api.DOApiService
--keepclassmembers interface com.pels.mobile.api.DOApiService {
+-keep interface com.pels.mobile.api.PSApiService
+-keepclassmembers interface com.pels.mobile.api.PSApiService {
     *;
 }
+
+-keep class com.pels.mobile.api.data.** {*;}
+-keep class com.pels.mobile.datas.** {*;}
+
 
 # API 요청/응답 DTO (JSON 매핑용)
 -keep class com.timeact.mobile.api.data.** { *; }
 
+
 # Gson
 -keepattributes Signature
 -keepattributes *Annotation*
-
 -keep class com.google.gson.** { *; }
 -dontwarn com.google.gson.**
+
+# Retrofit annotations
+-keepattributes RuntimeVisibleAnnotations
+-keepattributes RuntimeInvisibleAnnotations
+
+-keep class com.procedure.mobile.network.interceptor.** { *; }
 
 # @SerializedName 를 사용하는 필드가 있을 경우를 대비
 -keepclassmembers class * {
@@ -65,10 +75,14 @@
 ########################################
 # 3. Kotlin / Coroutines
 ########################################
+# 외부에서 호출되는 클래스만 지정
+-keep class com.daon.pdf_frame.** {
+    public *;
+}
 
 -keep class kotlin.Metadata { *; }
-
--dontwarn kotlin.**
+-keep class kotlin.coroutines.Continuation
+-keep class kotlinx.coroutines.** { *; }
 -dontwarn kotlinx.coroutines.**
 
 # 필요 시 코루틴 전체를 보수적으로 보호하려면 아래 주석을 해제
@@ -78,7 +92,7 @@
 ########################################
 # 4. Compose (선택, 현재는 경고만 무시)
 ########################################
-
+-keep class androidx.compose.** { *; }
 -dontwarn androidx.compose.**
 
 
@@ -94,3 +108,13 @@
 # -keep class org.apache.pdfbox.** { *; }
 # -dontwarn org.apache.pdfbox.**
 
+########################################
+# 7. pdfbox
+########################################
+-dontwarn org.apache.pdfbox.**
+-dontwarn com.daon.pdf_frame.**
+
+# OkHttp TLS providers (optional)
+-dontwarn org.bouncycastle.jsse.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**

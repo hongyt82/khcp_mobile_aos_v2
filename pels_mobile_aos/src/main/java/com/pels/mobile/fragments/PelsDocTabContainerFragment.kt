@@ -363,7 +363,9 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
 
             listenerSaveDocument = {
-                saveOverlayJson()
+                viewLifecycleOwner.lifecycle.run {
+                    saveOverlayJson()
+                }
                 activity?.runOnUiThread {
                     Toast.makeText(context, "현재 문서가 저장되었습니다.", Toast.LENGTH_SHORT).show()
                 }
