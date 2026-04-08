@@ -34,6 +34,7 @@
 -keep interface com.pels.mobile.api.PSApiService
 -keepclassmembers interface com.pels.mobile.api.PSApiService {
     *;
+ }
 # --- Retrofit 2.9.0: META-INF/proguard/retrofit2.pro 와 동일 (명시 적용) ---
 # Kotlin suspend API 는 마지막 파라미터 Continuation<T> 의 제네릭을 리플렉션으로 읽는다.
 # R8 full mode 에서 AAR consumer 규칙만으로는 부족하거나 순서 이슈가 있을 수 있어, 동일 내용을 모듈 규칙에 둔다.
