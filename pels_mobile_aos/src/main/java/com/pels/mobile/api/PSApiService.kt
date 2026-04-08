@@ -3,7 +3,7 @@ package com.pels.mobile.api
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
-import retrofit2.Response
+import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
@@ -14,63 +14,63 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 import retrofit2.http.Query
 
+/**
+ * Stroke 관련 API. [Call] + [Call.execute] 로 사용해 R8 환경에서 suspend/Continuation 제네릭 이슈를 피한다.
+ */
 interface PSApiService {
-    /***
-     * stroke 관련 api
-     ***/
     @GET("/api/strokes")
-    suspend fun getStrokes(
+    fun getStrokes(
         @Query("CHCK_SNO") chckSno: Int
-    ): Response<ResponseBody>
+    ): Call<ResponseBody>
 
     @Multipart
     @POST("/api/strokes")
-    suspend fun uploadStroke(
+    fun uploadStroke(
         @Part("meta") meta: RequestBody,
         @Part path: MultipartBody.Part
-    ): Response<String>
+    ): Call<String>
 
     @HTTP(method = "DELETE", path = "/api/strokes", hasBody = true)
-    suspend fun deleteStroke(
+    fun deleteStroke(
         @Body body: RequestBody
-    ): Response<String>
+    ): Call<String>
 
     @Multipart
     @POST("/api/strokes/bulk")
-    suspend fun updateStrokeList(
+    fun updateStrokeList(
         @Part("meta") meta: RequestBody,
         @Part files: List<MultipartBody.Part>
-    ): Response<String>
+    ): Call<String>
 
     @POST("/api/pages/bulk")
-    suspend fun updatePageList(
+    fun updatePageList(
         @Body body: RequestBody
-    ): Response<String>
+    ): Call<String>
 
     @POST("/api/pages")
-    suspend fun updatePage(
+    fun updatePage(
         @Body request: RequestBody
-    ): Response<String>
+    ): Call<String>
 
     @HTTP(method = "DELETE", path = "/api/pages", hasBody = true)
-    suspend fun deletePage(
+    fun deletePage(
         @Body body: RequestBody
-    ): Response<String>
+    ): Call<String>
 
     @POST("/api/images/bulk")
-    suspend fun updatePictureList(
+    fun updatePictureList(
         @Body body: RequestBody
-    ): Response<String>
+    ): Call<String>
 
     @POST("/api/images")
-    suspend fun updatePicture(
-        @Body body: RequestBody
-    ): Response<String>
+    fun updatePicture(
+        @Body request: RequestBody
+    ): Call<String>
 
     @HTTP(method = "DELETE", path = "/api/images", hasBody = true)
-    suspend fun deletePicture(
+    fun deletePicture(
         @Body body: RequestBody
-    ): Response<String>
+    ): Call<String>
 }
 
 data class TIME_STAMP_ITEM(

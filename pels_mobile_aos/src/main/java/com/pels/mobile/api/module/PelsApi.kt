@@ -28,7 +28,7 @@ class PelsApi : PelsBaseApi() {
      * 수행기록 단말기 API 1번 -> 사용자 정보 조회
      */
     suspend fun login(request: PelsLoginMRequest): Result<PelsLoginMResponse?> = execute {
-        service.loginM(request.userId)
+        service.loginM(request.userId).execute()
     }
 
     /**
@@ -36,7 +36,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examSearchM(request: PelsExamSearchMRequest): Result<List<PelsExamSearchMItemResponse>?> =
         execute {
-            service.examSearchM(request.userId)
+            service.examSearchM(request.userId).execute()
         }
 
     /**
@@ -44,7 +44,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examDetailM(request: PelsExamDetailMRequest): Result<PelsExamDetailMResponse?> =
         execute {
-            service.examDetailM(request.chckSno)
+            service.examDetailM(request.chckSno).execute()
         }
 
     /**
@@ -54,7 +54,7 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examCfyUpdateM(request: PelsExamCfyUpdateMRequest): Result<PelsExamCfyUpdateMResponse?> =
         execute {
-            service.examCfyUpdateM(request.chckSno, request.prstsCfy.code)
+            service.examCfyUpdateM(request.chckSno, request.prstsCfy.code).execute()
         }
 
     /**
@@ -62,11 +62,11 @@ class PelsApi : PelsBaseApi() {
      */
     suspend fun examJsonSaveM(request: PelsExamJsonSaveMRequest): Result<PelsExamJsonSaveMResponse?> =
         execute {
-            service.examJsonSaveM(request.chckSno, request.frmOverJson)
+            service.examJsonSaveM(request.chckSno, request.frmOverJson).execute()
         }
 
     suspend fun downloadFile(fileUrl: String): Result<ResponseBody?> = execute {
-        service.downloadFile(fileUrl)
+        service.downloadFile(fileUrl).execute()
     }
 
     /**
@@ -76,6 +76,6 @@ class PelsApi : PelsBaseApi() {
      * - host는 [PelsApiConfig.baseUrl]을 사용한다. (별도 10.53.0.21:8200 고정 사용 안 함)
      */
     suspend fun fileUpload(multipartFile: MultipartBody.Part): Result<PelsFileUploadResponse?> = execute {
-        service.fileUpload(multipartFile)
+        service.fileUpload(multipartFile).execute()
     }
 }

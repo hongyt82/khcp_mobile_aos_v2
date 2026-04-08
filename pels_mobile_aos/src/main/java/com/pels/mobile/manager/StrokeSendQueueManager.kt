@@ -386,7 +386,7 @@ class StrokeSendQueueManager(private val context: Context) {
         )
 
         // 3. API 호출
-        return apiService.uploadStroke(metaBody, pathPart)
+        return apiService.uploadStroke(metaBody, pathPart).execute()
     }
 
     private suspend fun _sendDeleteStroke(
@@ -412,7 +412,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.deleteStroke(body)
+        return apiService.deleteStroke(body).execute()
     }
 
     private suspend fun _sendUploadStrokeList(
@@ -508,7 +508,7 @@ class StrokeSendQueueManager(private val context: Context) {
             .toRequestBody("application/json".toMediaType())
 
         // 3. API 호출
-        return apiService.updateStrokeList(metaBody, listMultipartBody)
+        return apiService.updateStrokeList(metaBody, listMultipartBody).execute()
     }
 
     /*************************************************
@@ -603,7 +603,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.updatePage(body)
+        return apiService.updatePage(body).execute()
     }
 
     private suspend fun _sendRemovePage(
@@ -628,7 +628,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.deletePage(body)
+        return apiService.deletePage(body).execute()
     }
 
     private suspend fun _sendUploadPageList(
@@ -660,7 +660,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.updatePageList(body)
+        return apiService.updatePageList(body).execute()
     }
 
     /********************************************************************************************
@@ -765,7 +765,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.updatePicture(body)
+        return apiService.updatePicture(body).execute()
     }
 
     private suspend fun _sendRemoveImage(
@@ -792,7 +792,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.deletePicture(body)
+        return apiService.deletePicture(body).execute()
     }
 
     private suspend fun _sendUploadImageList(
@@ -852,7 +852,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val body = json.toRequestBody("application/json; charset=utf-8".toMediaType())
 
-        return apiService.updatePictureList(body)
+        return apiService.updatePictureList(body).execute()
     }
 
     fun scheduleRetry() {

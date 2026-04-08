@@ -114,6 +114,8 @@
 
     <!-- Test entry (debug): password dialog -->
     <string name="test_entry_dialog_title">테스트 모드 진입</string>
+    <string name="urgent_entry_dialog_title">에러 수집 모드</string>
+    <string name="entry_dialog_title_test_and_urgent">테스트 · 에러 수집 모드</string>
     <string name="test_entry_dialog_message">비밀번호를 입력하세요.</string>
     <string name="test_entry_password_hint">비밀번호</string>
     <string name="test_entry_password_wrong">비밀번호가 올바르지 않습니다.</string>
