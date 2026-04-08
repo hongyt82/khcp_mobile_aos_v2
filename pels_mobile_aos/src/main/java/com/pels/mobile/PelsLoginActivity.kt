@@ -1,7 +1,6 @@
 package com.pels.mobile
 
 import android.content.Intent
-import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -9,18 +8,17 @@ import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
-import com.pels.mobile.base.PelsBaseActivity
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsGlobalConfig
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.base.PelsBaseActivity
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsGlobalConfig
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityLoginBinding
 import com.pels.mobile.manager.DOLoginDBManager
-import com.pels.mobile.session.PelsSessionTimeoutHandler
+import com.pels.mobile.api.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.utils.PelsKeyboardAvoidance
 import com.pels.mobile.utils.PelsValidationUtils
-import com.pels.mobile.model.PelsLoginStatus
+import com.pels.mobile.utils.model.PelsLoginStatus
 import com.pels.mobile.test.PelsTestEntryTrigger
 import com.pels.mobile.viewmodel.PelsLoginViewModel
 

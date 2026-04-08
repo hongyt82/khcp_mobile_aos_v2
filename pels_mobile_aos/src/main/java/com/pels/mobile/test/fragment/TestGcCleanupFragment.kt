@@ -6,8 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.pels.mobile.R
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.FragmentTestGcCleanupBinding
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable

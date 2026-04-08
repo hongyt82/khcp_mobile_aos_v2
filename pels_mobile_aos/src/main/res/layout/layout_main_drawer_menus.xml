@@ -5,7 +5,7 @@
     <data>
         <import type="android.view.View" />
         <import type="com.pels.mobile.R" />
-        <import type="com.pels.mobile.model.PelsMenuType" />
+        <import type="com.pels.mobile.utils.model.PelsMenuType" />
         <variable
             name="viewModel"
             type="com.pels.mobile.viewmodel.PelsMainViewModel" />

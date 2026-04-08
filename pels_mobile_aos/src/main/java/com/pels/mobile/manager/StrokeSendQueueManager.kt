@@ -24,7 +24,7 @@ import com.pels.mobile.api.TSI_TYPE
 import com.pels.mobile.api.createRetrofitServiceStroke
 import com.pels.mobile.datas.STROKE_EVENT_LOG
 import com.pels.mobile.db.StrockeDBHelper
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

@@ -1,11 +1,11 @@
 package com.pels.mobile.api.dummy
 
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.datas.Document
 import com.pels.mobile.datas.OperatingDocItem
 import com.pels.mobile.datas.OperatingDocPdfItem
-import com.pels.mobile.model.PelsMenuType
+import com.pels.mobile.utils.model.PelsMenuType
 import kotlinx.coroutines.delay
 
 /**

@@ -3,7 +3,7 @@ package com.pels.mobile.viewmodel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.api.session.PelsLoginSessionStore
 
 /**
  * 현재 작업 정보 출력 전용 ViewModel

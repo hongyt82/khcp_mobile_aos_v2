@@ -7,7 +7,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.viewModelScope
 import com.daon.pdf_frame.data.DOControlType
-import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.google.gson.Gson
@@ -19,13 +18,12 @@ import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.datas.DocInfoForImageDown
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ImageDownloadInfo
-import com.pels.mobile.datas.OpenDocumentInfo
 import com.pels.mobile.datas.PelsHeaderState
 import com.pels.mobile.manager.DOFileManager
-import com.pels.mobile.model.PelsMenuType
-import com.pels.mobile.network.PelsNetworkMonitor
-import com.pels.mobile.network.PelsNetworkState
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.utils.network.PelsNetworkMonitor
+import com.pels.mobile.utils.network.PelsNetworkState
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.utils.MaskingUtils
 import com.pels.mobile.utils.TimeUtils
 import kotlinx.coroutines.Dispatchers

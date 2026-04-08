@@ -1144,6 +1144,11 @@ PdfViewerFragment : Fragment() {
         if (type== SUBBAR_TYPE.drawing_toolbox){
             binding.pdfRenderView.setEnableDrawing(true)
             binding.rightMenuBarView.drawingMode = true
+            binding.menuBarView.setDrawingModeBtn(true)
+        }else{
+            binding.pdfRenderView.setEnableDrawing(false)
+            binding.rightMenuBarView.drawingMode = false
+            binding.menuBarView.setDrawingModeBtn(false)
         }
 
         oldSubbarType = type

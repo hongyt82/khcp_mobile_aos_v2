@@ -1,7 +1,7 @@
 package com.pels.mobile.views.webview
 
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 
 /**
  * WebView JSBridge 이벤트 로깅 유틸.

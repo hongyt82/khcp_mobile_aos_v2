@@ -1,8 +1,8 @@
 package com.pels.mobile.api.retrofit.interceptor
 
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import okhttp3.Interceptor
 import okhttp3.Response
 import okio.Buffer

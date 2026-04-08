@@ -10,9 +10,9 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import com.pels.mobile.R
-import com.pels.mobile.base.PelsDialogFragmentBase
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.base.PelsDialogFragmentBase
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.DialogOperatingSearchBinding
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.utils.InputFilterUtils

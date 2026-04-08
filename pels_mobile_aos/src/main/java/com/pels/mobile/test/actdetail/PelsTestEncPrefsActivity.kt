@@ -3,8 +3,8 @@ package com.pels.mobile.test.actdetail
 import android.os.Bundle
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestEncPrefsBinding
-import com.pels.mobile.preferences.enc.PelsEncPrefsNames
-import com.pels.mobile.preferences.enc.PelsEncSharedPrefsProvider
+import com.pels.mobile.utils.preferences.enc.PelsEncPrefsNames
+import com.pels.mobile.utils.preferences.enc.PelsEncSharedPrefsProvider
 import com.pels.mobile.test.PelsTestBaseActivity
 
 /**

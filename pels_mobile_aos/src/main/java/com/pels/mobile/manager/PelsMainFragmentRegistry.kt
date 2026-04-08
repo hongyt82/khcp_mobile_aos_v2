@@ -3,12 +3,11 @@ package com.pels.mobile.manager
 import androidx.fragment.app.Fragment
 import com.pels.mobile.fragments.detail.PelsOperatingDocDetailFragment
 import com.pels.mobile.fragments.menu.PelsDocumentFragment
-import com.pels.mobile.fragments.menu.PelsDrawingFragment
 import com.pels.mobile.fragments.menu.PelsPdfListFragment
 import com.pels.mobile.fragments.menu.PelsMyDocListFragment
 import com.pels.mobile.fragments.menu.PelsWorkInfoFragment
-import com.pels.mobile.model.PelsMenuType
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
 import com.pels.mobile.views.webview.PelsWebViewBridgeDefaultHandlers
 import com.pels.mobile.views.webview.PelsWebViewBridgeLogs

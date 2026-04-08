@@ -5,11 +5,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.media.VolumeProviderCompat
 import com.daon.pdf_frame.data.ConstraintsForTemplate
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.Document
-import com.daon.pdf_frame.data.ImageUploadInfo
 import com.daon.pdf_frame.data.OverlayInfo
 import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
@@ -23,11 +21,10 @@ import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ImageDownloadInfo
 import com.pels.mobile.manager.DOFileManager
-import com.pels.mobile.session.PelsLoginSessionStore
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import retrofit2.http.Url
 import java.io.File
 
 class PelsMyDocListViewModel : ViewModel() {

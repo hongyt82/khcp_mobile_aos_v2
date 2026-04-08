@@ -2,7 +2,6 @@ package com.pels.mobile
 
 import android.app.AlertDialog
 import android.os.Bundle
-import android.os.PersistableBundle
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -12,10 +11,9 @@ import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
-import androidx.lifecycle.distinctUntilChanged
-import com.pels.mobile.base.PelsBaseActivity
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.base.PelsBaseActivity
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityMainBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.OperatingDocItem
@@ -29,12 +27,12 @@ import com.pels.mobile.manager.PelsMainFragmentNavigator
 import com.pels.mobile.manager.PelsMainFragmentRegistry.PdfListMode
 import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.manager.task.PelsTaskNavigator
-import com.pels.mobile.model.PelsMenuType
-import com.pels.mobile.network.NetworkMonitor
-import com.pels.mobile.screen.PelsScreenOrientation
-import com.pels.mobile.screen.PelsScreenOrientationController
-import com.pels.mobile.session.PelsLoginSessionStore
-import com.pels.mobile.session.PelsSessionTimeoutHandler
+import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.utils.network.NetworkMonitor
+import com.pels.mobile.utils.screen.PelsScreenOrientation
+import com.pels.mobile.utils.screen.PelsScreenOrientationController
+import com.pels.mobile.api.session.PelsLoginSessionStore
+import com.pels.mobile.api.session.PelsSessionTimeoutHandler
 import com.pels.mobile.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel

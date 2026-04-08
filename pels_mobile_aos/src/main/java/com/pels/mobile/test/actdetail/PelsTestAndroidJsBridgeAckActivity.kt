@@ -3,8 +3,8 @@ package com.pels.mobile.test.actdetail
 import android.os.Bundle
 import android.webkit.WebSettings
 import com.pels.mobile.R
-import com.pels.mobile.config.PelsAppLog
-import com.pels.mobile.config.PelsLogTags
+import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.utils.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityTestWebviewBridgeBinding
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.test.PelsTestBaseActivity

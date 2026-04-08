@@ -1,6 +1,6 @@
 package com.pels.mobile.api.retrofit.config
 
-import com.pels.mobile.config.PelsGlobalConfig
+import com.pels.mobile.utils.config.PelsGlobalConfig
 
 /**
  * API 레이어 전역 설정.

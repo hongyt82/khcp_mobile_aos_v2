@@ -5,7 +5,7 @@ import androidx.core.content.ContextCompat
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.WindowCompat
 import com.pels.mobile.R
-import com.pels.mobile.base.PelsBaseActivity
+import com.pels.mobile.utils.base.PelsBaseActivity
 
 /**
  * 테스트 전용 Activity 베이스.

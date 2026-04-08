@@ -3,7 +3,7 @@ package com.pels.mobile.manager.task
 import android.app.Activity
 import android.content.Intent
 import com.pels.mobile.PelsLoginActivity
-import com.pels.mobile.session.PelsSessionTimeoutHandler
+import com.pels.mobile.api.session.PelsSessionTimeoutHandler
 
 /**
  * Activity / Task 단위 이동 공용 유틸.
