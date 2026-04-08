@@ -9,7 +9,6 @@ import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
 import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
-import com.squareup.moshi.Json
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.Call

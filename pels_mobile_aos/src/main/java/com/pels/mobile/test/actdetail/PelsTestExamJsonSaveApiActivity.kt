@@ -9,7 +9,6 @@ import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.databinding.ActivityTestExamJsonSaveApiBinding
 import com.pels.mobile.test.PelsTestBaseActivity
-import com.squareup.moshi.Json
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

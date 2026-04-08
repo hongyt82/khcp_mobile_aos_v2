@@ -18,7 +18,6 @@ import com.pels.mobile.api.data.dto.request.PelsPrstsCfy
 import com.pels.mobile.datas.UploadItem
 import com.pels.mobile.utils.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.db.dao.UploadQueueDao
-import com.squareup.moshi.Json
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
