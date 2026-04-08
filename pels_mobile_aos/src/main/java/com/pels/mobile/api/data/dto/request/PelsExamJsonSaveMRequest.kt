@@ -11,6 +11,6 @@ import com.squareup.moshi.Json
  */
 data class PelsExamJsonSaveMRequest(
     val chckSno: Long,
-    val frmOverJson: Json
+    val frmOverJson: String
 )
 

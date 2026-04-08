@@ -44,12 +44,11 @@ class PelsTestExamJsonSaveApiActivity : PelsTestBaseActivity() {
             Toast.makeText(this, "CHCK_SNO 을 숫자로 입력해 주세요.", Toast.LENGTH_SHORT).show()
             return
         }
-        val str = binding.etFrmOverJson.text?.toString().orEmpty()
-        if (str.isBlank()) {
+        val json = binding.etFrmOverJson.text?.toString().orEmpty()
+        if (json.isBlank()) {
             Toast.makeText(this, "FRM_OVER_JSON 을 입력해 주세요.", Toast.LENGTH_SHORT).show()
             return
         }
-        val json = Json(str)
 
         setResultText("호출 중…")
         lifecycleScope.launch {

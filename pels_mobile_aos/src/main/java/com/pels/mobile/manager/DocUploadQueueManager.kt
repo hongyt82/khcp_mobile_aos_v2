@@ -173,9 +173,7 @@ class DocUploadQueueManager(private val context: Context) {
         try {
             val file = File(filePath)
             if (!file.exists()) throw Exception("File not found: $filePath")
-            val overlayStr = file.readText()
-            val overlayJson = Json(overlayStr)
-
+            val overlayJson = file.readText()
 
             val request = PelsExamJsonSaveMRequest(CHCK_SNO, overlayJson)
             val response = PelsApiClient.pelsApi().examJsonSaveM(request)

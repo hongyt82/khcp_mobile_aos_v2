@@ -152,7 +152,7 @@ interface PelsApiService {
     @POST("Exam_JsonSave_M.do")
     fun examJsonSaveM(
         @Field("CHCK_SNO") chckSno: Long,
-        @Field("FRM_OVER_JSON") frmOverJson: Json
+        @Field("FRM_OVER_JSON") frmOverJson: String
     ): Call<PelsExamJsonSaveMResponse>
 
     // ========== FILE_UPLOAD (FileUpload.do) ==========
