@@ -67,6 +67,14 @@
 # API 요청/응답 DTO (JSON 매핑용) - 현재 소스 기준 패키지
 -keep class com.pels.mobile.api.data.dto.** { *; }
 
+# ===== Gson 직렬화 요청 DTO (R8 field name obfuscation 방지) =====
+# /api/strokes, /api/pages, /api/images 로 전송되는 meta JSON 은 아래 모델의 필드명 자체가 그대로 JSON 키가 되는거 같음.
+# @SerializedName 를 사용하지 않아, 릴리즈(R8) 난독화 시 필드명이 바뀌면 서버 DTO 매핑이 실패할 수 있어 현재의 부분 추가함.
+-keep class com.pels.mobile.api.TIME_STAMP_ITEM { *; }
+-keep class com.pels.mobile.api.TSI_STROKE { *; }
+-keep class com.pels.mobile.api.TSI_IMAGE { *; }
+-keep class com.pels.mobile.api.TSI_TYPE { *; }
+
 # 견본/샘플 API 모델 (PelsApiService 내 Call<SampleItem> 바디 타입 등)
 -keep class com.pels.mobile.api.data.SampleItem { *; }
 -keep class com.pels.mobile.api.data.SamplePostRequest { *; }
