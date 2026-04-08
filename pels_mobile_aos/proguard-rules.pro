@@ -52,13 +52,13 @@
 }
 
 # Retrofit / OkHttp 내부
+-keep class okhttp3.ResponseBody { *; }
 -keep class retrofit2.** { *; }
--dontwarn retrofit2.**
-
 -keep class okhttp3.** { *; }
+-dontwarn retrofit2.**
 -dontwarn okhttp3.**
-
 -dontwarn okio.**
+
 -keep class retrofit2.converter.scalars.** { *; }
 
 
