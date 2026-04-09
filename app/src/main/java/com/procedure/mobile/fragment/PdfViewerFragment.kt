@@ -1083,7 +1083,7 @@ PdfViewerFragment : Fragment() {
         if (type == SUBBAR_TYPE.page_navigate) {
             val orientation = resources.configuration.orientation
             setMenuConfigurationChanged(orientation)
-        }else {
+        }else if(type != SUBBAR_TYPE.none && type != SUBBAR_TYPE.serach_view){
             binding.pageNaigate.visibility = View.GONE
         }
 
