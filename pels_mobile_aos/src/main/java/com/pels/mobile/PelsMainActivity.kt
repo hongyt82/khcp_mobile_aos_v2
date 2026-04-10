@@ -192,6 +192,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         viewModel.eventOpenMyDocs.observe(this) { show ->
             if (show) {
                 fragmentNavigator.showMenu(menuType = PelsMenuType.DOC_MYDOCS)
+                viewModel.onMenuSelected(PelsMenuType.DOC_MYDOCS)
                 binding.drawerLayout.closeDrawer(GravityCompat.START)
             }
         }

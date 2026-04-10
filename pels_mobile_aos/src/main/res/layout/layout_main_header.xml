@@ -32,39 +32,39 @@
             app:tint="#333333" />
 
         <!-- 중앙: 제목·부가정보 (경계 안에 맞춰 표시, 폰/태블릿 대응) -->
-        <LinearLayout
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
             android:paddingStart="8dp"
             android:paddingEnd="8dp">
 
             <com.pels.mobile.views.PelsBoundaryFitTextView
                 android:id="@+id/tvHeaderTitle"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center_horizontal|left"
                 android:gravity="center_vertical"
                 android:text="@{viewModel.headerState.title}"
                 android:textColor="#333333"
-                android:textSize="@dimen/header_text_size"
-                tools:text="2026-02-12 16:37" />
+                android:textSize="@dimen/header_text_size" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
 
             <com.pels.mobile.views.PelsBoundaryFitTextView
                 android:id="@+id/tvHeaderSubInfo"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
                 android:layout_marginStart="12dp"
                 android:gravity="center_vertical"
                 android:text="@{viewModel.headerState.subInfo}"
                 android:textColor="#333333"
                 android:textSize="@dimen/header_text_size"
-                android:textStyle="bold"
-                tools:text="이동연(1919****)" />
-        </LinearLayout>
+                android:textStyle="bold" />
+        </FrameLayout>
 
         <!-- 우측: 네트워크 상태 표기 (넓이 축소) -->
         <View

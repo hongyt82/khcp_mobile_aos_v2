@@ -1,6 +1,7 @@
 package com.pels.mobile.viewmodel
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -242,6 +243,8 @@ class PelsMyDocListViewModel : ViewModel() {
             isDownloading.value = true
             downloadProgress.value = 0
 
+            Log.d("DOC_DOWNLOAD", "downloadPdf(pdfurl:$inpdfuri)")
+
             val file = downDocInfo.docSession.pdfFile
 
             var pdfuri = inpdfuri
@@ -320,6 +323,7 @@ class PelsMyDocListViewModel : ViewModel() {
                 downloadProgress.value = 0
 
                 try{
+                    Log.d("DOC_DOWNLOAD", "downloadImage(url:${imageInfo.url}) ")
                     val file = File(imageInfo.filePath)
                     withContext(Dispatchers.IO) {
                         var fileurl = ensureHttp(imageInfo.url)
