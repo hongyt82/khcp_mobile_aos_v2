@@ -54,6 +54,22 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.CUSTOM3 to app.getString(R.string.menu_custom3)
     )
 
+    val menuTitleLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
+        PelsMenuType.DOC_OPERATING to "SAP_" + app.getString(R.string.menu_operating),
+        PelsMenuType.DOC_GUIDE to "SAP_" + app.getString(R.string.menu_guide),
+        PelsMenuType.DOC_PARTNER to "SAP_" + app.getString(R.string.menu_partner),
+        PelsMenuType.DOC_DRAWING to "SAP_" + app.getString(R.string.menu_drawing),
+        PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_my_doc),
+        PelsMenuType.MY_PENDING to "문서함_" + app.getString(R.string.menu_pending),
+        PelsMenuType.MY_IN_PROGRESS to "문서함_" + app.getString(R.string.menu_in_progress),
+        PelsMenuType.MY_COMPLETED to "문서함_" + app.getString(R.string.menu_completed),
+        PelsMenuType.ORDER_INPUT to app.getString(R.string.menu_order_input),
+        PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order),
+        PelsMenuType.CUSTOM1 to app.getString(R.string.menu_custom1),
+        PelsMenuType.CUSTOM2 to app.getString(R.string.menu_custom2),
+        PelsMenuType.CUSTOM3 to app.getString(R.string.menu_custom3)
+    )
+
     // 2. 대분류 타이틀 관리
     val categoryTitles = mutableMapOf(
         "SEARCH" to app.getString(R.string.category_search),
@@ -212,7 +228,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         val userName = resp?.userName?.trim().orEmpty()
         val jjtxt5 = resp?.jikje5?.trim().orEmpty()
 
-        return when {
+        return "[ " + menuTitleLabels[currentMenu.value] + " ]      " + when {
             userName.isNotEmpty() && jjtxt5.isNotEmpty() -> "$userName(${
                 MaskingUtils.maskTail(
                     jjtxt5,
