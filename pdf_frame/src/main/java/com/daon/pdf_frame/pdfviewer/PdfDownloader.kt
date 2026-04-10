@@ -131,14 +131,20 @@ class PdfDownloader(
                 message.contains("Downloaded file is not a valid PDF", ignoreCase = true)
     }
 
-    private suspend fun downloadFile(downloadUrl: String, pdfFile: File) =
+    private suspend fun downloadFile(inDownloadUrl: String, pdfFile: File) =
         withContext(Dispatchers.IO) {
             val tempFile = File.createTempFile("download_", ".tmp", pdfFile.parentFile)
+            var downloadUrl = inDownloadUrl
 
             try {
                 if (pdfFile.exists() && !isValidPdf(pdfFile)) {
                     pdfFile.delete()
                 }
+
+//                if (!downloadUrl.contains("/pels/")){
+//                    downloadUrl = downloadUrl.replace("/upload/", "/pels/upload/")
+//                }
+
 
                 val response = makeNetworkRequest(downloadUrl)
                 validateResponse(response)

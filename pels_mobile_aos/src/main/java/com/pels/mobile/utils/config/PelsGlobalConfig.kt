@@ -8,10 +8,10 @@ import com.pels.mobile.BuildConfig
 object PelsGlobalConfig {
 
     /** Debug 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
-    var PELS_API_URL_DEBUG: String = "http://218.157.239.4:19090"
+    var PELS_API_URL_DEBUG: String = "http://218.157.239.4:19090/pels/"
 
     /** Release 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
-    var PELS_API_URL_RELEASE: String = "http://218.157.239.4:19090"
+    var PELS_API_URL_RELEASE: String = "http://218.157.239.4:19090/pels/"
 
     /**
      * 현재 빌드 모드(debug/release)에 따라 적용되는 API Base URL.
@@ -19,6 +19,11 @@ object PelsGlobalConfig {
      */
     val PELS_API_URL: String
         get() = if (isDebugBuild()) PELS_API_URL_DEBUG else PELS_API_URL_RELEASE
+
+    /**
+     * 타임스탬프용 url 주소
+     */
+    val PELS_TIME_STAMP_API_URL: String = "http://192.168.0.234:8484/"
 
     /** 현재 모드용 URL 설정 (API 레이어에서 baseUrl set 시 내부 사용) */
     internal fun setPelsApiUrlForCurrentMode(value: String) {

@@ -11,6 +11,7 @@ enum class DOControlType(val value: String) {
     CIRCLESLASH("circleslash"),
     CALENDAR("calendar"),
     CALENDAR_DATE("calendar_date"),
+    CALENDAR_TIME("calendar_time"),
     CALENDAR_DATETIME("calendar_datetime"),
     SIGNATURE("signature"),
     SIGNATURE_WORKER("signature_worker"),

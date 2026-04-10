@@ -1,8 +1,11 @@
 package com.pels.mobile.api
 
+import com.pels.mobile.utils.config.PelsGlobalConfig
 import okhttp3.MultipartBody
+import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -19,56 +22,56 @@ import retrofit2.http.Query
  * Stroke 관련 API. [Call] + [Call.execute] 로 사용해 R8 환경에서 suspend/Continuation 제네릭 이슈를 피한다.
  */
 interface PSApiService {
-    @GET("/api/strokes")
+    @GET("/pels/api/strokes")
     fun getStrokes(
         @Query("CHCK_SNO") chckSno: Int
     ): Call<ResponseBody>
 
     @Multipart
-    @POST("/api/strokes")
+    @POST("/pels/api/strokes")
     fun uploadStroke(
         @Part("meta") meta: RequestBody,
         @Part path: MultipartBody.Part
     ): Call<String>
 
-    @HTTP(method = "DELETE", path = "/api/strokes", hasBody = true)
+    @HTTP(method = "DELETE", path = "/pels/api/strokes", hasBody = true)
     fun deleteStroke(
         @Body body: RequestBody
     ): Call<String>
 
     @Multipart
-    @POST("/api/strokes/bulk")
+    @POST("/pels/api/strokes/bulk")
     fun updateStrokeList(
         @Part("meta") meta: RequestBody,
         @Part files: List<MultipartBody.Part>
     ): Call<String>
 
-    @POST("/api/pages/bulk")
+    @POST("/pels/api/pages/bulk")
     fun updatePageList(
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/api/pages")
+    @POST("/pels/api/pages")
     fun updatePage(
         @Body request: RequestBody
     ): Call<String>
 
-    @HTTP(method = "DELETE", path = "/api/pages", hasBody = true)
+    @HTTP(method = "DELETE", path = "/pels/api/pages", hasBody = true)
     fun deletePage(
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/api/images/bulk")
+    @POST("/pels/api/images/bulk")
     fun updatePictureList(
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/api/images")
+    @POST("/pels/api/images")
     fun updatePicture(
         @Body request: RequestBody
     ): Call<String>
 
-    @HTTP(method = "DELETE", path = "/api/images", hasBody = true)
+    @HTTP(method = "DELETE", path = "/pels/api/images", hasBody = true)
     fun deletePicture(
         @Body body: RequestBody
     ): Call<String>
@@ -116,14 +119,23 @@ data class TSI_IMAGE(
     val URL_INFO:String?=null
 )
 
-val baseUrlStroke = "http://192.168.0.234:8484/"
+
 
 fun createRetrofitServiceStroke(): PSApiService {
+    val logging = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
+    val client = OkHttpClient.Builder()
+        .addInterceptor(logging)
+        .build()
+
     val retrofit = Retrofit.Builder()
-        .baseUrl(baseUrlStroke)
+        .baseUrl(PelsGlobalConfig.PELS_TIME_STAMP_API_URL)
+        //.client(client)
         .addConverterFactory(ScalarsConverterFactory.create())
         .addConverterFactory(
-            GsonConverterFactory.create()   // ⭐ 이거 반드시 필요
+            GsonConverterFactory.create()
         )
         .build()
 

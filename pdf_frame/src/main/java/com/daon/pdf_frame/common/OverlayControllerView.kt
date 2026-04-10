@@ -358,7 +358,7 @@ class OverlayControllerView @JvmOverloads constructor(
                         DO_TEXTBOX_TYPE.verifier)
                     DOControlType.CHECKBOX -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
                     DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
-                    DOControlType.CALENDAR_DATE, DOControlType.CALENDAR_DATETIME,
+                    DOControlType.CALENDAR_DATE, DOControlType.CALENDAR_DATETIME, DOControlType.CALENDAR_TIME,
                     DOControlType.CALENDAR -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.SIGNATURE_WORKER,
                     DOControlType.SIGNATURE -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
@@ -1005,6 +1005,8 @@ class OverlayControllerView @JvmOverloads constructor(
                 format = component.option!!
             }else if(component.type == DOControlType.CALENDAR_DATE.value){
                 format = "yyyy.MM.dd"
+            }else if(component.type == DOControlType.CALENDAR_TIME.value){
+                format = "HH:mm"
             }
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = containerWidth * (pageSize.h / pageSize.w)

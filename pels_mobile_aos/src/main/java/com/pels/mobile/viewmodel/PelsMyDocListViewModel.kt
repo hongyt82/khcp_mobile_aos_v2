@@ -151,7 +151,7 @@ class PelsMyDocListViewModel : ViewModel() {
                         docSession
                     )
 
-                    val newPdfPath = convertUrl(pdfPath?:"")
+                    val newPdfPath = pdfPath ?: ""//convertUrl(pdfPath?:"")
 
                     downloadPdf(newPdfPath, downloadedDocInfo)
                 }
@@ -236,13 +236,18 @@ class PelsMyDocListViewModel : ViewModel() {
     // ======================
     // PDF 다운로드
     // ======================
-    fun downloadPdf(pdfuri: String, downDocInfo: DownloadedDocumentInfo) {
+    fun downloadPdf(inpdfuri: String, downDocInfo: DownloadedDocumentInfo) {
         viewModelScope.launch {
             showLoading.value = true
             isDownloading.value = true
             downloadProgress.value = 0
 
             val file = downDocInfo.docSession.pdfFile
+
+            var pdfuri = inpdfuri
+//            if (!pdfuri.contains("/pels/")){
+//                pdfuri = pdfuri.replace("/upload/", "/pels/upload/")
+//            }
 
             try {
                 if (file.exists() && file.length() > 0) {
@@ -251,6 +256,8 @@ class PelsMyDocListViewModel : ViewModel() {
                 }
 
                 withContext(Dispatchers.IO) {
+
+
                     val response = PelsApiClient.pelsApi().downloadFile(fileUrl = pdfuri)
 
                     if (!response.isSuccess) {
