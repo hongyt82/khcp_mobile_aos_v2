@@ -39,9 +39,7 @@ android {
             assets.srcDirs = ['src/test/resources']
         }
     }
-    lint {
-        abortOnError false
-    }
+
     namespace 'com.tom_roush.pdfbox'
 
     compileOptions {

@@ -116,8 +116,8 @@
 
 # DataBinding generated classes (라이브러리 내부)
 -keep class com.daon.pdf_frame.databinding.** { *; }
--keep class com.daon.pdf_frame.BR { *; }
--keep class com.daon.pdf_frame.DataBinderMapperImpl { *; }
+#-keep class com.daon.pdf_frame.BR { *; }
+#-keep class com.daon.pdf_frame.DataBinderMapperImpl { *; }
 
 # DataBinding core
 -keep class androidx.databinding.** { *; }
