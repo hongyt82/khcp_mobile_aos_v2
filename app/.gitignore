@@ -2,6 +2,7 @@
 /release
 /debug
 ../.kotlin/errors
+../.idea/
 
 # Kotlin (IDE/compiler generated)
 .kotlin

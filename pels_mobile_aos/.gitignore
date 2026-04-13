@@ -8,4 +8,4 @@ release/
 debug/
 
 # 특정 파일
-.idea/misc.xml
+../.idea/
