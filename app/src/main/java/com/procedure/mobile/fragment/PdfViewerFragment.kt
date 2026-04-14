@@ -163,13 +163,13 @@ PdfViewerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        if (model.pdfFile!=null && model.userPermission!=null){
+        needEnableMenuToolTop?.let {
+            model.enableMenuToolTop = it
+        }
 
+        if (model.pdfFile!=null && model.userPermission!=null){
             binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!, model.isReadOnly)
 
-            needEnableMenuToolTop?.let {
-                model.enableMenuToolTop = it
-            }
             setEnableMenuToolTop()
             settingUserPermission()
             showNetworkSyncMode(needShowNetworkMode)
@@ -716,8 +716,11 @@ PdfViewerFragment : Fragment() {
                     savedPath
                 )
 
+                var publicId = model.overlayManager?.getPublishId() ?: "0"
+                if(publicId.isEmpty()) publicId = "0"
+
                 val imgInfo = ImageUploadInfo(
-                    model.overlayManager?.getPublishId()?.toLong() ?: 0,
+                    publicId.toLong(),
                     info.pageNo,
                     info.id,
                     savedPath,

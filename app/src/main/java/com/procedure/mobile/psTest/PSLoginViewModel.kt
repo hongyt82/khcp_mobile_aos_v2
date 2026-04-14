@@ -66,7 +66,7 @@ class PSLoginViewModel  : ViewModel(){
                     }
                 }
             } catch (e: Exception) {
-                Log.d("test", "[error]onGetStrockes -> ${e.message}")
+                Log.e("test", "[error]onGetStrockes -> ${e.message}")
             }
         }
     }

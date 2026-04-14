@@ -3,6 +3,7 @@ package com.procedure.mobile.fragment.single_pdf_view
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.procedure.mobile.data.SingleTabItem
 import com.procedure.mobile.fragment.PdfViewerFragment
 
@@ -54,6 +55,7 @@ class SingleTabLayoutViewModel : ViewModel() {
 
     private fun createPdfFragment(): PdfViewerFragment {
         val pdfFragment = PdfViewerFragment()
+        pdfFragment.requestEnableMenuToolTop(ENABLE_MENU_TOOL_TOP())
 
         pdfFragment.viewLifecycleOwnerLiveData.observe(lifecycleOwner!!) { viewLifecycleOwner ->
             if (viewLifecycleOwner != null) {

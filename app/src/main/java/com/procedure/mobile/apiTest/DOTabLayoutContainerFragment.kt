@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
@@ -162,6 +163,7 @@ class DOTabLayoutContainerFragment : Fragment(){
 
         //if (viewModel.pdfViewerFragment == null) {
         viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
+        viewModel.pdfViewerFragment?.requestEnableMenuToolTop(ENABLE_MENU_TOOL_TOP())
         viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner != null) {
                 viewModel.downloadOverlay(openDocInfo.pdfInfo)

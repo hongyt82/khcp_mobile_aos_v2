@@ -24,7 +24,7 @@ class PelsPdfListAdapter(
 
     override fun getItem(position: Int): DownloadedDocumentInfo = items[position]
 
-    override fun getItemId(position: Int): Long = items[position].docInfo.CHCK_SNO?.toLong() ?: -1
+    override fun getItemId(position: Int): Long = items[position].docInfo.CHCK_SNO?.toLong() ?: 0
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view: View

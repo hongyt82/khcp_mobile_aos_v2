@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.procedure.mobile.data.ChatItem
 import com.procedure.mobile.data.ChatUser
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
 import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.USER_PERMISSION
@@ -273,6 +274,7 @@ class PSTabLayoutContainerFragment : Fragment(), DOWebSocketEventHandler, DOMess
 
         //if (viewModel.pdfViewerFragment == null) {
         viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
+        viewModel.pdfViewerFragment?.requestEnableMenuToolTop(ENABLE_MENU_TOOL_TOP())
 
         viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
             if (viewLifecycleOwner == null) return@observe

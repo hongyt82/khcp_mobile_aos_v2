@@ -20,7 +20,7 @@ class PSPdfListAdapter (
 
     override fun getItem(position: Int): ExamItem = items[position]
 
-    override fun getItemId(position: Int): Long = items[position].FRM_UNQ_KY_VAL?.toLong() ?: -1
+    override fun getItemId(position: Int): Long = items[position].FRM_UNQ_KY_VAL?.toLong() ?: 0
 
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         val view: View

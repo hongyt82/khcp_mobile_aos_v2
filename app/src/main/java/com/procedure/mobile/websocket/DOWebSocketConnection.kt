@@ -19,7 +19,7 @@ class DOWebSocketConnection(
     private val getCurrentUser: () -> DOWebSocketUserInfo,
     /** 같은 roomId + clientKey 중복으로 서버에서 거절(4000 close) 됐을 때 호출되는 콜백. */
     private val onDuplicateRoom: (String) -> Unit = {},
-    private val wsUrl: String = "ws://192.168.0.83:8600",
+    private val wsUrl: String = "ws://192.168.0.234:8600",
 ) {
     private var webSocket: WebSocket? = null
 

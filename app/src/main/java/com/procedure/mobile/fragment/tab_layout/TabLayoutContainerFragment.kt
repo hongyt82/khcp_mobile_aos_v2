@@ -12,6 +12,7 @@ import com.procedure.mobile.activity.singleTest.SingleMainViewModel
 import com.procedure.mobile.databinding.FragmentTabLayoutContainerBinding
 import com.procedure.mobile.fragment.tab_list_form.TabListFragment
 import androidx.activity.addCallback
+import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
 import com.procedure.mobile.fragment.PdfViewerFragment
 
 class TabLayoutContainerFragment : Fragment() {
@@ -83,6 +84,7 @@ class TabLayoutContainerFragment : Fragment() {
 
         if (viewModel.pdfViewerFragment == null) {
             viewModel.pdfViewerFragment = PdfViewerFragment() //.newInstance(pdfPath)
+            viewModel.pdfViewerFragment?.requestEnableMenuToolTop(ENABLE_MENU_TOOL_TOP())
 
             viewModel.pdfViewerFragment?.viewLifecycleOwnerLiveData?.observe(viewLifecycleOwner) { viewLifecycleOwner ->
                 if (viewLifecycleOwner != null) {

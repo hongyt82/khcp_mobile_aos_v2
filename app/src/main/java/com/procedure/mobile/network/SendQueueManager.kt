@@ -82,7 +82,7 @@ class SendQueueManager(private val context: Context) {
                 sendLog(id, log)
                 delay(10)
             } catch (e: Exception) {
-                Log.d(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
+                Log.e(TAG, "error sendLog: ${log.ctrl.id}, ${log.value}")
                 e.printStackTrace()
                 isSending = false
                 Log.d(TAG, "isSending = false")
