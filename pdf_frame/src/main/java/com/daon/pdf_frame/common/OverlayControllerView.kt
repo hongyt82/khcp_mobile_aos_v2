@@ -1565,8 +1565,12 @@ class OverlayControllerView @JvmOverloads constructor(
                                 else -> circleslash.state = DO_CircleSlash.State.None
                             }
                         }
+                        DOControlType.CALENDAR_DATE,
+                        DOControlType.CALENDAR_TIME,
+                        DOControlType.CALENDAR_DATETIME,
                         DOControlType.CALENDAR -> { val calendar = ctrl as DO_Calendar; calendar.setValue(component.value) }
                         DOControlType.SIGNATURE,
+                        DOControlType.SIGNATURE_WORKER,
                         DOControlType.SIGNATURE_VERIFIER -> {
                             val sign = ctrl as DO_SignatureBox;
                             if (component.value.contains("data:image/png;base64,")) {
