@@ -1014,6 +1014,7 @@ PdfViewerFragment : Fragment() {
      * Room 동기화용: 컨트롤 값 설정 (setForm 수신 시 호출).
      */
     fun syncSetControlValue(ctrlId: String, pageNum: Int, value: String, type: String?) {
+        val appceInfo = Gson().fromJson(value, AttachmentPPCEventInfo::class.java)
         if (ctrlId == "drawing") {
             model.overlayManager?.setStrokeValue(pageNum, value)
             binding.pdfRenderView.updateDrawingView(pageNum)
@@ -1021,7 +1022,7 @@ PdfViewerFragment : Fragment() {
             binding.pdfRenderView.addPdfPage(value.toInt())
         }else if(ctrlId == "removePage") {
             binding.pdfRenderView.removePdfPage(value.toInt())
-        }else if(type == "camera"){
+        }else if(type == "camera" || appceInfo!=null){
             syncSetCameraValue(ctrlId, pageNum, value)
         }else {
             binding.pdfRenderView.setCtrlValue(ctrlId, pageNum, value)
