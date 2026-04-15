@@ -82,8 +82,6 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
 
-        PelsMyDocListFragment.getInstance().setEventDownloadedDocument(viewModel.eventDownloadComplatedDoc)
-
         setupBackPressed()
         observeViewModel()
         setupDrawer()
@@ -197,11 +195,6 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             }
         }
 
-        viewModel.eventDownloadComplatedDoc.observe(this){ downDocInfo->
-            DOFileManager.getInstance().insertDocument(downDocInfo)
-            reloadLocalLists()
-        }
-
         viewModel.isDownloading.observe(this) { downloading ->
             if (downloading) showDownloadDialog()
             else hideDownloadDialog()
@@ -279,6 +272,10 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 }
             }
             sharedViewModel.eventDeleteDocument.value = listDocInfo
+        }
+
+        PelsMyDocListFragment.listenerDownloadedDocument = {
+            reloadLocalLists()
         }
     }
 

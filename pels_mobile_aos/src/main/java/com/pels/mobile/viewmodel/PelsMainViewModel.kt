@@ -110,8 +110,6 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         )
     )
 
-    val eventDownloadComplatedDoc = MutableLiveData<DownloadedDocumentInfo>()
-
     private val _currentMenu = MutableLiveData<PelsMenuType?>(null)
     val currentMenu: LiveData<PelsMenuType?> = _currentMenu
 

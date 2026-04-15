@@ -11,17 +11,19 @@ import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.lifecycleScope
 import com.pels.mobile.R
 import com.pels.mobile.adapters.MyDocListAdapter
 import com.pels.mobile.databinding.FragmentMydocListBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ExamItem
+import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
 import com.pels.mobile.viewmodel.PelsMyDocListViewModel
 import com.pels.mobile.viewmodel.PelsOperatingViewModel
+import kotlinx.coroutines.launch
 import kotlin.getValue
 
 class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragmentStaticRefReleasable {
@@ -29,6 +31,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
     companion object {
         @Volatile
         private var instance: PelsMyDocListFragment? = null
+        var listenerDownloadedDocument:((DownloadedDocumentInfo)->Unit)? = null
 
         fun getInstance(): PelsMyDocListFragment =
             instance ?: synchronized(this) {
@@ -42,8 +45,6 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
     private var downloadDialog: AlertDialog? = null
     private var selPdfInfo: ExamItem? = null
-
-    private var eventDownloadedDocument:MutableLiveData<DownloadedDocumentInfo>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -114,10 +115,6 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         PelsFragmentCleanup.onDestroy(this)
     }
 
-    fun setEventDownloadedDocument(eventDownloadedDocument: MutableLiveData<DownloadedDocumentInfo>){
-        this.eventDownloadedDocument = eventDownloadedDocument
-    }
-
     private fun setupObservers(){
         viewModel.items.observe(viewLifecycleOwner){ items ->
             binding.listview.adapter = MyDocListAdapter(requireContext(), items)
@@ -168,7 +165,10 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
         viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { downloadInfo ->
             viewModel.showLoading.value = false
-            eventDownloadedDocument?.postValue(downloadInfo)
+            viewLifecycleOwner.lifecycleScope.launch {
+                DOFileManager.getInstance().insertDocument(downloadInfo)
+                listenerDownloadedDocument?.invoke(downloadInfo)
+            }
 
             val listDoc = viewModel.items.value
             for (item in listDoc!!){
