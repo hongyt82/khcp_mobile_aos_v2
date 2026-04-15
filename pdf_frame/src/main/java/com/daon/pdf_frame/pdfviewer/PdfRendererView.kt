@@ -724,6 +724,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     override fun onConfigurationChanged(newConfig: Configuration?) {
         super.onConfigurationChanged(newConfig)
+        if (!::pdfViewAdapter.isInitialized) return
         pdfViewAdapter.notifyDataSetChanged()
     }
 

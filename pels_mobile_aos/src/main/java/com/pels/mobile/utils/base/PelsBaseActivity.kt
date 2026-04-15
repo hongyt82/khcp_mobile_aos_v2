@@ -108,7 +108,7 @@ abstract class PelsBaseActivity : AppCompatActivity() {
      * 세로 방향으로 고정. 필요 시 하위 클래스에서 override하여 비활성화 가능.
      */
     protected open fun applyPortraitOrientation() {
-        PelsScreenOrientation.applyPortrait(this)
+        //PelsScreenOrientation.applyPortrait(this)
     }
 
     /**
