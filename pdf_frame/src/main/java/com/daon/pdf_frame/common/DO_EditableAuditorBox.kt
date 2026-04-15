@@ -66,7 +66,7 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
             valueInfo.set(ai)
             setCtrlWithValue()
         }catch (e: Exception){
-            Log.d("test", "[error] DO_EditableAuditorBox -> ${e.message}")
+            Log.e("test", "[error] DO_EditableAuditorBox -> ${e.message}")
         }
 
     }

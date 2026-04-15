@@ -69,7 +69,7 @@ class DO_Calendar @JvmOverloads constructor(
     private fun formatToHint(format: String): String =
         format.map {
             when (it) {
-                'y', 'M', 'd', 'H', 'h', 'm', 's' -> '0'
+                'y', 'M', 'd', 'H', 'h', 'm', 's' , 'S' -> '0'
                 else -> it
             }
         }.joinToString("")
