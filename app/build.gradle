@@ -20,7 +20,7 @@ android {
 
     defaultConfig {
         applicationId "com.procedure.mobile"
-        minSdkVersion 30
+        minSdkVersion 29
         targetSdkVersion 36
         versionCode 31
         versionName "1.2.47"

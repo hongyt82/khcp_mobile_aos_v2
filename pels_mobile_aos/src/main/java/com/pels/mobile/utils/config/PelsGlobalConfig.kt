@@ -6,14 +6,13 @@ import com.pels.mobile.BuildConfig
  * 전역 설정 필요한 사항 모두 이곳에
  */
 object PelsGlobalConfig {
+    val isLocalTest = false
 
     /** Debug 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
-    //var PELS_API_URL_DEBUG: String = "http://218.157.239.4:19090/pels/"
-    var PELS_API_URL_DEBUG: String = "http://10.53.0.21:7200/pels/"
+    var PELS_API_URL_DEBUG: String = if(isLocalTest) "http://218.157.239.4:19090/pels/" else "http://10.53.0.21:7200/pels/"
 
     /** Release 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
-    //var PELS_API_URL_RELEASE: String = "http://218.157.239.4:19090/pels/"
-    var PELS_API_URL_RELEASE: String = "http://10.53.0.21:7200/pels/" //8200
+    var PELS_API_URL_RELEASE: String = if(isLocalTest) "http://218.157.239.4:19090/pels/" else "http://10.53.0.21:7200/pels/" //8200
 
     /**
      * 현재 빌드 모드(debug/release)에 따라 적용되는 API Base URL.
@@ -25,16 +24,13 @@ object PelsGlobalConfig {
     /**
      * 타임스탬프용 url 주소
      */
-    //val PELS_TIME_STAMP_API_URL: String = "http://192.168.0.234:8484/"
-    val PELS_TIME_STAMP_API_URL: String = "http://10.53.0.21:7200/"
+    val PELS_TIME_STAMP_API_URL: String = if(isLocalTest) "http://192.168.0.234:8484/" else "http://10.53.0.21:7200/"
 
     /**
      * 웹뷰용 기본 url 주소
      */
-    //var BASE_WEBVIEW_URL_DEBUG: String = "http://218.157.239.4:19090/pels"
-    //var BASE_WEBVIEW_URL_RELEASE: String = "http://218.157.239.4:19090/pels"
-    var BASE_WEBVIEW_URL_DEBUG: String = "http://10.53.0.21:7200/pels"
-    var BASE_WEBVIEW_URL_RELEASE: String = "http://10.53.0.21:7200/pels"
+    var BASE_WEBVIEW_URL_DEBUG: String = if(isLocalTest) "http://218.157.239.4:19090/pels" else "http://10.53.0.21:7200/pels"
+    var BASE_WEBVIEW_URL_RELEASE: String = if(isLocalTest) "http://218.157.239.4:19090/pels" else "http://10.53.0.21:7200/pels"
 
     /** 현재 모드용 URL 설정 (API 레이어에서 baseUrl set 시 내부 사용) */
     internal fun setPelsApiUrlForCurrentMode(value: String) {
