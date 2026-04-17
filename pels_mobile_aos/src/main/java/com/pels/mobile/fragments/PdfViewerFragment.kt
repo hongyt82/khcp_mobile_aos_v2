@@ -211,7 +211,7 @@ PdfViewerFragment : Fragment() {
         binding.pdfRenderView.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 showPageNavigate()
-                if (!binding.pdfRenderView.editMode && oldSubbarType!= SUBBAR_TYPE.serach_view) {
+                if (!binding.pdfRenderView.editMode && oldSubbarType!= SUBBAR_TYPE.serach_view && !binding.pdfRenderView.isLastToFingerScroll()) {
                     if (orientation == Configuration.ORIENTATION_PORTRAIT){
                         showSubBarView(SUBBAR_TYPE.page_navigate)
                     }else {
@@ -788,7 +788,7 @@ PdfViewerFragment : Fragment() {
             }
         }
 
-        return Bitmap.createBitmap(
+        val bitmap01 = Bitmap.createBitmap(
             bitmap,
             0,
             0,
@@ -797,6 +797,17 @@ PdfViewerFragment : Fragment() {
             matrix,
             true
         )
+
+        return resizeIfNeeded(bitmap01)
+    }
+
+    private fun resizeIfNeeded(bitmap: Bitmap, maxWidth: Int = 2560): Bitmap {
+        if (bitmap.width <= maxWidth) return bitmap
+
+        val ratio = maxWidth.toFloat() / bitmap.width
+        val height = (bitmap.height * ratio).toInt()
+
+        return Bitmap.createScaledBitmap(bitmap, maxWidth, height, true)
     }
 
 
@@ -806,8 +817,8 @@ PdfViewerFragment : Fragment() {
     }
 
     private fun createTempImageUri(): Uri {
-        val file = if (model.imagesDir.isNullOrEmpty()) File(requireContext().filesDir, "temp_capture.png")
-                   else File(model.imagesDir, "temp_capture.png")
+        val file = if (model.imagesDir.isNullOrEmpty()) File(requireContext().filesDir, "temp_capture.jpg")
+                   else File(model.imagesDir, "temp_capture.jpg")
 
 
         return FileProvider.getUriForFile(
@@ -840,11 +851,11 @@ PdfViewerFragment : Fragment() {
     fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): String {
         val attachmentId = model.tempCameraBox?.controlId ?: ""
 
-        val file = if (model.imagesDir.isNullOrEmpty()) File(context.filesDir, "${attachmentId}_${System.currentTimeMillis()}.png")
-                   else File(model.imagesDir, "${attachmentId}_${System.currentTimeMillis()}.png")
+        val file = if (model.imagesDir.isNullOrEmpty()) File(context.filesDir, "${attachmentId}_${System.currentTimeMillis()}.jpg")
+                   else File(model.imagesDir, "${attachmentId}_${System.currentTimeMillis()}.jpg")
 
         FileOutputStream(file).use { out ->
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
             out.flush()
         }
         return file.absolutePath
