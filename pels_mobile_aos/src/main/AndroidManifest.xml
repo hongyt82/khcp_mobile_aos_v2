@@ -160,6 +160,11 @@
             android:theme="@style/Theme.Pels.Main" />
 
         <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestCameraImageInfoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+
+        <activity
             android:name="com.pels.mobile.test.urgent.PelsUrgentBugReportActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />

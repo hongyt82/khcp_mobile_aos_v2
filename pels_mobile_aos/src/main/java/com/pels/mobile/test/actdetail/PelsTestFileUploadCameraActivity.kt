@@ -8,6 +8,7 @@ import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.utils.camera.capture.PelsCameraCaptureUploader
 import com.pels.mobile.utils.camera.file.PelsCameraFileUtils
+import com.pels.mobile.utils.camera.image.PelsImageResizeUtils
 import com.pels.mobile.utils.camera.image.PelsUploadedImageLoadUtils
 import com.pels.mobile.utils.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.databinding.ActivityTestFileUploadCameraBinding
@@ -97,9 +98,18 @@ class PelsTestFileUploadCameraActivity : PelsTestBaseActivity() {
 
         lifecycleScope.launch {
             val part = withContext(Dispatchers.IO) {
+                // 서버 규격: 4MB 이하·EXIF orientation 정규(0) 등은 업로드 직전 가공으로 맞춤
+                val parent = file.parentFile ?: file.absoluteFile.parentFile
+                val uploadFile = PelsCameraFileUtils.prepareOutputFile(
+                    File(parent, "UP_${file.nameWithoutExtension}.jpg")
+                )
+                PelsImageResizeUtils.resizeJpegForServerUpload(
+                    inputFile = file,
+                    outputFile = uploadFile,
+                )
                 // 서버 파트명이 다르면 "file"을 서버 규격에 맞게 변경 필요
                 PelsMultipartUploadUtils.createImagePart(
-                    file = file,
+                    file = uploadFile,
                     formFieldName = "file",
                     contentType = "image/jpeg"
                 )

@@ -129,6 +129,7 @@
     <string name="test_section_api">API (com.pels.mobile.api)</string>
     <string name="test_section_file_upload_camera">FileUpload.do (카메라 촬영 → 업로드)</string>
     <string name="test_section_camera_capture_and_upload">CameraCaptureAndUploadController (촬영+업로드 1회)</string>
+    <string name="test_section_camera_image_info">카메라 촬영 · 이미지 정보(원본/업로드용 가공)</string>
     <string name="test_section_search_match_prefs">SearchMatch EditText · Preferences</string>
     <string name="test_section_enc_prefs">Encrypted Preferences (preferences.enc)</string>
     <string name="test_section_identified_list">Identified List (정렬·필터·선택·삭제)</string>
@@ -353,6 +354,27 @@
     <string name="test_file_upload_camera_local_path_placeholder">LOCAL: (촬영 전)</string>
     <string name="test_file_upload_camera_image_info_placeholder">IMAGE: (촬영 전)</string>
     <string name="test_file_upload_camera_uploaded_url_placeholder">UPLOADED: (업로드 전)</string>
+    <!-- 카메라 이미지 정보 테스트 (업로드 API 없음) -->
+    <string name="test_camera_image_info_title">카메라 촬영 · 이미지 메타 정보</string>
+    <string name="test_camera_image_info_desc">촬영 후 상단은 카메라 원본, 중간은 서버 업로드 직전과 동일한 가공본(PelsImageResizeUtils.resizeJpegForServerUpload). 하단에 경로·용량·픽셀·EXIF 회전·orientation 태그를 표시합니다.</string>
+    <string name="test_camera_image_info_preview_caption">① 촬영 원본 미리보기</string>
+    <string name="test_camera_image_info_prepared_preview_caption">② 업로드용 가공본 미리보기 (EXIF 정규화·4MB 이하 정책)</string>
+    <string name="test_camera_image_info_bottom_caption">③ 이미지 정보 (하단)</string>
+    <string name="test_camera_image_info_capture_placeholder">[촬영 원본]\n촬영 후 표시됩니다.</string>
+    <string name="test_camera_image_info_prepared_placeholder">[업로드용 가공본]\n가공 중…</string>
+    <string name="test_camera_image_info_prepared_working">[업로드용 가공본]\n가공 중…</string>
+    <string name="test_camera_image_info_prepared_error">[업로드용 가공본]\n가공 실패: %1$s</string>
+    <string name="test_camera_image_info_label_original">── 촬영 원본 ──</string>
+    <string name="test_camera_image_info_label_prepared">── 업로드용 가공본 ──</string>
+    <string name="test_camera_image_info_path">경로: %1$s</string>
+    <string name="test_camera_image_info_size">파일 크기: %1$s</string>
+    <string name="test_camera_image_info_meta_failed">메타: 읽기 실패</string>
+    <string name="test_camera_image_info_raw_rot_display">raw: %1$d×%2$d  |  EXIF 회전: %3$d°  |  표시 기준: %4$d×%5$d</string>
+    <string name="test_camera_image_info_exif_orientation">EXIF orientation 태그(정수): %1$s</string>
+    <string name="test_camera_image_info_policy_line">정책: 최대 %1$s 이하(가공 프리셋 기준)</string>
+    <string name="test_camera_image_info_under_limit">한도 이하: %1$s</string>
+    <string name="test_camera_image_info_yes">예</string>
+    <string name="test_camera_image_info_no">아니오</string>
 
     <!-- CameraCaptureAndUploadController 테스트 -->
     <string name="test_camera_capture_and_upload_title">촬영 + 업로드 (공용 컨트롤러) 테스트</string>

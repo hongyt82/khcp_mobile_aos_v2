@@ -10,6 +10,7 @@ import com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeAckActivity
 import com.pels.mobile.test.actdetail.PelsTestAndroidJsBridgeActivity
 import com.pels.mobile.test.actdetail.PelsTestApiActivity
 import com.pels.mobile.test.actdetail.PelsTestCameraCaptureAndUploadActivity
+import com.pels.mobile.test.actdetail.PelsTestCameraImageInfoActivity
 import com.pels.mobile.test.actdetail.PelsTestFileUploadCameraActivity
 import com.pels.mobile.test.actdetail.PelsTestExamCfyUpdateApiActivity
 import com.pels.mobile.test.actdetail.PelsTestExamDetailApiActivity
@@ -64,6 +65,9 @@ class PelsTestActivity : PelsTestBaseActivity() {
         }
         binding.testSectionCameraCaptureAndUpload.setOnClickListener {
             startActivity(Intent(this, PelsTestCameraCaptureAndUploadActivity::class.java))
+        }
+        binding.testSectionCameraImageInfo.setOnClickListener {
+            startActivity(Intent(this, PelsTestCameraImageInfoActivity::class.java))
         }
         binding.testSectionLoginApi.setOnClickListener {
             startActivity(Intent(this, PelsTestLoginApiActivity::class.java))

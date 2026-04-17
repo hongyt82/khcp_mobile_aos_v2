@@ -37,7 +37,8 @@ class PelsCameraCaptureAndUploadController<R>(
      * - 정확한 파일명을 통제해야 하면 [fileFactory]를 사용한다.
      */
     private val fileNameProvider: (() -> String)? = null,
-    private val resizeOptions: PelsImageResizeOptions = PelsImageResizeOptions(),
+    /** 기본: 서버 업로드 프리셋(4MB 이하·EXIF 정규화·품질 우선). 필요 시 호출부에서 다른 [PelsImageResizeOptions]를 넘긴다. */
+    private val resizeOptions: PelsImageResizeOptions = PelsImageResizeOptions.forServerUpload(),
     private val upload: suspend (MultipartBody.Part) -> Result<R?>,
 ) {
     sealed class State<out R> {
