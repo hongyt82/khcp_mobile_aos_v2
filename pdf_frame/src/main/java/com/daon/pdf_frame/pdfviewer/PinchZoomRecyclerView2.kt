@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Rect
 import android.util.AttributeSet
+import android.util.Log
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -49,6 +50,10 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
 
     private var scrollEnabled = true
 
+    private var isTwoFingerScroll = false
+    private var lastTwoFingerY = 0f
+    fun isLastToFingerScroll(): Boolean = isTwoFingerScroll
+
     init {
         setWillNotDraw(false)
         layoutManager = ZoomableLinearLayoutManager(context) { getZoomScale() }
@@ -74,6 +79,42 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      * Handles touch interactions — zoom, pan, and scroll.
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
+        // 🔥 2손가락 스크롤 처리
+        if (!scrollEnabled && ev.pointerCount == 2) {
+
+            val y = (ev.getY(0) + ev.getY(1)) / 2f
+            Log.d("DRAW_TOUCH_EVET", "onTouchEvent actionMasked=${ev.actionMasked}")
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN,
+                MotionEvent.ACTION_POINTER_DOWN,
+                MotionEvent.ACTION_MOVE -> {
+                    if (isTwoFingerScroll) {
+                        val dy = lastTwoFingerY - y
+
+                        // 👉 핵심: RecyclerView 직접 스크롤
+                        scrollBy(0, dy.toInt())
+
+                        lastTwoFingerY = y
+                        Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_MOVE")
+                    }else{
+                        isTwoFingerScroll = true
+                        lastTwoFingerY = y
+                        Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_DOWN")
+                    }
+                }
+
+                MotionEvent.ACTION_POINTER_UP,
+                MotionEvent.ACTION_UP,
+                MotionEvent.ACTION_CANCEL -> {
+                    isTwoFingerScroll = false
+                    lastTwoFingerY = 0f
+                    Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_UP")
+                }
+            }
+
+            return true // 🔥 중요: 여기서 소비해야 Drawing으로 안 내려감
+        }
+
         if (!isZoomEnabled) return scrollEnabled && super.onTouchEvent(ev)
 
         gestureDetector.onTouchEvent(ev)
@@ -136,7 +177,19 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      * Intercepts vertical scroll only during pinch-to-zoom.
      */
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
-        return scrollEnabled && if (isZoomingInProgress) true else super.onInterceptTouchEvent(ev)
+        // 🔥 핵심 추가
+        if (ev.pointerCount > 1) {
+            return true
+        }
+
+        if (!scrollEnabled) return false
+
+        // 기존 로직 유지
+        return if (isZoomingInProgress) {
+            true
+        } else {
+            super.onInterceptTouchEvent(ev)
+        }
     }
 
     /**

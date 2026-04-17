@@ -37,6 +37,11 @@ class DrawingControllerView @JvmOverloads constructor(
     var listenerChangePaths:((DrawingInfosForPage) -> Unit)? = null
     var listenerChangePath:((Pair<Int, StrokeData>) -> Unit)? = null
 
+    var isMultiTouch:Boolean = false
+        private set(value) {
+            field = value
+        }
+
     var doEditing:Boolean = false
         private set(value) {
             field = value
@@ -232,6 +237,21 @@ class DrawingControllerView @JvmOverloads constructor(
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) return false
+
+        if (event.pointerCount > 1 || isMultiTouch) {
+            isMultiTouch = true
+            //parent.requestDisallowInterceptTouchEvent(false)
+            //Log.d("DRAW_TOUCH_EVET", "DCV] onTouchEvent isMultiTouch = true")
+
+            if (event.action == MotionEvent.ACTION_UP){
+                isMultiTouch = false
+                //Log.d("DRAW_TOUCH_EVET", "DCV] onTouchEvent isMultiTouch = false")
+            }
+            return false
+        }
+
+        //parent.requestDisallowInterceptTouchEvent(true)
+
 
         val invMatrix = Matrix()
         transformMatrix?.invert(invMatrix)
