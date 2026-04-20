@@ -135,6 +135,11 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         }
 
         binding.gridView.setOnItemClickListener { parent, view, position, id ->
+            // 다운로드/로딩 진행 중 연타로 인한 중복 요청 방지 (추가 UI 없고, 클릭만 무시)
+            if (viewModel.isDownloading.value == true || viewModel.showLoading.value == true) {
+                return@setOnItemClickListener
+            }
+
             selPdfInfo = viewModel.items.value?.get(position)
 
             if (selPdfInfo?.STATUS == "D") {
@@ -149,6 +154,11 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         }
 
         binding.listview.setOnItemClickListener { parent, view, position, id ->
+            // 다운로드/로딩 진행 중 연타로 인한 중복 요청 방지 (기존 동작 영향 최소: 추가 UI 없음, 클릭만 무시)
+            if (viewModel.isDownloading.value == true || viewModel.showLoading.value == true) {
+                return@setOnItemClickListener
+            }
+
             selPdfInfo = viewModel.items.value?.get(position)
 
             if (selPdfInfo?.STATUS == "D") {

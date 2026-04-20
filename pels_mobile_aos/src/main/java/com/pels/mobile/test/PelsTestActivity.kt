@@ -22,6 +22,7 @@ import com.pels.mobile.test.actdetail.PelsTestEncPrefsActivity
 import com.pels.mobile.test.actdetail.PelsTestGcCleanupActivity
 import com.pels.mobile.test.actdetail.PelsTestIdentifiedListActivity
 import com.pels.mobile.test.actdetail.PelsTestNetworkMonitorActivity
+import com.pels.mobile.test.actdetail.PelsTestNetworkDashboardActivity
 import com.pels.mobile.test.actdetail.PelsTestSearchMatchAndPrefsActivity
 import com.pels.mobile.test.actdetail.PelsTestTaskNavigatorActivity
 import com.pels.mobile.test.actdetail.PelsTestTaskStrategyActivity
@@ -47,6 +48,9 @@ class PelsTestActivity : PelsTestBaseActivity() {
 
         binding.testSectionNetworkMonitor.setOnClickListener {
             startActivity(Intent(this, PelsTestNetworkMonitorActivity::class.java))
+        }
+        binding.testSectionNetworkDashboard.setOnClickListener {
+            startActivity(Intent(this, PelsTestNetworkDashboardActivity::class.java))
         }
         binding.testSectionPing.setOnClickListener {
             startActivity(Intent(this, PelsTestPingActivity::class.java))

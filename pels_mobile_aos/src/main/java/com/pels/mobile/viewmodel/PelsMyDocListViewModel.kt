@@ -22,6 +22,8 @@ import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ImageDownloadInfo
 import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.manager.helper.PelsDownloadPolicy
+import com.pels.mobile.manager.helper.PelsNetworkDownloadHelper
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -253,41 +255,34 @@ class PelsMyDocListViewModel : ViewModel() {
 //            }
 
             try {
-                if (file.exists() && file.length() > 0) {
+                // .part(임시파일)가 남아있으면 완료 파일로 인지하지 않고 재다운로드한다.
+                // (이전 실패/강제종료/중단 시 부분 파일이 남는 케이스 안전 대응)
+                val partFile = File(file.parentFile ?: file.absoluteFile.parentFile, "${file.name}.part")
+                if (file.exists() && file.length() > 0 && !partFile.exists()) {
                     _downloadedPdfFile.postValue(downDocInfo)
                     return@launch
                 }
 
                 withContext(Dispatchers.IO) {
-
-
-                    val response = PelsApiClient.pelsApi().downloadFile(fileUrl = pdfuri)
-
-                    if (!response.isSuccess) {
-                        throw IllegalStateException("서버 오류 ${response.getOrNull()}")
-                    }
-
-                    val body = response.getOrNull() ?: throw IllegalStateException("PDF body null")
-                    val totalSize = body.contentLength()
-
-                    body.byteStream().use { input ->
-                        file.outputStream().use { output ->
-                            val buffer = ByteArray(8 * 1024)
-                            var bytesRead: Int
-                            var downloaded = 0L
-
-                            while (input.read(buffer).also { bytesRead = it } != -1) {
-                                output.write(buffer, 0, bytesRead)
-                                downloaded += bytesRead
-
-                                if (totalSize > 0) {
-                                    val progress =
-                                        ((downloaded * 100) / totalSize).toInt()
-                                    downloadProgress.postValue(progress)
-                                }
+                    // 네트워크 지연/오류(전체 타임아웃, 부분파일 정리 등) 처리를 공용 헬퍼로 분리한다.
+                    PelsNetworkDownloadHelper.downloadToFileFromResult(
+                        destFile = file,
+                        policy = PelsDownloadPolicy(
+                            overallTimeoutMs = 120_000L,
+                            deletePartialOnFailure = true,
+                            useTempFile = true,
+                            bufferSizeBytes = 8 * 1024
+                        ),
+                        fetch = { PelsApiClient.pelsApi().downloadFile(fileUrl = pdfuri) },
+                        onProgress = { p ->
+                            if (p.totalBytes > 0) {
+                                val progress = ((p.downloadedBytes * 100) / p.totalBytes).toInt()
+                                downloadProgress.postValue(progress)
                             }
-                        }
-                    }
+                        },
+                        bugReportContext = application,
+                        sourceUrl = pdfuri,
+                    )
                 }
 
                 if (listDownImage.isEmpty()) {
@@ -299,15 +294,6 @@ class PelsMyDocListViewModel : ViewModel() {
             } catch (e: Exception) {
                 e.printStackTrace()
                 _errorMessage.value = e.message ?: "PDF 다운로드 실패"
-
-                val file = File(
-                    application?.getExternalFilesDir(null),
-                    findFileName(pdfuri)
-                )
-
-                if (file.exists()) {
-                    file.delete()
-                }
             } finally {
                 showLoading.value = false
                 isDownloading.value = false
@@ -325,35 +311,25 @@ class PelsMyDocListViewModel : ViewModel() {
                 try{
                     Log.d("DOC_DOWNLOAD", "downloadImage(url:${imageInfo.url}) ")
                     val file = File(imageInfo.filePath)
+
                     withContext(Dispatchers.IO) {
                         var fileurl = ensureHttp(imageInfo.url)
-
-                        val response = PelsApiClient.pelsApi().downloadFile(fileUrl = fileurl)
-                        if (!response.isSuccess) {
-                            throw IllegalStateException("서버 오류 ${response.getOrNull()}")
-                        }
-
-                        val body = response.getOrNull() ?: throw IllegalStateException("PDF body null")
-                        val totalSize = body.contentLength()
-
-                        body.byteStream().use { input ->
-                            file.outputStream().use { output ->
-                                val buffer = ByteArray(8 * 1024)
-                                var bytesRead: Int
-                                var downloaded = 0L
-
-                                while (input.read(buffer).also { bytesRead = it } != -1) {
-                                    output.write(buffer, 0, bytesRead)
-                                    downloaded += bytesRead
-
-                                    if (totalSize > 0) {
-                                        val progress =
-                                            ((downloaded * 100) / totalSize).toInt()
-                                        downloadProgress.postValue(progress)
-                                    }
+                        PelsNetworkDownloadHelper.downloadToFileFromResult(
+                            destFile = file,
+                            policy = PelsDownloadPolicy(
+                                overallTimeoutMs = 120_000L,
+                                deletePartialOnFailure = true,
+                                useTempFile = true,
+                                bufferSizeBytes = 8 * 1024
+                            ),
+                            fetch = { PelsApiClient.pelsApi().downloadFile(fileUrl = fileurl) },
+                            onProgress = { p ->
+                                if (p.totalBytes > 0) {
+                                    val progress = ((p.downloadedBytes * 100) / p.totalBytes).toInt()
+                                    downloadProgress.postValue(progress)
                                 }
                             }
-                        }
+                        )
                     }
                 } catch (e: Exception) {
                     e.printStackTrace()

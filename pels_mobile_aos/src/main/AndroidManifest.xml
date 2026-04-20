@@ -64,6 +64,10 @@
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />
         <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestNetworkDashboardActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+        <activity
             android:name="com.pels.mobile.test.actdetail.PelsTestDimensionUtilsActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />

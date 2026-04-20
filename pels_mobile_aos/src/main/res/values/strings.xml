@@ -125,6 +125,7 @@
     <string name="test_mode_title">테스트 모드</string>
     <string name="test_mode_description">개발 단계에서 상황별 구성을 확인하는 전용 화면입니다. 섹션을 선택하세요.</string>
     <string name="test_section_network_monitor">NetworkMonitor 상태</string>
+    <string name="test_section_network_dashboard">네트워크 대시보드 (URL + 단말 트래픽)</string>
     <string name="test_section_ping">네트워크 Ping / 도메인 접속 점검</string>
     <string name="test_section_dimension_utils">DimensionUtils (dp ⇄ px)</string>
     <string name="test_section_view_layout_utils">ViewLayoutUtils (레이아웃 정보 읽기)</string>
@@ -175,6 +176,31 @@
     <string name="test_task_navigator_confirm_login">세션 초기화 후 로그인 화면으로 이동합니다.</string>
     <!-- GC 메모리 해제 테스트 -->
     <string name="test_section_gc_cleanup">GC 메모리 해제 (Activity / Fragment / DialogFragment 예시)</string>
+
+    <!-- Network dashboard 테스트 -->
+    <string name="test_network_dash_desc">단말 전체 Tx/Rx(초당), 네트워크 타입·신호(평균 이상/이하), 특정 URL 업/다운 측정을 한 화면에서 확인합니다.</string>
+    <string name="test_network_dash_start_monitor">모니터 시작</string>
+    <string name="test_network_dash_stop_monitor">모니터 중지</string>
+    <string name="test_network_dash_section_url">URL 속도 측정</string>
+    <string name="test_network_dash_url_hint">다운로드는 파일 URL, 업로드는 POST를 받아주는 테스트 서버 URL이 필요합니다.</string>
+    <string name="test_network_dash_download_url">다운로드 URL</string>
+    <string name="test_network_dash_upload_url">업로드 URL (POST)</string>
+    <string name="test_network_dash_upload_bytes">업로드 바이트 수 (예: 5242880)</string>
+    <string name="test_network_dash_start_download">다운로드 시작</string>
+    <string name="test_network_dash_start_upload">업로드 시작</string>
+    <string name="test_network_dash_stop">중지</string>
+    <string name="test_network_dash_working">측정 중…</string>
+    <string name="test_network_dash_error_format">오류: %1$s</string>
+    <string name="test_network_dash_total_format">TOTAL: Rx=%1$s  Tx=%2$s</string>
+    <string name="test_network_dash_rate_format">RATE: Rx=%1$s  Tx=%2$s</string>
+    <string name="test_network_dash_network_type_format">NETWORK: %1$s</string>
+    <string name="test_network_dash_signal_unavailable">SIGNAL: (측정 불가)</string>
+    <string name="test_network_dash_signal_above">평균 이상</string>
+    <string name="test_network_dash_signal_below">평균 이하</string>
+    <string name="test_network_dash_wifi_signal_format">SIGNAL(Wi‑Fi): rssi=%1$d dBm  avg=%2$.1f dBm  level=%3$d/4  (%4$s)</string>
+    <string name="test_network_dash_cell_signal_format">SIGNAL(Cell): level=%1$d/4  avg=%2$.2f  (%3$s)</string>
+    <string name="test_network_dash_download_format">DOWNLOAD: bytes=%1$s  time=%2$.1fs  avg=%3$.2f Mbps</string>
+    <string name="test_network_dash_upload_format">UPLOAD: bytes=%1$d  code=%2$d  time=%3$.1fs  avg=%4$.2f Mbps</string>
     <string name="test_gc_title">GC 메모리 해제 테스트</string>
     <string name="test_gc_log_hint">Logcat 필터: PelsFragmentGC\n\n1) DialogFragment 띄운 뒤 닫기 → onDestroyView, onDestroy 로그\n2) Activity 종료 또는 백키 → Fragment onDetach/onDestroy, releaseStaticRefOnDestroy, Activity onDestroy 로그</string>
     <string name="test_gc_section_activity">① Activity</string>
