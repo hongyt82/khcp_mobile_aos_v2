@@ -68,6 +68,8 @@
     <string name="webview_home">홈으로</string>
     <string name="webview_refresh">새로고침</string>
     <string name="webview_refresh_need_network">네트워크 연결 후 새로고침 해주세요.</string>
+    <string name="webview_loading_timeout_title">페이지 로딩이 지연되고 있습니다.</string>
+    <string name="webview_loading_timeout_reason">네트워크 상태를 확인한 뒤 다시 시도해 주세요.</string>
 
     <!-- PdfListFragment: download dialog -->
     <string name="percent_format">%1$d%%</string>

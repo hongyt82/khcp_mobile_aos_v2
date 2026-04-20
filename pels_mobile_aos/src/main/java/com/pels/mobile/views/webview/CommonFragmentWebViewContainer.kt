@@ -1,6 +1,8 @@
 package com.pels.mobile.views.webview
 
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +17,7 @@ import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.utils.network.PelsNetworkMonitor
 import com.pels.mobile.utils.network.PelsNetworkState
+import androidx.core.view.isVisible
 
 /**
  * 공용 WebView 컨테이너 Fragment.
@@ -24,6 +27,12 @@ import com.pels.mobile.utils.network.PelsNetworkState
  * - 호출 측에서는 이 Fragment를 생성한 뒤 [baseUrlProvider]와 [loadSubPath] 등을 설정하여 사용한다.
  */
 class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasable {
+
+    private val TAG = "CommonWebViewContainer"
+
+    private val preloadHandler = Handler(Looper.getMainLooper())
+    private var preloadTimeoutRunnable: Runnable? = null
+    private val preloadTimeoutMs: Long = 8_000L
 
     private lateinit var binding: FragmentCommonWebviewContainerBinding
     private var webNav: PelsWebViewNavigationController? = null
@@ -96,23 +105,104 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
 
         PelsAppLog.d(PelsLogTags.WEB_VIEW, "CommonFragmentWebViewContainer.onViewCreated")
 
-        // fragment 전체 루트에서 WebView + 내비게이션 버튼을 모두 찾도록 설정
-        // (nav row 는 별도 include 이므로, include_webview_content 만 넘기면 nav 버튼 ID 를 찾지 못해 NPE 발생)
-        frame = PelsWebViewFrame.fromRoot(
-            binding.root
-        )
+        runCatching {
+            // fragment 전체 루트에서 WebView + 내비게이션 버튼을 모두 찾도록 설정
+            // (nav row 는 별도 include 이므로, include_webview_content 만 넘기면 nav 버튼 ID 를 찾지 못해 NPE 발생)
+            frame = PelsWebViewFrame.fromRoot(binding.root)
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "init.frame_from_root_failed",
+                url = null,
+                detail = "PelsWebViewFrame.fromRoot failed",
+                tr = e
+            )
+            throw e
+        }
 
-        setupNavigation()
-        setupCommonFrame()
-        setupWebViewLogging()
-        setupJsBridge()
-        observeNetworkState()
+        // 최초 기동 시(=savedInstanceState가 null)에는 loadUrl 이전에 공백 시간이 길어질 수 있다.
+        // 기존 onPageStarted 기반 로딩바 동작은 유지하되, 초기화 공백 구간만 프리로딩 표시로 커버한다.
+        if (savedInstanceState == null) {
+            frame.progressBar.visibility = View.VISIBLE
+            frame.errorView.visibility = View.GONE
+            frame.tvErrorReason?.visibility = View.GONE
+            // WebView 초기화/브릿지 세팅이 길어져도 “흰 화면”이 아니라 로딩 상태가 먼저 보이게 한다.
+            frame.webView.visibility = View.INVISIBLE
+        }
+
+        runCatching {
+            setupNavigation()
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "init.setup_navigation_failed",
+                url = frame.webView.url,
+                detail = "setupNavigation failed",
+                tr = e
+            )
+            throw e
+        }
+
+        runCatching {
+            setupCommonFrame()
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "init.setup_common_frame_failed",
+                url = frame.webView.url,
+                detail = "setupCommonFrame failed",
+                tr = e
+            )
+            throw e
+        }
+
+        runCatching {
+            setupWebViewLogging()
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "init.setup_webview_logging_failed",
+                url = frame.webView.url,
+                detail = "setupWebViewLogging failed",
+                tr = e
+            )
+            throw e
+        }
+
+        runCatching {
+            setupJsBridge()
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "init.setup_js_bridge_failed",
+                url = frame.webView.url,
+                detail = "setupJsBridge failed",
+                tr = e
+            )
+            throw e
+        }
+
+        runCatching {
+            observeNetworkState()
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "init.observe_network_failed",
+                url = frame.webView.url,
+                detail = "observeNetworkState failed",
+                tr = e
+            )
+            // 네트워크 상태 관찰 실패는 치명적이지 않을 수 있어 계속 진행
+        }
 
         // 회전 등으로 Fragment 가 재생성된 경우, WebView 상태를 우선 복원한다.
         // - URL, 히스토리, 스크롤 위치 등은 saveState/restoreState 로 유지된다.
         // - 이 경우에는 별도의 초기 로드(setupInitialLoad)나 pendingRequest 처리를 하지 않는다.
         if (savedInstanceState != null) {
-            val restored = frame.webView.restoreState(savedInstanceState)
+            val restored = runCatching { frame.webView.restoreState(savedInstanceState) }
+                .getOrElse { e ->
+                    captureWebViewLoadIssue(
+                        phase = "restore.restore_state_failed",
+                        url = frame.webView.url,
+                        detail = "restoreState failed",
+                        tr = e
+                    )
+                    null
+                }
             homeUrl = savedInstanceState.getString("homeUrl")
             explicitHomeUrl = savedInstanceState.getString("explicitHomeUrl")
             PelsAppLog.d(
@@ -121,6 +211,10 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             )
             return
         }
+
+        // 최초 진입에서 loadUrl 자체가 늦어지는 경우를 대비해, 일정 시간 이상 진행이 없으면 에러 프레임으로 전환한다.
+        // (정상적으로 onPageStarted/onPageFinished가 오면 즉시 취소됨)
+        startPreloadTimeout()
 
         // onViewCreated 이전에 요청된 loadSubPath 가 있으면 여기서 처리
         val cached = pendingRequest
@@ -131,6 +225,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             // 최초 진입 시 기본 baseUrl 로드
             setupInitialLoad()
         }
+    }
+
+    override fun onDestroyView() {
+        cancelPreloadTimeout()
+        super.onDestroyView()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -170,6 +269,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
 
     override fun onDestroy() {
         super.onDestroy()
+        cancelPreloadTimeout()
         pendingRequest = null
         frame.webView.apply {
             setJsDialogHandler(null)
@@ -178,6 +278,42 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         webNav?.unbind()
         webNav = null
         PelsFragmentCleanup.onDestroy(this)
+    }
+
+    private fun startPreloadTimeout() {
+        cancelPreloadTimeout()
+        preloadTimeoutRunnable = Runnable {
+            // onPageStarted가 한 번이라도 왔다면 WebView는 VISIBLE로 올라갈 것이므로 이 타임아웃은 의미가 없다.
+            // 반대로, 아직도 WebView가 INVISIBLE/GONE + progressBar가 보이는 상태라면 “초기화/첫 로드 지연”으로 간주한다.
+            val isStillPreloading =
+                this::frame.isInitialized &&
+                        (frame.webView.visibility != View.VISIBLE) &&
+                        frame.progressBar.isVisible &&
+                        frame.errorView.visibility != View.VISIBLE
+
+            if (!isStillPreloading) return@Runnable
+
+            captureWebViewLoadIssue(
+                phase = "preload.timeout",
+                url = frame.webView.url ?: homeUrl ?: explicitHomeUrl,
+                detail = "preload timeout after ${preloadTimeoutMs}ms (loadUrl not started or stalled)",
+                tr = null
+            )
+
+            frame.progressBar.visibility = View.GONE
+            frame.webView.visibility = View.GONE
+            frame.errorView.visibility = View.VISIBLE
+            frame.tvError.text = getString(R.string.webview_loading_timeout_title)
+            frame.tvErrorReason?.text = getString(R.string.webview_loading_timeout_reason)
+            frame.tvErrorReason?.visibility = View.VISIBLE
+        }.also {
+            preloadHandler.postDelayed(it, preloadTimeoutMs)
+        }
+    }
+
+    private fun cancelPreloadTimeout() {
+        preloadTimeoutRunnable?.let { preloadHandler.removeCallbacks(it) }
+        preloadTimeoutRunnable = null
     }
 
     /**
@@ -196,7 +332,15 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
     }
 
     private fun loadSubPathInternal(subPath: String, query: Map<String, String?>) {
-        val base = baseUrlProvider()
+        val base = runCatching { baseUrlProvider() }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "load.build_base_url_failed",
+                url = null,
+                detail = "baseUrlProvider failed subPath=$subPath queryKeys=${query.keys}",
+                tr = e
+            )
+            throw e
+        }
         val normalizedBase = if (base.endsWith("/")) base.dropLast(1) else base
         val normalizedPath = when {
             subPath.isBlank() -> ""
@@ -204,7 +348,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             else -> "/$subPath"
         }
         val queryString = query.entries
-            .filter { !it.key.isNullOrBlank() && it.value != null }
+            .filter { it.key.isNotBlank() && it.value != null }
             .joinToString("&") { "${it.key}=${it.value}" }
         val url = buildString {
             append(normalizedBase)
@@ -217,7 +361,17 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         PelsAppLog.d(PelsLogTags.WEB_VIEW, "CommonWebViewContainer.loadSubPath url=$url")
         // 처음 설정되었거나, 명시적으로 홈 URL을 갱신하고 싶은 경우를 위해 항상 최신 URL을 저장
         homeUrl = url
-        frame.webView.loadUrl(url)
+        runCatching {
+            frame.webView.loadUrl(url)
+        }.getOrElse { e ->
+            captureWebViewLoadIssue(
+                phase = "load.load_url_failed",
+                url = url,
+                detail = "frame.webView.loadUrl failed",
+                tr = e
+            )
+            throw e
+        }
     }
 
     private fun setupNavigation() {
@@ -268,12 +422,14 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         frame.webView.setListener(object : PelsWebViewListener {
             override fun onPageStarted(url: String) {
                 PelsAppLog.d(PelsLogTags.WEB_VIEW, "CommonWebView.onPageStarted url=$url")
+                cancelPreloadTimeout()
                 onPageStarted?.invoke(url)
             }
 
             override fun onPageFinished(url: String) {
                 PelsAppLog.d(PelsLogTags.WEB_VIEW, "CommonWebView.onPageFinished url=$url")
                 webNav?.onPageFinished(url)
+                cancelPreloadTimeout()
                 onPageFinished?.invoke(url)
             }
 
@@ -282,12 +438,24 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                     PelsLogTags.WEB_VIEW,
                     "CommonWebView.onReceivedError desc=$description url=$failingUrl"
                 )
+                captureWebViewLoadIssue(
+                    phase = "page.received_error",
+                    url = failingUrl,
+                    detail = "desc=${description.orEmpty()}",
+                    tr = null
+                )
             }
 
             override fun onReceivedHttpError(statusCode: Int, description: String?, url: String?) {
                 PelsAppLog.e(
                     PelsLogTags.WEB_VIEW,
                     "CommonWebView.onReceivedHttpError code=$statusCode desc=$description url=$url"
+                )
+                captureWebViewLoadIssue(
+                    phase = "page.received_http_error",
+                    url = url,
+                    detail = "statusCode=$statusCode desc=${description.orEmpty()}",
+                    tr = null
                 )
             }
         })
@@ -377,24 +545,52 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                 PelsLogTags.WEB_VIEW,
                 "CommonWebView initial state = $initialNetworkState -> show blocked layout"
             )
+            captureWebViewLoadIssue(
+                phase = "initial.network_blocked",
+                url = null,
+                detail = "initialNetworkState=$initialNetworkState",
+                tr = null
+            )
             frame.progressBar.visibility = View.GONE
             frame.webView.visibility = View.GONE
             frame.tvError.text = getString(R.string.webview_refresh_need_network)
             frame.errorView.visibility = View.VISIBLE
             frame.btnRetry.isEnabled = false
         } else {
-            val url = baseUrlProvider()
+            val url = runCatching { baseUrlProvider() }.getOrElse { e ->
+                captureWebViewLoadIssue(
+                    phase = "initial.base_url_provider_failed",
+                    url = null,
+                    detail = "baseUrlProvider failed (initial load)",
+                    tr = e
+                )
+                throw e
+            }
             PelsAppLog.d(
                 PelsLogTags.WEB_VIEW,
                 "CommonWebView initial loadUrl url=$url (network state=$initialNetworkState)"
             )
-            frame.webView.loadUrl(url)
+            runCatching { frame.webView.loadUrl(url) }.getOrElse { e ->
+                captureWebViewLoadIssue(
+                    phase = "initial.load_url_failed",
+                    url = url,
+                    detail = "frame.webView.loadUrl failed (initial load)",
+                    tr = e
+                )
+                throw e
+            }
         }
     }
 
     private fun observeNetworkState() {
         PelsNetworkMonitor.state.observe(viewLifecycleOwner) { state ->
             if (state == PelsNetworkState.BLOCKED) {
+                captureWebViewLoadIssue(
+                    phase = "network.blocked",
+                    url = frame.webView.url ?: homeUrl ?: explicitHomeUrl,
+                    detail = "network blocked while showing webview",
+                    tr = null
+                )
                 frame.progressBar.visibility = View.GONE
                 frame.webView.visibility = View.GONE
                 frame.tvError.text = getString(R.string.webview_refresh_need_network)
@@ -404,6 +600,24 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                 frame.btnRetry.isEnabled = true
             }
         }
+    }
+
+    private fun captureWebViewLoadIssue(
+        phase: String,
+        url: String?,
+        detail: String,
+        tr: Throwable?
+    ) {
+        val msg = buildString {
+            append("웹뷰로드를 하다 문제가 발생 이슈. ")
+            append("phase="); append(phase)
+            append(" url="); append(url ?: "null")
+            append(" homeUrl="); append(homeUrl ?: "null")
+            append(" explicitHomeUrl="); append(explicitHomeUrl ?: "null")
+            append(" currentWebViewUrl="); append(if (this@CommonFragmentWebViewContainer::frame.isInitialized) frame.webView.url else "frame_not_initialized")
+            append(" detail="); append(detail)
+        }
+        PelsAppLog.captureError(PelsLogTags.WEB_VIEW, msg, tr)
     }
 }
 

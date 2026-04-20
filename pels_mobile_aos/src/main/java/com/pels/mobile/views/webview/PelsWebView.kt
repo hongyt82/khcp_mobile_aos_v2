@@ -200,6 +200,11 @@ class PelsWebView @JvmOverloads constructor(
         // 세션/쿠키 기반 인증 및 WebView 간 세션 공유를 위해 쿠키 사용을 명시적으로 허용한다.
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
+            // SSO/리다이렉트/iframe 인증 등에서 3rd-party cookie가 필요한 케이스를 위해 명시적으로 허용한다.
+            // (일부 기기/OS에서 예외가 발생할 수 있어 안전하게 처리)
+            runCatching {
+                setAcceptThirdPartyCookies(this@PelsWebView, true)
+            }
         }
     }
 
