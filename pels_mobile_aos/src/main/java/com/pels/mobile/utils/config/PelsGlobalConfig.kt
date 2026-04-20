@@ -22,9 +22,9 @@ object PelsGlobalConfig {
         get() = if (isDebugBuild()) PELS_API_URL_DEBUG else PELS_API_URL_RELEASE
 
     /**
-     * 타임스탬프용 url 주소
+     * 타임스탬프용 url 주소  //"http://192.168.0.234:8484/"
      */
-    val PELS_TIME_STAMP_API_URL: String = if(isLocalTest) "http://192.168.0.234:8484/" else "http://10.53.0.21:7200/"
+    val PELS_TIME_STAMP_API_URL: String = if(isLocalTest) "http://192.168.0.26:8484/" else "http://10.53.0.21:7200/"
 
     /**
      * 웹뷰용 기본 url 주소

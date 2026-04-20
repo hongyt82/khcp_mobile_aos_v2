@@ -1069,4 +1069,8 @@ class PdfRendererView @JvmOverloads constructor(
     fun setUserId(id:String){
         userId = id
     }
+
+    fun isLastToFingerScroll(): Boolean {
+        return recyclerView.isLastToFingerScroll()
+    }
 }

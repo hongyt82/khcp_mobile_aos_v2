@@ -273,7 +273,7 @@ class DocUploadQueueManager(private val context: Context) {
                 PelsMultipartUploadUtils.createImagePart(
                     file = file,
                     formFieldName = "file",
-                    contentType = "image/png"
+                    contentType = "image/jpeg"
                 )
             }
 
