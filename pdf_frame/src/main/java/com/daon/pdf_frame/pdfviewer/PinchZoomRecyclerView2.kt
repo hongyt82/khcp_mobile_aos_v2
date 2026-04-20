@@ -51,6 +51,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
     private var scrollEnabled = true
 
     private var isTwoFingerScroll = false
+    private var lastTwoFingerX = 0f
     private var lastTwoFingerY = 0f
     fun isLastToFingerScroll(): Boolean = isTwoFingerScroll
 
@@ -83,6 +84,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
         if (!scrollEnabled && ev.pointerCount == 2) {
 
             val y = (ev.getY(0) + ev.getY(1)) / 2f
+            val x = (ev.getX(0) + ev.getX(1)) / 2f
             Log.d("DRAW_TOUCH_EVET", "onTouchEvent actionMasked=${ev.actionMasked}")
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN,
@@ -90,15 +92,18 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                 MotionEvent.ACTION_MOVE -> {
                     if (isTwoFingerScroll) {
                         val dy = lastTwoFingerY - y
+                        val dx = lastTwoFingerX - x
 
                         // 👉 핵심: RecyclerView 직접 스크롤
-                        scrollBy(0, dy.toInt())
+                        scrollBy(dx.toInt(), dy.toInt())
 
                         lastTwoFingerY = y
+                        lastTwoFingerX = x
                         Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_MOVE")
                     }else{
                         isTwoFingerScroll = true
                         lastTwoFingerY = y
+                        lastTwoFingerX = x
                         Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_DOWN")
                     }
                 }
