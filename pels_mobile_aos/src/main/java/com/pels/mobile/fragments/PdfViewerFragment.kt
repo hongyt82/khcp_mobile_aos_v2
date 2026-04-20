@@ -54,6 +54,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import java.io.File
 import java.io.FileOutputStream
+import com.pels.mobile.utils.camera.image.PelsImageResizeOptions
+import com.pels.mobile.utils.camera.image.PelsImageResizeUtils
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.gson.Gson
@@ -857,6 +859,31 @@ PdfViewerFragment : Fragment() {
         FileOutputStream(file).use { out ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, 85, out)
             out.flush()
+        }
+
+        // 기존 동작(rotate/resize → JPEG(85) 저장)은 유지하고,
+        // 저장 결과가 큰 경우에만 업로드 정책(기본 4MB 이하)으로 한 번 더 보정한다.
+        runCatching {
+            if (file.length() > PelsImageResizeOptions.DEFAULT_UPLOAD_MAX_BYTES) {
+                val tmp = File(file.parentFile ?: context.filesDir, "UP_${file.name}")
+
+                PelsImageResizeUtils.resizeJpegForServerUpload(
+                    inputFile = file,
+                    outputFile = tmp,
+                    options = PelsImageResizeOptions.forServerUpload(
+                        maxWidth = 2560,
+                        maxHeight = 2560,
+                        jpegQuality = 85,
+                        maxOutputBytes = PelsImageResizeOptions.DEFAULT_UPLOAD_MAX_BYTES
+                    )
+                )
+
+                // 경로는 그대로 유지(기존 file에 overwrite)
+                if (tmp.exists()) {
+                    tmp.copyTo(file, overwrite = true)
+                    tmp.delete()
+                }
+            }
         }
         return file.absolutePath
     }
