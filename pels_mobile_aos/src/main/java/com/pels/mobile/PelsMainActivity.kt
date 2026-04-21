@@ -55,6 +55,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     /** Fragment 전환 전담 (캐시·표시·BackStack). 용도별로 navigator 메서드만 호출 */
     private lateinit var fragmentNavigator: PelsMainFragmentNavigator
 
+    private var isFirstResume = true
+
     /**
      * MainActivity는 DrawerLayout 루트에서 `fitsSystemWindows`로 시스템 바 영역을 처리한다.
      * 베이스의 systemBars 패딩 적용은 비활성화하여 기존 레이아웃 배치를 유지한다.
@@ -149,6 +151,14 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             override fun onDrawerSlide(drawerView: View, slideOffset: Float) {}
             override fun onDrawerStateChanged(newState: Int) {}
         })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if(isFirstResume) {
+            isFirstResume = false
+            binding.drawerLayout.openDrawer(GravityCompat.START)
+        }
     }
 
     // ScreenOrientationController 구현부
