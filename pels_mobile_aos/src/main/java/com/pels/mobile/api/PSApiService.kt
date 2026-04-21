@@ -28,13 +28,13 @@ interface PSApiService {
     ): Call<ResponseBody>
 
     @Multipart
-    @POST("/pels/api/strokes")
+    @POST("/pels/api/strokes/insert")
     fun uploadStroke(
         @Part("meta") meta: RequestBody,
         @Part path: MultipartBody.Part
     ): Call<String>
 
-    @POST("/pels/api/strokes")
+    @POST("/pels/api/strokes/delete")
     fun deleteStroke(
         @Body body: RequestBody
     ): Call<String>
@@ -51,12 +51,12 @@ interface PSApiService {
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/pels/api/pages")
+    @POST("/pels/api/pages/insert")
     fun updatePage(
         @Body request: RequestBody
     ): Call<String>
 
-    @POST("/pels/api/pages")
+    @POST("/pels/api/pages/delete")
     fun deletePage(
         @Body body: RequestBody
     ): Call<String>
@@ -66,12 +66,12 @@ interface PSApiService {
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/pels/api/images")
+    @POST("/pels/api/images/insert")
     fun updatePicture(
         @Body request: RequestBody
     ): Call<String>
 
-    @POST("/pels/api/images")
+    @POST("/pels/api/images/delete")
     fun deletePicture(
         @Body body: RequestBody
     ): Call<String>
