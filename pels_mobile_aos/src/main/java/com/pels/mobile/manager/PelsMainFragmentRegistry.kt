@@ -6,7 +6,7 @@ import com.pels.mobile.fragments.menu.PelsDocumentFragment
 import com.pels.mobile.fragments.menu.PelsPdfListFragment
 import com.pels.mobile.fragments.menu.PelsMyDocListFragment
 import com.pels.mobile.fragments.menu.PelsWorkInfoFragment
-import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.frame.model.PelsMenuType
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
 import com.pels.mobile.views.webview.PelsWebViewBridgeDefaultHandlers

@@ -20,7 +20,7 @@ import com.pels.mobile.manager.PelsMainFragmentRegistry
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
-import com.pels.mobile.utils.FilterSortNoticeHelper
+import com.pels.mobile.frame.utils.FilterSortNoticeHelper
 import com.pels.mobile.viewmodel.OperatingDocSortBy
 import com.pels.mobile.viewmodel.PelsOperatingViewModel
 

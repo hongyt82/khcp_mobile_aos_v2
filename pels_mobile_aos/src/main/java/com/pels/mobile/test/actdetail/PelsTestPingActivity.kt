@@ -7,13 +7,13 @@ import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestPingBinding
-import com.pels.mobile.utils.network.PelsNetworkMonitor
-import com.pels.mobile.utils.network.PelsNetworkState
+import com.pels.mobile.frame.network.PelsNetworkMonitor
+import com.pels.mobile.frame.network.PelsNetworkState
 import com.pels.mobile.test.PelsTestBaseActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.pels.mobile.utils.network.PelsPingRunner
+import com.pels.mobile.frame.network.PelsPingRunner
 
 /**
  * 단말 네트워크 상태 및 특정 도메인(URL) 접속 가능 여부를 확인하는 Ping 테스트 Activity.

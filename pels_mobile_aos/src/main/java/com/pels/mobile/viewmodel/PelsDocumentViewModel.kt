@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.pels.mobile.datas.Document
 import com.pels.mobile.api.dummy.PelsDummyRepository
-import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.frame.model.PelsMenuType
 import kotlinx.coroutines.launch
 
 class PelsDocumentViewModel : ViewModel() {

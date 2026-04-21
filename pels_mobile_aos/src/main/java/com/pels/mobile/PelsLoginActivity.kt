@@ -8,17 +8,17 @@ import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
-import com.pels.mobile.utils.base.PelsBaseActivity
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsGlobalConfig
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.base.PelsBaseActivity
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsGlobalConfig
+import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityLoginBinding
 import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.api.session.PelsSessionTimeoutHandler
-import com.pels.mobile.utils.ImeUtils
-import com.pels.mobile.utils.PelsKeyboardAvoidance
-import com.pels.mobile.utils.PelsValidationUtils
-import com.pels.mobile.utils.model.PelsLoginStatus
+import com.pels.mobile.frame.utils.ImeUtils
+import com.pels.mobile.frame.utils.PelsKeyboardAvoidance
+import com.pels.mobile.frame.utils.PelsValidationUtils
+import com.pels.mobile.frame.model.PelsLoginStatus
 import com.pels.mobile.test.PelsTestEntryTrigger
 import com.pels.mobile.viewmodel.PelsLoginViewModel
 

@@ -41,7 +41,7 @@ import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.DocUploadQueueManager
 import com.pels.mobile.manager.StrokeSendQueueManager
-import com.pels.mobile.utils.network.NetworkMonitor
+import com.pels.mobile.frame.network.NetworkMonitor
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabContainerViewModel
 import com.pels.mobile.api.syncapi.websocket.DOBroadcastSyncTarget
@@ -53,7 +53,7 @@ import com.pels.mobile.api.syncapi.websocket.DOWebSocketUserInfo
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketConnection
 import com.pels.mobile.api.syncapi.websocket.DORoomOpenRegistry
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketSender
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

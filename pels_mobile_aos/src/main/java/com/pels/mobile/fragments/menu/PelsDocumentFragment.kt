@@ -11,7 +11,7 @@ import com.pels.mobile.R
 import com.pels.mobile.manager.PelsMainFragmentRegistry
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
-import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.frame.model.PelsMenuType
 import com.pels.mobile.viewmodel.PelsDocumentViewModel
 import com.pels.mobile.databinding.FragmentDocumentListBinding
 

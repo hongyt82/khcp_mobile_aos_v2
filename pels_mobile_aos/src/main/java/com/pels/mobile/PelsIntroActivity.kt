@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.databinding.DataBindingUtil
-import com.pels.mobile.utils.base.PelsBaseActivity
+import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.databinding.ActivitySplashBinding
 
 class PelsIntroActivity : PelsBaseActivity() {

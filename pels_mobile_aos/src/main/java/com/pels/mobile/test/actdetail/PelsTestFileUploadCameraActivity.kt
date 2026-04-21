@@ -6,11 +6,11 @@ import androidx.lifecycle.lifecycleScope
 import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
-import com.pels.mobile.utils.camera.capture.PelsCameraCaptureUploader
-import com.pels.mobile.utils.camera.file.PelsCameraFileUtils
-import com.pels.mobile.utils.camera.image.PelsImageResizeUtils
-import com.pels.mobile.utils.camera.image.PelsUploadedImageLoadUtils
-import com.pels.mobile.utils.camera.upload.PelsMultipartUploadUtils
+import com.pels.mobile.frame.camera.capture.PelsCameraCaptureUploader
+import com.pels.mobile.frame.camera.file.PelsCameraFileUtils
+import com.pels.mobile.frame.camera.image.PelsImageResizeUtils
+import com.pels.mobile.frame.camera.image.PelsUploadedImageLoadUtils
+import com.pels.mobile.frame.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.databinding.ActivityTestFileUploadCameraBinding
 import com.pels.mobile.test.PelsTestBaseActivity
 import kotlinx.coroutines.Dispatchers

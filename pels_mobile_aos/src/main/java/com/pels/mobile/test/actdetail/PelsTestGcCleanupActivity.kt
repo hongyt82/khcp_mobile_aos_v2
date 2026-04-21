@@ -3,8 +3,8 @@ package com.pels.mobile.test.actdetail
 import android.os.Bundle
 import androidx.fragment.app.commit
 import com.pels.mobile.R
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityTestGcCleanupBinding
 import com.pels.mobile.test.PelsTestBaseActivity
 import com.pels.mobile.test.fragment.TestGcCleanupDialogFragment

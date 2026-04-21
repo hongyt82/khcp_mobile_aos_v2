@@ -5,8 +5,8 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.util.TypedValue
 import androidx.appcompat.widget.AppCompatTextView
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 
 /**
  * 부모 레이아웃이 할당한 영역(boundary) 안에서 텍스트가 잘리지 않고 전부 보이도록

@@ -6,7 +6,7 @@ import com.pels.mobile.adapters.MessageType
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketMessageBuilder
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketSender
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketUserInfo
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

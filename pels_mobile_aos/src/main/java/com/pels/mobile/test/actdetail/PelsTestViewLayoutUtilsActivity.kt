@@ -5,7 +5,7 @@ import android.widget.Toast
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestViewLayoutUtilsBinding
 import com.pels.mobile.test.PelsTestBaseActivity
-import com.pels.mobile.utils.ViewLayoutUtils
+import com.pels.mobile.frame.utils.ViewLayoutUtils
 
 /** ViewLayoutUtils (레이아웃 정보 읽기) 데모 전용 테스트 Activity. */
 class PelsTestViewLayoutUtilsActivity : PelsTestBaseActivity() {

@@ -3,8 +3,8 @@ package com.pels.mobile.manager.helper
 import android.app.Application
 import android.content.Context
 import android.os.SystemClock
-import com.pels.mobile.utils.bugreport.PelsBugReportFeature
-import com.pels.mobile.utils.bugreport.PelsBugReportStore
+import com.pels.mobile.frame.bugreport.PelsBugReportFeature
+import com.pels.mobile.frame.bugreport.PelsBugReportStore
 import java.io.File
 
 /**

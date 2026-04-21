@@ -1,9 +1,9 @@
 package com.pels.mobile.api.session
 
 import android.content.Context
-import com.pels.mobile.utils.config.PelsSessionConfig
-import com.pels.mobile.utils.preferences.PelsPrefsKeys
-import com.pels.mobile.utils.preferences.PelsSharedPrefsProvider
+import com.pels.mobile.frame.config.PelsSessionConfig
+import com.pels.mobile.frame.preferences.PelsPrefsKeys
+import com.pels.mobile.frame.preferences.PelsSharedPrefsProvider
 
 /**
  * 세션 유휴 시간 관리. (자동 로그아웃 시 사용)

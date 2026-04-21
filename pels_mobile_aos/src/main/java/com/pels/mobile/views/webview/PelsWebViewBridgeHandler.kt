@@ -2,8 +2,8 @@ package com.pels.mobile.views.webview
 
 import android.os.Handler
 import android.os.Looper
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import org.json.JSONObject
 
 /**

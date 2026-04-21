@@ -13,8 +13,8 @@ import com.pels.mobile.R
 import com.pels.mobile.databinding.FragmentWorkInfoBinding
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
-import com.pels.mobile.utils.screen.PelsScreenOrientation
-import com.pels.mobile.utils.screen.PelsScreenOrientationController
+import com.pels.mobile.frame.screen.PelsScreenOrientation
+import com.pels.mobile.frame.screen.PelsScreenOrientationController
 import com.pels.mobile.viewmodel.PelsWorkInfoViewModel
 
 /**

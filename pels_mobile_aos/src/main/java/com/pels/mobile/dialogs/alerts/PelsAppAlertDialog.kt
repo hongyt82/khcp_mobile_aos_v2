@@ -7,7 +7,7 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.pels.mobile.R
-import com.pels.mobile.utils.DimensionUtils
+import com.pels.mobile.frame.utils.DimensionUtils
 
 /**
  * AlertDialog 공용 유틸.

@@ -10,13 +10,13 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.widget.addTextChangedListener
 import com.pels.mobile.R
-import com.pels.mobile.utils.base.PelsDialogFragmentBase
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.base.PelsDialogFragmentBase
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.databinding.DialogOperatingSearchBinding
-import com.pels.mobile.utils.ImeUtils
-import com.pels.mobile.utils.InputFilterUtils
-import com.pels.mobile.utils.WindowInsetsUtils
+import com.pels.mobile.frame.utils.ImeUtils
+import com.pels.mobile.frame.utils.InputFilterUtils
+import com.pels.mobile.frame.utils.WindowInsetsUtils
 
 class PelsOperatingSearchDialogFragment : PelsDialogFragmentBase() {
 

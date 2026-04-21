@@ -8,15 +8,14 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.ImageUploadInfo
-import com.daon.pdf_frame.data.OverlayInfo
 import com.google.gson.Gson
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.request.PelsPrstsCfy
 import com.pels.mobile.datas.UploadItem
-import com.pels.mobile.utils.camera.upload.PelsMultipartUploadUtils
+import com.pels.mobile.frame.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.db.dao.UploadQueueDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

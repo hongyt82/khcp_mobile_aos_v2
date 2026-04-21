@@ -3,7 +3,7 @@ package com.pels.mobile.test.actdetail
 import android.os.Bundle
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestNetworkMonitorBinding
-import com.pels.mobile.utils.network.PelsNetworkMonitor
+import com.pels.mobile.frame.network.PelsNetworkMonitor
 import com.pels.mobile.test.PelsTestBaseActivity
 
 /** NetworkMonitor 상태 확인 전용 테스트 Activity. */

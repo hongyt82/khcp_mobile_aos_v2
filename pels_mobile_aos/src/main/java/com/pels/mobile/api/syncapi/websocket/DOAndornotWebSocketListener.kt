@@ -2,7 +2,7 @@ package com.pels.mobile.api.syncapi.websocket
 
 import android.util.Log
 import com.pels.mobile.syncActivate
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

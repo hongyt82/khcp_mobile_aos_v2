@@ -8,9 +8,9 @@ import com.pels.mobile.R
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
-import com.pels.mobile.utils.camera.file.PelsCameraFileUtils
-import com.pels.mobile.utils.camera.image.PelsUploadedImageLoadUtils
-import com.pels.mobile.utils.camera.upload.PelsCameraCaptureAndUploadController
+import com.pels.mobile.frame.camera.file.PelsCameraFileUtils
+import com.pels.mobile.frame.camera.image.PelsUploadedImageLoadUtils
+import com.pels.mobile.frame.camera.upload.PelsCameraCaptureAndUploadController
 import com.pels.mobile.databinding.ActivityTestCameraCaptureAndUploadBinding
 import com.pels.mobile.test.PelsTestBaseActivity
 import java.io.File

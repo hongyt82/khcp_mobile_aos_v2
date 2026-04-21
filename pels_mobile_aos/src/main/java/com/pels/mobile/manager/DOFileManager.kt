@@ -2,7 +2,7 @@ package com.pels.mobile.manager
 
 import android.content.Context
 import android.util.Log
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.datas.DocumentSession
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.toDocumentFile

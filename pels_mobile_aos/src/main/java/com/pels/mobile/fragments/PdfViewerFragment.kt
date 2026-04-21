@@ -13,7 +13,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -54,8 +54,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import java.io.File
 import java.io.FileOutputStream
-import com.pels.mobile.utils.camera.image.PelsImageResizeOptions
-import com.pels.mobile.utils.camera.image.PelsImageResizeUtils
+import com.pels.mobile.frame.camera.image.PelsImageResizeOptions
+import com.pels.mobile.frame.camera.image.PelsImageResizeUtils
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.gson.Gson
@@ -1119,15 +1119,15 @@ PdfViewerFragment : Fragment() {
     }
 
     private fun setMenuConfigurationChanged(orientation: Int) {
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            canShowPageNavigateView = false
-            binding.menuBarView.showPageNaigateButton(true)
-            binding.pageNaigate.visibility = View.GONE
-        } else if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            canShowPageNavigateView = true
-            binding.menuBarView.showPageNaigateButton(false)
-            showPageNavigate()
-        }
+//        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+//            canShowPageNavigateView = false
+//            binding.menuBarView.showPageNaigateButton(true)
+//            binding.pageNaigate.visibility = View.GONE
+//        } else if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+//            canShowPageNavigateView = true
+//            binding.menuBarView.showPageNaigateButton(false)
+//            showPageNavigate()
+//        }
         binding.menuBarView.viewModel.eventDrawingMode.value = false
         binding.menuBarView.viewModel.eventEditingMode.value = false
         showSubBarView(SUBBAR_TYPE.none)

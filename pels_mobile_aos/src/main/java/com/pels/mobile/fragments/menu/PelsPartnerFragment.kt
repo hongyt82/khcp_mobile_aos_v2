@@ -10,7 +10,7 @@ import androidx.fragment.app.viewModels
 import com.pels.mobile.R
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
-import com.pels.mobile.utils.model.PelsMenuType
+import com.pels.mobile.frame.model.PelsMenuType
 import com.pels.mobile.viewmodel.PelsDocListViewModel
 import com.pels.mobile.databinding.FragmentPartnerBinding
 

@@ -4,7 +4,7 @@ import android.os.Bundle
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestDimensionUtilsBinding
 import com.pels.mobile.test.PelsTestBaseActivity
-import com.pels.mobile.utils.DimensionUtils
+import com.pels.mobile.frame.utils.DimensionUtils
 
 /** DimensionUtils (dp ⇄ px) 데모 전용 테스트 Activity. */
 class PelsTestDimensionUtilsActivity : PelsTestBaseActivity() {

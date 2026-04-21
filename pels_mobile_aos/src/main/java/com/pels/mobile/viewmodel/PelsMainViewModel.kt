@@ -20,12 +20,12 @@ import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ImageDownloadInfo
 import com.pels.mobile.datas.PelsHeaderState
 import com.pels.mobile.manager.DOFileManager
-import com.pels.mobile.utils.model.PelsMenuType
-import com.pels.mobile.utils.network.PelsNetworkMonitor
-import com.pels.mobile.utils.network.PelsNetworkState
+import com.pels.mobile.frame.model.PelsMenuType
+import com.pels.mobile.frame.network.PelsNetworkMonitor
+import com.pels.mobile.frame.network.PelsNetworkState
 import com.pels.mobile.api.session.PelsLoginSessionStore
-import com.pels.mobile.utils.MaskingUtils
-import com.pels.mobile.utils.TimeUtils
+import com.pels.mobile.frame.utils.MaskingUtils
+import com.pels.mobile.frame.utils.TimeUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

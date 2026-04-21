@@ -12,9 +12,9 @@ import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.pels.mobile.R
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsGlobalConfig
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsGlobalConfig
+import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.views.webview.jsbridge.PelsWebViewJsBridge
 import com.pels.mobile.views.webview.jsdialog.PelsWebViewJsDialogHandler
 

@@ -6,9 +6,9 @@ import android.os.Looper
 import android.widget.ArrayAdapter
 import android.widget.Toast
 import com.pels.mobile.R
-import com.pels.mobile.utils.bugreport.PelsBugReportFeature
-import com.pels.mobile.utils.bugreport.PelsBugReportStore
-import com.pels.mobile.utils.bugreport.PelsErrorLogFeature
+import com.pels.mobile.frame.bugreport.PelsBugReportFeature
+import com.pels.mobile.frame.bugreport.PelsBugReportStore
+import com.pels.mobile.frame.bugreport.PelsErrorLogFeature
 import com.pels.mobile.databinding.ActivityUrgentBugReportBinding
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
 import com.pels.mobile.test.PelsTestBaseActivity

@@ -1,8 +1,8 @@
 package com.pels.mobile.views.webview.jsbridge
 
 import android.webkit.JavascriptInterface
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 
 /**
  * Web → Android JavaScript 브릿지 구현체.

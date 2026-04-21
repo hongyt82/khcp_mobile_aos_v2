@@ -5,9 +5,9 @@ import android.content.Intent
 import android.view.View
 import android.widget.Toast
 import com.pels.mobile.R
-import com.pels.mobile.utils.config.PelsGlobalConfig
+import com.pels.mobile.frame.config.PelsGlobalConfig
 import com.pels.mobile.dialogs.alerts.PelsAppAlertDialog
-import com.pels.mobile.utils.PelsDebugUtils
+import com.pels.mobile.frame.utils.PelsDebugUtils
 import com.pels.mobile.test.urgent.PelsUrgentBugReportActivity
 
 /**

@@ -4,7 +4,7 @@ import android.os.Bundle
 import com.pels.mobile.R
 import com.pels.mobile.databinding.ActivityTestMaskingUtilsBinding
 import com.pels.mobile.test.PelsTestBaseActivity
-import com.pels.mobile.utils.MaskingUtils
+import com.pels.mobile.frame.utils.MaskingUtils
 
 class PelsTestMaskingUtilsActivity : PelsTestBaseActivity() {
 

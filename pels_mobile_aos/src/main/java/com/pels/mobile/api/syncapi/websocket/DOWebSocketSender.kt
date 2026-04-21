@@ -1,7 +1,7 @@
 package com.pels.mobile.api.syncapi.websocket
 
 import android.util.Log
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import okhttp3.WebSocket
 
 /**

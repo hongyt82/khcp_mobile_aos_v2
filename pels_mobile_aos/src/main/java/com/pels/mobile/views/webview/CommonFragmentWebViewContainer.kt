@@ -10,13 +10,13 @@ import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import com.pels.mobile.R
-import com.pels.mobile.utils.config.PelsAppLog
-import com.pels.mobile.utils.config.PelsLogTags
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.databinding.FragmentCommonWebviewContainerBinding
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
-import com.pels.mobile.utils.network.PelsNetworkMonitor
-import com.pels.mobile.utils.network.PelsNetworkState
+import com.pels.mobile.frame.network.PelsNetworkMonitor
+import com.pels.mobile.frame.network.PelsNetworkState
 import androidx.core.view.isVisible
 
 /**

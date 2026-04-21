@@ -3,7 +3,7 @@ package com.pels.mobile.api.syncapi.chats
 import android.util.Log
 import com.pels.mobile.adapters.ChatMessage
 import com.pels.mobile.adapters.MessageType
-import com.pels.mobile.utils.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsAppLog
 import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
