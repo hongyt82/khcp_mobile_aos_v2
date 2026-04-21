@@ -13,6 +13,7 @@ import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.frame.model.PelsLoginStatus
 import com.pels.mobile.api.session.PelsLoginSessionStore
+import com.pels.mobile.frame.config.PelsGlobalConfig
 import com.pels.mobile.frame.utils.PelsValidationUtils
 import kotlinx.coroutines.launch
 
@@ -23,6 +24,13 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _loginStatus = MutableLiveData<PelsLoginStatus>(PelsLoginStatus.Idle)
     val loginStatus: LiveData<PelsLoginStatus> = _loginStatus
+
+    //운영모드/개발모드 설정 (서버 접속 url 변경)
+    private val _isProductionMode = MutableLiveData(PelsGlobalConfig.isProductionMode)
+    val isProductionMode: LiveData<Boolean> = _isProductionMode
+
+    private var countChangeProductionMode = 0
+    private val maxCountCPM = 6
 
     fun performLogin(employeeId: String) {
         PelsAppLog.d(PelsLogTags.LOGIN, "performLogin(employeeId=$employeeId)")
@@ -75,5 +83,13 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
     fun resetStatus() {
         PelsAppLog.d(PelsLogTags.LOGIN, "resetStatus() -> Idle")
         _loginStatus.value = PelsLoginStatus.Idle
+    }
+
+    fun onClickedLayoutVersion(){
+        countChangeProductionMode++
+        if (countChangeProductionMode >= maxCountCPM) {
+            countChangeProductionMode = 0
+            _isProductionMode.value = !(_isProductionMode.value ?: true)
+        }
     }
 }

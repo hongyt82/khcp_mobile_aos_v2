@@ -8,6 +8,8 @@ import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
+import android.graphics.Color
+import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.frame.config.PelsGlobalConfig
@@ -19,6 +21,7 @@ import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.frame.utils.PelsKeyboardAvoidance
 import com.pels.mobile.frame.utils.PelsValidationUtils
 import com.pels.mobile.frame.model.PelsLoginStatus
+import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.test.PelsTestEntryTrigger
 import com.pels.mobile.viewmodel.PelsLoginViewModel
 
@@ -37,6 +40,8 @@ class PelsLoginActivity : PelsBaseActivity() {
         binding.viewModel = viewModel
 
         DOLoginDBManager.getInstance().init(this)
+
+        binding.tvVersion.text = BuildConfig.VERSION_NAME
 
         val isFirstCreate = savedInstanceState == null
         restoreState(savedInstanceState)
@@ -154,6 +159,22 @@ class PelsLoginActivity : PelsBaseActivity() {
                     binding.btnLogin.text = getString(R.string.login_button)
                 }
             }
+        }
+
+        viewModel.isProductionMode.observe(this){ isProductionMode ->
+            PelsGlobalConfig.isProductionMode = isProductionMode
+            if (isProductionMode) {
+                binding.tvVersionTitle.setTextColor(Color.BLUE)
+                binding.tvVersion.setTextColor(Color.BLUE)
+                Toast.makeText(this, "운영모드", Toast.LENGTH_SHORT).show()
+            } else {
+                binding.tvVersionTitle.setTextColor(Color.RED)
+                binding.tvVersion.setTextColor(Color.RED)
+                Toast.makeText(this, "개발모드", Toast.LENGTH_SHORT).show()
+            }
+
+            PelsApiClient.pelsApi().resetService()
+            StrokeSendQueueManager.resetApiService()
         }
     }
 

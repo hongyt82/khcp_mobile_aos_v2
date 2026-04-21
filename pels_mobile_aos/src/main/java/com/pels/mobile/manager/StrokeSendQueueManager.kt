@@ -57,7 +57,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
     private var oldCtrLog: CtrlLog? = null //이벤트 중복 입력 방지용
 
-    private val apiService = createRetrofitServiceStroke()
+    private var apiService = createRetrofitServiceStroke()
 
     private var plant:String = "0"
 
@@ -83,6 +83,10 @@ class StrokeSendQueueManager(private val context: Context) {
                 return
             }
             manager.processQueue()
+        }
+
+        fun resetApiService(){
+            instance?.apiService = createRetrofitServiceStroke()
         }
     }
 

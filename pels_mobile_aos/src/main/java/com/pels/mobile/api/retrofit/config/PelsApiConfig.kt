@@ -11,7 +11,7 @@ object PelsApiConfig {
 
     /** 서버 Base URL (끝에 / 포함 권장). Debug/Release 모드에 따라 [PelsGlobalConfig.PELS_API_URL] 사용. */
     var baseUrl: String
-        get() = PelsGlobalConfig.PELS_API_URL
+        get() = PelsGlobalConfig.getPelsAipUrl()
         set(value) { PelsGlobalConfig.setPelsApiUrlForCurrentMode(value) }
 
     /** 연결 타임아웃 (ms) */
