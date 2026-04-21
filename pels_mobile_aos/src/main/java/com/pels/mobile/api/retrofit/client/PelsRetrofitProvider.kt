@@ -1,5 +1,6 @@
 package com.pels.mobile.api.retrofit.client
 
+import android.util.Log
 import com.pels.mobile.api.retrofit.config.PelsApiConfig
 import com.pels.mobile.api.retrofit.interceptor.PelsApiDummyBypassInterceptor
 import com.pels.mobile.api.retrofit.interceptor.PelsApiLoggingInterceptor

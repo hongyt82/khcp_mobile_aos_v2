@@ -130,7 +130,7 @@ fun createRetrofitServiceStroke(): PSApiService {
         .build()
 
     val retrofit = Retrofit.Builder()
-        .baseUrl(PelsGlobalConfig.PELS_TIME_STAMP_API_URL)
+        .baseUrl(PelsGlobalConfig.getTimeStampApiUrl())
         //.client(client)
         .addConverterFactory(ScalarsConverterFactory.create())
         .addConverterFactory(

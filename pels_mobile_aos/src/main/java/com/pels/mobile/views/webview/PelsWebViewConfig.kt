@@ -1,8 +1,7 @@
 package com.pels.mobile.views.webview
 
 import com.pels.mobile.BuildConfig
-import com.pels.mobile.frame.config.PelsGlobalConfig.BASE_WEBVIEW_URL_DEBUG
-import com.pels.mobile.frame.config.PelsGlobalConfig.BASE_WEBVIEW_URL_RELEASE
+import com.pels.mobile.frame.config.PelsGlobalConfig
 
 /**
  * WebView 기반 화면에서 공용으로 사용하는 설정/엔드포인트.
@@ -34,7 +33,7 @@ object PelsWebViewConfig {
      */
 
     val BASE_URL: String
-        get() = if (BuildConfig.DEBUG) BASE_WEBVIEW_URL_DEBUG else BASE_WEBVIEW_URL_RELEASE
+        get() = PelsGlobalConfig.getBaseWebViewUrl()
 
 }
 

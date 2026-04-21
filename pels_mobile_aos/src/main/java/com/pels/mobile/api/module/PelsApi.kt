@@ -13,6 +13,7 @@ import com.pels.mobile.api.data.dto.response.PelsExamCfyUpdateMResponse
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.response.PelsExamJsonSaveMResponse
 import com.pels.mobile.api.data.dto.response.PelsFileUploadResponse
+import com.pels.mobile.api.retrofit.client.PelsRetrofitProvider
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 
@@ -22,7 +23,12 @@ import okhttp3.ResponseBody
  */
 class PelsApi : PelsBaseApi() {
 
-    private val service get() = PelsApiClientBase.getMainService()
+    private var service = PelsApiClientBase.getMainService()
+
+    fun resetService(){
+        PelsRetrofitProvider.reset()
+        service = PelsApiClientBase.getMainService()
+    }
 
     /**
      * 수행기록 단말기 API 1번 -> 사용자 정보 조회
