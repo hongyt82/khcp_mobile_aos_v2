@@ -50,6 +50,8 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
 
     private var scrollEnabled = true
 
+    var drawingMode = false
+
     private var isTwoFingerScroll = false
     private var lastTwoFingerX = 0f
     private var lastTwoFingerY = 0f
@@ -81,7 +83,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
         // 🔥 2손가락 스크롤 처리
-        if (!scrollEnabled && ev.pointerCount == 2) {
+        if (drawingMode && (ev.pointerCount == 2||isTwoFingerScroll)) {
 
             val y = (ev.getY(0) + ev.getY(1)) / 2f
             val x = (ev.getX(0) + ev.getX(1)) / 2f
@@ -91,11 +93,27 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                 MotionEvent.ACTION_POINTER_DOWN,
                 MotionEvent.ACTION_MOVE -> {
                     if (isTwoFingerScroll) {
-                        val dy = lastTwoFingerY - y
-                        val dx = lastTwoFingerX - x
+                        val dy = y - lastTwoFingerY
+                        val dx = x - lastTwoFingerX
 
-                        // 👉 핵심: RecyclerView 직접 스크롤
-                        scrollBy(dx.toInt(), dy.toInt())
+                        if (scaleFactor==1f) {
+                            scrollBy(0, -dy.toInt())
+                        }else {
+                            val pointerIndex = ev.findPointerIndex(activePointerId)
+                            if (pointerIndex != -1) {
+                                val x = ev.getX(pointerIndex)
+                                val y = ev.getY(pointerIndex)
+                                val dx = x - lastTouchX
+                                val dy = y - lastTouchY
+                                posX += dx * scaleFactor
+                                posY += dy * scaleFactor
+                                clampPosition()
+                                invalidate()
+
+                                lastTouchX = x
+                                lastTouchY = y
+                            }
+                        }
 
                         lastTwoFingerY = y
                         lastTwoFingerX = x
@@ -104,16 +122,31 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                         isTwoFingerScroll = true
                         lastTwoFingerY = y
                         lastTwoFingerX = x
+                        lastTouchX = ev.x
+                        lastTouchY = ev.y
+                        activePointerId = ev.getPointerId(0)
                         Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_DOWN")
                     }
                 }
 
                 MotionEvent.ACTION_POINTER_UP,
-                MotionEvent.ACTION_UP,
-                MotionEvent.ACTION_CANCEL -> {
+                MotionEvent.ACTION_UP ->  {
                     isTwoFingerScroll = false
                     lastTwoFingerY = 0f
+                    lastTwoFingerX = 0f
+                    val pointerIndex = ev.actionIndex
+                    val pointerId = ev.getPointerId(pointerIndex)
+                    if (pointerId == activePointerId) {
+                        val newPointerIndex = if (pointerIndex == 0) 1 else 0
+                        lastTouchX = ev.getX(newPointerIndex)
+                        lastTouchY = ev.getY(newPointerIndex)
+                        activePointerId = ev.getPointerId(newPointerIndex)
+                    }
                     Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_UP")
+                }
+                MotionEvent.ACTION_CANCEL -> {
+                    isTwoFingerScroll = false
+                    activePointerId = INVALID_POINTER_ID
                 }
             }
 
@@ -200,12 +233,6 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
     /**
      * Transforms canvas for zoom + pan before drawing children.
      */
-    override fun onDraw(canvas: Canvas) {
-        canvas.withTranslation(posX, posY) {
-            scale(scaleFactor, scaleFactor)
-            super.onDraw(this)
-        }
-    }
 
     override fun dispatchDraw(canvas: Canvas) {
         canvas.withTranslation(posX, posY) {
@@ -218,7 +245,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      * Allow vertical scroll only when zoomed in.
      */
     override fun canScrollVertically(direction: Int): Boolean {
-        return scaleFactor > 1f && super.canScrollVertically(direction)
+        return drawingMode || (scaleFactor > 1f && super.canScrollVertically(direction))
     }
 
     /**
