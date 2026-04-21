@@ -95,7 +95,7 @@ object PelsPSApiBugReporter {
             appendLine("type=PS_API_HTTP")
             appendLine("operation=${operation.trim()}")
             appendLine("httpCode=$httpCode")
-            appendLine("baseUrl=${PelsGlobalConfig.PELS_TIME_STAMP_API_URL}")
+            appendLine("baseUrl=${PelsGlobalConfig.getTimeStampApiUrl()}")
             appendLine("debuggable=${PelsDebugUtils.isDebuggable(context.applicationContext)}")
             if (!extra.isNullOrBlank()) {
                 appendLine("extra=${extra.trim()}")
@@ -128,7 +128,7 @@ object PelsPSApiBugReporter {
         val body = buildString {
             appendLine("type=PS_API_EXCEPTION")
             appendLine("operation=${operation.trim()}")
-            appendLine("baseUrl=${PelsGlobalConfig.PELS_TIME_STAMP_API_URL}")
+            appendLine("baseUrl=${PelsGlobalConfig.getTimeStampApiUrl()}")
             appendLine("debuggable=${PelsDebugUtils.isDebuggable(context.applicationContext)}")
             if (!extra.isNullOrBlank()) {
                 appendLine("extra=${extra.trim()}")
