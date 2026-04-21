@@ -28,13 +28,13 @@ interface PSApiService {
     ): Call<ResponseBody>
 
     @Multipart
-    @POST("/pels/api/strokes")
+    @POST("/pels/api/strokes/insert")
     fun uploadStroke(
         @Part("meta") meta: RequestBody,
         @Part path: MultipartBody.Part
     ): Call<String>
 
-    @HTTP(method = "DELETE", path = "/pels/api/strokes", hasBody = true)
+    @POST("/pels/api/strokes/delete")
     fun deleteStroke(
         @Body body: RequestBody
     ): Call<String>
@@ -51,12 +51,12 @@ interface PSApiService {
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/pels/api/pages")
+    @POST("/pels/api/pages/insert")
     fun updatePage(
         @Body request: RequestBody
     ): Call<String>
 
-    @HTTP(method = "DELETE", path = "/pels/api/pages", hasBody = true)
+    @POST("/pels/api/pages/delete")
     fun deletePage(
         @Body body: RequestBody
     ): Call<String>
@@ -66,19 +66,19 @@ interface PSApiService {
         @Body body: RequestBody
     ): Call<String>
 
-    @POST("/pels/api/images")
+    @POST("/pels/api/images/insert")
     fun updatePicture(
         @Body request: RequestBody
     ): Call<String>
 
-    @HTTP(method = "DELETE", path = "/pels/api/images", hasBody = true)
+    @POST("/pels/api/images/delete")
     fun deletePicture(
         @Body body: RequestBody
     ): Call<String>
 }
 
 data class TIME_STAMP_ITEM(
-    val EVENT_TYP_SQNO: Int, //1 : 페이지 추가, 2 : 페이지 삭제, 3 : 스트로크 추가, 4 : 스트로크 삭제, 5: 사진추가, 6: 사진삭제, 7: 사진 이동
+    val EVENT_TYP_SQNO: Int, //1 : 페이지 추가, 2 : 페이지 삭제, 3 : 스트로크 추가, 4 : 스트로크 삭제, 5: 사진컨테이너추가, 6: 사진추가/변경, 7: 사진이동, 8: 사진삭제
     val PWPL_ID: String, //PLANT 발전소 id
     val CHCK_SNO: Long, //문서번호
     val PAGE_CNT: Int, //페이지번호

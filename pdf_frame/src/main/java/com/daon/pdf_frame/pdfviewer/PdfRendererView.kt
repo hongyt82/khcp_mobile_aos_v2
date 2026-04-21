@@ -693,6 +693,7 @@ class PdfRendererView @JvmOverloads constructor(
 
     fun setEnableDrawing(isEnabled: Boolean) {
         //recyclerView.snapToNearestPage()
+        recyclerView.drawingMode = isEnabled
         recyclerView.setScrollEnabled(!isEnabled)
         drawingSettings.enableDrawing.postValue(isEnabled)
     }
