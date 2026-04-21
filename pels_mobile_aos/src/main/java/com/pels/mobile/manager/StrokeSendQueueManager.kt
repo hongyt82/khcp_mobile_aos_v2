@@ -3,7 +3,6 @@ package com.pels.mobile.manager
 import android.content.Context
 import android.graphics.PointF
 import android.util.Log
-import com.pels.mobile.frame.config.PelsAppLog
 import androidx.lifecycle.MutableLiveData
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
@@ -23,6 +22,8 @@ import com.pels.mobile.api.TSI_IMAGE
 import com.pels.mobile.api.TSI_STROKE
 import com.pels.mobile.api.TSI_TYPE
 import com.pels.mobile.api.createRetrofitServiceStroke
+import com.pels.mobile.frame.bugreport.PelsPSApiBugReporter
+import com.pels.mobile.frame.bugreport.PelsPSApiBugReporter.PsApiOperation
 import com.pels.mobile.datas.STROKE_EVENT_LOG
 import com.pels.mobile.db.StrockeDBHelper
 import com.pels.mobile.api.session.PelsLoginSessionStore
@@ -185,6 +186,12 @@ class StrokeSendQueueManager(private val context: Context) {
                     delay(10)
                 } catch (e: Exception) {
                     Log.d(TAG, "error sendLog: ${strokeEventLog.id}, ${strokeEventLog.type}")
+                    PelsPSApiBugReporter.reportException(
+                        context,
+                        PsApiOperation.PROCESS_QUEUE,
+                        e,
+                        "mode=singleItem logId=${strokeEventLog.id} type=${strokeEventLog.type}",
+                    )
                     e.printStackTrace()
                     isSending = false
                     Log.d(TAG, "isSending = false")
@@ -227,6 +234,12 @@ class StrokeSendQueueManager(private val context: Context) {
                     scheduleRetry()
                 } catch (e: Exception) {
                     Log.d(TAG, "error sendListLog")
+                    PelsPSApiBugReporter.reportException(
+                        context,
+                        PsApiOperation.PROCESS_QUEUE,
+                        e,
+                        "mode=batch",
+                    )
                     e.printStackTrace()
                     isSending = false
                     Log.d(TAG, "isSending = false")
@@ -291,14 +304,25 @@ class StrokeSendQueueManager(private val context: Context) {
                 } else {
                     val raw = response.errorBody()?.string()
                     Log.e(TAG, "❌ server error ${response.code()} $raw")
-                    PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
+                    PelsPSApiBugReporter.reportHttpFailure(
+                        context,
+                        PsApiOperation.UPDATE_STROKE_LIST,
+                        response.code(),
+                        raw,
+                        extra = listSendLogPair.toLog(),
+                    )
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "❌ network error : ${e.message}")
-                PelsAppLog.captureError(TAG, "❌ network error : ${e.message}", e)
+                PelsPSApiBugReporter.reportException(
+                    context,
+                    PsApiOperation.UPDATE_STROKE_LIST,
+                    e,
+                    extra = listSendLogPair.toLog(),
+                )
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -311,6 +335,8 @@ class StrokeSendQueueManager(private val context: Context) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
 
         val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
+        val strokeOp =
+            if (type == TSI_TYPE.STROKE_DEL.value) PsApiOperation.DELETE_STROKE else PsApiOperation.UPLOAD_STROKE
 
         try {
             val response = if (type==TSI_TYPE.STROKE_DEL.value) {
@@ -326,14 +352,25 @@ class StrokeSendQueueManager(private val context: Context) {
             } else {
                 val raw = response.errorBody()?.string()
                 Log.e(TAG, "❌ server error ${response.code()} $raw")
-                PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
+                PelsPSApiBugReporter.reportHttpFailure(
+                    context,
+                    strokeOp,
+                    response.code(),
+                    raw,
+                    extra = "logId=$id strokeId=${strokeInfo.id} publishId=${log.doc.publishId}",
+                )
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
-            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
+            PelsPSApiBugReporter.reportException(
+                context,
+                strokeOp,
+                e,
+                extra = "logId=$id strokeId=${strokeInfo.id} publishId=${log.doc.publishId}",
+            )
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {
@@ -533,14 +570,25 @@ class StrokeSendQueueManager(private val context: Context) {
                 } else {
                     val raw = response.errorBody()?.string()
                     Log.e(TAG, "❌ server error ${response.code()} $raw")
-                    PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
+                    PelsPSApiBugReporter.reportHttpFailure(
+                        context,
+                        PsApiOperation.UPDATE_PAGE_LIST,
+                        response.code(),
+                        raw,
+                        extra = listSendLogPair.toLog(),
+                    )
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "❌ network error : ${e.message}")
-                PelsAppLog.captureError(TAG, "❌ network error : ${e.message}", e)
+                PelsPSApiBugReporter.reportException(
+                    context,
+                    PsApiOperation.UPDATE_PAGE_LIST,
+                    e,
+                    extra = listSendLogPair.toLog(),
+                )
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -551,6 +599,8 @@ class StrokeSendQueueManager(private val context: Context) {
 
     private suspend fun sendPageInfo(id: Long, type: Int, log: CtrlLog) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+        val pageOp =
+            if (type == TSI_TYPE.PAGE_DEL.value) PsApiOperation.DELETE_PAGE else PsApiOperation.UPDATE_PAGE
 
         try {
             val response = if (type==TSI_TYPE.PAGE_DEL.value) {
@@ -566,14 +616,25 @@ class StrokeSendQueueManager(private val context: Context) {
             } else {
                 val raw = response.errorBody()?.string()
                 Log.e(TAG, "❌ server error ${response.code()} $raw")
-                PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
+                PelsPSApiBugReporter.reportHttpFailure(
+                    context,
+                    pageOp,
+                    response.code(),
+                    raw,
+                    extra = "logId=$id publishId=${log.doc.publishId} pageNo=${log.doc.pageNo}",
+                )
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
-            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
+            PelsPSApiBugReporter.reportException(
+                context,
+                pageOp,
+                e,
+                extra = "logId=$id publishId=${log.doc.publishId} pageNo=${log.doc.pageNo}",
+            )
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {
@@ -685,14 +746,25 @@ class StrokeSendQueueManager(private val context: Context) {
                 } else {
                     val raw = response.errorBody()?.string()
                     Log.e(TAG, "❌ server error ${response.code()} $raw")
-                    PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
+                    PelsPSApiBugReporter.reportHttpFailure(
+                        context,
+                        PsApiOperation.UPDATE_PICTURE_LIST,
+                        response.code(),
+                        raw,
+                        extra = listSendLogPair.toLog(),
+                    )
                     scheduleRetry()
                     chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
                 }
 
             } catch (e: Exception) {
                 Log.e(TAG, "❌ network error : ${e.message}")
-                PelsAppLog.captureError(TAG, "❌ network error : ${e.message}", e)
+                PelsPSApiBugReporter.reportException(
+                    context,
+                    PsApiOperation.UPDATE_PICTURE_LIST,
+                    e,
+                    extra = listSendLogPair.toLog(),
+                )
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             } finally {
@@ -703,6 +775,8 @@ class StrokeSendQueueManager(private val context: Context) {
 
     private suspend fun sendImageInfo(id: Long, type: Int, log: CtrlLog) {
         chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.sending)
+        val imageOp =
+            if (type == TSI_TYPE.IMAGE_DEL.value) PsApiOperation.DELETE_PICTURE else PsApiOperation.UPDATE_PICTURE
 
         try {
             val response = if (type==TSI_TYPE.IMAGE_DEL.value) {
@@ -718,14 +792,25 @@ class StrokeSendQueueManager(private val context: Context) {
             } else {
                 val raw = response.errorBody()?.string()
                 Log.e(TAG, "❌ server error ${response.code()} $raw")
-                PelsAppLog.captureError(TAG, "❌ server error ${response.code()} $raw", null)
+                PelsPSApiBugReporter.reportHttpFailure(
+                    context,
+                    imageOp,
+                    response.code(),
+                    raw,
+                    extra = "logId=$id eventType=$type publishId=${log.doc.publishId}",
+                )
                 scheduleRetry()
                 chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
             }
 
         } catch (e: Exception) {
             Log.e(TAG, "❌ network error  ${e.message}")
-            PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
+            PelsPSApiBugReporter.reportException(
+                context,
+                imageOp,
+                e,
+                extra = "logId=$id eventType=$type publishId=${log.doc.publishId}",
+            )
             scheduleRetry()
             chageSendQueueStatus.postValue(SEND_QUEUE_STATUS.error)
         } finally {
