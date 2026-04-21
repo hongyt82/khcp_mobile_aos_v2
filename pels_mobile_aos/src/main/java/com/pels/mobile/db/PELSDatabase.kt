@@ -76,6 +76,26 @@ class PELSDatabase(context: Context)
             )
             """.trimIndent()
         )
+
+        db.execSQL(
+            """
+            CREATE TABLE executor_table (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                CHCK_SNO INTEGER,
+                name TEXT,
+                executor_id INTEGER
+            )
+            """.trimIndent()
+        )
+
+        db.execSQL(
+            """
+            CREATE TABLE executor_main (                
+                CHCK_SNO INTEGER PRIMARY KEY,                
+                executor_id INTEGER
+            )
+            """.trimIndent()
+        )
     }
 
     override fun onUpgrade(

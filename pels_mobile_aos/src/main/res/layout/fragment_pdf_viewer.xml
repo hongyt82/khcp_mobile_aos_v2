@@ -33,6 +33,32 @@
             app:layout_constraintTop_toBottomOf="@+id/menuBarView"
             app:layout_constraintVertical_bias="0.0" />
 
+        <LinearLayout
+            android:id="@+id/layoutExecutor"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_blue_border"
+            android:orientation="horizontal"
+            android:padding="10dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/menuBarView">
+
+            <TextView
+                android:id="@+id/tvExecutorTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="수행자 : "
+                android:textColor="@color/daon_blue" />
+
+            <TextView
+                android:id="@+id/tvExecutor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="아무개"
+                android:textColor="@color/daon_blue" />
+        </LinearLayout>
 
         <com.pels.mobile.views.RightMenuBarView
             android:id="@+id/rightMenuBarView"
@@ -56,9 +82,10 @@
             android:id="@+id/pageNaigate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintTop_toBottomOf="@+id/searchBarView"
+            android:visibility="gone"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"/>
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/searchBarView" />
 
         <com.pels.mobile.views.EditPageBarView
             android:id="@+id/editPageBarView"

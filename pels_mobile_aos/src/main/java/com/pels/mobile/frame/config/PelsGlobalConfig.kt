@@ -6,7 +6,7 @@ import com.pels.mobile.BuildConfig
  * 전역 설정 필요한 사항 모두 이곳에
  */
 object PelsGlobalConfig {
-    val isLocalTest = false
+    val isLocalTest = true
     var isProductionMode = false//!isDebugBuild()
 
     /** Debug 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */
