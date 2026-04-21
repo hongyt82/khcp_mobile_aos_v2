@@ -40,6 +40,31 @@
 
                 <!-- 중앙 로그인 폼 (기존 구조 유지) -->
                 <LinearLayout
+                    android:id="@+id/layoutVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
+                    android:layout_marginEnd="20dp"
+                    android:orientation="horizontal"
+                    android:padding="10dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <TextView
+                        android:id="@+id/tvVersionTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ver. " />
+
+                    <TextView
+                        android:id="@+id/tvVersion"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="0.0.0" />
+                </LinearLayout>
+
+
+                <LinearLayout
                     android:id="@+id/login_form_container"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
