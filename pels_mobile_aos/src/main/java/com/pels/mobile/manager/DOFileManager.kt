@@ -5,6 +5,8 @@ import android.util.Log
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.datas.DocumentSession
 import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.EXECUTOR
+import com.pels.mobile.datas.EXECUTOR_MAIN
 import com.pels.mobile.datas.toDocumentFile
 import com.pels.mobile.datas.toSession
 import com.pels.mobile.db.PELSDatabase
@@ -228,4 +230,34 @@ class DOFileManager() {
 
         return result > 0
     }
+
+    fun insertExecutor(executor: EXECUTOR):Long{
+        return executorTableDao.insert(executor)
+    }
+
+    fun updateExecutor(executor: EXECUTOR):Int{
+        return executorTableDao.update(executor)
+    }
+
+    fun getExecutorList(chckSno: Long, pwplId: String):List<EXECUTOR>{
+        return executorTableDao.getList(chckSno, pwplId)
+    }
+
+    fun deleteExecutor(chckSno: Long, pwplId: String):Int{
+        return executorTableDao.delete(chckSno, pwplId)
+    }
+
+    fun setExecutorMain(em: EXECUTOR_MAIN):Long{
+        val exist = executorMainDao.exist(em.CHCK_SNO, em.PWPL_ID)
+        if (exist) return executorMainDao.update(em).toLong()
+        return executorMainDao.insert(em)
+    }
+
+    fun getExecutorMain(chckSno: Long, pwplId: String): EXECUTOR_MAIN? {
+        return executorMainDao.get(chckSno, pwplId)
+    }
+    fun deleteExecutorMain(chckSno: Long, pwplId: String):Int{
+        return executorMainDao.delete(chckSno, pwplId)
+    }
+
 }

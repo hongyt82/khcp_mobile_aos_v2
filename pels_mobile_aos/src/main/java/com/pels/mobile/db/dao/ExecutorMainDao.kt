@@ -20,7 +20,6 @@ class ExecutorMainDao(private val db: SQLiteDatabase) {
     }
 
     fun update(em: EXECUTOR_MAIN): Int {
-
         val cv = ContentValues()
 
         cv.put("CHCK_SNO", em.CHCK_SNO)
@@ -34,6 +33,18 @@ class ExecutorMainDao(private val db: SQLiteDatabase) {
             arrayOf(
                 em.CHCK_SNO.toString(), em.PWPL_ID)
         )
+    }
+
+    fun exist(chckSno: Long, pwplId: String): Boolean {
+        val cursor = db.rawQuery(
+            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND PWPL_ID=?",
+            arrayOf(chckSno.toString(), pwplId)
+        )
+
+        val result = cursor.moveToFirst()
+        cursor.close()
+
+        return result
     }
 
     fun get(chckSno: Long, pwplId: String): EXECUTOR_MAIN? {

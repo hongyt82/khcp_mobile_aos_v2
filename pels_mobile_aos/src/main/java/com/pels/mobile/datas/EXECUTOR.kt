@@ -5,11 +5,11 @@ data class EXECUTOR(
     val CHCK_SNO: Long,
     val PWPL_ID: String,
     val name: String,
-    val executor_id: Long?=null
+    val executor_id: Long
 )
 
 data class EXECUTOR_MAIN(
     val CHCK_SNO: Long,
     val PWPL_ID: String,
-    val executor_id: Long?=null
+    val executor_id: Long
 )

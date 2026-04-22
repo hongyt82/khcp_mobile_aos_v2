@@ -96,8 +96,9 @@ class PELSDatabase(context: Context)
 
         db.execSQL(
             """
-            CREATE TABLE executor_main (                
-                CHCK_SNO INTEGER PRIMARY KEY,  
+            CREATE TABLE executor_main (   
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                CHCK_SNO INTEGER,  
                 PWPL_ID TEXT,              
                 executor_id INTEGER
             )
