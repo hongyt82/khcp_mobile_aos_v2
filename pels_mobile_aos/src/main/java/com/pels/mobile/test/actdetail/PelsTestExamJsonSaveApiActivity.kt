@@ -51,7 +51,7 @@ class PelsTestExamJsonSaveApiActivity : PelsTestBaseActivity() {
 
         setResultText("호출 중…")
         lifecycleScope.launch {
-            val result = PelsApiClient.pelsApi().examJsonSaveM(PelsExamJsonSaveMRequest(chckSno, json))
+            val result = PelsApiClient.pelsApi().examJsonSaveM(PelsExamJsonSaveMRequest(chckSno, "",json))
             withContext(Dispatchers.Main) {
                 val msg = result.fold(
                     onSuccess = { resp ->

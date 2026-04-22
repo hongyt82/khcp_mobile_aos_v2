@@ -9,6 +9,7 @@ package com.pels.mobile.api.data.dto.request
  */
 data class PelsExamCfyUpdateMRequest(
     val chckSno: Long,
+    val pwplId: String,
     val prstsCfy: PelsPrstsCfy
 )
 

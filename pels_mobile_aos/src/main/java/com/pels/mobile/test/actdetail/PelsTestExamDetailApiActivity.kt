@@ -45,7 +45,7 @@ class PelsTestExamDetailApiActivity : PelsTestBaseActivity() {
         }
         setResultText("호출 중…")
         lifecycleScope.launch {
-            val result = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(chckSno))
+            val result = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(chckSno, ""))
             withContext(Dispatchers.Main) {
                 val msg = result.fold(
                     onSuccess = { resp ->

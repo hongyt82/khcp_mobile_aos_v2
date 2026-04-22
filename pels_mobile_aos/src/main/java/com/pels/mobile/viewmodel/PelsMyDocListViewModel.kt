@@ -114,7 +114,7 @@ class PelsMyDocListViewModel : ViewModel() {
     fun getItemInfo(application: Application, item: ExamItem) {
         viewModelScope.launch {
             try {
-                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.CHCK_SNO ?: 0))
+                val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.CHCK_SNO ?: 0, item.PWPL_ID ?: ""))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 불러오는데 실패했습니다."
                     return@launch

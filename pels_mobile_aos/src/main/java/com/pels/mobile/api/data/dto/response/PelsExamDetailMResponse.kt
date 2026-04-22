@@ -36,6 +36,9 @@ data class PelsExamDetailMResponse(
     val docTypCd: String? = null,
 
     @SerializedName("PRCDOC_NM")
-    val prcDocNm: String? = null
+    val prcDocNm: String? = null,
+
+    @SerializedName("PWPL_ID")
+    val pwplId: String? = null
 )
 

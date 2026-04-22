@@ -174,7 +174,7 @@ class DocUploadQueueManager(private val context: Context) {
             if (!file.exists()) throw Exception("File not found: $filePath")
             val overlayJson = file.readText()
 
-            val request = PelsExamJsonSaveMRequest(CHCK_SNO, overlayJson)
+            val request = PelsExamJsonSaveMRequest(CHCK_SNO, PWPL_ID, overlayJson)
             val response = PelsApiClient.pelsApi().examJsonSaveM(request)
 
             if (response.isSuccess) {
@@ -219,7 +219,7 @@ class DocUploadQueueManager(private val context: Context) {
         chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, pwplId,SEND_QUEUE_STATUS.sending))
 
         try {
-            val request = PelsExamCfyUpdateMRequest(CHCK_SNO.toLong(), PelsPrstsCfy.fromCode(PRSTS_CFY))
+            val request = PelsExamCfyUpdateMRequest(CHCK_SNO.toLong(), pwplId, PelsPrstsCfy.fromCode(PRSTS_CFY))
             val response = PelsApiClient.pelsApi().examCfyUpdateM(request)
 
             if (response.isSuccess) {

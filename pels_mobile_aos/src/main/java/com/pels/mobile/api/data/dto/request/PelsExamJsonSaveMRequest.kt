@@ -9,6 +9,7 @@ package com.pels.mobile.api.data.dto.request
  */
 data class PelsExamJsonSaveMRequest(
     val chckSno: Long,
+    val pwplId: String,
     val frmOverJson: String
 )
 

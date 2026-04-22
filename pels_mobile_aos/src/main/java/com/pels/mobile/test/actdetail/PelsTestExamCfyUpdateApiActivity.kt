@@ -64,7 +64,7 @@ class PelsTestExamCfyUpdateApiActivity : PelsTestBaseActivity() {
         val status = getSelectedStatus()
         setResultText("호출 중…")
         lifecycleScope.launch {
-            val result = PelsApiClient.pelsApi().examCfyUpdateM(PelsExamCfyUpdateMRequest(chckSno, status))
+            val result = PelsApiClient.pelsApi().examCfyUpdateM(PelsExamCfyUpdateMRequest(chckSno, "",status))
             withContext(Dispatchers.Main) {
                 val msg = result.fold(
                     onSuccess = { resp ->

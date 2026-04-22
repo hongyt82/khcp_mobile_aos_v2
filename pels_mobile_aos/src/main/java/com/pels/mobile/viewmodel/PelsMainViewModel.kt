@@ -260,7 +260,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                 val CHCK_SNO = dd.docInfo.CHCK_SNO
                 val PWPL_ID = dd.docInfo.PWPL_ID ?: ""
                 val response =
-                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(CHCK_SNO ?: 0))
+                    PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(CHCK_SNO ?: 0, PWPL_ID))
                 if (!response.isSuccess) {
                     _errorMessage.value = "데이터를 업데이트하는데 실패했습니다."
                     return@launch

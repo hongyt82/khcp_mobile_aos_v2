@@ -120,7 +120,8 @@ interface PelsApiService {
      */
     @GET("Exam_Detail_M.do")
     fun examDetailM(
-        @Query("CHCK_SNO") chckSno: Long
+        @Query("CHCK_SNO") chckSno: Long,
+        @Query("PWPL_ID") pwplId: String
     ): Call<PelsExamDetailMResponse>
 
     // ========== EXAM_CFY_UPDATE (Exam_CFY_Update_M.do) ==========
@@ -135,6 +136,7 @@ interface PelsApiService {
     @GET("Exam_CFY_Update_M.do")
     fun examCfyUpdateM(
         @Query("CHCK_SNO") chckSno: Long,
+        @Query("PWPL_ID") pwplId: String,
         @Query("PRSTS_CFY") prstsCfy: String
     ): Call<PelsExamCfyUpdateMResponse>
 
@@ -151,6 +153,7 @@ interface PelsApiService {
     @POST("Exam_JsonSave_M.do")
     fun examJsonSaveM(
         @Field("CHCK_SNO") chckSno: Long,
+        @Field("PWPL_ID") pwplId: String,
         @Field("FRM_OVER_JSON") frmOverJson: String
     ): Call<PelsExamJsonSaveMResponse>
 
