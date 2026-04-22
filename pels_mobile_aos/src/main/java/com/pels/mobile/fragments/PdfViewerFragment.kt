@@ -1172,6 +1172,10 @@ PdfViewerFragment : Fragment() {
         val pwplId = viewModel.overlayManager?.getPWPL_ID() ?: return
         val name = PelsLoginSessionStore.getLoginResponse()?.userName ?: return
 
+        if (oldSubbarType == SUBBAR_TYPE.left_menu) {
+            showSubBarView(SUBBAR_TYPE.none)
+        }
+
         val userInfo = EXECUTOR(CHCK_SNO = chckSno.toLong(), PWPL_ID = pwplId, executor_id = 0L, name = name)
         ExecutorManagerDialog(requireContext(), userInfo) { selected ->
             // 선택된 EXECUTOR 여기서 받음
