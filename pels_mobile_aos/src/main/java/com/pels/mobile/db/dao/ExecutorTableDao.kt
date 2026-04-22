@@ -13,6 +13,7 @@ class ExecutorTableDao(private val db: SQLiteDatabase) {
         val cv = ContentValues()
 
         cv.put("CHCK_SNO", executor.CHCK_SNO)
+        cv.put("PWPL_ID", executor.PWPL_ID)
         cv.put("name", executor.name)
         cv.put("executor_id", executor.executor_id)
 
@@ -24,26 +25,28 @@ class ExecutorTableDao(private val db: SQLiteDatabase) {
         val cv = ContentValues()
 
         cv.put("CHCK_SNO", executor.CHCK_SNO)
+        cv.put("PWPL_ID", executor.PWPL_ID)
         cv.put("name", executor.name)
         cv.put("executor_id", executor.executor_id)
 
         return db.update(
             TABLE,
             cv,
-            "CHCK_SNO=? AND name=?",
+            "CHCK_SNO=? AND PWPL_ID=? AND name=?",
             arrayOf(
                 executor.CHCK_SNO.toString(),
+                executor.PWPL_ID,
                 executor.name)
         )
     }
 
-    fun getList(chckSno: Long): List<EXECUTOR> {
+    fun getList(chckSno: Long, pwplId: String): List<EXECUTOR> {
 
         val list = mutableListOf<EXECUTOR>()
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE CHCK_SNO=?",
-            arrayOf(chckSno.toString())
+            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND PWPL_ID=?",
+            arrayOf(chckSno.toString(), pwplId)
         )
 
         cursor.use { c ->
@@ -57,11 +60,11 @@ class ExecutorTableDao(private val db: SQLiteDatabase) {
         return list
     }
 
-    fun delete(chckSno: Long): Int {
+    fun delete(chckSno: Long, pwplId: String): Int {
         return db.delete(
             TABLE,
-            "CHCK_SNO=?",
-            arrayOf(chckSno.toString())
+            "CHCK_SNO=? AND PWPL_ID=?",
+            arrayOf(chckSno.toString(), pwplId)
         )
     }
 
@@ -70,6 +73,7 @@ class ExecutorTableDao(private val db: SQLiteDatabase) {
         return EXECUTOR(
             id = c.getLong(c.getColumnIndexOrThrow("id")),
             CHCK_SNO = c.getLong(c.getColumnIndexOrThrow("CHCK_SNO")),
+            PWPL_ID = c.getString(c.getColumnIndexOrThrow("PWPL_ID")),
             name = c.getString(c.getColumnIndexOrThrow("name")),
             executor_id = c.getLong(c.getColumnIndexOrThrow("executor_id")),
         )

@@ -435,11 +435,13 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
                             DOFileManager.getInstance().updateDocumentStatus(
                                 openDocInfo.docInfo.CHCK_SNO,
+                                openDocInfo.docInfo.PWPL_ID ?: "",
                                 openDocInfo.docInfo.STATUS!!
                             )
 
                             DocUploadQueueManager.getInstance().enqueueChangeStatus(
                                 openDocInfo.docInfo.CHCK_SNO,
+                                openDocInfo.docInfo.PWPL_ID ?: "",
                                 openDocInfo.docInfo.STATUS!!
                             )
 
@@ -753,6 +755,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
     fun saveOverlayJson(isStart:Boolean = false, isEnd:Boolean = false){
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
         val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
+        val pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: return
         val overlayManager = pdfViewerFragment?.getOverlayManager() ?: return
         overlayManager.setUpdateDateNow()
         val overlayInfo = pdfViewerFragment?.getOverlayManager()?.getOrNull() ?: return
@@ -763,6 +766,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
         DocUploadQueueManager.getInstance().enqueueUpdateDoc(
             chckSno,
+            pwplId,
             overlayPath
         )
     }
@@ -772,15 +776,18 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         saveOverlayJson(isStart = false, isEnd = true)
 
         val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
+        val pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: return
         val status = "C"
         viewModel.docInfo?.docInfo?.STATUS = status
         DOFileManager.getInstance().updateDocumentStatus(
             chckSno,
+            pwplId,
             status
         )
         //문서업데이트 큐에 등록 -> 전송
         DocUploadQueueManager.getInstance().enqueueChangeStatus(
             chckSno,
+            pwplId,
             status
         )
 

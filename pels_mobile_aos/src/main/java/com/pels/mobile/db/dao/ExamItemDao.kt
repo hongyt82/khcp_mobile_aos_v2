@@ -17,7 +17,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
      * =============================== */
     fun insert(item: ExamItem): Long {
 
-        val exist = exists(item.CHCK_SNO ?: 0, item.OWNER_ID ?: "")
+        val exist = exists(item.CHCK_SNO ?: 0, item.PWPL_ID ?: "", item.OWNER_ID ?: "")
         if (exist) return -1
 
         val cv = toContentValues(item)
@@ -30,6 +30,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
      * =============================== */
     fun updateStatus(
         chckSno: Int,
+        pwplId: String,
         userId: String,
         status: String
     ): Int {
@@ -40,13 +41,14 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         return db.update(
             TABLE,
             cv,
-            "CHCK_SNO=? AND OWNER_ID=?",
-            arrayOf(chckSno.toString(), userId)
+            "CHCK_SNO=? AND PWPL_ID=? AND OWNER_ID=?",
+            arrayOf(chckSno.toString(), pwplId, userId)
         )
     }
 
     fun successUpdateStatus(
         chckSno: Int,
+        pwplId: String,
         userId: String,
         status: String
     ): Int {
@@ -63,8 +65,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         return db.update(
             TABLE,
             cv,
-            "CHCK_SNO=? AND OWNER_ID=?",
-            arrayOf(chckSno.toString(), userId)
+            "CHCK_SNO=? AND PWPL_ID=? AND OWNER_ID=?",
+            arrayOf(chckSno.toString(), pwplId, userId)
         )
     }
 
@@ -78,31 +80,31 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         return db.update(
             TABLE,
             cv,
-            "CHCK_SNO=? AND OWNER_ID=?",
-            arrayOf(item.CHCK_SNO.toString(), item.OWNER_ID)
+            "CHCK_SNO=? AND PWPL_ID=? AND OWNER_ID=?",
+            arrayOf(item.CHCK_SNO.toString(), item.PWPL_ID, item.OWNER_ID)
         )
     }
 
     /* ===============================
      * DELETE
      * =============================== */
-    fun deleteByChckSno(chckSno: Int, userId: String): Int {
+    fun deleteByChckSno(chckSno: Int, pwplId: String, userId: String): Int {
 
         return db.delete(
             TABLE,
-            "CHCK_SNO=? AND OWNER_ID=",
-            arrayOf(chckSno.toString(), userId)
+            "CHCK_SNO=? AND PWPL_ID=? AND OWNER_ID=?",
+            arrayOf(chckSno.toString(), pwplId, userId)
         )
     }
 
     /* ===============================
      * SELECT ONE
      * =============================== */
-    fun getByChckSno(chckSno: Long, userId: String): ExamItem? {
+    fun getByChckSno(chckSno: Long, pwplId: String, userId: String): ExamItem? {
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND OWNER_ID=? LIMIT 1",
-            arrayOf(chckSno.toString(), userId)
+            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND PWPL_ID=? AND OWNER_ID=? LIMIT 1",
+            arrayOf(chckSno.toString(), pwplId, userId)
         )
 
         val item =
@@ -163,11 +165,11 @@ class ExamItemDao(private val db: SQLiteDatabase) {
     /* ===============================
      * EXIST CHECK
      * =============================== */
-    fun exists(chckSno: Long, userId: String): Boolean {
+    fun exists(chckSno: Long, pwplId: String, userId: String): Boolean {
 
         val cursor = db.rawQuery(
-            "SELECT 1 FROM $TABLE WHERE CHCK_SNO=? AND OWNER_ID=? LIMIT 1",
-            arrayOf(chckSno.toString(), userId)
+            "SELECT 1 FROM $TABLE WHERE CHCK_SNO=? AND PWPL_ID=? AND OWNER_ID=? LIMIT 1",
+            arrayOf(chckSno.toString(), pwplId, userId)
         )
 
         val exist = cursor.moveToFirst()
@@ -207,6 +209,9 @@ class ExamItemDao(private val db: SQLiteDatabase) {
             CHKPR_ID = c.getStringOrNull("CHKPR_ID"),
             CHKPR_FNM = c.getStringOrNull("CHKPR_FNM"),
 
+            PWPL_ID = c.getStringOrNull("PWPL_ID"),
+            FM_RG_DT = c.getStringOrNull("FM_RG_DT"),
+
             STATUS = c.getStringOrNull("STATUS"),
             OWNER_ID = c.getStringOrNull("OWNER_ID")
         )
@@ -236,6 +241,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         cv.put("CHCK_END_DT", item.CHCK_END_DT)
         cv.put("CHKPR_ID", item.CHKPR_ID)
         cv.put("CHKPR_FNM", item.CHKPR_FNM)
+        cv.put("PWPL_ID", item.PWPL_ID)
+        cv.put("FM_RG_DT", item.FM_RG_DT)
         cv.put("STATUS", item.STATUS)
         cv.put("OWNER_ID", item.OWNER_ID)
 

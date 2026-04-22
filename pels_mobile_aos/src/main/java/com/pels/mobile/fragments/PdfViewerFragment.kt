@@ -243,6 +243,12 @@ PdfViewerFragment : Fragment() {
                 handler.postDelayed(hideRunnable, hideDelay)
             }
         }
+
+        binding.layoutExecutor.setOnClickListener {
+            showManageExecutorDialog()
+        }
+
+        setExecuorTextView()
     }
 
     @OptIn(ExperimentalBadgeUtils::class)
@@ -421,6 +427,10 @@ PdfViewerFragment : Fragment() {
 
         binding.leftMenubarView.listenerComplete = {
             listenerCompleteDocument?.invoke()
+        }
+
+        binding.leftMenubarView.listenerMangExecutor = {
+            showManageExecutorDialog()
         }
     }
 
@@ -750,6 +760,7 @@ PdfViewerFragment : Fragment() {
 
                 val imgInfo = ImageUploadInfo(
                     model.overlayManager?.getPublishId()?.toLong() ?: 0,
+                    model.overlayManager?.getPWPL_ID() ?: "",
                     info.pageNo,
                     info.id,
                     savedPath,
@@ -1149,6 +1160,14 @@ PdfViewerFragment : Fragment() {
             binding.pdfRenderView.jumpToPage(oldJumpToPageNumber, smoothScroll)
         }
         showPageNavigate()
+    }
+
+    private fun showManageExecutorDialog(){
+
+    }
+
+    private fun setExecuorTextView(){
+
     }
 
     fun showSubBarView(intype:SUBBAR_TYPE) {

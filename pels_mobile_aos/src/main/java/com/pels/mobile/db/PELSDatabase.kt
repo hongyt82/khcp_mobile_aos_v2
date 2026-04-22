@@ -45,6 +45,7 @@ class PELSDatabase(context: Context)
             CREATE TABLE document_file (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 CHCK_SNO INTEGER,
+                PWPL_ID TEXT,
                 pdf_path TEXT,
                 overlay_path TEXT,
                 constants_path TEXT,
@@ -58,6 +59,7 @@ class PELSDatabase(context: Context)
             CREATE TABLE image_file (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 CHCK_SNO INTEGER,
+                PWPL_ID TEXT,
                 page_no INTEGER,
                 image_path TEXT,
                 upload_status TEXT,
@@ -71,6 +73,7 @@ class PELSDatabase(context: Context)
             CREATE TABLE upload_queue (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 CHCK_SNO INTEGER,
+                PWPL_ID TEXT,
                 file_path TEXT,
                 type TEXT,
                 status TEXT,
@@ -84,6 +87,7 @@ class PELSDatabase(context: Context)
             CREATE TABLE executor_table (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 CHCK_SNO INTEGER,
+                PWPL_ID TEXT,
                 name TEXT,
                 executor_id INTEGER
             )
@@ -93,7 +97,8 @@ class PELSDatabase(context: Context)
         db.execSQL(
             """
             CREATE TABLE executor_main (                
-                CHCK_SNO INTEGER PRIMARY KEY,                
+                CHCK_SNO INTEGER PRIMARY KEY,  
+                PWPL_ID TEXT,              
                 executor_id INTEGER
             )
             """.trimIndent()

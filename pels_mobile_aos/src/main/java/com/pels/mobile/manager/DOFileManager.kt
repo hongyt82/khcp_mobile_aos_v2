@@ -10,6 +10,8 @@ import com.pels.mobile.datas.toSession
 import com.pels.mobile.db.PELSDatabase
 import com.pels.mobile.db.dao.DocumentFileDao
 import com.pels.mobile.db.dao.ExamItemDao
+import com.pels.mobile.db.dao.ExecutorMainDao
+import com.pels.mobile.db.dao.ExecutorTableDao
 import com.pels.mobile.db.dao.ImageFileDao
 import com.pels.mobile.db.dao.UploadQueueDao
 import java.io.File
@@ -31,6 +33,9 @@ class DOFileManager() {
     private lateinit var examItemDao: ExamItemDao
     private lateinit var imageFileDao: ImageFileDao
     private lateinit var uploadQueueDao: UploadQueueDao
+    private lateinit var executorTableDao: ExecutorTableDao
+    private lateinit var executorMainDao: ExecutorMainDao
+
 
     private var userId:String?=null
 
@@ -41,6 +46,8 @@ class DOFileManager() {
         examItemDao = ExamItemDao(pelsDB.writableDatabase)
         imageFileDao = ImageFileDao(pelsDB.writableDatabase)
         uploadQueueDao = UploadQueueDao(pelsDB.writableDatabase)
+        executorTableDao = ExecutorTableDao(pelsDB.writableDatabase)
+        executorMainDao = ExecutorMainDao(pelsDB.writableDatabase)
     }
 
     fun setUserId(userId:String){
@@ -85,33 +92,15 @@ class DOFileManager() {
     }
 
     fun deleteDocument(
-        chckSno: Long
+        chckSno: Long,
+        pwplId: String
     ) {
-        val db = pelsDB.writableDatabase
-
-        db.delete(
-            "exam_item",
-            "CHCK_SNO=?",
-            arrayOf(chckSno.toString())
-        )
-
-        db.delete(
-            "document_file",
-            "CHCK_SNO=?",
-            arrayOf(chckSno.toString())
-        )
-
-        db.delete(
-            "image_file",
-            "CHCK_SNO=?",
-            arrayOf(chckSno.toString())
-        )
-
-        db.delete(
-            "upload_queue",
-            "CHCK_SNO=?",
-            arrayOf(chckSno.toString())
-        )
+        examItemDao.deleteByChckSno(chckSno.toInt(), pwplId, userId!!)
+        documentFileDao.deleteByChckSno(chckSno, pwplId, userId!!)
+        imageFileDao.deleteByChckSno(chckSno.toInt(), pwplId, userId!!)
+        uploadQueueDao.deleteSameItem("document", chckSno.toInt(), pwplId)
+        executorTableDao.delete(chckSno, pwplId)
+        executorMainDao.delete(chckSno, pwplId)
 
         val dirfile = getDocDir(chckSno)
         deleteAllSafe(dirfile)
@@ -145,9 +134,9 @@ class DOFileManager() {
         }
     }
 
-    fun getDocument(chckSno: Long):DownloadedDocumentInfo?{
-        val exam = examItemDao.getByChckSno(chckSno, userId!!)
-        val docFile = documentFileDao.getByChckSno(chckSno, userId!!)
+    fun getDocument(chckSno: Long, pwplId: String):DownloadedDocumentInfo?{
+        val exam = examItemDao.getByChckSno(chckSno, pwplId, userId!!)
+        val docFile = documentFileDao.getByChckSno(chckSno, pwplId, userId!!)
         if(exam!=null&&docFile!=null) {
             return DownloadedDocumentInfo(
                     docInfo = exam,
@@ -165,11 +154,13 @@ class DOFileManager() {
 
         for (exam in examList) {
             val chckSno = exam.CHCK_SNO ?: continue
-            val docFile = documentFileDao.getByChckSno(chckSno, userId!!)
+            val pwplId = exam.PWPL_ID ?: continue
+            val docFile = documentFileDao.getByChckSno(chckSno, pwplId, userId!!)
 
             val session = if (docFile != null) {
                 DocumentSession(
                     chckSno = chckSno,
+                    pwplId = pwplId,
                     pdfFile = File(docFile.pdf_path ?: ""),
                     overlayFile = File(docFile.overlay_path ?: ""),
                     constraintsFile = File(docFile.constants_path ?: ""),
@@ -177,7 +168,7 @@ class DOFileManager() {
                     ownerId = docFile.OWNER_ID
                 )
             } else {
-                createSession(chckSno)
+                createSession(chckSno, pwplId)
             }
 
             result.add(
@@ -192,11 +183,13 @@ class DOFileManager() {
     }
 
     fun createSession(
-        chckSno: Long
+        chckSno: Long,
+        pwplId: String
     ): DocumentSession {
         val dir = getDocDir(chckSno)
         return DocumentSession(
             chckSno,
+            pwplId,
             File(dir, "main.pdf"),
             File(dir, "overlay.json"),
             File(dir, "constants.json"),
@@ -207,11 +200,13 @@ class DOFileManager() {
 
     fun updateDocumentStatus(
         chckSno: Long,
+        pwplId: String,
         status: String
     ): Boolean {
 
         val result = examItemDao.updateStatus(
-            chckSno.toInt(),   // 현재 DAO가 Int라 변환
+            chckSno.toInt(),// 현재 DAO가 Int라 변환
+            pwplId,
             userId!!,
             status
         )
@@ -221,10 +216,12 @@ class DOFileManager() {
 
     fun successUpdateDocumentStatus(
         chckSno: Long,
+        pwplId: String,
         status: String
     ): Boolean{
         val result = examItemDao.successUpdateStatus(
             chckSno.toInt(),   // 현재 DAO가 Int라 변환
+            pwplId,
             userId!!,
             status
         )

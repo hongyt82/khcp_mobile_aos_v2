@@ -19,6 +19,9 @@ class LeftMenuBarView @JvmOverloads constructor(
     var listenerCamplain: (() -> Unit)? = null
     var listenerComplete: (() -> Unit)? = null
 
+    var listenerMangExecutor: (() -> Unit)? = null
+
+
     private var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
 
@@ -31,6 +34,7 @@ class LeftMenuBarView @JvmOverloads constructor(
         binding.btnSave.setOnClickListener { listenerSave?.invoke() }
         binding.btnCamplain.setOnClickListener { listenerCamplain?.invoke() }
         binding.btnComplete.setOnClickListener { listenerComplete?.invoke() }
+        binding.btnMageExecutor.setOnClickListener { listenerMangExecutor?.invoke() }
     }
 
     fun setEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){

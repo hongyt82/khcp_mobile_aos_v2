@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit
 
 data class UPDATE_DOC_QUEUE_STATUS (
     val CHCK_SNO: Long, // 시험 고유키
+    val PWPL_ID: String,
     val status: DocUploadQueueManager.SEND_QUEUE_STATUS
 )
 
@@ -84,17 +85,17 @@ class DocUploadQueueManager(private val context: Context) {
         }
     }
 
-    fun enqueueUpdateDoc(CHCK_SNO:Long, filePath: String) {
-        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = ITEM_TYPE.DU.value, file_path = filePath))
+    fun enqueueUpdateDoc(CHCK_SNO:Long, pwplId: String, filePath: String) {
+        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, PWPL_ID = pwplId, type = ITEM_TYPE.DU.value, file_path = filePath))
     }
 
-    fun enqueueChangeStatus(CHCK_SNO:Long, status: String) {
-        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, type = ITEM_TYPE.DS.value, status = status))
+    fun enqueueChangeStatus(CHCK_SNO:Long, pwplId: String, status: String) {
+        enqueue(UploadItem(CHCK_SNO = CHCK_SNO, PWPL_ID = pwplId, type = ITEM_TYPE.DS.value, status = status))
     }
 
     fun enqueueUploadImage(imgInfo: ImageUploadInfo) {
         val json = Gson().toJson(imgInfo)
-        enqueue(UploadItem(CHCK_SNO = imgInfo.CHCK_SNO, type = ITEM_TYPE.DI.value, file_path = json))
+        enqueue(UploadItem(CHCK_SNO = imgInfo.CHCK_SNO, PWPL_ID = imgInfo.pwplId, type = ITEM_TYPE.DI.value, file_path = json))
     }
 
     fun enqueue( item: UploadItem) {
@@ -114,19 +115,19 @@ class DocUploadQueueManager(private val context: Context) {
         scope.launch {
                 val item = db.getFirstItem() ?: return@launch
 
-                Log.d(TAG, "first item request db: ${item.CHCK_SNO}, ${item.type}, ${item.file_path}, ${item.status}")
+                Log.d(TAG, "first item request db: ${item.CHCK_SNO}, ${item.PWPL_ID}, ${item.type}, ${item.file_path}, ${item.status}")
 
                 isSending = true
                 Log.d(TAG, "isSending = true")
 
                 try {
                     if(item.type == ITEM_TYPE.DU.value && !item.file_path.isNullOrEmpty()){
-                        sendUploadDocument(item.id!!, item.CHCK_SNO, item.file_path)
+                        sendUploadDocument(item.id!!, item.CHCK_SNO, item.PWPL_ID,item.file_path)
 
                         //같은 id, chch_sno, file_path 를 갖는 DU 이벤트 삭제....
-                        db.deleteSameItem(item.type, item.CHCK_SNO.toInt(), item.file_path)
+                        db.deleteSameItem(item.type, item.CHCK_SNO.toInt(), item.PWPL_ID)
                     }else if(item.type == ITEM_TYPE.DS.value && !item.status.isNullOrEmpty()){
-                        sendStatusDocument(item.id!!, item.CHCK_SNO, item.status)
+                        sendStatusDocument(item.id!!, item.CHCK_SNO, item.PWPL_ID,item.status)
                     }else if(item.type == ITEM_TYPE.DI.value && !item.file_path.isNullOrEmpty()){
                         val imgInfo = Gson().fromJson(item.file_path, ImageUploadInfo::class.java)
                         sendUploadImageFile(item.id!!, imgInfo)
@@ -134,7 +135,7 @@ class DocUploadQueueManager(private val context: Context) {
                         Log.d(TAG, "error sendLog")
                         db.increaseRetry(item.id!!)
                         scheduleRetry()
-                        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(item.CHCK_SNO, SEND_QUEUE_STATUS.error))
+                        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(item.CHCK_SNO, item.PWPL_ID, SEND_QUEUE_STATUS.error))
                     }
                     delay(10)
 
@@ -165,8 +166,8 @@ class DocUploadQueueManager(private val context: Context) {
         )
     }
 
-    private suspend fun sendUploadDocument(id:Long, CHCK_SNO:Long, filePath: String){
-        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.sending))
+    private suspend fun sendUploadDocument(id:Long, CHCK_SNO:Long, PWPL_ID: String, filePath: String){
+        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, PWPL_ID, SEND_QUEUE_STATUS.sending))
 
         try {
             val file = File(filePath)
@@ -184,6 +185,7 @@ class DocUploadQueueManager(private val context: Context) {
                     chageUpdateQueueStatus.postValue(
                         UPDATE_DOC_QUEUE_STATUS(
                             CHCK_SNO,
+                            PWPL_ID,
                             SEND_QUEUE_STATUS.done
                         )
                     )
@@ -192,14 +194,14 @@ class DocUploadQueueManager(private val context: Context) {
                     PelsAppLog.captureError(TAG, "❌ examJsonSaveM fail ${result?.resultMsg}", null)
                     db.increaseRetry(id)
                     scheduleRetry()
-                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, PWPL_ID, SEND_QUEUE_STATUS.error))
                 }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
                 PelsAppLog.captureError(TAG, "❌ server error ${response.getOrNull()}", null)
                 db.increaseRetry(id)
                 scheduleRetry()
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, PWPL_ID,SEND_QUEUE_STATUS.error))
             }
 
         } catch (e: Exception) {
@@ -207,14 +209,14 @@ class DocUploadQueueManager(private val context: Context) {
             PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             db.increaseRetry(id)
             scheduleRetry()
-            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, PWPL_ID,SEND_QUEUE_STATUS.error))
         } finally {
             isSending = false
         }
     }
 
-    private suspend fun sendStatusDocument(id:Long, CHCK_SNO:Long, PRSTS_CFY:String){
-        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.sending))
+    private suspend fun sendStatusDocument(id:Long, CHCK_SNO:Long, pwplId: String, PRSTS_CFY:String){
+        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, pwplId,SEND_QUEUE_STATUS.sending))
 
         try {
             val request = PelsExamCfyUpdateMRequest(CHCK_SNO.toLong(), PelsPrstsCfy.fromCode(PRSTS_CFY))
@@ -228,10 +230,11 @@ class DocUploadQueueManager(private val context: Context) {
                     chageUpdateQueueStatus.postValue(
                         UPDATE_DOC_QUEUE_STATUS(
                             CHCK_SNO,
+                            pwplId,
                             SEND_QUEUE_STATUS.done
                         )
                     )
-                    DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, PRSTS_CFY)
+                    DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, pwplId,PRSTS_CFY)
 
                     if (PRSTS_CFY == "C") eventSuccessDocStatusCompleted.postValue(CHCK_SNO)
                 }else{
@@ -239,14 +242,14 @@ class DocUploadQueueManager(private val context: Context) {
                     PelsAppLog.captureError(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}", null)
                     db.increaseRetry(id)
                     scheduleRetry()
-                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                    chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, pwplId,SEND_QUEUE_STATUS.error))
                 }
             } else {
                 Log.e(TAG, "❌ server error ${response.getOrNull()}")
                 PelsAppLog.captureError(TAG, "❌ server error ${response.getOrNull()}", null)
                 db.increaseRetry(id)
                 scheduleRetry()
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, pwplId,SEND_QUEUE_STATUS.error))
             }
 
         } catch (e: Exception) {
@@ -254,14 +257,14 @@ class DocUploadQueueManager(private val context: Context) {
             PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             db.increaseRetry(id)
             scheduleRetry()
-            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, SEND_QUEUE_STATUS.error))
+            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(CHCK_SNO, pwplId,SEND_QUEUE_STATUS.error))
         } finally {
             isSending = false
         }
     }
 
     private suspend fun sendUploadImageFile(id:Long, imgInfo: ImageUploadInfo){
-        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.sending))
+        chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, imgInfo.pwplId,SEND_QUEUE_STATUS.sending))
 
         try {
             val file = File(imgInfo.filePath)
@@ -287,6 +290,7 @@ class DocUploadQueueManager(private val context: Context) {
                 chageUpdateQueueStatus.postValue(
                     UPDATE_DOC_QUEUE_STATUS(
                         imgInfo.CHCK_SNO,
+                        imgInfo.pwplId,
                         SEND_QUEUE_STATUS.done
                     )
                 )
@@ -295,7 +299,7 @@ class DocUploadQueueManager(private val context: Context) {
                 PelsAppLog.captureError(TAG, "❌ server error ${response.getOrNull()}", null)
                 db.increaseRetry(id)
                 scheduleRetry()
-                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.error))
+                chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, imgInfo.pwplId,SEND_QUEUE_STATUS.error))
             }
 
         } catch (e: Exception) {
@@ -303,7 +307,7 @@ class DocUploadQueueManager(private val context: Context) {
             PelsAppLog.captureError(TAG, "❌ network error  ${e.message}", e)
             db.increaseRetry(id)
             scheduleRetry()
-            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, SEND_QUEUE_STATUS.error))
+            chageUpdateQueueStatus.postValue(UPDATE_DOC_QUEUE_STATUS(imgInfo.CHCK_SNO, imgInfo.pwplId,SEND_QUEUE_STATUS.error))
         } finally {
             isSending = false
         }

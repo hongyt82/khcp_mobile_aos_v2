@@ -278,7 +278,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             if (listDocInfo.isEmpty()) return@observe
             listDocInfo.forEach { (docInfo, docSession) ->
                 docInfo.CHCK_SNO.let { chckSno ->
-                    DOFileManager.getInstance().deleteDocument(chckSno)
+                    DOFileManager.getInstance().deleteDocument(chckSno, docInfo.PWPL_ID?:"")
                 }
             }
             sharedViewModel.eventDeleteDocument.value = listDocInfo

@@ -129,7 +129,7 @@ class PelsMyDocListViewModel : ViewModel() {
                 if (item.CHCK_SNO == null){
                     throw IllegalStateException("CHCK_SNO is null")
                 }else {
-                    val docSession = DOFileManager.getInstance().createSession(item.CHCK_SNO)
+                    val docSession = DOFileManager.getInstance().createSession(item.CHCK_SNO, item.PWPL_ID ?: "")
                     if (overlayInfo!=null){
                         saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, item)
                     }

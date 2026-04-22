@@ -13,6 +13,7 @@ class ExecutorMainDao(private val db: SQLiteDatabase) {
         val cv = ContentValues()
 
         cv.put("CHCK_SNO", em.CHCK_SNO)
+        cv.put("PWPL_ID", em.PWPL_ID)
         cv.put("executor_id", em.executor_id)
 
         return db.insert(TABLE, null, cv)
@@ -23,22 +24,23 @@ class ExecutorMainDao(private val db: SQLiteDatabase) {
         val cv = ContentValues()
 
         cv.put("CHCK_SNO", em.CHCK_SNO)
+        cv.put("PWPL_ID", em.PWPL_ID)
         cv.put("executor_id", em.executor_id)
 
         return db.update(
             TABLE,
             cv,
-            "CHCK_SNO=?",
+            "CHCK_SNO=? AND PWPL_ID=?",
             arrayOf(
-                em.CHCK_SNO.toString())
+                em.CHCK_SNO.toString(), em.PWPL_ID)
         )
     }
 
-    fun get(chckSno: Long): EXECUTOR_MAIN? {
+    fun get(chckSno: Long, pwplId: String): EXECUTOR_MAIN? {
 
         val cursor = db.rawQuery(
-            "SELECT * FROM $TABLE WHERE CHCK_SNO=? LIMIT 1",
-            arrayOf(chckSno.toString())
+            "SELECT * FROM $TABLE WHERE CHCK_SNO=? AND PWPL_ID=? LIMIT 1",
+            arrayOf(chckSno.toString(), pwplId)
         )
 
         val item =
@@ -52,18 +54,19 @@ class ExecutorMainDao(private val db: SQLiteDatabase) {
         return item
     }
 
-    fun delete(chckSno: Long): Int {
+    fun delete(chckSno: Long, pwplId: String): Int {
 
         return db.delete(
             TABLE,
-            "CHCK_SNO=?",
-            arrayOf(chckSno.toString())
+            "CHCK_SNO=? AND PWPL_ID=?",
+            arrayOf(chckSno.toString(), pwplId)
         )
     }
 
     private fun cursorToItem(c: Cursor): EXECUTOR_MAIN {
         return EXECUTOR_MAIN(
             CHCK_SNO = c.getLong(c.getColumnIndexOrThrow("CHCK_SNO")),
+            PWPL_ID = c.getString(c.getColumnIndexOrThrow("PWPL_ID")),
             executor_id = c.getLong(c.getColumnIndexOrThrow("executor_id"))
         )
     }

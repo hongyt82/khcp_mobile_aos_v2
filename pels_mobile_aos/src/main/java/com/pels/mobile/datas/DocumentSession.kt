@@ -7,6 +7,7 @@ import java.io.File
 @Parcelize
 data class DocumentSession(
     val chckSno: Long,
+    val pwplId: String,
     val pdfFile: File,
     val overlayFile: File,
     val constraintsFile: File,
@@ -17,6 +18,7 @@ data class DocumentSession(
 fun DocumentSession.toDocumentFile(): DocumentFile {
     return DocumentFile(
         CHCK_SNO = chckSno,
+        PWPL_ID = pwplId,
         pdf_path = pdfFile.absolutePath,
         overlay_path = overlayFile.absolutePath,
         constants_path = constraintsFile.absolutePath,

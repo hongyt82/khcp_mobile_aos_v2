@@ -17,6 +17,7 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
         val cv = ContentValues()
 
         cv.put("CHCK_SNO", queue.CHCK_SNO)
+        cv.put("PWPL_ID", queue.PWPL_ID)
         cv.put("file_path", queue.file_path)
         cv.put("type", queue.type)
         cv.put("status", queue.status)
@@ -43,6 +44,7 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
                 UploadItem(
                     id = it.getLong(it.getColumnIndexOrThrow("id")),
                     CHCK_SNO = it.getLong(it.getColumnIndexOrThrow("CHCK_SNO")),
+                    PWPL_ID = it.getString(it.getColumnIndexOrThrow("PWPL_ID")),
                     file_path = it.getString(it.getColumnIndexOrThrow("file_path")),
                     type = it.getString(it.getColumnIndexOrThrow("type")),
                     status = it.getString(it.getColumnIndexOrThrow("status")),
@@ -68,11 +70,11 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
         return count
     }
 
-    fun deleteSameItem(type: String, chckSno: Int, filePath: String) {
+    fun deleteSameItem(type: String, chckSno: Int, pwplId: String) {
         db.delete(
             "upload_queue",
-            "type = ? AND CHCK_SNO = ? AND file_path = ?",
-            arrayOf(type, chckSno.toString(), filePath)
+            "type = ? AND CHCK_SNO = ? AND PWPL_ID = ?",
+            arrayOf(type, chckSno.toString(), pwplId)
         )
     }
 
@@ -94,6 +96,7 @@ class UploadQueueDao(private val db: SQLiteDatabase) {
         return UploadItem(
             id = c.getLong(c.getColumnIndexOrThrow("id")),
             CHCK_SNO = c.getLong(c.getColumnIndexOrThrow("CHCK_SNO")),
+            PWPL_ID = c.getString(c.getColumnIndexOrThrow("PWPL_ID")),
             file_path = c.getString(c.getColumnIndexOrThrow("file_path")),
             type = c.getString(c.getColumnIndexOrThrow("type")),
             status = c.getString(c.getColumnIndexOrThrow("status")),

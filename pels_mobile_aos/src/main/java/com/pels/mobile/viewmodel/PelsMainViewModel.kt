@@ -258,6 +258,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             try {
                 val CHCK_SNO = dd.docInfo.CHCK_SNO
+                val PWPL_ID = dd.docInfo.PWPL_ID ?: ""
                 val response =
                     PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(CHCK_SNO ?: 0))
                 if (!response.isSuccess) {
@@ -278,7 +279,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                     throw IllegalStateException("CHCK_SNO is null")
                 } else {
                     val docSession =
-                        DOFileManager.getInstance().getDocument(CHCK_SNO)?.docSession
+                        DOFileManager.getInstance().getDocument(CHCK_SNO, PWPL_ID)?.docSession
                             ?: return@launch
                     docSession.overlayFile.delete()
                     if (overlayInfo != null) saveFileOverly(

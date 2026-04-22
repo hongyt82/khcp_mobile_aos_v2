@@ -356,4 +356,8 @@ class OverlayManager {
     fun getPublishId():String?{
         return cached?.doc?.publishId
     }
+
+    fun getPWPL_ID(): String?{
+        return cached?.pwplId
+    }
 }
