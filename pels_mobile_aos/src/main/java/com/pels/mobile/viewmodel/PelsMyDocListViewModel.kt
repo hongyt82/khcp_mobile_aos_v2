@@ -231,6 +231,9 @@ class PelsMyDocListViewModel : ViewModel() {
                 doc_type = item.DOC_TYP_CD
             )
         }
+        if (overlayInfo.pwplId.isNullOrEmpty()){
+            overlayInfo.pwplId = item.PWPL_ID
+        }
 
         return Gson().toJson(overlayInfo)
     }

@@ -60,8 +60,6 @@ class StrokeSendQueueManager(private val context: Context) {
 
     private var apiService = createRetrofitServiceStroke()
 
-    private var plant:String = "0"
-
     companion object {
         @Volatile
         private var instance: StrokeSendQueueManager? = null
@@ -159,15 +157,6 @@ class StrokeSendQueueManager(private val context: Context) {
     }
 
     fun processQueue() {
-        if (plant == "0") {
-            plant = PelsLoginSessionStore.getLoginResponse()?.plant ?: "0"
-            if (plant == "0"){
-                scheduleRetry()
-                return
-            }
-        }
-
-
         if (isSending) return
 
         Log.d(TAG, "")
@@ -390,7 +379,7 @@ class StrokeSendQueueManager(private val context: Context) {
         // 1. meta JSON
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = TSI_TYPE.STROKE_ADD.value,
-            PWPL_ID = plant,
+            PWPL_ID = log.doc.pwplId,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -438,7 +427,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = TSI_TYPE.STROKE_DEL.value,
-            PWPL_ID = plant,
+            PWPL_ID = log.doc.pwplId,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -483,7 +472,7 @@ class StrokeSendQueueManager(private val context: Context) {
 
                     val strokeReq = TIME_STAMP_ITEM(
                         EVENT_TYP_SQNO = TSI_TYPE.STROKE_DEL.value,
-                        PWPL_ID = plant,
+                        PWPL_ID = log.doc.pwplId,
                         CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                         PAGE_CNT = log.doc.pageNo,
                         INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -505,7 +494,7 @@ class StrokeSendQueueManager(private val context: Context) {
                     // 1. meta JSON
                     val strokeReq = TIME_STAMP_ITEM(
                         EVENT_TYP_SQNO = TSI_TYPE.STROKE_ADD.value,
-                        PWPL_ID = plant,
+                        PWPL_ID = log.doc.pwplId,
                         CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                         PAGE_CNT = log.doc.pageNo,
                         INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -649,13 +638,13 @@ class StrokeSendQueueManager(private val context: Context) {
     private suspend fun _sendAddPage(
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendAddPage(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+        Log.d(TAG, "sendAddPage(${log.doc.pwplId}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
 
         val pageInfo = Gson().fromJson(log.value, PagePPCEventInfo::class.java)
 
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = TSI_TYPE.PAGE_ADD.value,
-            PWPL_ID = plant,
+            PWPL_ID = log.doc.pwplId,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = pageInfo.PAGE_NO,
             INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
@@ -674,13 +663,13 @@ class StrokeSendQueueManager(private val context: Context) {
     private suspend fun _sendRemovePage(
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendRemovePage(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+        Log.d(TAG, "sendRemovePage(${log.doc.pwplId}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
 
         val pageInfo = Gson().fromJson(log.value, PagePPCEventInfo::class.java)
 
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = TSI_TYPE.PAGE_DEL.value,
-            PWPL_ID = plant,
+            PWPL_ID = log.doc.pwplId,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = pageInfo.PAGE_NO,
             INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
@@ -699,7 +688,7 @@ class StrokeSendQueueManager(private val context: Context) {
     private suspend fun _sendUploadPageList(
         listSendLogPair:List<STROKE_EVENT_LOG>
     ): Response<String> {
-        Log.d(TAG, "sendUploadPageList(plant:${plant}, size:${listSendLogPair.size})")
+        Log.d(TAG, "sendUploadPageList(size:${listSendLogPair.size})")
         val listStroke: MutableList<TIME_STAMP_ITEM> = mutableListOf()
 
         listSendLogPair.forEach { eventLog->
@@ -709,7 +698,7 @@ class StrokeSendQueueManager(private val context: Context) {
             val pageInfo = Gson().fromJson(log.value, PagePPCEventInfo::class.java)
             val strokeReq = TIME_STAMP_ITEM(
                 EVENT_TYP_SQNO = type,
-                PWPL_ID = plant,
+                PWPL_ID = log.doc.pwplId,
                 CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                 PAGE_CNT = pageInfo.PAGE_NO,
                 INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
@@ -826,14 +815,14 @@ class StrokeSendQueueManager(private val context: Context) {
         type: Int,
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendAddImage(type=${type},plant=${plant}, ${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+        Log.d(TAG, "sendAddImage(type=${type},plant=${log.doc.pwplId}, ${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
 
         val appceInfo = Gson().fromJson(log.value, AttachmentPPCEventInfo::class.java)
         val attachment = appceInfo.attachment
 
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = type,
-            PWPL_ID = plant,
+            PWPL_ID = log.doc.pwplId,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -860,14 +849,14 @@ class StrokeSendQueueManager(private val context: Context) {
     private suspend fun _sendRemoveImage(
         log: CtrlLog
     ): Response<String> {
-        Log.d(TAG, "sendRemoveImage(${plant}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
+        Log.d(TAG, "sendRemoveImage(${log.doc.pwplId}_${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq})")
 
         val appceInfo = Gson().fromJson(log.value, AttachmentPPCEventInfo::class.java)
         val attachment = appceInfo.attachment
 
         val strokeReq = TIME_STAMP_ITEM(
             EVENT_TYP_SQNO = TSI_TYPE.IMAGE_DEL.value,
-            PWPL_ID = plant,
+            PWPL_ID = log.doc.pwplId,
             CHCK_SNO = log.doc.publishId.toLong() ?: 0,
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -887,7 +876,7 @@ class StrokeSendQueueManager(private val context: Context) {
     private suspend fun _sendUploadImageList(
         listSendLogPair:List<STROKE_EVENT_LOG>
     ): Response<String> {
-        Log.d(TAG, "sendUploadImageList(plant:${plant}, size:${listSendLogPair.size})")
+        Log.d(TAG, "sendUploadImageList(size:${listSendLogPair.size})")
         val listStroke: MutableList<TIME_STAMP_ITEM> = mutableListOf()
 
         listSendLogPair.forEach { eventLog->
@@ -900,7 +889,7 @@ class StrokeSendQueueManager(private val context: Context) {
             if (type == TSI_TYPE.IMAGE_DEL.value) {
                 val strokeReq = TIME_STAMP_ITEM(
                     EVENT_TYP_SQNO = TSI_TYPE.IMAGE_DEL.value,
-                    PWPL_ID = plant,
+                    PWPL_ID = log.doc.pwplId,
                     CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                     PAGE_CNT = log.doc.pageNo,
                     INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -915,7 +904,7 @@ class StrokeSendQueueManager(private val context: Context) {
             }else{
                 val strokeReq = TIME_STAMP_ITEM(
                     EVENT_TYP_SQNO = type,
-                    PWPL_ID = plant,
+                    PWPL_ID = log.doc.pwplId,
                     CHCK_SNO = log.doc.publishId.toLong() ?: 0,
                     PAGE_CNT = log.doc.pageNo,
                     INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
@@ -980,7 +969,7 @@ class StrokeSendQueueManager(private val context: Context) {
         val pageNo = if(log.doc.pageNo < 0) 0 else log.doc.pageNo
         val addPageSeq = if(log.doc.addPageSeq < 0) 0 else log.doc.addPageSeq
         val pdfPageNo = if(log.doc.pdfPageNo < 0) 0 else log.doc.pdfPageNo
-        return "stroke_${plant}_${chckSno}_${pageNo}_${addPageSeq}_${pdfPageNo}_${strokeId}.bin"
+        return "stroke_${log.doc.pwplId}_${chckSno}_${pageNo}_${addPageSeq}_${pdfPageNo}_${strokeId}.bin"
     }
 }
 

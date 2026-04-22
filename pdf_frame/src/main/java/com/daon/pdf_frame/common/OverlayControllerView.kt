@@ -471,7 +471,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo,
                         pageTpl?.addPageSeq ?:0,
-                        pageTpl?.pdfPageNo ?: 0
+                        pageTpl?.pdfPageNo ?: 0,
+                        overlayManager?.getOrNull()?.pwplId ?: ""
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
@@ -490,7 +491,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo,
                         pageTpl?.addPageSeq?:0,
-                        pageTpl?.pdfPageNo ?: 0
+                        pageTpl?.pdfPageNo ?: 0,
+                        overlayManager?.getOrNull()?.pwplId ?: ""
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
@@ -570,7 +572,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         ctrlInfo.pageNo,
                         pageTpl?.addPageSeq?:0,
-                        pageTpl?.pdfPageNo ?: 0
+                        pageTpl?.pdfPageNo ?: 0,
+                        overlayManager?.getOrNull()?.pwplId ?: ""
                     ),
                     CtrlInfo(
                         ctrlInfo.id,
@@ -683,7 +686,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         pageNo,
                         pageTpl?.addPageSeq?:0,
-                        pageTpl?.pdfPageNo ?: 0
+                        pageTpl?.pdfPageNo ?: 0,
+                        overlayManager?.getOrNull()?.pwplId ?: ""
                     ),
                     CtrlInfo(
                         attachment.id,
@@ -782,7 +786,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     attachment.id,
@@ -820,7 +825,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     attachment.id,
@@ -847,7 +853,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         overlayManager?.getOrNull()?.doc?.publishId ?: "",
                         pageNo,
                         pageTpl?.addPageSeq ?: 0,
-                        pageTpl?.pdfPageNo ?: 0
+                        pageTpl?.pdfPageNo ?: 0,
+                        overlayManager?.getOrNull()?.pwplId ?: ""
                     ),
                     CtrlInfo(
                         newAttachment.id,
@@ -947,7 +954,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1024,7 +1032,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1071,7 +1080,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1129,7 +1139,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     ctrlInfo.id,
@@ -1193,7 +1204,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     overlayManager?.getOrNull()?.doc?.publishId ?: "",
                     ctrlInfo.pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     ctrlInfo.id,

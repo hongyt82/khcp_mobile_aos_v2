@@ -303,7 +303,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                     overlayInfo.doc?.publishId ?: "",
                     imgInfo.pageNo,
                     pageTpl?.addPageSeq?:0,
-                    pageTpl?.pdfPageNo ?: 0
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager.getOrNull()?.pwplId ?: ""
                 ),
                 CtrlInfo(
                     attachment.id,

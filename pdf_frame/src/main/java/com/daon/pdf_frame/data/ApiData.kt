@@ -5,7 +5,8 @@ data class DocInfo(
     var publishId: String, //사용번호
     val pageNo: Int,
     val addPageSeq: Int,
-    val pdfPageNo: Int
+    val pdfPageNo: Int,
+    val pwplId: String, //발전소 번호
 )
 
 data class CtrlInfo(

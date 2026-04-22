@@ -32,6 +32,8 @@ class PELSDatabase(context: Context)
                 CHCK_END_DT TEXT,
                 CHKPR_ID TEXT,
                 CHKPR_FNM TEXT,
+                PWPL_ID TEXT,
+                FM_RG_DT TEXT,
                 STATUS TEXT,
                 OWNER_ID TEXT
             )

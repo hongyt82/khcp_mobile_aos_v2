@@ -34,7 +34,8 @@ data class OverlayInfo(
     var addPageSeq: Int=0, //페이지 추가 삭제를 위한 페이지 시퀀스
     var attachmentsSeq: Int=0, //attachment 컨포넌트 추가를 위한 시퀀스 (id생성에 사용)
     var pages: MutableList<PageTpl>, // 최소 3장 이상
-    var removePages: MutableList<PageTpl>?=null // pages에서 삭제된 페이지 정보
+    var removePages: MutableList<PageTpl>?=null, // pages에서 삭제된 페이지 정보
+    var pwplId:String? = null //발전소코드
 )
 
 data class Document(

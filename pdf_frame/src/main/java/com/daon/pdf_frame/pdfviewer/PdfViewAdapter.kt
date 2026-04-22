@@ -232,7 +232,8 @@ class PdfViewAdapter(
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             drawingInfos.pageNo,
                             pageTpl?.addPageSeq?:0,
-                            pageTpl?.pdfPageNo ?: 0
+                            pageTpl?.pdfPageNo ?: 0,
+                            overlayManager?.getOrNull()?.pwplId ?: ""
                         ),
                         CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,
@@ -259,7 +260,8 @@ class PdfViewAdapter(
                             overlayManager.getOrNull()?.doc?.publishId ?: "",
                             pageNo,
                             pageTpl?.addPageSeq?:0,
-                            pageTpl?.pdfPageNo ?: 0
+                            pageTpl?.pdfPageNo ?: 0,
+                            overlayManager?.getOrNull()?.pwplId ?: ""
                         ),
                         CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,

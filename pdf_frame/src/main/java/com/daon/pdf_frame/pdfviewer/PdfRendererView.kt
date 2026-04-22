@@ -429,7 +429,8 @@ class PdfRendererView @JvmOverloads constructor(
                                     overlayManager.getOrNull()?.doc?.publishId ?: "",
                                     resultPageNo,
                                     pageTpl?.addPageSeq?:0,
-                                    pageTpl?.pdfPageNo ?: 0
+                                    pageTpl?.pdfPageNo ?: 0,
+                                    overlayManager.getOrNull()?.pwplId ?: ""
                                 ),
                                 CtrlInfo(
                                     item.id,
@@ -833,7 +834,8 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
                 pageAddSeq,
-                pageTpl?.pdfPageNo ?: 0
+                pageTpl?.pdfPageNo ?: 0,
+                overlayManager.getOrNull()?.pwplId ?: ""
             ),
             CtrlInfo(
                 DOControlType.ADD_PAGE.value,
@@ -873,7 +875,8 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager.getOrNull()?.doc?.publishId ?: "",
                 pageNum,
                 pageAddSeq,
-                pageTpl?.pdfPageNo ?: 0
+                pageTpl?.pdfPageNo ?: 0,
+                overlayManager.getOrNull()?.pwplId ?: ""
             ),
             CtrlInfo(
                 DOControlType.REMOVE_PAGE.value,
@@ -903,7 +906,8 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager?.getOrNull()?.doc?.publishId ?: "",
                 pageNo,
                 pageTpl?.addPageSeq?:0,
-                pageTpl?.pdfPageNo ?: 0
+                pageTpl?.pdfPageNo ?: 0,
+                overlayManager?.getOrNull()?.pwplId ?: ""
             ),
             CtrlInfo(
                 attachment.id,

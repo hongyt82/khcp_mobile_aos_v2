@@ -49,7 +49,13 @@ data class PelsExamSearchMItemResponse(
     val prstsCfy: String? = null,
 
     @SerializedName("DOC_TYP_CD")
-    val docTypCd: String? = null
+    val docTypCd: String? = null,
+
+    @SerializedName("PWPL_ID")
+    val pwplId: String? = null,
+
+    @SerializedName("FM_RG_DT")
+    val fmRgDt: String? = null
 )
 
 fun PelsExamSearchMItemResponse.toExamItem(): ExamItem {
@@ -88,7 +94,10 @@ fun PelsExamSearchMItemResponse.toExamItem(): ExamItem {
          * 담당자 정보
          * ========================= */
         CHKPR_ID = chkprId,
-        CHKPR_FNM = chkprFnm
+        CHKPR_FNM = chkprFnm,
+
+        PWPL_ID = pwplId,
+        FM_RG_DT = fmRgDt
     )
 }
 
