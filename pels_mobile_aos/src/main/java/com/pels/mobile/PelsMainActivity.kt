@@ -74,8 +74,6 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         binding.includeHeader.lifecycleOwner = this
         binding.includeHeader.viewModel = viewModel
 
-        //initSSOLogin()
-
         networkMonitor = NetworkMonitor(this)
         networkMonitor.register()
 
@@ -291,26 +289,6 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         PelsMyDocListFragment.listenerDownloadedDocument = {
             reloadLocalLists()
-        }
-    }
-
-    private fun initSSOLogin(){
-        try {
-            MPortal.getInstance().init(intent)
-            val mpi = MPortal.getInstance()
-
-            val loginResponse = PelsLoginMResponse(
-                userId = mpi.eno,
-                userName = mpi.enm,
-                deptNm = mpi.dnm
-            )
-
-            PelsLoginSessionStore.setLoginResponse(loginResponse)
-            //사용이력 전송 (앱코드, 서비스코드, 사번)
-            //MPortal.getInstance().sendLog("APP09", "TEST01", mpi.eno)
-        } catch (e:Exception) {
-            Toast.makeText(this,"비정상적인 실행 입니다.", Toast.LENGTH_SHORT).show()
-            finish()
         }
     }
 
