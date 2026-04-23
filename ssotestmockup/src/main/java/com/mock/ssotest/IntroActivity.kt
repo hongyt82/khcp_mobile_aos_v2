@@ -73,7 +73,8 @@ class IntroActivity : AppCompatActivity() {
     override fun onDestroy() {
         if (isFinishing) {
             // 명시적으로 메모리 스토어 정리 (프로세스 생존 중에도 잔존 방지)
-            MPortalInstanceStore.clear()
+            // 나중에 적용
+            // MPortalInstanceStore.clear()
         }
         super.onDestroy()
     }
