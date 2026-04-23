@@ -958,7 +958,7 @@ class StrokeSendQueueManager(private val context: Context) {
     fun scheduleRetry() {
         val work = OneTimeWorkRequestBuilder<StrokeSendQueueWorker>()
             .setInitialDelay(5, TimeUnit.SECONDS)
-            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 10, TimeUnit.SECONDS)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 60, TimeUnit.SECONDS)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             "PSSendQueueRetry",
