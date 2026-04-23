@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- AppCompatActivity 사용을 위해 Theme.AppCompat 계열 사용 -->
+    <style name="Theme.Mobileplantprocedure" parent="Theme.AppCompat.Light.NoActionBar" />
+</resources>
