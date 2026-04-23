@@ -5,12 +5,14 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
+import com.pels.mobile.api.data.dto.response.PelsLoginMResponse
 import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.frame.config.PelsLogTags
@@ -36,6 +38,7 @@ import com.pels.mobile.api.session.PelsSessionTimeoutHandler
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
+import kr.vs21.mportalkit.lib.MPortal
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
@@ -70,6 +73,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         binding.viewModel = viewModel
         binding.includeHeader.lifecycleOwner = this
         binding.includeHeader.viewModel = viewModel
+
+        //initSSOLogin()
 
         networkMonitor = NetworkMonitor(this)
         networkMonitor.register()
@@ -286,6 +291,26 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         PelsMyDocListFragment.listenerDownloadedDocument = {
             reloadLocalLists()
+        }
+    }
+
+    private fun initSSOLogin(){
+        try {
+            MPortal.getInstance().init(intent)
+            val mpi = MPortal.getInstance()
+
+            val loginResponse = PelsLoginMResponse(
+                userId = mpi.eno,
+                userName = mpi.enm,
+                deptNm = mpi.dnm
+            )
+
+            PelsLoginSessionStore.setLoginResponse(loginResponse)
+            //사용이력 전송 (앱코드, 서비스코드, 사번)
+            //MPortal.getInstance().sendLog("APP09", "TEST01", mpi.eno)
+        } catch (e:Exception) {
+            Toast.makeText(this,"비정상적인 실행 입니다.", Toast.LENGTH_SHORT).show()
+            finish()
         }
     }
 

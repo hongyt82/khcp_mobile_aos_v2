@@ -116,6 +116,7 @@ android {
 
 dependencies {
     implementation project(":pdf_frame")
+    implementation files("libs/libmportal-lib.aar")
     implementation "androidx.security:security-crypto:1.1.0-alpha06"
     implementation 'androidx.work:work-runtime-ktx:2.11.1'
     implementation "androidx.exifinterface:exifinterface:1.3.7"
