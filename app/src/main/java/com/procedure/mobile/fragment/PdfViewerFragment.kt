@@ -718,9 +718,11 @@ PdfViewerFragment : Fragment() {
 
                 var publicId = model.overlayManager?.getPublishId() ?: "0"
                 if(publicId.isEmpty()) publicId = "0"
+                val pwplId = model.overlayManager?.getPWPL_ID() ?: ""
 
                 val imgInfo = ImageUploadInfo(
                     publicId.toLong(),
+                    pwplId,
                     info.pageNo,
                     info.id,
                     savedPath,

@@ -473,8 +473,7 @@ PdfViewerFragment : Fragment() {
 
     private fun initEditPageBarView() {
         binding.editPageBarView.viewModel.eventBtnClickedClose.observe(viewLifecycleOwner) {
-            binding.editPageBarView.visibility = View.GONE
-            binding.pdfRenderView.changeEditPageMode(false)
+            binding.menuBarView.viewModel.eventEditingMode.postValue(false)
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
