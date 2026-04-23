@@ -757,10 +757,10 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         }
     }
 
-    fun saveOverlayJson(isStart:Boolean = false, isEnd:Boolean = false){
+    fun saveOverlayJson(){
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
         val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
-        val pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: return
+        val pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: ""
         val overlayManager = pdfViewerFragment?.getOverlayManager() ?: return
         overlayManager.setUpdateDateNow()
         val overlayInfo = pdfViewerFragment?.getOverlayManager()?.getOrNull() ?: return
@@ -778,10 +778,10 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
     private fun completeDocument(){
         if(viewModel.userPermission != USER_PERMISSION.inspector) return
-        saveOverlayJson(isStart = false, isEnd = true)
+        saveOverlayJson()
 
         val chckSno = viewModel.docInfo?.docInfo?.CHCK_SNO ?: return
-        val pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: return
+        val pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: ""
         val status = "C"
         viewModel.docInfo?.docInfo?.STATUS = status
         DOFileManager.getInstance().updateDocumentStatus(

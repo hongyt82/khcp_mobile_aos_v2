@@ -317,12 +317,12 @@ class DrawingControllerView @JvmOverloads constructor(
                 val dy = coords[1] - y
                 val dist = Math.hypot(dx.toDouble(), dy.toDouble())
                 if (dist <= eraseRadius) {
-                    Log.d("DRAW_TOUCH_EVET", "[erase] send eventChangePath")
-                    listenerChangePath?.invoke(Pair(pageNo, StrokeData(strokdata.id, Path(), Paint())))
-
+                    Log.d("DRAW_TOUCH_EVET", "[erase] send eventChangePath strokId=${strokdata.id}")
                     iterator.remove()  // 해당 Path만 삭제
                     doEditing = true
                     invalidate()
+                    listenerChangePaths?.invoke(DrawingInfosForPage(pageNo, getPaths(), pageDataSeq))
+                    listenerChangePath?.invoke(Pair(pageNo, StrokeData(strokdata.id, Path(), Paint())))
                     return  // 첫 번째 매칭된 Path만 지우고 종료
                 }
                 distance += step
