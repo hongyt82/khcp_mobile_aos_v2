@@ -53,7 +53,6 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
     var drawingMode = false
 
     private var isTwoFingerScroll = false
-    private var lastTwoFingerX = 0f
     private var lastTwoFingerY = 0f
     fun isLastToFingerScroll(): Boolean = isTwoFingerScroll
 
@@ -83,10 +82,10 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      */
     override fun onTouchEvent(ev: MotionEvent): Boolean {
         // 🔥 2손가락 스크롤 처리
-        if (drawingMode && (ev.pointerCount == 2||isTwoFingerScroll)) {
+        if (drawingMode && (ev.pointerCount >= 2||isTwoFingerScroll)) {
 
             val y = (ev.getY(0) + ev.getY(1)) / 2f
-            val x = (ev.getX(0) + ev.getX(1)) / 2f
+
             Log.d("DRAW_TOUCH_EVET", "onTouchEvent actionMasked=${ev.actionMasked}")
             when (ev.actionMasked) {
                 MotionEvent.ACTION_DOWN,
@@ -94,10 +93,11 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                 MotionEvent.ACTION_MOVE -> {
                     if (isTwoFingerScroll) {
                         val dy = y - lastTwoFingerY
-                        val dx = x - lastTwoFingerX
+
+                        scrollBy(0, -dy.toInt())
 
                         if (scaleFactor==1f) {
-                            scrollBy(0, -dy.toInt())
+                            //scrollBy(0, -dy.toInt())
                         }else {
                             val pointerIndex = ev.findPointerIndex(activePointerId)
                             if (pointerIndex != -1) {
@@ -106,8 +106,9 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                                 val dx = x - lastTouchX
                                 val dy = y - lastTouchY
                                 posX += dx * scaleFactor
-                                posY += dy * scaleFactor
-                                clampPosition()
+                                //posY += dy * scaleFactor
+                                val contentWidth = width * scaleFactor
+                                posX = posX.coerceIn(-(contentWidth - width).coerceAtLeast(0f), 0f)
                                 invalidate()
 
                                 lastTouchX = x
@@ -116,12 +117,11 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                         }
 
                         lastTwoFingerY = y
-                        lastTwoFingerX = x
+
                         Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_MOVE")
                     }else{
                         isTwoFingerScroll = true
                         lastTwoFingerY = y
-                        lastTwoFingerX = x
                         lastTouchX = ev.x
                         lastTouchY = ev.y
                         activePointerId = ev.getPointerId(0)
@@ -133,7 +133,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                 MotionEvent.ACTION_UP ->  {
                     isTwoFingerScroll = false
                     lastTwoFingerY = 0f
-                    lastTwoFingerX = 0f
+
                     val pointerIndex = ev.actionIndex
                     val pointerId = ev.getPointerId(pointerIndex)
                     if (pointerId == activePointerId) {
@@ -245,7 +245,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
      * Allow vertical scroll only when zoomed in.
      */
     override fun canScrollVertically(direction: Int): Boolean {
-        return drawingMode || (scaleFactor > 1f && super.canScrollVertically(direction))
+        return if (scaleFactor > 1f) false else super.canScrollVertically(direction)
     }
 
     /**
