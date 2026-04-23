@@ -311,6 +311,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                     attachment.type
                 ),
                 userId,
+                null,
+                null,
                 value,
                 createTime
             )
@@ -410,6 +412,9 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                     pdfViewerFragment?.getPPCEvent()?.collect { ctrlLog ->
                         ctrlLog.createTime = nowKorea()
                         ctrlLog.doc.publishId = viewModel.docInfo?.docInfo?.CHCK_SNO.toString()
+                        ctrlLog.doc.pwplId = viewModel.docInfo?.docInfo?.PWPL_ID ?: ""
+                        ctrlLog.userNm = PelsLoginSessionStore.getLoginResponse()?.userName ?: ""
+                        ctrlLog.executorNm = DOFileManager.getInstance().getExecutorMainInfo(ctrlLog.doc.publishId.toLong(), ctrlLog.doc.pwplId)?.name
                         when(ctrlLog.ctrl.type){
                             DOControlType.DRAWING.value -> {
                                 Log.d("TIME_STAMP_LOG", "[drawing event] pdfViewerFragment?.getPPCEvent()?.collect")

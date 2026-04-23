@@ -6,7 +6,7 @@ data class DocInfo(
     val pageNo: Int,
     val addPageSeq: Int,
     val pdfPageNo: Int,
-    val pwplId: String, //발전소 번호
+    var pwplId: String, //발전소 번호
 )
 
 data class CtrlInfo(
@@ -18,6 +18,8 @@ data class CtrlLog(
     val doc: DocInfo,
     val ctrl: CtrlInfo,
     val userId: String,
+    var userNm: String?=null,
+    var executorNm: String?=null,
     var value: String,
     var createTime: String? = null
 )

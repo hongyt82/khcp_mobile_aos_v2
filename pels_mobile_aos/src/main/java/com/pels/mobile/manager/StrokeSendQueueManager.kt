@@ -384,6 +384,8 @@ class StrokeSendQueueManager(private val context: Context) {
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
+            USER_FNM = log.userNm?:"",
+            CHKPR_INFO = log.executorNm,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
             STRK_SEQ = strokeInfo.id.toInt() ?: 0,
@@ -432,6 +434,8 @@ class StrokeSendQueueManager(private val context: Context) {
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
+            USER_FNM = log.userNm?:"",
+            CHKPR_INFO = log.executorNm,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
             STRK_SEQ = strokeInfo.id.toInt() ?: 0
@@ -477,6 +481,8 @@ class StrokeSendQueueManager(private val context: Context) {
                         PAGE_CNT = log.doc.pageNo,
                         INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                         USER_ID = log.userId,
+                        USER_FNM = log.userNm?:"",
+                        CHKPR_INFO = log.executorNm,
                         EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                         PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
                         STRK_SEQ = strokeInfo.id.toInt() ?: 0
@@ -499,6 +505,8 @@ class StrokeSendQueueManager(private val context: Context) {
                         PAGE_CNT = log.doc.pageNo,
                         INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                         USER_ID = log.userId,
+                        USER_FNM = log.userNm?:"",
+                        CHKPR_INFO = log.executorNm,
                         EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                         PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
                         STRK_SEQ = strokeInfo.id.toInt() ?: 0,
@@ -650,6 +658,8 @@ class StrokeSendQueueManager(private val context: Context) {
             INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
             PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
             USER_ID = log.userId,
+            USER_FNM = log.userNm?:"",
+            CHKPR_INFO = log.executorNm,
             EVENT_CRTE_DT = log.createTime ?: nowKorea()
         )
         val json = Gson().toJson(strokeReq)
@@ -675,6 +685,8 @@ class StrokeSendQueueManager(private val context: Context) {
             INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
             PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
             USER_ID = log.userId,
+            USER_FNM = log.userNm?:"",
+            CHKPR_INFO = log.executorNm,
             EVENT_CRTE_DT = log.createTime ?: nowKorea()
         )
         val json = Gson().toJson(strokeReq)
@@ -704,6 +716,8 @@ class StrokeSendQueueManager(private val context: Context) {
                 INSRTN_PAGE_CNT = if(pageInfo.PAGE_ADD_SEQ<0) 0 else pageInfo.PAGE_ADD_SEQ,
                 PDF_PAGE_CNT = if(pageInfo.PDF_PAGE_NO<0) 0 else pageInfo.PDF_PAGE_NO,
                 USER_ID = log.userId,
+                USER_FNM = log.userNm?:"",
+                CHKPR_INFO = log.executorNm,
                 EVENT_CRTE_DT = log.createTime ?: nowKorea()
             )
             listStroke.add(strokeReq)
@@ -827,6 +841,8 @@ class StrokeSendQueueManager(private val context: Context) {
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
+            USER_FNM = log.userNm?:"",
+            CHKPR_INFO = log.executorNm,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
             IMG_ID = attachment.id,
@@ -861,6 +877,8 @@ class StrokeSendQueueManager(private val context: Context) {
             PAGE_CNT = log.doc.pageNo,
             INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
             USER_ID = log.userId,
+            USER_FNM = log.userNm?:"",
+            CHKPR_INFO = log.executorNm,
             EVENT_CRTE_DT = log.createTime ?: nowKorea(),
             PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
             IMG_ID = attachment.id
@@ -894,6 +912,8 @@ class StrokeSendQueueManager(private val context: Context) {
                     PAGE_CNT = log.doc.pageNo,
                     INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                     USER_ID = log.userId,
+                    USER_FNM = log.userNm?:"",
+                    CHKPR_INFO = log.executorNm,
                     EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                     PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
                     IMG_ID = attachment.id
@@ -909,6 +929,8 @@ class StrokeSendQueueManager(private val context: Context) {
                     PAGE_CNT = log.doc.pageNo,
                     INSRTN_PAGE_CNT = if(log.doc.addPageSeq<0) 0 else log.doc.addPageSeq,
                     USER_ID = log.userId,
+                    USER_FNM = log.userNm?:"",
+                    CHKPR_INFO = log.executorNm,
                     EVENT_CRTE_DT = log.createTime ?: nowKorea(),
                     PDF_PAGE_CNT = if(log.doc.pdfPageNo<0) 0 else log.doc.pdfPageNo,
                     IMG_ID = attachment.id,

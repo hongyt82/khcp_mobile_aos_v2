@@ -260,4 +260,13 @@ class DOFileManager() {
         return executorMainDao.delete(chckSno, pwplId)
     }
 
+    fun getExecutorMainInfo(chckSno: Long, pwplId: String):EXECUTOR?{
+        val em = getExecutorMain(chckSno, pwplId) ?: return null
+        val list = getExecutorList(chckSno, pwplId)
+        for (executor in list) {
+            if (executor.executor_id == em.executor_id) return executor
+        }
+
+        return null
+    }
 }

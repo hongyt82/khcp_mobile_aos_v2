@@ -237,6 +237,8 @@ class PdfViewAdapter(
                         ),
                         CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,
+                        null,
+                        null,
                         "{\"paths\"=${listPathData}}")
 
                     //Log.d("test", "sendlog pageNo=${pageNo}, getPaths=${listPathData}")
@@ -265,6 +267,8 @@ class PdfViewAdapter(
                         ),
                         CtrlInfo(DOControlType.DRAWING.value, DOControlType.DRAWING.value),
                         userId,
+                        null,
+                        null,
                         pathDelta.toString0())
 
                     Log.d("test", "sendlog pageNo=${pageNo}, path=${pathDelta.toString0()}")

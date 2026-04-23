@@ -479,6 +479,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         DOControlType.RADIO.value
                     ),
                     userId,
+                    null,
+                    null,
                     radioGroup?.getValue() ?: ""
                 )
                 ppcEvent?.tryEmit(ctrlLog)
@@ -499,6 +501,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         DOControlType.CHECKBOX.value
                     ),
                     userId,
+                    null,
+                    null,
                     value
                 )
                 ppcEvent?.tryEmit(ctrlLog)
@@ -580,6 +584,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         DOControlType.TEXTBOX.value
                     ),
                     userId,
+                    null,
+                    null,
                     enteredText
                 )
                 ppcEvent?.tryEmit(ctrlLog)
@@ -694,6 +700,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         attachment.type
                     ),
                     userId,
+                    null,
+                    null,
                     enteredText
                 )
                 ppcEvent?.tryEmit(ctrlLog)
@@ -794,6 +802,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     attachment.type
                 ),
                 userId,
+                null,
+                null,
                 ctrl.getValue()
             )
             ppcEvent?.tryEmit(ctrlLog)
@@ -833,6 +843,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     attachment.type
                 ),
                 userId,
+                null,
+                null,
                 value
             )
             ppcEvent?.tryEmit(ctrlLog)
@@ -861,6 +873,8 @@ class OverlayControllerView @JvmOverloads constructor(
                         newAttachment.type
                     ),
                     userId,
+                    null,
+                    null,
                     value
                 )
                 ppcEvent?.tryEmit(ctrlLog)
@@ -962,6 +976,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     DOControlType.CIRCLESLASH.value
                 ),
                 userId,
+                null,
+                null,
                 value
             )
 
@@ -1040,6 +1056,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     DOControlType.CALENDAR.value
                 ),
                 userId,
+                null,
+                null,
                 value
             )
 
@@ -1088,6 +1106,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     DOControlType.SIGNATURE.value
                 ),
                 userId,
+                null,
+                null,
                 value
             )
             ppcEvent?.tryEmit(ctrlLog)
@@ -1147,6 +1167,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     DOControlType.SATISFACTIONBOX.value
                 ),
                 userId,
+                null,
+                null,
                 value
             )
             ppcEvent?.tryEmit(ctrlLog)
@@ -1212,6 +1234,8 @@ class OverlayControllerView @JvmOverloads constructor(
                     ctrltype
                 ),
                 userId,
+                null,
+                null,
                 value
             )
             ppcEvent?.tryEmit(ctrlLog)

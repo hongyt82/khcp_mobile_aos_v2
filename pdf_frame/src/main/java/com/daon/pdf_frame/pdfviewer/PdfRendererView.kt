@@ -437,6 +437,8 @@ class PdfRendererView @JvmOverloads constructor(
                                     item.type
                                 ),
                                 userId,
+                                null,
+                                null,
                                 "na")
                         )
                     }
@@ -842,6 +844,8 @@ class PdfRendererView @JvmOverloads constructor(
                 DOControlType.ADD_PAGE.value
             ),
             userId,
+            null,
+            null,
             value
         )
         ppcEvent.tryEmit(ctrlLog)
@@ -883,6 +887,8 @@ class PdfRendererView @JvmOverloads constructor(
                 DOControlType.REMOVE_PAGE.value
             ),
             userId,
+            null,
+            null,
             value
         )
         ppcEvent.tryEmit(ctrlLog)
@@ -914,6 +920,8 @@ class PdfRendererView @JvmOverloads constructor(
                 attachment.type
             ),
             userId,
+            null,
+            null,
             value
         )
         ppcEvent?.tryEmit(ctrlLog)
