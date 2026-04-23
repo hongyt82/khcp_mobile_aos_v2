@@ -1276,6 +1276,8 @@ PdfViewerFragment : Fragment() {
             binding.leftMenubarView.settingUserPermission(userPermission, viewModel.isReadOnly)
             binding.rightMenuBarView.settingUserPermission(userPermission, viewModel.isReadOnly)
             binding.menuBarView.settingUserPermission(userPermission, viewModel.isReadOnly)
+
+            binding.layoutExecutor.visibility = if(userPermission == USER_PERMISSION.inspector) View.VISIBLE else View.GONE
         }
     }
 
