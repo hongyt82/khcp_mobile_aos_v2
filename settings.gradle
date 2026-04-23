@@ -19,4 +19,4 @@ rootProject.name = "mobile-plant-procedure"
 include(':pdfbox')
 include(':pdf_frame')
 include(':pels_mobile_aos')
-include ':ssotestmockup'
+include(':ssotestmockup')
