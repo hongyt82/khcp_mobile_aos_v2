@@ -47,6 +47,10 @@ class DrawingControllerView @JvmOverloads constructor(
             field = value
         }
 
+    //두손가락 판단 지연
+    private var isWaitingSecondFinger = false
+    private var downTime = 0L
+
     init {
         setupPaint()
         setLayerType(LAYER_TYPE_HARDWARE, null)
@@ -238,35 +242,77 @@ class DrawingControllerView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled) return false
 
-        if (event.pointerCount > 1 || isMultiTouch) {
-            isMultiTouch = true
-            //parent.requestDisallowInterceptTouchEvent(false)
-            //Log.d("DRAW_TOUCH_EVET", "DCV] onTouchEvent isMultiTouch = true")
+        Log.d("test", "actionMasked=${event.actionMasked}, fingerCount=${event.pointerCount}")
 
-            if (event.action == MotionEvent.ACTION_UP){
-                isMultiTouch = false
-                //Log.d("DRAW_TOUCH_EVET", "DCV] onTouchEvent isMultiTouch = false")
+        when (event.actionMasked) {
+
+            MotionEvent.ACTION_DOWN -> {
+                isWaitingSecondFinger = true
+                downTime = System.currentTimeMillis()
             }
-            return false
+
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (event.pointerCount >= 2) {
+                    isMultiTouch = true
+                    isWaitingSecondFinger = false
+                    return false
+                }
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+
+                if (isWaitingSecondFinger) {
+                    val elapsed = System.currentTimeMillis() - downTime
+
+                    if (event.pointerCount >= 2) {
+                        isMultiTouch = true
+                        isWaitingSecondFinger = false
+                        return false
+                    }
+
+                    if (elapsed < 50) {
+                        return true // 아직 대기
+                    } else {
+                        isWaitingSecondFinger = false
+                    }
+                }
+
+                if (isMultiTouch) return false
+            }
+
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (event.pointerCount - 1 < 2) {
+                    isMultiTouch = false
+                }
+            }
+
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL -> {
+                isMultiTouch = false
+                isWaitingSecondFinger = false
+            }
         }
 
-        //parent.requestDisallowInterceptTouchEvent(true)
-
+        // 🔥 여기부터 진짜 드로잉 로직
 
         val invMatrix = Matrix()
         transformMatrix?.invert(invMatrix)
         val touchPoint = floatArrayOf(event.x, event.y)
         invMatrix.mapPoints(touchPoint)
 
-        when (event.action) {
+        when (event.actionMasked) {
+
             MotionEvent.ACTION_DOWN -> {
                 doEditing = true
                 if (drawingMode != DRAW_MODE.eraser) {
-                    currentPath = Path().apply { moveTo(touchPoint[0], touchPoint[1]) }
+                    currentPath = Path().apply {
+                        moveTo(touchPoint[0], touchPoint[1])
+                    }
                     currentStrokeId = newStrokeId()
                     paths.add(StrokeData(currentStrokeId, currentPath, Paint(currentPaint)))
                 }
             }
+
             MotionEvent.ACTION_MOVE -> {
                 if (drawingMode != DRAW_MODE.eraser) {
                     currentPath.lineTo(touchPoint[0], touchPoint[1])
@@ -274,20 +320,25 @@ class DrawingControllerView @JvmOverloads constructor(
                     erasingDrawLines(touchPoint[0], touchPoint[1])
                 }
             }
+
             MotionEvent.ACTION_UP -> {
                 if (doEditing) {
                     originPaths.clear()
                     originPaths.addAll(getPaths())
-                    listenerChangePaths?.invoke(DrawingInfosForPage(pageNo, getPaths(), pageDataSeq))
+                    listenerChangePaths?.invoke(
+                        DrawingInfosForPage(pageNo, getPaths(), pageDataSeq)
+                    )
 
-                    if (drawingMode != DRAW_MODE.eraser){
-                        Log.d("DRAW_TOUCH_EVET", "send eventChangePath")
-                        listenerChangePath?.invoke(Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel()))
+                    if (drawingMode != DRAW_MODE.eraser) {
+                        listenerChangePath?.invoke(
+                            Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel())
+                        )
                     }
                 }
                 doEditing = false
             }
         }
+
         invalidate()
         return true
     }
