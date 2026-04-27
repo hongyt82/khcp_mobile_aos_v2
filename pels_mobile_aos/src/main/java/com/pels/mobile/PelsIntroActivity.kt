@@ -41,7 +41,8 @@ class PelsIntroActivity : PelsBaseActivity() {
             val loginResponse = PelsLoginMResponse(
                 userId = mpi.eno,
                 userName = mpi.enm,
-                deptNm = mpi.dnm
+                deptNm = mpi.dnm,
+                //gNm = mpi.gnm //직책
             )
 
             PelsLoginSessionStore.setLoginResponse(loginResponse)
