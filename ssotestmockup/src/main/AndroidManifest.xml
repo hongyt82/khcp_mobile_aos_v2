@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".SsotestMockupApp"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -17,7 +18,7 @@
         android:theme="@style/Theme.Mobileplantprocedure">
 
         <!-- 진입 Activity -->
-
+        <!-- 진입점 android:exported 만 존재하며 -->
         <activity
             android:name=".IntroActivity"
             android:exported="true"
@@ -35,7 +36,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:theme="@style/Theme.Mobileplantprocedure"></activity>
+            android:theme="@style/Theme.Mobileplantprocedure" />
     </application>
 
 </manifest>

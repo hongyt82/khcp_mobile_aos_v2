@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ssotestcaller (상위 앱 MockUp)"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvDesc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="버튼을 눌러 ssotestmockup의 IntroActivity를 Intent로 깨웁니다.\n(명시적 호출: package + class)"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnCallNormal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Call Intro (normal extras)" />
+
+    <Button
+        android:id="@+id/btnCallEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Call Intro (no extras)" />
+
+    <Button
+        android:id="@+id/btnCallInvalid"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Call Intro (invalid/malformed extras)" />
+
+    <Button
+        android:id="@+id/btnCallRepeat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Call Intro twice quickly" />
+
+</LinearLayout>
+
