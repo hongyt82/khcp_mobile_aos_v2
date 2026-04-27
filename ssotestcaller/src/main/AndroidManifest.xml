@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Android 11(API 30)+ package visibility:
+      타 앱 설치 여부 확인 / 패키지 조회(getPackageInfo 등)를 하려면 queries 선언이 필요.
+    -->
+    <queries>
+        <package android:name="com.mock.ssotest" />
+    </queries>
+
+    <application
+        android:allowBackup="true"
+        android:label="ssotestcaller"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.MaterialComponents.DayNight.NoActionBar">
+
+        <activity
+            android:name=".CallerMainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+</manifest>
+
