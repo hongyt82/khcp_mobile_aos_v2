@@ -48,6 +48,7 @@
             android:name="com.pels.mobile.PelsMainActivity"
             android:exported="false"
             android:configChanges="orientation|screenSize"
+            android:launchMode="singleTask"
             android:theme="@style/Theme.Pels.Main" />
 
         <!-- 테스트 전용: intent-filter 없음. 로그인 화면 하단 로고 롱프레스(디버그 빌드)로만 진입 -->
