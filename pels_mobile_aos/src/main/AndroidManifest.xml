@@ -33,7 +33,7 @@
         <!-- 런처: 로그인 → MainActivity (StatusBar는 Theme.Pels.Main으로 통일. 세로 고정은 소스에서 설정) -->
         <activity
             android:name="com.pels.mobile.PelsLoginActivity"
-            android:exported="false"
+            android:exported="true"
             android:configChanges="orientation|screenSize"
             android:theme="@style/Theme.Pels.Main"
             android:windowSoftInputMode="adjustResize">
