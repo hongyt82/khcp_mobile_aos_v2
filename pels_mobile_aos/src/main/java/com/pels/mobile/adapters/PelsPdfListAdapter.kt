@@ -59,7 +59,7 @@ class PelsPdfListAdapter(
         holder.tvDocName.text = item.docInfo.PRCDOC_NM ?: "-"
         holder.tvPeriod.text = item.docInfo.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
-        holder.tvCreateDate.text = item.docInfo.FM_CHCK_STRT_DT ?: "0000.00.00"
+        holder.tvCreateDate.text = item.docInfo.CHCK_STRT_DT ?: "0000.00.00"
         holder.tvCheckSno.text = "${item.docInfo.CHCK_SNO}"
 
 
