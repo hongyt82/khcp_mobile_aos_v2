@@ -35,6 +35,7 @@ import com.pels.mobile.frame.screen.PelsScreenOrientation
 import com.pels.mobile.frame.screen.PelsScreenOrientationController
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.api.session.PelsSessionTimeoutHandler
+import com.pels.mobile.frame.utils.ActivityState
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
@@ -73,6 +74,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         binding.viewModel = viewModel
         binding.includeHeader.lifecycleOwner = this
         binding.includeHeader.viewModel = viewModel
+
+        ActivityState.isMainRunning = true
 
         networkMonitor = NetworkMonitor(this)
         networkMonitor.register()
@@ -115,6 +118,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     override fun onDestroy() {
         super.onDestroy()
         networkMonitor.unregister()
+        ActivityState.isMainRunning = false
     }
 
     override fun onActivityStart() {
