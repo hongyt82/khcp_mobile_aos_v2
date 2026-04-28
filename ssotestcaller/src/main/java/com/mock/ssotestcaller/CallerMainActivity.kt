@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.mock.ssotestcaller.databinding.ActivityCallerMainBinding
 
 /**
- * ssotestmockup 앱을 호출하는 최상위 포털앱을 대신하는 앱이다.
+ * ssotestmockup, PelsApp 앱을 호출하는 최상위 포털앱을 대신하는 앱이다.
  */
 class CallerMainActivity : AppCompatActivity() {
 
@@ -24,6 +24,9 @@ class CallerMainActivity : AppCompatActivity() {
         binding = ActivityCallerMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        /**
+         * ssotestmockup 전용 Call
+         */
         binding.btnCallNormal.setOnClickListener {
             val intent = buildExplicitIntroIntent().apply {
                 putExtra(EXTRA_USE_CALLER_MOCK, true)
@@ -31,6 +34,30 @@ class CallerMainActivity : AppCompatActivity() {
                 putExtra(EXTRA_EMP_NAME, "홍길동")
                 putExtra(EXTRA_EMP_DN, "개발팀")
                 putExtra(EXTRA_EMP_GRADE, "책임")
+                putExtra(EXTRA_EMP_ETC, "from ssotestcaller")
+            }
+            startIfAvailable(intent)
+        }
+
+        /**
+         * pelsApp 전용 Call
+         *
+         * 호출을 하는 쪽에서는 현재의 코드
+         * val userInfo = if (portalIntent.getBooleanExtra(EXTRA_USE_CALLER_MOCK, false)) {
+         *                 buildUserInfoFromCallerExtras(portalIntent)
+         *             } else {
+         *                 // 포털앱에서 직접 전달받는 케이스
+         *                 MPortal.getInstance().init(portalIntent)
+         *                 buildUserInfoFromMPortal()
+         *             }
+         */
+        binding.btnCallPelsApp.setOnClickListener {
+            val intent = buildExplicitPelsIntroIntent().apply {
+                putExtra(EXTRA_USE_CALLER_MOCK, true)
+                putExtra(EXTRA_EMP_NO, "M1EU0004")
+                putExtra(EXTRA_EMP_NAME, "테스트3")
+                putExtra(EXTRA_EMP_DN, "화학부")
+                putExtra(EXTRA_EMP_GRADE, "그룹장")
                 putExtra(EXTRA_EMP_ETC, "from ssotestcaller")
             }
             startIfAvailable(intent)
@@ -69,9 +96,26 @@ class CallerMainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * NEW TASK => android:exported=true
+     * onCreate
+     * launchMode not set
+     */
     private fun buildExplicitIntroIntent(): Intent {
         return Intent().apply {
             component = ComponentName(TARGET_PACKAGE, TARGET_INTRO_ACTIVITY)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+    }
+
+    /**
+     * NEW TASK => android:exported=true
+     * onCreate
+     * launchMode not set
+     */
+    private fun buildExplicitPelsIntroIntent(): Intent {
+        return Intent().apply {
+            component = ComponentName(TARGET_PACKAGE_PELS, TARGET_INTRO_PELS_ACTIVITY)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
     }
@@ -89,6 +133,9 @@ class CallerMainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Target 설치 여부
+     */
     private fun isTargetInstalled(): Boolean {
         return try {
             if (Build.VERSION.SDK_INT >= 33) {
@@ -107,8 +154,14 @@ class CallerMainActivity : AppCompatActivity() {
     }
 
     companion object {
+
         private const val TARGET_PACKAGE = "com.mock.ssotest"
+
+        private const val TARGET_PACKAGE_PELS = "com.pels.mobile"
+
         private const val TARGET_INTRO_ACTIVITY = "com.mock.ssotest.IntroActivity"
+
+        private const val TARGET_INTRO_PELS_ACTIVITY = "com.pels.mobile.PelsIntroActivity"
 
         /**
          * ssotestmockup(IntroActivity)에서 Caller Extra로 처리할지 여부를 판단하는 플래그

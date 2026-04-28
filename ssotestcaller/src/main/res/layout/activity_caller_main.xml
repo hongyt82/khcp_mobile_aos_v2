@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -26,7 +27,14 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Call Intro (normal extras)" />
+        android:text="Call ssoTestMockup Intro (normal extras)" />
+
+    <Button
+        android:id="@+id/btnCallPelsApp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Call Pels Intro (normal extras)" />
 
     <Button
         android:id="@+id/btnCallEmpty"
