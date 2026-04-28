@@ -28,15 +28,16 @@
         <!-- 인트로 화면 (현재 런처 아님. 필요 시 분기로 진입. 세로 고정은 소스에서 설정) -->
         <activity
             android:name="com.pels.mobile.PelsIntroActivity"
-            android:exported="false" />
+            android:exported="true" />
 
         <!-- 런처: 로그인 → MainActivity (StatusBar는 Theme.Pels.Main으로 통일. 세로 고정은 소스에서 설정) -->
         <activity
             android:name="com.pels.mobile.PelsLoginActivity"
-            android:exported="true"
+            android:exported="false"
             android:configChanges="orientation|screenSize"
             android:theme="@style/Theme.Pels.Main"
             android:windowSoftInputMode="adjustResize">
+            <!-- intent-filter 는 실제 배포시에는 주석하고 진행합니다. 즉 현재의 PelsLoginActivity 쪽은 사용안한다고 가정한다.-->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
