@@ -12,7 +12,7 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
     val isExpanded = MutableLiveData(true)
     val drawMode = MutableLiveData(DRAW_MODE.pen)
     val penColor = MutableLiveData(Color.BLACK)
-    val penThickness = MutableLiveData(3)
+    val penThickness = MutableLiveData(1)
 
     val showColorThicknessPanel: LiveData<Boolean> = drawMode.map {
         it == DRAW_MODE.pen || it == DRAW_MODE.highlighter
@@ -21,7 +21,7 @@ class FloatingDrawingToolboxViewModel : ViewModel() {
     val isPenMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.pen }
     val isHighlighterMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.highlighter }
     val isEraserMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.eraser }
-    val seekbarMin: LiveData<Int> = drawMode.map { 3 }
+    val seekbarMin: LiveData<Int> = drawMode.map { 1 }
     val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 60 else 30 }
 
     fun toggleExpand() {

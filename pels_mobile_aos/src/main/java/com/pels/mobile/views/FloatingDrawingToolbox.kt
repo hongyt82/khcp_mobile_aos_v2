@@ -22,7 +22,7 @@ class FloatingDrawingToolbox @JvmOverloads constructor(
     private val binding = FloatingDrawingToolbaxBinding.inflate(LayoutInflater.from(context), this, true)
     lateinit var viewModel: FloatingDrawingToolboxViewModel
 
-    private var thinknessModePen = 3
+    private var thinknessModePen = 1
     private var thinknessModeHighlighter = 3
     private var colorModePen = Color.BLACK
     private var colorModeHighlighter = Color.YELLOW

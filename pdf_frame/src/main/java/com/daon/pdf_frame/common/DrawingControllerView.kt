@@ -20,7 +20,7 @@ class DrawingControllerView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
     private var drawingMode = DRAW_MODE.pen
-    private var baseThickness = 3f
+    private var baseThickness = 1f
     private var currentStrokeId: UInt = 0u
     private var currentPath = Path()
     private var currentPaint = Paint()
