@@ -174,6 +174,8 @@ class MenuBarView  @JvmOverloads constructor(
         val emtt = viewModel.enableMenuToolTop ?: return
 
         binding.ivSendQueueStatus.visibility = if (emtt.STATUS_STROKE_UPLOAD && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
-        binding.layoutNetworkSyncMode.visibility = if (emtt.NETWORK_SYNC_MODE) VISIBLE else GONE
+        binding.layoutNetworkSyncMode.visibility = if (!isReadOnly && emtt.NETWORK_SYNC_MODE) VISIBLE else GONE
+        binding.btnEditPage.visibility = if(!isReadOnly && emtt.TOOL_EDIT_PAGE && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
+        binding.layoutDrawMode.visibility = if(!isReadOnly && emtt.TOOL_DRAWING && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
     }
 }

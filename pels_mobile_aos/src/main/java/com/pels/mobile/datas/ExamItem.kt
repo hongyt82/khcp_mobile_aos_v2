@@ -50,6 +50,7 @@ data class ExamItem(
     var OWNER_ID: String? = null, //다운로드 문서 소유자 ID
 
     val PWPL_ID: String? = null, //발전소코드
-    val FM_RG_DT: String? = null //overlay.json 생성 날짜
+    val FM_RG_DT: String? = null, //overlay.json 생성 날짜
+    val COMPLETED_DT: String? = null //완료 날짜
 
 ) : Parcelable

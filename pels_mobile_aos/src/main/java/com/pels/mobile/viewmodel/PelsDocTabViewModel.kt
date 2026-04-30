@@ -20,7 +20,7 @@ class PelsDocTabViewModel : ViewModel() {
     fun addTab(docInfo: DownloadedDocumentInfo): Int {
         val currentList = tabs.value ?: mutableListOf()
         val newTab = TabItem(
-            title = "${docInfo.docInfo.CHCK_SNO}",
+            title = "${docInfo.docInfo.PRCDOC_NO}",
             docInfo = docInfo
         )
 

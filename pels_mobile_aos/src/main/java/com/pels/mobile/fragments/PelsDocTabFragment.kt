@@ -144,11 +144,11 @@ class PelsDocTabFragment : Fragment() {
         }
     }
 
-    fun reloadOverlayFile(CHCK_SNO:Long){
+    fun reloadOverlayFile(CHCK_SNO:Long, PWPL_ID: String){
         val listTab = viewModel.tabs.value
 
         listTab?.forEachIndexed { index, tabItem ->
-            if (tabItem.docInfo?.docInfo?.CHCK_SNO == CHCK_SNO) {
+            if (tabItem.docInfo?.docInfo?.CHCK_SNO == CHCK_SNO && tabItem.docInfo?.docInfo?.PWPL_ID == PWPL_ID) {
                 val fm = childFragmentManager
                 val transaction = fm.beginTransaction()
                 val fragment = fm.findFragmentByTag(tabItem.id) as? PelsDocTabContainerFragment
@@ -179,9 +179,8 @@ class PelsDocTabFragment : Fragment() {
         val listTab = viewModel.tabs.value
 
         listTab?.forEachIndexed { index, tabItem ->
-            if (tabItem.docInfo?.docInfo?.CHCK_SNO ==
-                dd.docInfo.CHCK_SNO) {
-
+            if (tabItem.docInfo?.docInfo?.CHCK_SNO == dd.docInfo.CHCK_SNO &&
+                tabItem.docInfo.docInfo.PWPL_ID == dd.docInfo.PWPL_ID) {
                 viewModel.selectedTabIndex.value = index
                 return
             }

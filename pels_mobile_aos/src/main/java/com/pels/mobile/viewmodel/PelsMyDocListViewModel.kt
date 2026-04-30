@@ -89,7 +89,7 @@ class PelsMyDocListViewModel : ViewModel() {
                 val localList = DOFileManager.getInstance().getDocumentList()
                 localList.forEach { localItem ->
                     for(item in filteredList){
-                        if(item.CHCK_SNO == localItem.docInfo.CHCK_SNO) {
+                        if(item.CHCK_SNO == localItem.docInfo.CHCK_SNO && item.PWPL_ID == localItem.docInfo.PWPL_ID) {
                             item.STATUS = "D"
                             break
                         }
@@ -184,11 +184,13 @@ class PelsMyDocListViewModel : ViewModel() {
             for (ctrl in attachments){
                 if ((ctrl.type == DOControlType.ATTACHMENT_CAMERA.value || ctrl.type == "camera") && ctrl.url != null){
                     val CHCK_SNO = overlayInfo.doc?.publishId?.toLong() ?: continue
+                    val PWPL_ID = overlayInfo.pwplId ?: continue
                     val fileName = ctrl.url?.substringAfterLast("/")?.substringBefore("?") ?: continue
                     val filePath = DOFileManager.getInstance().getImageDir(CHCK_SNO).absolutePath + "/$fileName"
                     if (File(filePath).exists()) continue
                     val imgInfo = ImageDownloadInfo(
                         CHCK_SNO,
+                        PWPL_ID,
                         pageTpl.pdfPageNo,
                         ctrl.id,
                         filePath,

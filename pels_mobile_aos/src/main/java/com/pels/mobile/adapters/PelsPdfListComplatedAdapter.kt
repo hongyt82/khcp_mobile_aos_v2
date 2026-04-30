@@ -39,7 +39,8 @@ class PelsPdfListComplatedAdapter(
                 tvPeriod = view.findViewById(R.id.tvPeriod) as TextView,
                 tvUserName = view.findViewById(R.id.tvUserName) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
-                tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView
+                tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView,
+                tvCompletedDate = view.findViewById(R.id.tvCompletedDate) as TextView
             )
             view.tag = holder
         } else {
@@ -53,7 +54,7 @@ class PelsPdfListComplatedAdapter(
             "W" -> "대기중"
             "S" -> "전송중"
             "E" -> "실패"
-            else -> "완료"
+            else -> "전송완료"
         }
 
         holder.tvUploadStatus.setTextColor(when(item.updateStatus){
@@ -71,6 +72,7 @@ class PelsPdfListComplatedAdapter(
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
         holder.tvCreateDate.text = item.docInfo.FM_CHCK_STRT_DT ?: "0000.00.00"
         holder.tvCheckSno.text = "${item.docInfo.CHCK_SNO}"
+        holder.tvCompletedDate.text = item.docInfo.COMPLETED_DT ?: "0000.00.00"
 
 
 //        val imageResId = when (item.updateStatus) {
@@ -99,7 +101,8 @@ class PelsPdfListComplatedAdapter(
         val tvUserName: TextView,
         val tvPeriod: TextView,
         val tvCreateDate: TextView,
-        val tvCheckSno: TextView
+        val tvCheckSno: TextView,
+        val tvCompletedDate: TextView
     )
 }
 

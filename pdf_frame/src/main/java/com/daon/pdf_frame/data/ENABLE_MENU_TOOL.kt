@@ -9,6 +9,7 @@ data class ENABLE_MENU_TOOL_TOP(
     var MENU_SAVE: Boolean = true,
     var MENU_CLOSE_PAGE: Boolean = true,
     var MENU_ETC_DOC_LIST: Boolean = true,
+    var MENU_MAGE_EXECUTOR: Boolean = true,
     var TOOL_SEARCH: Boolean = true,
     var TOOL_DRAWING: Boolean = true,
     var TOOL_EDIT_PAGE: Boolean = true,

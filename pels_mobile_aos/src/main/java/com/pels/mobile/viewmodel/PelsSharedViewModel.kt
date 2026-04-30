@@ -20,8 +20,8 @@ class PelsSharedViewModel : ViewModel() {
     val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>(null)
     val eventRequestUpdatedDocument = MutableLiveData<List<DownloadedDocumentInfo>>(null)
 
-    fun findDocument(chckSno:Long): DownloadedDocumentInfo?{
-        return downloadList.find { it.docInfo.CHCK_SNO == chckSno }
+    fun findDocument(chckSno:Long, pwplId:String): DownloadedDocumentInfo?{
+        return downloadList.find { it.docInfo.CHCK_SNO == chckSno && it.docInfo.PWPL_ID == pwplId }
     }
 
     fun loadDownloadList() {
@@ -41,9 +41,38 @@ class PelsSharedViewModel : ViewModel() {
             when(downDocInfo.docInfo.STATUS){
                 "R"->pendingList.add(downDocInfo)
                 "F"->progressList.add(downDocInfo)
-                "C"->completeList.add(downDocInfo)
+                "C"->{
+                    if (downDocInfo.docInfo.COMPLETED_DT != null){
+                        downDocInfo.updateStatus = "C"
+                    }
+                    completeList.add(downDocInfo)
+                }
             }
         }
         eventChangeLists.postValue(Unit)
+    }
+
+    //수행완료한 후 상태값을 서버에 전송 성공한 문서 중 3일 이전 문서를 찾아서 삭제
+    fun checkDeleteCompletedFiles(): Boolean{
+        val deleteList = DOFileManager.getInstance().findStatusCompletedDeleteList()
+        if (deleteList.isEmpty()) return false
+
+        val listDocInfo: MutableList<DownloadedDocumentInfo> = mutableListOf()
+
+        for (delItem in deleteList) {
+            val dd = findDocument(delItem.CHCK_SNO, delItem.PWPL_ID) ?: continue
+            listDocInfo.add(dd)
+        }
+
+        listDocInfo.forEach { (docInfo, docSession) ->
+                docInfo.CHCK_SNO.let { chckSno ->
+                    DOFileManager.getInstance().deleteDocument(chckSno, docInfo.PWPL_ID?:"")
+                }
+            }
+
+        eventDeleteDocument.value = listDocInfo
+
+
+        return true
     }
 }

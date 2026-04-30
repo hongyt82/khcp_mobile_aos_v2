@@ -59,6 +59,7 @@ class LeftMenuBarView @JvmOverloads constructor(
         binding.btnSave.visibility = if (!isReadOnly && emtt.MENU_SAVE && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
         binding.btnClosePage.visibility = if (emtt.MENU_CLOSE_PAGE) VISIBLE else GONE
         binding.layoutEtcDocList.visibility = if (emtt.MENU_ETC_DOC_LIST) VISIBLE else GONE
+        binding.btnMageExecutor.visibility = if(!isReadOnly && emtt.MENU_MAGE_EXECUTOR && userPermission == USER_PERMISSION.inspector) VISIBLE else GONE
     }
 
     fun setUserId(userNum:String){

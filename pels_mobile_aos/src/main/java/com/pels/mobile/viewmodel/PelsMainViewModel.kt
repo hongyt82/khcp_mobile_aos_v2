@@ -24,6 +24,7 @@ import com.pels.mobile.frame.model.PelsMenuType
 import com.pels.mobile.frame.network.PelsNetworkMonitor
 import com.pels.mobile.frame.network.PelsNetworkState
 import com.pels.mobile.api.session.PelsLoginSessionStore
+import com.pels.mobile.datas.PDF_INFO
 import com.pels.mobile.frame.utils.MaskingUtils
 import com.pels.mobile.frame.utils.TimeUtils
 import kotlinx.coroutines.Dispatchers
@@ -127,8 +128,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
     val isDownloading = MutableLiveData(false)
 
-    private val _changeOverlayFile = MutableLiveData<Long>()
-    val changeOverlayFile: LiveData<Long> = _changeOverlayFile
+    private val _changeOverlayFile = MutableLiveData<PDF_INFO>()
+    val changeOverlayFile: LiveData<PDF_INFO> = _changeOverlayFile
 
 
 
@@ -303,6 +304,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         val overlayFile = File(imgInfo.ovelayFilePath)
         val imageDownloadInfo = ImageDownloadInfo(
             imgInfo.CHCK_SNO,
+            imgInfo.PWPL_ID,
             imgInfo.pageNo,
             imgInfo.attachmentId,
             "",
@@ -337,11 +339,13 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             for (ctrl in attachments){
                 if ((ctrl.type == DOControlType.ATTACHMENT_CAMERA.value || ctrl.type == "camera") && ctrl.url != null){
                     val CHCK_SNO = overlayInfo.doc?.publishId?.toLong() ?: continue
+                    val PWPL_ID = overlayInfo.pwplId ?: continue
                     val fileName = ctrl.url?.substringAfterLast("/")?.substringBefore("?") ?: continue
                     val filePath = DOFileManager.getInstance().getImageDir(CHCK_SNO).absolutePath + "/$fileName"
                     if (File(filePath).exists()) continue
                     val imgInfo = ImageDownloadInfo(
                         CHCK_SNO,
+                        PWPL_ID,
                         pageTpl.pdfPageNo,
                         ctrl.id,
                         filePath,
@@ -423,7 +427,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             }
             overlayStr = Gson().toJson(overlayInfo)
             downDocInfo.overlayFile.writeText(overlayStr)
-            _changeOverlayFile.postValue(overlayInfo.doc?.publishId?.toLong())
+            val pdfInfo = PDF_INFO(overlayInfo.doc?.publishId?.toLong()?:0, overlayInfo.pwplId?:"")
+            _changeOverlayFile.postValue(pdfInfo)
         }
     }
 

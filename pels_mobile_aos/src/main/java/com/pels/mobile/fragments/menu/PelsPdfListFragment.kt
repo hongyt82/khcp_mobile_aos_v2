@@ -76,7 +76,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         binding.layoutBottomBar.visibility = if(parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE) View.VISIBLE else View.GONE
-        binding.listview.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
+        //binding.listview.isEnabled = parentTag != PelsMainFragmentRegistry.PdfListMode.COMPLETE
 
         return binding.root
     }
@@ -109,7 +109,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         binding.gridView.post {
             updateGridColumns(binding.gridView.width)
         }
-        reloadList()
+        sharedViewModel.checkDeleteCompletedFiles()
     }
 
     fun reloadList(){

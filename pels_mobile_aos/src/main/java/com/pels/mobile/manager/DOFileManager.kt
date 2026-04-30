@@ -7,6 +7,7 @@ import com.pels.mobile.datas.DocumentSession
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.EXECUTOR
 import com.pels.mobile.datas.EXECUTOR_MAIN
+import com.pels.mobile.datas.PDF_INFO
 import com.pels.mobile.datas.toDocumentFile
 import com.pels.mobile.datas.toSession
 import com.pels.mobile.db.PELSDatabase
@@ -100,7 +101,6 @@ class DOFileManager() {
         examItemDao.deleteByChckSno(chckSno.toInt(), pwplId, userId!!)
         documentFileDao.deleteByChckSno(chckSno, pwplId, userId!!)
         imageFileDao.deleteByChckSno(chckSno.toInt(), pwplId, userId!!)
-        uploadQueueDao.deleteSameItem("document", chckSno.toInt(), pwplId)
         executorTableDao.delete(chckSno, pwplId)
         executorMainDao.delete(chckSno, pwplId)
 
@@ -219,13 +219,15 @@ class DOFileManager() {
     fun successUpdateDocumentStatus(
         chckSno: Long,
         pwplId: String,
-        status: String
+        status: String,
+        complatedDT: String?
     ): Boolean{
         val result = examItemDao.successUpdateStatus(
             chckSno.toInt(),   // 현재 DAO가 Int라 변환
             pwplId,
             userId!!,
-            status
+            status,
+            complatedDT
         )
 
         return result > 0
@@ -268,5 +270,9 @@ class DOFileManager() {
         }
 
         return null
+    }
+
+    fun findStatusCompletedDeleteList(): List<PDF_INFO>{
+        return examItemDao.findStatusCompletedDeleteList()
     }
 }

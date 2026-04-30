@@ -1277,7 +1277,7 @@ PdfViewerFragment : Fragment() {
             binding.rightMenuBarView.settingUserPermission(userPermission, viewModel.isReadOnly)
             binding.menuBarView.settingUserPermission(userPermission, viewModel.isReadOnly)
 
-            binding.layoutExecutor.visibility = if(userPermission == USER_PERMISSION.inspector) View.VISIBLE else View.GONE
+            binding.layoutExecutor.visibility = if(!viewModel.isReadOnly && userPermission == USER_PERMISSION.inspector) View.VISIBLE else View.GONE
         }
     }
 
@@ -1377,11 +1377,13 @@ PdfViewerFragment : Fragment() {
                         binding.pdfRenderView.reDrawing()
 
                         val publishId = viewModel.overlayManager?.getPublishId() ?: break
+                        val pwplId = viewModel.overlayManager?.getPWPL_ID() ?: break
                         val imgurl = am.url ?: break
                         val overlayFilePath = viewModel.overlayJsonPath ?: break
                         //다운로드 이미지
                         val imgInfo = ReqDownloadImageInfo(
                             CHCK_SNO = publishId.toLong(),
+                            PWPL_ID = pwplId,
                             ovelayFilePath = overlayFilePath,
                             pageNo = pageNum,
                             attachmentId = am.id,

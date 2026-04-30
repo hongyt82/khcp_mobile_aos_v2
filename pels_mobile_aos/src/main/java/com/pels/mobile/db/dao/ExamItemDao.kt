@@ -4,8 +4,9 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.database.getLongOrNull
+import com.daon.pdf_frame.data.nowKorea
 import com.pels.mobile.datas.ExamItem
-import com.pels.mobile.db.util.getIntOrNull
+import com.pels.mobile.datas.PDF_INFO
 import com.pels.mobile.db.util.getStringOrNull
 
 class ExamItemDao(private val db: SQLiteDatabase) {
@@ -50,7 +51,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         chckSno: Int,
         pwplId: String,
         userId: String,
-        status: String
+        status: String,
+        complatedDT: String?
     ): Int {
         val nm = when(status) {
             "R" -> "준비"
@@ -61,6 +63,10 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         val cv = ContentValues()
         cv.put("PRSTS_CFY", status)
         cv.put("PRSTS_CFY_NM", nm)
+
+        if (status == "C" && complatedDT != null){
+            cv.put("COMPLETED_DT", complatedDT)
+        }
 
         return db.update(
             TABLE,
@@ -180,6 +186,41 @@ class ExamItemDao(private val db: SQLiteDatabase) {
     }
 
     /* ===============================
+    * 완료 상태이고 완료일자가 3일 이전인 아이템 리스트 리턴
+    * =============================== */
+    fun findStatusCompletedDeleteList(): List<PDF_INFO> {
+        val list = mutableListOf<PDF_INFO>()
+
+        val cursor = db.rawQuery(
+            """
+        SELECT CHCK_SNO, PWPL_ID
+        FROM $TABLE
+        WHERE COMPLETED_DT IS NOT NULL
+          AND STATUS = 'C'
+          AND datetime(
+            replace(substr(COMPLETED_DT, 1, 19), 'T', ' ')
+          ) <= datetime('now', 'localtime', '-3 days')
+        """.trimIndent(),
+            null
+        )
+
+        val idxChckSno = cursor.getColumnIndexOrThrow("CHCK_SNO")
+        val idxPwplId = cursor.getColumnIndexOrThrow("PWPL_ID")
+
+        while (cursor.moveToNext()) {
+            val item = PDF_INFO(
+                CHCK_SNO = cursor.getLong(idxChckSno),
+                PWPL_ID = cursor.getString(idxPwplId)
+            )
+            list.add(item)
+        }
+
+        cursor.close()
+
+        return list
+    }
+
+    /* ===============================
      * Cursor → ExamItem
      * =============================== */
     private fun cursorToItem(c: Cursor): ExamItem {
@@ -213,7 +254,9 @@ class ExamItemDao(private val db: SQLiteDatabase) {
             FM_RG_DT = c.getStringOrNull("FM_RG_DT"),
 
             STATUS = c.getStringOrNull("STATUS"),
-            OWNER_ID = c.getStringOrNull("OWNER_ID")
+            OWNER_ID = c.getStringOrNull("OWNER_ID"),
+
+            COMPLETED_DT = c.getStringOrNull("COMPLETED_DT"),
         )
     }
 
@@ -245,6 +288,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         cv.put("FM_RG_DT", item.FM_RG_DT)
         cv.put("STATUS", item.STATUS)
         cv.put("OWNER_ID", item.OWNER_ID)
+        cv.put("COMPLETED_DT", item.COMPLETED_DT)
 
         return cv
     }

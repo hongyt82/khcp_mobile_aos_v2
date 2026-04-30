@@ -8,12 +8,14 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.daon.pdf_frame.data.ImageUploadInfo
+import com.daon.pdf_frame.data.nowKorea
 import com.google.gson.Gson
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.api.data.dto.request.PelsExamCfyUpdateMRequest
 import com.pels.mobile.api.data.dto.request.PelsExamJsonSaveMRequest
 import com.pels.mobile.api.data.dto.request.PelsPrstsCfy
+import com.pels.mobile.datas.PDF_INFO
 import com.pels.mobile.datas.UploadItem
 import com.pels.mobile.frame.camera.upload.PelsMultipartUploadUtils
 import com.pels.mobile.db.dao.UploadQueueDao
@@ -55,7 +57,7 @@ class DocUploadQueueManager(private val context: Context) {
 
     private val db = UploadQueueDao(DOFileManager.getInstance().getPELSDatabase().writableDatabase)
 
-    val eventSuccessDocStatusCompleted = MutableLiveData<Long>()
+    val eventSuccessDocStatusCompleted = MutableLiveData<PDF_INFO>()
     val eventSuccessIamgeUploaded = MutableLiveData<ImageUploadInfo?>()
 
     companion object {
@@ -234,9 +236,10 @@ class DocUploadQueueManager(private val context: Context) {
                             SEND_QUEUE_STATUS.done
                         )
                     )
-                    DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, pwplId,PRSTS_CFY)
+                    val competedDT = nowKorea()
+                    DOFileManager.getInstance().successUpdateDocumentStatus(CHCK_SNO, pwplId,PRSTS_CFY,competedDT)
 
-                    if (PRSTS_CFY == "C") eventSuccessDocStatusCompleted.postValue(CHCK_SNO)
+                    if (PRSTS_CFY == "C") eventSuccessDocStatusCompleted.postValue(PDF_INFO(CHCK_SNO, pwplId))
                 }else{
                     Log.e(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}")
                     PelsAppLog.captureError(TAG, "❌ examCfyUpdateM fail ${result?.resultMsg}", null)

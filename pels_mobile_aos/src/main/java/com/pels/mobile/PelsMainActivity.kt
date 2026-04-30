@@ -5,14 +5,12 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.core.view.GravityCompat
 import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.drawerlayout.widget.DrawerLayout
-import com.pels.mobile.api.data.dto.response.PelsLoginMResponse
 import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.frame.config.PelsLogTags
@@ -39,7 +37,6 @@ import com.pels.mobile.frame.utils.ActivityState
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
-import kr.vs21.mportalkit.lib.MPortal
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
@@ -113,6 +110,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             binding.docTabContentContainer.visibility = View.GONE
             viewModel.isDocViewerOpened = false
         }
+        sharedViewModel.checkDeleteCompletedFiles()
     }
 
     override fun onDestroy() {
@@ -195,6 +193,9 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 else -> fragmentNavigator.showMenu(menuType)
             }
             binding.drawerLayout.closeDrawer(GravityCompat.START)
+            if(sharedViewModel.checkDeleteCompletedFiles()) {
+                reloadLocalLists()
+            }
         }
         viewModel.showWorkInfoDialog.observe(this) { show ->
             if (show) {
@@ -217,15 +218,18 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             else hideDownloadDialog()
         }
 
-        viewModel.changeOverlayFile.observe(this) { CHCK_SNO ->
+        viewModel.changeOverlayFile.observe(this) { pdfInfo ->
             val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
             if (fragment is PelsDocTabFragment) {
-                fragment.reloadOverlayFile(CHCK_SNO)
+                fragment.reloadOverlayFile(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
             }
         }
 
         sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->
-            if (listDocInfo.isNullOrEmpty()) return@observe
+            if (listDocInfo.isNullOrEmpty()){
+                reloadLocalLists()
+                return@observe
+            }
             val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
             if (fragment is PelsDocTabFragment) {
                 //열린 문서 닫기
@@ -279,16 +283,22 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         DocUploadQueueManager.chageUpdateQueueStatus.observe(this) { udqs ->
             sharedViewModel.updateQueueStatusEvent.value = udqs
         }
-        DocUploadQueueManager.getInstance().eventSuccessDocStatusCompleted.observe(this){ chckSno->
-            val dd = sharedViewModel.findDocument(chckSno) ?: return@observe
-            val listDocInfo = listOf(dd)
-            if (listDocInfo.isEmpty()) return@observe
-            listDocInfo.forEach { (docInfo, docSession) ->
-                docInfo.CHCK_SNO.let { chckSno ->
-                    DOFileManager.getInstance().deleteDocument(chckSno, docInfo.PWPL_ID?:"")
-                }
+
+        DocUploadQueueManager.getInstance().eventSuccessDocStatusCompleted.observe(this){ pdfInfo->
+///***        기존완료 상태 변경되면 바로 지우는 것   ***//
+//            val dd = sharedViewModel.findDocument(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID) ?: return@observe
+//            val listDocInfo = listOf(dd)
+//            if (listDocInfo.isEmpty()) return@observe
+//            listDocInfo.forEach { (docInfo, docSession) ->
+//                docInfo.CHCK_SNO.let { chckSno ->
+//                    DOFileManager.getInstance().deleteDocument(chckSno, docInfo.PWPL_ID?:"")
+//                }
+//            }
+//            sharedViewModel.eventDeleteDocument.value = listDocInfo
+            /** 새로 추가 완료 일시 기입 후 3일이 지나면 파일 삭제 **/
+            if(!sharedViewModel.checkDeleteCompletedFiles()) {
+                reloadLocalLists()
             }
-            sharedViewModel.eventDeleteDocument.value = listDocInfo
         }
 
         PelsMyDocListFragment.listenerDownloadedDocument = {

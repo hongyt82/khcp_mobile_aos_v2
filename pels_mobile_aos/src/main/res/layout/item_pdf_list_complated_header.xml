@@ -70,5 +70,12 @@
         android:layout_height="wrap_content"
         android:gravity="center"
         android:text="등록일"
-        android:visibility="visible" />
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvCompletedDate"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="완료일" />
 </LinearLayout>
