@@ -121,6 +121,7 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
     }
 
     fun showInpuDialog(){
+        if (isReadOnly) return
         val dialog = AuditorBoxDialog(context, valueInfo) { auditorInfo ->
             valueInfo.set(auditorInfo)
             setCtrlWithValue()

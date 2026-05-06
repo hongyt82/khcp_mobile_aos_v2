@@ -30,6 +30,7 @@ class DO_CircleSlash @JvmOverloads constructor(
 
     init {
         setOnClickListener {
+            if (isReadOnly) return@setOnClickListener
             nextState()
         }
         updateImage()

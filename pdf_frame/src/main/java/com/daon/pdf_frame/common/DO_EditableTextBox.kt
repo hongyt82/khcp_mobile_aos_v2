@@ -55,6 +55,7 @@ class DO_EditableTextBox @JvmOverloads constructor(
         })
 
         setOnClickListener { v ->
+            if (isReadOnly) return@setOnClickListener
             // 포커스 제거
             editText.clearFocus()
             // 키보드 숨기기

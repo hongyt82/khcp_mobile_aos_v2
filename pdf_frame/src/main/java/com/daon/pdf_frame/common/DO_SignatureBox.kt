@@ -68,6 +68,7 @@ class DO_SignatureBox @JvmOverloads constructor(
     }
 
     private fun openSignatureDialog() {
+        if (isReadOnly) return
         val dialog = SignatureDialog { bitmap ->
             if (bitmap == null) {
                 tvHint.visibility = VISIBLE

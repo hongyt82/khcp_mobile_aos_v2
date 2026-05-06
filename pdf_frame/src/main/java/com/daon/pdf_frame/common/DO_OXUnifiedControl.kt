@@ -71,6 +71,7 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
         btnNA?.visibility = GONE
 
         textView?.setOnClickListener {
+            if (isReadOnly) return@setOnClickListener
             viewModel.cycle()
         }
     }

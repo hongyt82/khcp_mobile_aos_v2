@@ -60,6 +60,7 @@ class DO_SatisfactionBox @JvmOverloads constructor(
         setBackgroundResource(R.drawable.border_textview)
 
         setOnClickListener {
+            if (isReadOnly) return@setOnClickListener
             state = when (state) {
                 State.NONE -> State.SATISFIED
                 State.SATISFIED -> State.DISSATISFIED

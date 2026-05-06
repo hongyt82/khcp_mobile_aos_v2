@@ -67,6 +67,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
         visibility = VISIBLE
 
         setOnClickListener {
+            if (isReadOnly) return@setOnClickListener
             onClickedCameraButton()
         }
     }

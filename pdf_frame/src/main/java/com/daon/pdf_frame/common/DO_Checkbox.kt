@@ -68,6 +68,7 @@ class DO_Checkbox @JvmOverloads constructor(
     }
 
     override fun setChecked(checked: Boolean) {
+        if (isReadOnly) return
         super.setChecked(checked)
         Log.d("TAG", "DO_Checkbox setChecked() id:$tag, checked: $checked")
         // setOnCheckedChangeListener가 호출되어 updateImage가 실행되므로 보통 여기선 추가 작업 불필요

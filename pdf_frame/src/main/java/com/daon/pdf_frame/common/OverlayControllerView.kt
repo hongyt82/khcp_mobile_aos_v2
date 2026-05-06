@@ -561,6 +561,7 @@ class OverlayControllerView @JvmOverloads constructor(
         addCmponent(component, pageNo, pageSize, DOControlType.TEXTBOX, ctrl)
 
         ctrl.setOnClickListener {
+            if (ctrl.isReadOnly) return@setOnClickListener
             if(ctrlType == DO_TEXTBOX_TYPE.number) {
                 component.option = "number"
             }

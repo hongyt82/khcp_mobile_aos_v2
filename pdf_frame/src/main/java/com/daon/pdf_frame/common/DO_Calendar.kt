@@ -40,6 +40,7 @@ class DO_Calendar @JvmOverloads constructor(
         hint = formatToHint(format)
 
         setOnClickListener {
+            if (isReadOnly) return@setOnClickListener
             showPicker()
         }
     }
