@@ -96,14 +96,12 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/menuBarView" />
 
-        <com.pels.mobile.views.FloatingDrawingToolbox
+        <com.pels.mobile.views.FloatingDrawingToolbox2
             android:id="@+id/floatingDrawingToolbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:layout_marginEnd="60dp"
             android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/pdfRenderView" />
 
         <com.pels.mobile.views.ChattingView
