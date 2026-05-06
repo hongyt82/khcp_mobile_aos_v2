@@ -559,7 +559,10 @@ PdfViewerFragment : Fragment() {
             override fun onPdfRenderSuccess() {
                 viewModel.pdfFile?.let {
                     viewModel.isLoadingListPdfLineInfo.postValue(true)
-                    pdfTextLineManager.extractTextPdfFile(requireContext(), it)
+                    val chckSno = viewModel.overlayManager?.getPublishId()?.toLong()
+                    val pwplId = viewModel.overlayManager?.getPWPL_ID()
+                    val documentDir = if(chckSno==null || pwplId==null) null else DOFileManager.getInstance().getDocDir(pwplId, chckSno)
+                    pdfTextLineManager.extractTextPdfFile(requireContext(), it, documentDir)
                     listenerPdfRenderEnd?.invoke(true)
                 }
 

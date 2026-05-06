@@ -341,7 +341,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
                     val CHCK_SNO = overlayInfo.doc?.publishId?.toLong() ?: continue
                     val PWPL_ID = overlayInfo.pwplId ?: continue
                     val fileName = ctrl.url?.substringAfterLast("/")?.substringBefore("?") ?: continue
-                    val filePath = DOFileManager.getInstance().getImageDir(CHCK_SNO).absolutePath + "/$fileName"
+                    val filePath = DOFileManager.getInstance().getImageDir(PWPL_ID,CHCK_SNO).absolutePath + "/$fileName"
                     if (File(filePath).exists()) continue
                     val imgInfo = ImageDownloadInfo(
                         CHCK_SNO,

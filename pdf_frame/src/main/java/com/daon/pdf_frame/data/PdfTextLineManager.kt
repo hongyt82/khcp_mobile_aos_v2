@@ -33,8 +33,9 @@ class PdfTextLineManager {
     2. 만약 매칭된 textLine.xml 파일이 없으면 pdf파일에서 문자를 추출한다.
     3. 추출 완료 되면 textLien.xml 파일을 저장하고 완료이벤트를 보낸다.
      */
-    fun extractTextPdfFile(context: Context, pdfFile: File){
-        val indexFile = buildIndexFile(context, pdfFile)
+
+    fun extractTextPdfFile(context: Context, pdfFile: File, documentDir: File?=null){
+        val indexFile = buildIndexFile(context, pdfFile, documentDir)
         pdfTextLineFilePath = indexFile.absolutePath
         if (indexFile.exists()) {
             eventExtractorComplated.postValue(Unit)
@@ -53,11 +54,14 @@ class PdfTextLineManager {
         }.start()
     }
 
-    private fun buildIndexFile(context: Context, pdfFile: File): File {
-        val pdfKey = pdfFile.absolutePath.hashCode().toString()
-        val dir = File(context.filesDir, "textLine/$pdfKey")
-        dir.mkdirs()
-        return File(dir, "search_index.bin")
+    private fun buildIndexFile(context: Context, pdfFile: File, documentDir: File?=null): File {
+        if (documentDir==null) {
+            val pdfKey = pdfFile.absolutePath.hashCode().toString()
+            val dir = File(context.filesDir, "textLine/$pdfKey")
+            dir.mkdirs()
+            return File(dir, "search_index.bin")
+        }
+        return File(documentDir, "search_index.bin")
     }
 
 

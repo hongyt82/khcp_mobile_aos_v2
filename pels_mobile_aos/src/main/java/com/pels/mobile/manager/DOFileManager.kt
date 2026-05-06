@@ -62,6 +62,7 @@ class DOFileManager() {
     }
 
     fun getDocDir(
+        pwplId: String,
         chckSno: Long
     ): File {
         val dirUserId = File(
@@ -73,7 +74,7 @@ class DOFileManager() {
 
         val dir = File(
             context.filesDir,
-            "documents/$userId/$chckSno"
+            "documents/$userId/${pwplId}_${chckSno}"
         )
 
         if (!dir.exists()) dir.mkdirs()
@@ -84,8 +85,8 @@ class DOFileManager() {
         return dir
     }
 
-    fun getImageDir(chckSno: Long): File{
-        return File(getDocDir(chckSno), "images")
+    fun getImageDir(pwplId: String, chckSno: Long): File{
+        return File(getDocDir(pwplId, chckSno), "images")
     }
 
     fun insertDocument(downloadInfo: DownloadedDocumentInfo){
@@ -104,7 +105,7 @@ class DOFileManager() {
         executorTableDao.delete(chckSno, pwplId)
         executorMainDao.delete(chckSno, pwplId)
 
-        val dirfile = getDocDir(chckSno)
+        val dirfile = getDocDir(pwplId, chckSno)
         deleteAllSafe(dirfile)
     }
 
@@ -166,7 +167,7 @@ class DOFileManager() {
                     pdfFile = File(docFile.pdf_path ?: ""),
                     overlayFile = File(docFile.overlay_path ?: ""),
                     constraintsFile = File(docFile.constants_path ?: ""),
-                    imageDir = getImageDir(chckSno),
+                    imageDir = getImageDir(pwplId, chckSno),
                     ownerId = docFile.OWNER_ID
                 )
             } else {
@@ -188,7 +189,7 @@ class DOFileManager() {
         chckSno: Long,
         pwplId: String
     ): DocumentSession {
-        val dir = getDocDir(chckSno)
+        val dir = getDocDir(pwplId, chckSno)
         return DocumentSession(
             chckSno,
             pwplId,
