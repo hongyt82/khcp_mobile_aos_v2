@@ -81,6 +81,7 @@ class PageNavigateView  @JvmOverloads constructor(
         }
 
         binding.etCurrentPage.setOnFocusChangeListener { _, hasFocus ->
+            binding.etCurrentPage.setText("${lastCurPageNumber}")
             listenerFocusChange?.invoke(hasFocus)
         }
     }
@@ -88,7 +89,7 @@ class PageNavigateView  @JvmOverloads constructor(
     fun setCurrentPageNumber(pageNumber: Int) {
         if (pageTotalCount < 1) return
         lastCurPageNumber = pageNumber
-        binding.etCurrentPage.setText(pageNumber.toString())
+        binding.etCurrentPage.setText(pageNumber.toString()+"/${pageTotalCount}")
         binding.etCurrentPage.clearFocus()
     }
 
