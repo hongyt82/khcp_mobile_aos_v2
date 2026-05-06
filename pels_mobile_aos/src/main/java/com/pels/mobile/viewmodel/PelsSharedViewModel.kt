@@ -20,6 +20,8 @@ class PelsSharedViewModel : ViewModel() {
     val eventDeleteDocument = MutableLiveData<List<DownloadedDocumentInfo>>(null)
     val eventRequestUpdatedDocument = MutableLiveData<List<DownloadedDocumentInfo>>(null)
 
+    val eventOpenDocumentes = MutableLiveData<List<DownloadedDocumentInfo>>(null)
+
     fun findDocument(chckSno:Long, pwplId:String): DownloadedDocumentInfo?{
         return downloadList.find { it.docInfo.CHCK_SNO == chckSno && it.docInfo.PWPL_ID == pwplId }
     }

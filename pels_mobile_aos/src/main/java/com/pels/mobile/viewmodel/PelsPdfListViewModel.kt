@@ -1,20 +1,12 @@
 package com.pels.mobile.viewmodel
 
-import android.app.Application
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.daon.pdf_frame.data.OverlayInfo
-import com.google.gson.Gson
-import com.pels.mobile.api.PelsApiClient
-import com.pels.mobile.api.data.PdfItemInfo
-import com.pels.mobile.api.data.dto.request.PelsExamDetailMRequest
-import com.pels.mobile.api.data.dto.response.PelsExamDetailMResponse
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.manager.DOFileManager
 import kotlinx.coroutines.launch
-import java.io.File
 
 /**
  * PDF 목록 화면용 ViewModel.
@@ -30,6 +22,9 @@ class PelsPdfListViewModel : ViewModel() {
 
     private val _eventDeleteDocument = MutableLiveData<Unit>()
     val eventDeleteDocument: LiveData<Unit> = _eventDeleteDocument
+
+    private val _eventOpenDocumentSelected = MutableLiveData<Unit>()
+    val eventOpenDocumentSelected: LiveData<Unit> = _eventOpenDocumentSelected
 
 
     private val _errorMessage = MutableLiveData<String?>()
@@ -56,6 +51,10 @@ class PelsPdfListViewModel : ViewModel() {
 
     fun onClickedDelete(){
         _eventDeleteDocument.postValue(Unit)
+    }
+
+    fun onClickedOpenSelected(){
+        _eventOpenDocumentSelected.postValue(Unit)
     }
 
     fun deleteDocument(delListDocInfo: List<DownloadedDocumentInfo>) {

@@ -243,6 +243,13 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             onOpenDocument(docInfo)
         }
 
+        sharedViewModel.eventOpenDocumentes.observe(this) { listDoc ->
+            if (listDoc == null) return@observe
+            listDoc.forEach { doc ->
+                onOpenDocument(doc)
+            }
+        }
+
         sharedViewModel.eventRequestUpdatedDocument.observe(this){ listDocInfo->
             if (listDocInfo.isNullOrEmpty()) return@observe
             val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe

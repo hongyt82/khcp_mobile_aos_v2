@@ -1,19 +1,14 @@
 package com.pels.mobile.fragments.menu
 
-import android.app.Application
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
-import com.google.gson.Gson
 import com.pels.mobile.R
 import com.pels.mobile.adapters.PelsPdfListAdapter
 import com.pels.mobile.adapters.PelsPdfListComplatedAdapter
@@ -157,6 +152,16 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
                 //3. 리스트 뷰어 업데이트
                 sharedViewModel.loadDownloadList()
                 reloadList()
+            }
+        }
+
+        viewModel.eventOpenDocumentSelected.observe(viewLifecycleOwner) {
+            val adapter = binding.listview.adapter as PelsPdfListAdapter
+            adapter.apply {
+                val selectedItems = getSelectedItems()
+                //문서 열기
+                if (selectedItems.isEmpty()) return@observe
+                sharedViewModel.eventOpenDocumentes.postValue(selectedItems)
             }
         }
 
