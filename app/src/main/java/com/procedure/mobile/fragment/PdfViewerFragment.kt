@@ -1267,6 +1267,7 @@ PdfViewerFragment : Fragment() {
                         //다운로드 이미지
                         val imgInfo = ReqDownloadImageInfo(
                             CHCK_SNO = publishId.toLong(),
+                            "0000",
                             ovelayFilePath = overlayFilePath,
                             pageNo = pageNum,
                             attachmentId = am.id,

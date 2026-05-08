@@ -3,6 +3,7 @@ package com.daon.pdf_frame.common
 import android.content.Context
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
+import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
 
 class DO_Textbox  @JvmOverloads constructor(
@@ -39,6 +40,8 @@ class DO_Textbox  @JvmOverloads constructor(
     override fun reset() {
         text = ""
     }
+
+
 }
 
 enum class DO_TEXTBOX_TYPE {

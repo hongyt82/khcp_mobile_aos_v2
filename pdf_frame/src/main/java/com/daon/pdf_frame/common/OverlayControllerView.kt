@@ -23,6 +23,8 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
+import androidx.annotation.RequiresApi
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
 import androidx.lifecycle.LifecycleOwner
@@ -49,6 +51,7 @@ import com.daon.pdf_frame.data.OverlayManager
 import com.daon.pdf_frame.data.PageTpl
 import com.daon.pdf_frame.data.PdfOverlayControl
 import com.daon.pdf_frame.data.SearchLineInfo
+import com.daon.pdf_frame.data.SectionInComponent
 import com.daon.pdf_frame.data.SizePt
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
@@ -387,6 +390,10 @@ class OverlayControllerView @JvmOverloads constructor(
                 constraintsCtrl.movetopage?.let { moveToPages ->
                     addMovetoPageBoxOnOverlay(context, moveToPages, curPageNum, pagesize)
                 }
+
+                constraintsCtrl.sections?.let{ sections ->
+                    setSectionsInOverlay(context, sections, curPageNum)
+                }
             }
         }
 
@@ -397,6 +404,24 @@ class OverlayControllerView @JvmOverloads constructor(
         if (listSearchResult.isNotEmpty()) postInvalidateOnAnimation()
 
         loadRadioGroupList()
+    }
+
+    private fun setSectionsInOverlay(context: Context, sections:List<SectionInComponent>, pageNo: Int){
+        sections.forEach { section ->
+            if (section.used==false || section.enable==false) {
+                section.controls.forEach { ctrl ->
+                    for (child in children){
+                        val childInfo = child.tag as ControlInfo
+                        if (ctrl.id == childInfo.id) {
+                            child.isEnabled = false
+                            child.refreshDrawableState()
+                            child.invalidate()
+                            break
+                        }
+                    }
+                }
+            }
+        }
     }
 
     private fun loadRadioGroupList() {
@@ -540,7 +565,11 @@ class OverlayControllerView @JvmOverloads constructor(
         } as DO_Textbox
         ctrl.apply {
             bind(component.id)
-            setBackgroundResource(R.drawable.border_textview)
+            //setBackgroundResource(R.drawable.border_textview)
+            background = AppCompatResources.getDrawable(
+                context,
+                R.drawable.border_textview
+            )
             gravity = Gravity.CENTER
             text = component.value
             ctrl.ctrlType = ctrlType
@@ -1519,12 +1548,21 @@ class OverlayControllerView @JvmOverloads constructor(
         )
 
         if (withDataUri) {
-            val mimeType = when (format) {
-                Bitmap.CompressFormat.PNG -> "image/png"
-                Bitmap.CompressFormat.JPEG -> "image/jpeg"
-                Bitmap.CompressFormat.WEBP,
-                Bitmap.CompressFormat.WEBP_LOSSY,
-                Bitmap.CompressFormat.WEBP_LOSSLESS -> "image/webp"
+            val mimeType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                when (format) {
+                    Bitmap.CompressFormat.PNG -> "image/png"
+                    Bitmap.CompressFormat.JPEG -> "image/jpeg"
+                    Bitmap.CompressFormat.WEBP,
+                    Bitmap.CompressFormat.WEBP_LOSSY,
+                    Bitmap.CompressFormat.WEBP_LOSSLESS -> "image/webp"
+                }
+            } else {
+                when (format) {
+                    Bitmap.CompressFormat.PNG -> "image/png"
+                    Bitmap.CompressFormat.JPEG -> "image/jpeg"
+                    Bitmap.CompressFormat.WEBP -> "image/webp"
+                    else -> {}
+                }
             }
             "data:$mimeType;base64,$base64"
         } else {

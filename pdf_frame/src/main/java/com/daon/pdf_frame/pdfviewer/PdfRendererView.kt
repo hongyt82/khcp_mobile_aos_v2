@@ -978,6 +978,7 @@ class PdfRendererView @JvmOverloads constructor(
         val dialog = DialogInPdfPage(
             (context as AppCompatActivity),
             pageTemplate,
+            pageConstraints,
             provider
         ) {
 
@@ -1010,12 +1011,15 @@ class PdfRendererView @JvmOverloads constructor(
         val dialog = DialogInPdfPage(
             activity,
             pageTemplate,
+            pageConstraints,
             provider
         ) {
 
         }
 
-        dialog.show(activity.supportFragmentManager, QR_DIALOG_TAG)
+        lifecycleOwner.lifecycleScope.launchWhenResumed {
+            dialog.show(activity.supportFragmentManager, QR_DIALOG_TAG)
+        }
 
     }
 

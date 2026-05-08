@@ -32,6 +32,7 @@ import com.daon.pdf_frame.common.DO_OXUnifiedControl
 import com.daon.pdf_frame.common.DO_TEXTBOX_TYPE
 import com.daon.pdf_frame.common.OXButtonType
 import com.daon.pdf_frame.common.OXUIType
+import com.daon.pdf_frame.data.ConstraintsInPage
 import com.daon.pdf_frame.data.ControllInfo
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DialogInComponent
@@ -42,6 +43,7 @@ import kotlin.math.min
 class DialogInPdfPage(
     private val context: Context,
     private val pageTemplate: PageTpl,
+    private val pageConstraints: ConstraintsInPage,
     private val provider: DialogDataProvider,
     private val closeListener: () -> Unit
 ) : DialogFragment() {
@@ -66,6 +68,7 @@ class DialogInPdfPage(
         scrollView = view.findViewById(R.id.scrollView)
         containerView = view.findViewById(R.id.containerView)
 
+        parserSpinner()
 
         view.findViewById<ImageButton>(R.id.btnClose).setOnClickListener {
             dismiss()
@@ -121,42 +124,42 @@ class DialogInPdfPage(
     }
 
 
-//    private fun parserSpinner():Boolean{
-//        val dialogs = pageConstraints.dialoges ?: return false
-//        if (dialogs.isEmpty()) return false
-//
-//        spinnerItems.clear()
-//        for (dialogInfo in dialogs) {
-//            if (dialogInfo.title.isNullOrEmpty()) continue
-//            spinnerItems.add(dialogInfo.title)
-//        }
-//        if (spinnerItems.isEmpty()) return false
-//        val adapter = ArrayAdapter(
-//            context,
-//            android.R.layout.simple_spinner_item,
-//            spinnerItems
-//        )
-//        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-//        spinner.adapter = adapter
-//        spinnerView.visibility = View.VISIBLE
-//
-//        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-//            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
-//                val item = spinnerItems[position]
-//                for (dialogInfo in dialogs) {
-//                    if (dialogInfo.title.isNullOrEmpty()) continue
-//                    if(dialogInfo.title == item) {
-//                        parserDialogInfo(dialogInfo)
-//                        break
-//                    }
-//                }
-//            }
-//
-//            override fun onNothingSelected(parent: AdapterView<*>) {}
-//        }
-//
-//        return true
-//    }
+    private fun parserSpinner():Boolean{
+        val dialogs = pageConstraints.dialoges ?: return false
+        if (dialogs.isEmpty()) return false
+
+        spinnerItems.clear()
+        for (dialogInfo in dialogs) {
+            if (dialogInfo.title.isNullOrEmpty()) continue
+            spinnerItems.add(dialogInfo.title)
+        }
+        if (spinnerItems.isEmpty()) return false
+        val adapter = ArrayAdapter(
+            context,
+            android.R.layout.simple_spinner_item,
+            spinnerItems
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spinner.adapter = adapter
+        spinnerView.visibility = View.VISIBLE
+
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
+                val item = spinnerItems[position]
+                for (dialogInfo in dialogs) {
+                    if (dialogInfo.title.isNullOrEmpty()) continue
+                    if(dialogInfo.title == item) {
+                        parserDialogInfo(dialogInfo)
+                        break
+                    }
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+
+        return true
+    }
 
     private fun parserDialogInfo(dialogInfo: DialogInComponent) {
         val isColumnOver = isAnyColumnOverTwoThird(dialogInfo)

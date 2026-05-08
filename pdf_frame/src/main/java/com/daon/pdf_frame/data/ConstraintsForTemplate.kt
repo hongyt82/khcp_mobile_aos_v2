@@ -9,6 +9,7 @@ data class ConstraintsInPage (
     val constraintPageNo: Int,
     val components: List<ConstraintsInComponent>,
     val dialoges: List<DialogInComponent>?=null,
+    val sections: List<SectionInComponent>?=null,
     val qr_dialoges: List<QRDialogInComponent>?=null,
     val movetopage: List<MoveToPage>?=null
 )
@@ -66,6 +67,16 @@ data class DialogControlOption(
     val label: String
 )
 
+data class SectionInComponent(
+    val sectionId:String,
+    val enable: Boolean,
+    val used: Boolean = true,
+    val controls: List<ControlInfoInSection>
+)
+
+data class ControlInfoInSection(
+    val id:String
+)
 
 data class QRDialogInComponent(
     val sectionId:String?,
