@@ -22,6 +22,7 @@ import com.pels.mobile.datas.TSI_IMAGE
 import com.pels.mobile.datas.TSI_STROKE
 import com.pels.mobile.datas.TSI_TYPE
 import com.pels.mobile.api.createRetrofitServiceStroke
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.frame.bugreport.PelsPSApiBugReporter
 import com.pels.mobile.frame.bugreport.PelsPSApiBugReporter.PsApiOperation
 import com.pels.mobile.datas.STROKE_EVENT_LOG
@@ -108,6 +109,14 @@ class StrokeSendQueueManager(private val context: Context) {
                 log.doc.publishId == doc.publishId &&
                 log.value == value &&
                 log.userId == userId) return
+        }
+
+        if (log.userNm.isNullOrEmpty()) {
+            log.userNm = PelsLoginSessionStore.getLoginResponse()?.userName ?: ""
+        }
+
+        if (log.executorNm.isNullOrEmpty()) {
+            log.executorNm = DOFileManager.getInstance().getExecutorMainInfo(log.doc.publishId.toLong(), log.doc.pwplId)?.name
         }
 
         scope.launch {

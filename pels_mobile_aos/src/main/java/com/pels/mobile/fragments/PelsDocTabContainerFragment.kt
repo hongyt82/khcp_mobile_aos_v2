@@ -294,6 +294,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 attachment
             )
             val userId = PelsLoginSessionStore.getLoginResponse()?.userId ?: ""
+            val userNm = PelsLoginSessionStore.getLoginResponse()?.userName ?: ""
+            val executorNm = DOFileManager.getInstance().getExecutorMainInfo(overlayInfo.doc?.publishId?.toLong() ?: 0, overlayManager.getOrNull()?.pwplId ?: "")?.name
             val value = Gson().toJson(valueJson)
             val pageTpl = overlayManager.getPageTpl(imgInfo.pageNo)
             val createTime = imgInfo.createImgDatetime
@@ -311,8 +313,8 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                     attachment.type
                 ),
                 userId,
-                null,
-                null,
+                userNm,
+                executorNm,
                 value,
                 createTime
             )
