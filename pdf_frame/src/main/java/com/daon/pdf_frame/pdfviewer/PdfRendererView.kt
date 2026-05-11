@@ -35,10 +35,13 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.NO_POSITION
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.common.DO_EditableCameraBox
+import com.daon.pdf_frame.common.RadioGroup
+import com.daon.pdf_frame.common.RadioGroupInfo
 import com.daon.pdf_frame.data.ATTACHMENT_EVENT_TYPE
 import com.daon.pdf_frame.data.Attachment
 import com.daon.pdf_frame.data.AttachmentPPCEventInfo
 import com.daon.pdf_frame.data.Component
+import com.daon.pdf_frame.data.ConstraintsInPage
 import com.daon.pdf_frame.data.ConstraintsManager
 import com.daon.pdf_frame.data.ControllInfo
 import com.daon.pdf_frame.data.CtrlInfo
@@ -46,6 +49,7 @@ import com.daon.pdf_frame.data.CtrlLog
 import com.daon.pdf_frame.data.DOAttachmentType
 import com.daon.pdf_frame.data.DOCUMENT_MODE
 import com.daon.pdf_frame.data.DOControlType
+import com.daon.pdf_frame.data.DialogInComponent
 import com.daon.pdf_frame.data.DocInfo
 import com.daon.pdf_frame.data.DrawingSettings
 import com.daon.pdf_frame.data.GroupDialogProvider
@@ -57,6 +61,7 @@ import com.daon.pdf_frame.data.QRDialogProvider
 import com.daon.pdf_frame.data.SearchLineInfo
 import com.daon.pdf_frame.data.TreeItem
 import com.daon.pdf_frame.data.USER_PERMISSION
+import com.daon.pdf_frame.dialog.DialogComponentPopup
 import com.daon.pdf_frame.dialog.DialogInPdfPage
 import com.daon.pdf_frame.pdfviewer.PdfViewAdapter.PdfPageViewHolder
 import com.daon.pdf_frame.pdfviewer.util.CacheManager
@@ -973,17 +978,35 @@ class PdfRendererView @JvmOverloads constructor(
         val pageTemplate = overlayManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
         val pageConstraints = constraintsManager.getPageInfo(pageTemplate.constraintPageNo) ?: return
 
-        val provider = GroupDialogProvider(pageConstraints)
+        if (pageConstraints.dialoges.isNullOrEmpty()) return
 
+        val listRadioGroup = findListRadioGroup(pageTemplate, pageConstraints)
+
+        if (pageConstraints.dialoges.size > 1) {
+            //다이얼로그 선택하기...
+            val popup = DialogComponentPopup(pageConstraints.dialoges) { component ->
+                showDialogInPdfPage(pageTemplate, listRadioGroup,component)
+            }
+            popup.show((context as AppCompatActivity).supportFragmentManager, "DialogComponentPopup")
+        } else {
+            showDialogInPdfPage(pageTemplate, listRadioGroup,pageConstraints.dialoges[0])
+        }
+    }
+
+    private fun showDialogInPdfPage(pageTemplate: PageTpl, listRadioGroup:List<RadioGroupInfo>, dialogInfo: DialogInComponent){
         val dialog = DialogInPdfPage(
             (context as AppCompatActivity),
             pageTemplate,
-            pageConstraints,
-            provider
+            listRadioGroup,
+            dialogInfo
         ) {
-
+            //다이얼로그 종료 입력값 넣기...
+            reDrawPage(pageTemplate.page, false)
         }
-        dialog.show((context as AppCompatActivity).supportFragmentManager, "DialogGroupInPdfPage")
+        dialog.show(
+            (context as AppCompatActivity).supportFragmentManager,
+            "DialogGroupInPdfPage"
+        )
     }
 
     fun showQrCodeInCurrentPage(barcode:String?) {
@@ -1006,15 +1029,16 @@ class PdfRendererView @JvmOverloads constructor(
         val pageConstraints =
             constraintsManager.getPageInfo(targetPdfPage) ?: return
 
-        val provider = QRDialogProvider(qrDialogInfo)
+        val listRadioGroup = findListRadioGroup(pageTemplate, pageConstraints)
 
         val dialog = DialogInPdfPage(
             activity,
             pageTemplate,
-            pageConstraints,
-            provider
+            listRadioGroup,
+            qrDialogInfo.toDialogInComponent()
         ) {
-
+            //다이얼로그 종료 입력값 넣기...
+            reDrawPage(pageTemplate.page, false)
         }
 
         lifecycleOwner.lifecycleScope.launchWhenResumed {
@@ -1089,5 +1113,34 @@ class PdfRendererView @JvmOverloads constructor(
 
     fun isLastToFingerScroll(): Boolean {
         return recyclerView.isLastToFingerScroll()
+    }
+
+    private fun findListRadioGroup(pageTemplate: PageTpl,  pageConstraints: ConstraintsInPage):List<RadioGroupInfo> {
+        val list:MutableList<RadioGroupInfo> = mutableListOf()
+        val components = pageConstraints.components
+
+        for(component in components) {
+            val groupby = component.groupby ?: continue
+            if(groupby.isEmpty()) continue
+
+            val listCheckboxes: MutableList<String> = mutableListOf()
+            var radioValue = -1
+
+            for((index, ctrlInfo)in groupby.withIndex()){
+                listCheckboxes.add(ctrlInfo.id)
+                if(ctrlInfo.value == "y"){
+                    radioValue = index
+                }
+            }
+
+            val radioGroup = RadioGroupInfo(
+                component.id?:"",
+                radioValue,
+                listCheckboxes
+            )
+            list.add(radioGroup)
+        }
+
+        return list
     }
 }

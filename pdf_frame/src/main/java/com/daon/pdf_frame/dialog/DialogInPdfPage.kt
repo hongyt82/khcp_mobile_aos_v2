@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
 import android.text.TextPaint
 import android.util.Log
 import android.util.TypedValue
@@ -32,22 +33,28 @@ import com.daon.pdf_frame.common.DO_OXUnifiedControl
 import com.daon.pdf_frame.common.DO_TEXTBOX_TYPE
 import com.daon.pdf_frame.common.OXButtonType
 import com.daon.pdf_frame.common.OXUIType
+import com.daon.pdf_frame.common.RadioGroup
+import com.daon.pdf_frame.common.RadioGroupInfo
+import com.daon.pdf_frame.data.Component
 import com.daon.pdf_frame.data.ConstraintsInPage
 import com.daon.pdf_frame.data.ControllInfo
 import com.daon.pdf_frame.data.DOControlType
 import com.daon.pdf_frame.data.DialogInComponent
+import com.daon.pdf_frame.data.DialogTab
 import com.daon.pdf_frame.data.PageTpl
+import com.daon.pdf_frame.data.nowKorea
 import com.daon.pdf_frame.interface_class.DialogDataProvider
 import kotlin.math.min
 
 class DialogInPdfPage(
     private val context: Context,
     private val pageTemplate: PageTpl,
-    private val pageConstraints: ConstraintsInPage,
-    private val provider: DialogDataProvider,
+    private val listRadioGroup: List<RadioGroupInfo>,
+    private val dialogInfo: DialogInComponent,
     private val closeListener: () -> Unit
 ) : DialogFragment() {
 
+    private lateinit var tvDialogTitle: TextView
     private lateinit var tvSpinnerTitle: TextView
     private lateinit var spinner: Spinner
     private lateinit var scrollView: ScrollView
@@ -62,11 +69,14 @@ class DialogInPdfPage(
     ): View {
         val view = inflater.inflate(R.layout.dialog_group_pdf_page, container, false)
 
+        tvDialogTitle = view.findViewById(R.id.tvDialogTitle)
         tvSpinnerTitle = view.findViewById(R.id.tvSpinnerTitle)
         spinner = view.findViewById(R.id.spinner)
         spinnerView = view.findViewById(R.id.spinnerView)
         scrollView = view.findViewById(R.id.scrollView)
         containerView = view.findViewById(R.id.containerView)
+
+        tvDialogTitle.setText(dialogInfo.title ?: "")
 
         parserSpinner()
 
@@ -75,13 +85,11 @@ class DialogInPdfPage(
             closeListener.invoke()
         }
 
-        val dialogs = provider.getDialogs()
-
-        if (provider.showSpinner() && dialogs.size > 1) {
-            setupSpinner(dialogs)
+        if (dialogInfo.tabs.size > 1) {
+            setupSpinner(dialogInfo.tabs)
         } else {
             spinnerView.visibility = View.GONE
-            parserDialogInfo(dialogs.first())
+            parserTabInfo(dialogInfo.tabs.first())
         }
 
         return view
@@ -96,8 +104,8 @@ class DialogInPdfPage(
         )
     }
 
-    private fun setupSpinner(dialogs: List<DialogInComponent>) {
-        val titles = dialogs.mapNotNull { it.title }
+    private fun setupSpinner(tabs: List<DialogTab>) {
+        val titles = tabs.mapNotNull { it.title }
 
         val adapter = ArrayAdapter(
             requireContext(),
@@ -116,7 +124,7 @@ class DialogInPdfPage(
                     position: Int,
                     id: Long
                 ) {
-                    parserDialogInfo(dialogs[position])
+                    parserTabInfo(tabs[position])
                 }
 
                 override fun onNothingSelected(parent: AdapterView<*>) {}
@@ -125,13 +133,13 @@ class DialogInPdfPage(
 
 
     private fun parserSpinner():Boolean{
-        val dialogs = pageConstraints.dialoges ?: return false
-        if (dialogs.isEmpty()) return false
+        val tabs = dialogInfo.tabs
+        if (tabs.isEmpty()) return false
 
         spinnerItems.clear()
-        for (dialogInfo in dialogs) {
-            if (dialogInfo.title.isNullOrEmpty()) continue
-            spinnerItems.add(dialogInfo.title)
+        for (tab in tabs) {
+            if (tab.title.isNullOrEmpty()) continue
+            spinnerItems.add(tab.title)
         }
         if (spinnerItems.isEmpty()) return false
         val adapter = ArrayAdapter(
@@ -146,10 +154,10 @@ class DialogInPdfPage(
         spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>, view: View?, position: Int, id: Long) {
                 val item = spinnerItems[position]
-                for (dialogInfo in dialogs) {
-                    if (dialogInfo.title.isNullOrEmpty()) continue
-                    if(dialogInfo.title == item) {
-                        parserDialogInfo(dialogInfo)
+                for (tab in tabs) {
+                    if (tab.title.isNullOrEmpty()) continue
+                    if(tab.title == item) {
+                        parserTabInfo(tab)
                         break
                     }
                 }
@@ -161,13 +169,13 @@ class DialogInPdfPage(
         return true
     }
 
-    private fun parserDialogInfo(dialogInfo: DialogInComponent) {
-        val isColumnOver = isAnyColumnOverTwoThird(dialogInfo)
+    private fun parserTabInfo(tab: DialogTab) {
+        val isColumnOver = isAnyColumnOverTwoThird(tab)
         containerView.removeAllViews()
 
         Log.d("GROUP", "isColumnOver = ${isColumnOver}")
 
-        for (columnInfo in dialogInfo.columnes) {
+        for (columnInfo in tab.columnes) {
             Log.d("GROUP", "columnInfo.title ${columnInfo.title}")
 
             val columnView = LinearLayout(context)
@@ -227,10 +235,36 @@ class DialogInPdfPage(
         }
     }
 
-
+    private fun setValueInfCtrolInfo(controlInfo: ControllInfo){
+        if (DOControlType.from(controlInfo.type) == DOControlType.RADIO){
+            controlInfo.value = "-1"
+            for(rg in listRadioGroup){
+                if (rg.controlId == controlInfo.id){
+                    for((index, rcsId) in  rg.listCheckboxes.withIndex()){
+                        for (rci in pageTemplate.components) {
+                            if (rci.id == rcsId) {
+                                if (rci.value == "y") {
+                                    controlInfo.value = index.toString()
+                                }
+                                break
+                            }
+                        }
+                    }
+                }
+            }
+        }else {
+            for (rci in pageTemplate.components) {
+                if (rci.id == controlInfo.id) {
+                    controlInfo.value = rci.value
+                    break
+                }
+            }
+        }
+    }
 
 
     private fun addComponentInColumnView(controlInfo: ControllInfo, parentsView: ViewGroup) {
+            setValueInfCtrolInfo(controlInfo)
             when (DOControlType.from(controlInfo.type)) {
                 DOControlType.BUTTON_OX -> addButtonOXTNInControlView(controlInfo, parentsView,
                     OXButtonType.OX)
@@ -250,6 +284,16 @@ class DialogInPdfPage(
 
     }
 
+    private fun findComponet(controlId: String): Component?{
+        for(component in pageTemplate.components) {
+            if (component.id == controlId) {
+                return component
+            }
+        }
+
+        return null
+    }
+
     private fun addButtonOXTNInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, ctrlType: OXButtonType) {
         val ctrl = DO_OXUnifiedControl(context).apply{
             bind(controlInfo.id, ctrlType, OXUIType.BUTTON_GROUP)
@@ -263,6 +307,12 @@ class DialogInPdfPage(
         }
 
         parentsView.addView(ctrl)
+
+        ctrl.setOnValueChangeListener { id, value ->
+            val component = findComponet(id) ?: return@setOnValueChangeListener
+            component.value = value
+            component.input_time = nowKorea()
+        }
     }
 
     private fun addTextBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, textboxType:DO_TEXTBOX_TYPE) {
@@ -308,6 +358,34 @@ class DialogInPdfPage(
         }
 
         parentsView.addView(layout)
+
+        textView.addTextChangedListener(object : android.text.TextWatcher {
+
+            override fun beforeTextChanged(
+                s: CharSequence?,
+                start: Int,
+                count: Int,
+                after: Int
+            ) {
+            }
+
+            override fun onTextChanged(
+                s: CharSequence?,
+                start: Int,
+                before: Int,
+                count: Int
+            ) {
+                // 입력 중 실시간
+            }
+
+            override fun afterTextChanged(s: Editable?) {
+                // 입력 완료 후
+                controlInfo.value = s.toString()
+                val component = findComponet(controlInfo.id) ?: return
+                component.value = controlInfo.value
+                component.input_time = nowKorea()
+            }
+        })
     }
 
     private fun addCheckBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup) {
@@ -337,25 +415,13 @@ class DialogInPdfPage(
         checkbox.setOnClickListener {
             if (checkbox.isChecked) {
                 controlInfo.value = "y"
-                //val listComponent = findRadio(ControllInfo(controlInfo.id, null, controlInfo.value, null, null, null))
-//                            listComponent.forEach { subcp ->
-//                                if (subcp.id != controlInfo.id){
-//                                    subcp.value = "n"
-//
-//                                    parentsView.children.forEach { view ->
-//                                        if (view is DO_Checkbox) {
-//                                            val cp = view.tag as Component
-//                                            if (cp.id == subcp.id) {
-//                                                view.isChecked = false
-//                                            }
-//                                        }
-//                                    }
-//                                }
-//                            }
-
             } else {
                 controlInfo.value = "n"
             }
+
+            val component = findComponet(controlInfo.id) ?: return@setOnClickListener
+            component.value = controlInfo.value
+            component.input_time = nowKorea()
         }
     }
 
@@ -370,6 +436,17 @@ class DialogInPdfPage(
             }
         }
         parentsView.addView(circleslash)
+        circleslash.stateChangeListener = { state ->
+            val component = findComponet(controlInfo.id)
+            controlInfo.value = when(state) {
+                DO_CircleSlash.State.Cirecle -> "c"
+                DO_CircleSlash.State.CircleSliash -> "cs"
+                DO_CircleSlash.State.NA -> "na"
+                else -> ""
+            }
+            component?.value = controlInfo.value
+            component?.input_time = nowKorea()
+        }
     }
 
     private fun addRadioInControlView(controlInfo: ControllInfo, parentsView: ViewGroup) {
@@ -390,6 +467,8 @@ class DialogInPdfPage(
                 ctrlValue = option.value
                 text = option.label
 
+                isSelected = (option.value == controlInfo.value)
+
                 val params = LinearLayout.LayoutParams(
                     0,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -400,9 +479,28 @@ class DialogInPdfPage(
                 layoutParams = params
 
                 setOnClickListener {
+                    if (isSelected) {
+                        controlInfo.value = ctrlValue
+                    } else {
+                        controlInfo.value = "-1"
+                    }
+
                     layout.children.forEach { view ->
                         if (view is ButtonInDialogGroup) {
-                            if (view != this) view.isSelected = false
+                            if (view != this) {
+                                view.isSelected = false
+                            }
+                        }
+                    }
+
+                    for(rg in listRadioGroup){
+                        if(rg.controlId == controlInfo.id){
+                            for ((index, id) in rg.listCheckboxes.withIndex()) {
+                                val component = findComponet(id)
+                                component?.value = if(controlInfo.value == index.toString()) "y" else "n"
+                                component?.input_time = nowKorea()
+                            }
+                            break
                         }
                     }
                 }
@@ -413,46 +511,7 @@ class DialogInPdfPage(
         parentsView.addView(layout)
     }
 
-//    private fun findRadio(controlInfo: ControllInfo):List<Component> {
-//        val ctrlInfos: MutableList<ControllInfo> = mutableListOf()
-//        ctrlInfos.add(controlInfo)
-//
-//        //라디오 버튼인지 판단
-//        pageConstraints.components.forEach { component ->
-//            if (component.id == controlInfo.id) {
-//                component.groupby?.forEach { group ->
-//                    ctrlInfos.add(group)
-//                }
-//            }else{
-//                var isGroup = false
-//                component.groupby?.forEach { group ->
-//                    if (controlInfo.id == group.id) isGroup =true
-//                }
-//                if (isGroup) {
-//                    if (component.id!=null)
-//                        ctrlInfos.add(ControllInfo(component.id))
-//                    component.groupby?.forEach { group ->
-//                        ctrlInfos.add(group)
-//                    }
-//                }
-//            }
-//        }
-//
-//        // 컨트롤러 추가
-//        val listComponent: MutableList<Component> = mutableListOf()
-//        pageTemplate.components.forEach { component ->
-//            ctrlInfos.forEach { ci ->
-//                if (component.id == ci.id) {
-//                    listComponent.add(component)
-//                }
-//            }
-//        }
-//
-//        return listComponent
-//    }
-
-
-    private fun isAnyColumnOverTwoThird(dialogInfo: DialogInComponent): Boolean {
+    private fun isAnyColumnOverTwoThird(tab: DialogTab): Boolean {
 
         val screenWidth = Resources.getSystem().displayMetrics.widthPixels
         val threshold = (screenWidth * 2) / 3   // 화면의 2/3
@@ -462,7 +521,7 @@ class DialogInPdfPage(
             textSize = 16f * Resources.getSystem().displayMetrics.scaledDensity
         }
 
-        for (columnInfo in dialogInfo.columnes) {
+        for (columnInfo in tab.columnes) {
 
             val title = columnInfo.title ?: ""
             val textWidth = paint.measureText(title)

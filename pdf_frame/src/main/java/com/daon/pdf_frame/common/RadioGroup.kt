@@ -50,3 +50,9 @@ class RadioGroup(
         }
     }
 }
+
+data class RadioGroupInfo(
+    val controlId: String,
+    val value:Int,
+    val listCheckboxes:List<String>
+)

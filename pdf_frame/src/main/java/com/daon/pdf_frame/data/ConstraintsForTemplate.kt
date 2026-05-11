@@ -53,6 +53,12 @@ data class ControllInfo(
 data class DialogInComponent(
     val sectionId:String?, //컬럼 Id
     val title: String?,
+    val tabs: List<DialogTab>
+)
+
+data class  DialogTab(
+    val sectionId:String?,
+    val title: String?,
     val columnes: List<DialogColumn>
 )
 
@@ -83,13 +89,13 @@ data class QRDialogInComponent(
     val title:String,
     val qr:String,
     val targetPdfPageNo:Int,
-    val columnes: List<DialogColumn>
+    val tabs: List<DialogTab>
 ){
     fun toDialogInComponent(): DialogInComponent {
         return DialogInComponent(
             sectionId = sectionId,
             title = title,
-            columnes = columnes
+            tabs = tabs
         )
     }
 }
