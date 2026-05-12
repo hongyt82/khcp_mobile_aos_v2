@@ -27,6 +27,7 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.children
+import androidx.core.view.forEach
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
@@ -632,6 +633,7 @@ class OverlayControllerView @JvmOverloads constructor(
                             }else {
                                 val valuemap: MutableMap<String, Double> = mutableMapOf()
                                 valuemap["value"] = enteredText.toDouble()
+                                valuemap.putAll(makeValuemap(constraint.expression, pageNo))
                                 val result = evalExpression(constraint.expression, valuemap)
                                 Log.d(
                                     "ConstraintsForTemplate",
@@ -681,6 +683,30 @@ class OverlayControllerView @JvmOverloads constructor(
 //                ctrl.setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
 //            }
 //        }
+    }
+
+    private fun makeValuemap(expression: String, pageNo: Int): MutableMap<String, Double>{
+        val valuemap: MutableMap<String, Double> = mutableMapOf()
+
+        val regex = Regex("_(.*?)_value")
+
+        val ids = regex.findAll(expression)
+            .map { it.groupValues[1] }
+            .distinct()
+            .toList()
+
+        ids.forEach { id ->
+            for(ctrl in children){
+                val ctrlInfo = ctrl.tag as ControlInfo
+                if(ctrlInfo.id != id) continue
+                if(ctrl is DO_Textbox) {
+                    valuemap["_${id}_value"] = ctrl.text.toString().toDouble()
+                }
+                break
+            }
+        }
+
+        return valuemap
     }
 
     private fun addTextboxOnAttachment(context: Context,
