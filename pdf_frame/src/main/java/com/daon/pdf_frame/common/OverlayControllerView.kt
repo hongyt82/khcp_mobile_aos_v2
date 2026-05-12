@@ -633,7 +633,7 @@ class OverlayControllerView @JvmOverloads constructor(
                             }else {
                                 val valuemap: MutableMap<String, Double> = mutableMapOf()
                                 valuemap["value"] = enteredText.toDouble()
-                                valuemap.putAll(makeValuemap(constraint.expression, pageNo))
+                                valuemap.putAll(makeValuemap(constraint.expression))
                                 val result = evalExpression(constraint.expression, valuemap)
                                 Log.d(
                                     "ConstraintsForTemplate",
@@ -685,7 +685,7 @@ class OverlayControllerView @JvmOverloads constructor(
 //        }
     }
 
-    private fun makeValuemap(expression: String, pageNo: Int): MutableMap<String, Double>{
+    private fun makeValuemap(expression: String): MutableMap<String, Double>{
         val valuemap: MutableMap<String, Double> = mutableMapOf()
 
         val regex = Regex("_(.*?)_value")
