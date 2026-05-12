@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:divider="?attr/dividerVertical"
+        android:orientation="vertical"
+        android:showDividers="middle">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/daon_light_gray"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="컴포넌트 테스트" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="10dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:text="상태"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/radioGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkedButton="@id/rbNomal"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbNomal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="nomal" />
+
+                <RadioButton
+                    android:id="@+id/rbDisable"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="disable" />
+
+                <RadioButton
+                    android:id="@+id/rbReadonly"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="readonly" />
+
+            </RadioGroup>
+        </LinearLayout>
+
+        <androidx.core.widget.NestedScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" >
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical" >
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/divider_space"
+                            android:orientation="horizontal"
+                            android:padding="10dp"
+                            android:showDividers="middle">
+
+                            <com.daon.pdf_frame.common.DO_Calendar
+                                android:id="@+id/DO_Calendar"
+                                android:layout_width="200dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                            <com.daon.pdf_frame.common.DO_Checkbox
+                                android:id="@+id/DO_Checkbox"
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                            <com.daon.pdf_frame.common.DO_OXUnifiedControl
+                                android:id="@+id/DO_OX"
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                            <com.daon.pdf_frame.common.DO_SatisfactionBox
+                                android:id="@+id/DO_Satisfactionbox"
+                                android:layout_width="100dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                            <com.daon.pdf_frame.common.DO_SignatureBox
+                                android:id="@+id/DO_Signaturebox"
+                                android:layout_width="200dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/divider_space"
+                            android:orientation="horizontal"
+                            android:padding="10dp"
+                            android:showDividers="middle">
+
+                            <com.daon.pdf_frame.common.DO_CircleSlash
+                                android:id="@+id/DO_CircleSlash"
+                                android:layout_width="60dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical"
+                                app:srcCompat="@drawable/circleslash_none" />
+
+                            <com.daon.pdf_frame.common.DO_Textbox
+                                android:id="@+id/DO_Textbox"
+                                android:layout_width="300dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                            <com.daon.pdf_frame.common.DO_Textbox_edit
+                                android:id="@+id/DO_Textbox_edit"
+                                android:layout_width="300dp"
+                                android:layout_height="60dp"
+                                android:layout_gravity="center_vertical" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:divider="@drawable/divider_space"
+                            android:orientation="horizontal"
+                            android:padding="10dp"
+                            android:showDividers="middle">
+
+                            <com.daon.pdf_frame.common.DO_EditableAuditorBox
+                                android:id="@+id/DO_EditableAuditorBox"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" />
+
+                            <com.daon.pdf_frame.common.DO_EditableCameraBox
+                                android:id="@+id/DO_EditableCameraBox"
+                                android:layout_width="500dp"
+                                android:layout_height="500dp" />
+
+                            <com.daon.pdf_frame.common.DO_EditableTextBox
+                                android:id="@+id/DO_EditableTextBox"
+                                android:layout_width="300dp"
+                                android:layout_height="60dp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </HorizontalScrollView>
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+
+    </LinearLayout>
+</layout>

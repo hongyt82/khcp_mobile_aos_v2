@@ -26,10 +26,10 @@ open class BaseTextView  @JvmOverloads constructor(
         setLineSpacing(0f, 1.0f)
 
         //setBackgroundResource(R.drawable.border_textview)
-        background = AppCompatResources.getDrawable(
-            context,
-            R.drawable.border_textview
-        )
+//        background = AppCompatResources.getDrawable(
+//            context,
+//            R.drawable.border_textview
+//        )
         ViewCompat.setBackgroundTintList(this, null)
         ViewCompat.setBackgroundTintMode(this, null)
         //isSingleLine = true // multiline 아닌 경우

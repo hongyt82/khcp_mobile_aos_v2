@@ -7,6 +7,8 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
+import android.widget.CheckBox
+import androidx.appcompat.widget.AppCompatCheckBox
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.lifecycle.MutableLiveData
@@ -19,7 +21,7 @@ class DO_Checkbox @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = android.R.attr.checkboxStyle
-) : MaterialCheckBox(context, attrs, defStyleAttr), OverlayControl {
+) : AppCompatCheckBox(context, attrs, defStyleAttr), OverlayControl {
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
 
