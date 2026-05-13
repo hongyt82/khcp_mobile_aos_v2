@@ -625,52 +625,74 @@ class OverlayControllerView @JvmOverloads constructor(
                 var status:String? = null
                 var resultValue: Double = 0.0
                 var defaultStatus: String? = null
-                constraintsInfo?.let { constraintsInfo ->
-                    constraintsInfo.constraints?.let { constraints ->
-                        for (constraint in constraints) {
-                            if (constraint.expression == "default") {
-                                defaultStatus = constraint.status
-                            }else {
-                                val valuemap: MutableMap<String, Double> = mutableMapOf()
-                                valuemap["value"] = enteredText.toDouble()
-                                valuemap.putAll(makeValuemap(constraint.expression))
-                                val result = evalExpression(constraint.expression, valuemap)
-                                Log.d(
-                                    "ConstraintsForTemplate",
-                                    "expression:${constraint.expression}, value:${enteredText}, result:${result}"
-                                )
-                                if (constraint.status == "calculated") {
-                                    status = constraint.status
-                                    resultValue = result
-                                    break
-                                } else if (result > 0) {
-                                    status = constraint.status
-                                    break
-                                }
-                            }
-                        }
-
-                        if (status == null) status = defaultStatus
-                    }
-
-                    Log.d("ConstraintsForTemplate", "status = ${status}")
-                    constraintsInfo.events?.let { events ->
-                        for (event in events) {
-                            if (event.onStatus == status) {
-                                if (status == "calculated") {
-                                    setLinkCtrlFromTextBox(event.targetId, resultValue.toString())
+                try {
+                    constraintsInfo?.let { constraintsInfo ->
+                        constraintsInfo.constraints?.let { constraints ->
+                            for (constraint in constraints) {
+                                if (constraint.expression == "default") {
+                                    defaultStatus = constraint.status
                                 } else {
-                                    setLinkCtrlFromTextBox(event.targetId, event.targetValue.toString())
+                                    val valuemap: MutableMap<String, Double> = mutableMapOf()
+                                    valuemap["value"] = enteredText.toDouble()
+                                    valuemap.putAll(makeValuemap(constraint.expression))
+                                    val result = evalExpression(constraint.expression, valuemap)
+                                    Log.d(
+                                        "ConstraintsForTemplate",
+                                        "expression:${constraint.expression}, value:${enteredText}, result:${result}"
+                                    )
+                                    if (constraint.status == "calculated") {
+                                        status = constraint.status
+                                        resultValue = result
+                                        break
+                                    } else if (result > 0) {
+                                        status = constraint.status
+                                        break
+                                    }
+                                }
+                            }
+
+                            if (status == null) status = defaultStatus
+                        }
+
+                        Log.d("ConstraintsForTemplate", "status = ${status}")
+                        constraintsInfo.events?.let { events ->
+                            for (event in events) {
+                                if (event.onStatus == status) {
+                                    if (status == "calculated") {
+                                        setLinkCtrlFromTextBox(
+                                            event.targetId,
+                                            resultValue.toString()
+                                        )
+                                    } else {
+                                        setLinkCtrlFromTextBox(
+                                            event.targetId,
+                                            event.targetValue.toString()
+                                        )
+                                    }
                                 }
                             }
                         }
-                    }
 
-                    when(status) {
-                        "warning" -> {ctrl.setBackgroundResource(R.drawable.border_textview_yellow)}
-                        "error" -> {ctrl.setBackgroundResource(R.drawable.border_textview_red)}
-                        else -> {ctrl.setBackgroundResource(R.drawable.border_textview)}
+                        when (status) {
+                            "warning" -> {
+                                ctrl.setBackgroundResource(R.drawable.border_textview_yellow)
+                            }
+
+                            "error" -> {
+                                ctrl.setBackgroundResource(R.drawable.border_textview_red)
+                            }
+
+                            else -> {
+                                ctrl.setBackgroundResource(R.drawable.border_textview)
+                            }
+                        }
                     }
+                }catch (e: Exception){
+                    Log.e(
+                        "ConstraintsForTemplate",
+                        "Constraint 처리 실패",
+                        e
+                    )
                 }
             }
         }
@@ -685,28 +707,44 @@ class OverlayControllerView @JvmOverloads constructor(
 //        }
     }
 
-    private fun makeValuemap(expression: String): MutableMap<String, Double>{
-        val valuemap: MutableMap<String, Double> = mutableMapOf()
+    private fun makeValuemap(expression: String): MutableMap<String, Double> {
 
-        val regex = Regex("_(.*?)_value")
+        return runCatching {
 
-        val ids = regex.findAll(expression)
-            .map { it.groupValues[1] }
-            .distinct()
-            .toList()
+            val valuemap: MutableMap<String, Double> = mutableMapOf()
 
-        ids.forEach { id ->
-            for(ctrl in children){
-                val ctrlInfo = ctrl.tag as ControlInfo
-                if(ctrlInfo.id != id) continue
-                if(ctrl is DO_Textbox) {
-                    valuemap["_${id}_value"] = ctrl.text.toString().toDouble()
+            val regex = Regex("_(.*?)_value")
+
+            val ids = regex.findAll(expression)
+                .map { it.groupValues[1] }
+                .distinct()
+                .toList()
+
+            ids.forEach { id ->
+
+                for (ctrl in children) {
+
+                    val ctrlInfo = ctrl.tag as? ControlInfo ?: continue
+
+                    if (ctrlInfo.id != id) continue
+
+                    if (ctrl is DO_Textbox) {
+
+                        valuemap["_${id}_value"] =
+                            ctrl.text.toString().toDoubleOrNull() ?: 0.0
+                    }
+
+                    break
                 }
-                break
             }
-        }
 
-        return valuemap
+            valuemap
+
+        }.onFailure {
+
+            it.printStackTrace()
+
+        }.getOrDefault(mutableMapOf())
     }
 
     private fun addTextboxOnAttachment(context: Context,
