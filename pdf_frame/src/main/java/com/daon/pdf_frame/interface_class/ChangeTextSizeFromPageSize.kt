@@ -5,5 +5,5 @@ import android.util.Size
 interface ChangeTextSizeFromPageSize {
     val basePageHeight: Float
     val baseTextSize: Float
-    fun chageTextSize(pageHeightPx: Double)
+    fun changeTextSize(pageHeightPx: Double)
 }

@@ -1,12 +1,13 @@
 package com.procedure.mobile.activity.componentTest
 
 import android.os.Bundle
+import android.text.InputType
 import android.util.Log
 import android.view.Gravity
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
+import com.daon.pdf_frame.common.DO_TEXTBOX_INPUT_OPTION
+import com.daon.pdf_frame.common.DO_TEXTBOX_RESULT_STATUS_TYPE
 import com.daon.pdf_frame.common.OXButtonType
 import com.daon.pdf_frame.common.OXUIType
 import com.procedure.mobile.R
@@ -25,23 +26,52 @@ class ComponentTestMainActivity : AppCompatActivity() {
 
     private fun initCtrl(){
         binding.DOCheckbox.bind("00001")
-        binding.DOCheckbox.setCheckedDrawable(ContextCompat.getDrawable(this, com.daon.pdf_frame.R.drawable.checkbox_checked))
-        binding.DOCheckbox.setUncheckedDrawable(ContextCompat.getDrawable(this, com.daon.pdf_frame.R.drawable.checkbox_unchecked))
+        //binding.DOCheckbox.setCheckedDrawable(ContextCompat.getDrawable(this, com.daon.pdf_frame.R.drawable.checkbox_checked))
+        //binding.DOCheckbox.setUncheckedDrawable(ContextCompat.getDrawable(this, com.daon.pdf_frame.R.drawable.checkbox_unchecked))
 
         binding.DOOX.bind("0002", OXButtonType.OXTN, OXUIType.TEXT_CYCLE)
 
         binding.DOTextbox.bind("0003")
-        binding.DOTextbox.background = AppCompatResources.getDrawable(
-            this,
-            com.daon.pdf_frame.R.drawable.border_textview
-        )
         binding.DOTextbox.gravity = Gravity.CENTER
+
+        binding.DOTextboxMultiline.bind("0004")
+        binding.DOTextboxMultiline.inputType = InputType.TYPE_TEXT_FLAG_MULTI_LINE
 
         binding.radioGroup.setOnCheckedChangeListener { group, checkedId ->
             when(checkedId) {
                 R.id.rbNomal -> {setStateNomalAllControls()}
                 R.id.rbDisable -> {setStateDisableAllControls()}
                 R.id.rbReadonly -> {setStateReadonlyAllControls()}
+            }
+        }
+
+        binding.radioGroupResultStatus.setOnCheckedChangeListener { group, checkedId ->
+            when(checkedId) {
+                R.id.rbRSWarring -> {
+                    binding.DOTextbox.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.warning
+                    binding.DOTextboxMultiline.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.warning
+                }
+                R.id.rbRSError -> {
+                    binding.DOTextbox.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.error
+                    binding.DOTextboxMultiline.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.error
+                }
+                else -> {
+                    binding.DOTextbox.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.nomal
+                    binding.DOTextboxMultiline.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.nomal
+                }
+            }
+        }
+
+        binding.radioGroupTextInputMode.setOnCheckedChangeListener { group, checkedId ->
+            when(checkedId) {
+                R.id.rbTIMDialog -> {
+                    binding.DOTextbox.inputOption = DO_TEXTBOX_INPUT_OPTION.dialog
+                    binding.DOTextboxMultiline.inputOption = DO_TEXTBOX_INPUT_OPTION.dialog
+                }
+                R.id.rbTIMEdit -> {
+                    binding.DOTextbox.inputOption = DO_TEXTBOX_INPUT_OPTION.edit
+                    binding.DOTextboxMultiline.inputOption = DO_TEXTBOX_INPUT_OPTION.edit
+                }
             }
         }
     }
@@ -54,7 +84,7 @@ class ComponentTestMainActivity : AppCompatActivity() {
         binding.DOSignaturebox.isEnabled = true
         binding.DOCircleSlash.isEnabled = true
         binding.DOTextbox.isEnabled = true
-        binding.DOTextboxEdit.isEnabled = true
+        binding.DOTextboxMultiline.isEnabled = true
         binding.DOEditableAuditorBox.isEnabled = true
         binding.DOEditableCameraBox.isEnabled = true
         binding.DOEditableTextBox.isEnabled = true
@@ -66,7 +96,7 @@ class ComponentTestMainActivity : AppCompatActivity() {
         binding.DOSignaturebox.isReadOnly = false
         binding.DOCircleSlash.isReadOnly = false
         binding.DOTextbox.isReadOnly = false
-        binding.DOTextboxEdit.isReadOnly = false
+        binding.DOTextboxMultiline.isReadOnly = false
         binding.DOEditableAuditorBox.isReadOnly = false
         binding.DOEditableCameraBox.isReadOnly = false
         binding.DOEditableTextBox.isReadOnly = false
@@ -80,7 +110,7 @@ class ComponentTestMainActivity : AppCompatActivity() {
         binding.DOSignaturebox.isEnabled = false
         binding.DOCircleSlash.isEnabled = false
         binding.DOTextbox.isEnabled = false
-        binding.DOTextboxEdit.isEnabled = false
+        binding.DOTextboxMultiline.isEnabled = false
         binding.DOEditableAuditorBox.isEnabled = false
         binding.DOEditableCameraBox.isEnabled = false
         binding.DOEditableTextBox.isEnabled = false
@@ -92,7 +122,7 @@ class ComponentTestMainActivity : AppCompatActivity() {
         binding.DOSignaturebox.isReadOnly = false
         binding.DOCircleSlash.isReadOnly = false
         binding.DOTextbox.isReadOnly = false
-        binding.DOTextboxEdit.isReadOnly = false
+        binding.DOTextboxMultiline.isReadOnly = false
         binding.DOEditableAuditorBox.isReadOnly = false
         binding.DOEditableCameraBox.isReadOnly = false
         binding.DOEditableTextBox.isReadOnly = false
@@ -106,7 +136,7 @@ class ComponentTestMainActivity : AppCompatActivity() {
         binding.DOSignaturebox.isReadOnly = true
         binding.DOCircleSlash.isReadOnly = true
         binding.DOTextbox.isReadOnly = true
-        binding.DOTextboxEdit.isReadOnly = true
+        binding.DOTextboxMultiline.isReadOnly = true
         binding.DOEditableAuditorBox.isReadOnly = true
         binding.DOEditableCameraBox.isReadOnly = true
         binding.DOEditableTextBox.isReadOnly = true

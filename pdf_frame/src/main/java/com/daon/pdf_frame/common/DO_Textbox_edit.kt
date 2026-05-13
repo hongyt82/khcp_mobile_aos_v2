@@ -20,26 +20,13 @@ class DO_Textbox_edit @JvmOverloads constructor(
     override lateinit var controlId: String
     override var isReadOnly: Boolean = false
 
-    var ctrlType : DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
-        set(value) {
-            field = value
-            isSingleLine = value != DO_TEXTBOX_TYPE.multiline
-            maxLines = if (value == DO_TEXTBOX_TYPE.multiline) Int.MAX_VALUE else 1
-
-            inputType = if (value == DO_TEXTBOX_TYPE.number) {
-                android.text.InputType.TYPE_CLASS_NUMBER
-            } else {
-                android.text.InputType.TYPE_CLASS_TEXT
-            }
-        }
-
     fun bind(controlId: String) {
         this.controlId = controlId
         includeFontPadding = false
         setLineSpacing(0f, 1.0f)
     }
 
-    override fun chageTextSize(pageHeightPx: Double) {
+    override fun changeTextSize(pageHeightPx: Double) {
         val scale = pageHeightPx / basePageHeight
         val textSize = max(minTexSize, (baseTextSize * scale).toFloat())
         setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)

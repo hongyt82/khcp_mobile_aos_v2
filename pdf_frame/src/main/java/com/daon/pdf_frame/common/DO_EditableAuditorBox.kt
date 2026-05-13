@@ -50,6 +50,10 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         )
 
         initControllers()
+
+        setOnClickListener {
+            showInpuDialog()
+        }
     }
 
     fun bind(controlId: String) {
@@ -89,14 +93,14 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         binding.tvDateTime.text = nowKorea(" yyyy.MM.dd ")
     }
 
-    override fun chageTextSize(pageHeightPx: Double) {
-        binding.tvName.chageTextSize(pageHeightPx)
-        binding.tvWPHP.chageTextSize(pageHeightPx)
-        binding.tvConformance.chageTextSize(pageHeightPx)
-        binding.tvDateTime.chageTextSize(pageHeightPx)
-        binding.titleName.chageTextSize(pageHeightPx)
-        binding.titleConformance.chageTextSize(pageHeightPx)
-        binding.titleDateTime.chageTextSize(pageHeightPx)
+    override fun changeTextSize(pageHeightPx: Double) {
+        binding.tvName.changeTextSize(pageHeightPx)
+        binding.tvWPHP.changeTextSize(pageHeightPx)
+        binding.tvConformance.changeTextSize(pageHeightPx)
+        binding.tvDateTime.changeTextSize(pageHeightPx)
+        binding.titleName.changeTextSize(pageHeightPx)
+        binding.titleConformance.changeTextSize(pageHeightPx)
+        binding.titleDateTime.changeTextSize(pageHeightPx)
 
         setTableLayoutDividerSize(pageHeightPx)
 
@@ -120,7 +124,7 @@ class DO_EditableAuditorBox  @JvmOverloads constructor(
         binding.tableRow3.dividerDrawable = shape
     }
 
-    fun showInpuDialog(){
+    private fun showInpuDialog(){
         if (isReadOnly) return
         val dialog = AuditorBoxDialog(context, valueInfo) { auditorInfo ->
             valueInfo.set(auditorInfo)

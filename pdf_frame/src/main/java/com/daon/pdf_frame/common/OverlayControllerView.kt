@@ -23,11 +23,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
-import androidx.annotation.RequiresApi
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.ContextCompat
 import androidx.core.view.children
-import androidx.core.view.forEach
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.lifecycleScope
@@ -223,7 +219,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 val tv = controller as ChangeTextSizeFromPageSize
                 val containerWidth = sizeContainer.width.toDouble()
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
-                tv.chageTextSize(containerHeight)
+                tv.changeTextSize(containerHeight)
             }
             return RectF(xpos, ypos, xpos+width, ypos+height)
         }
@@ -303,7 +299,7 @@ class OverlayControllerView @JvmOverloads constructor(
                 val tv = controller as ChangeTextSizeFromPageSize
                 val containerWidth = sizeContainer.width.toDouble()
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
-                tv.chageTextSize(containerHeight)
+                tv.changeTextSize(containerHeight)
             }
 
             return RectF(xpos, ypos, xpos+width, ypos+height)
@@ -351,15 +347,15 @@ class OverlayControllerView @JvmOverloads constructor(
                 when(DOControlType.from(ctrlInfo.type)){
                     DOControlType.TEXTBOX -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        DO_TEXTBOX_TYPE.number)
+                        InputType.TYPE_CLASS_NUMBER)
                     DOControlType.TEXTBOX_MULTILINE -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        DO_TEXTBOX_TYPE.multiline)
+                        InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                     DOControlType.TEXTBOX_UNUSING -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        DO_TEXTBOX_TYPE.unsing)
+                        InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.unusing)
                     DOControlType.TEXTBOX_NAME -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        DO_TEXTBOX_TYPE.username)
+                        InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.username)
                     DOControlType.TEXTBOX_VERIFIER -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        DO_TEXTBOX_TYPE.verifier)
+                        InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.verifier)
                     DOControlType.CHECKBOX -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
                     DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
                     DOControlType.CALENDAR_DATE, DOControlType.CALENDAR_DATETIME, DOControlType.CALENDAR_TIME,
@@ -475,8 +471,8 @@ class OverlayControllerView @JvmOverloads constructor(
         } as DO_Checkbox
         ctrl.apply {
             bind(component.id)
-            setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
-            setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+            //setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
+            //setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
             isChecked = (component.value == "y")
 
@@ -556,7 +552,8 @@ class OverlayControllerView @JvmOverloads constructor(
                                     pageNo: Int,
                                     pageSize: SizePt,
                                     constraintsInfo : ConstraintsInComponent?=null,
-                                    ctrlType: DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
+                                    _inputType: Int = InputType.TYPE_CLASS_TEXT,
+                                    _textBoxType:DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal
     ){
         val ctrl = controlPool.acquire(
             DOControlType.TEXTBOX,
@@ -566,136 +563,230 @@ class OverlayControllerView @JvmOverloads constructor(
         } as DO_Textbox
         ctrl.apply {
             bind(component.id)
-            //setBackgroundResource(R.drawable.border_textview)
-            background = AppCompatResources.getDrawable(
-                context,
-                R.drawable.border_textview
-            )
             gravity = Gravity.CENTER
             text = component.value
-            ctrl.ctrlType = ctrlType
+            inputType = _inputType
+            textBoxType = _textBoxType
 
             component.option?.let{ option ->
                 when(option){
                     "number" -> {
                         inputType = InputType.TYPE_CLASS_NUMBER
                     }
-                    else -> inputType = InputType.TYPE_CLASS_TEXT
                 }
             }
 
             val containerWidth = sizeContainer.width.toDouble()
             val containerHeight = containerWidth * (pageSize.h / pageSize.w)
-            chageTextSize(containerHeight)
+            changeTextSize(containerHeight)
         }
         addCmponent(component, pageNo, pageSize, DOControlType.TEXTBOX, ctrl)
 
-        ctrl.setOnClickListener {
-            if (ctrl.isReadOnly) return@setOnClickListener
-            if(ctrlType == DO_TEXTBOX_TYPE.number) {
-                component.option = "number"
-            }
+        ctrl.lisenerChangeText = { enteredText ->
 
-            showInputDialog(context, ctrl.text.toString(), component.option) { enteredText ->
-                ctrl.text = enteredText
+            val ctrlInfo = ctrl.tag as ControlInfo
+            val pageTpl = overlayManager?.getPageTpl(pageNo)
+            val ctrlLog = CtrlLog(
+                DocInfo(
+                    overlayManager?.getOrNull()?.doc?.id ?: "",
+                    overlayManager?.getOrNull()?.doc?.publishId ?: "",
+                    ctrlInfo.pageNo,
+                    pageTpl?.addPageSeq?:0,
+                    pageTpl?.pdfPageNo ?: 0,
+                    overlayManager?.getOrNull()?.pwplId ?: ""
+                ),
+                CtrlInfo(
+                    ctrlInfo.id,
+                    DOControlType.TEXTBOX.value
+                ),
+                userId,
+                null,
+                null,
+                enteredText
+            )
+            ppcEvent?.tryEmit(ctrlLog)
+            overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
 
-                val ctrlInfo = ctrl.tag as ControlInfo
-                val pageTpl = overlayManager?.getPageTpl(pageNo)
-                val ctrlLog = CtrlLog(
-                    DocInfo(
-                        overlayManager?.getOrNull()?.doc?.id ?: "",
-                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
-                        ctrlInfo.pageNo,
-                        pageTpl?.addPageSeq?:0,
-                        pageTpl?.pdfPageNo ?: 0,
-                        overlayManager?.getOrNull()?.pwplId ?: ""
-                    ),
-                    CtrlInfo(
-                        ctrlInfo.id,
-                        DOControlType.TEXTBOX.value
-                    ),
-                    userId,
-                    null,
-                    null,
-                    enteredText
-                )
-                ppcEvent?.tryEmit(ctrlLog)
-                overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+            var status:String? = null
+            var resultValue: Double = 0.0
+            var defaultStatus: String? = null
+            try {
+                constraintsInfo?.let { constraintsInfo ->
+                    constraintsInfo.constraints?.let { constraints ->
+                        for (constraint in constraints) {
+                            if (constraint.expression == "default") {
+                                defaultStatus = constraint.status
+                            } else {
+                                val valuemap: MutableMap<String, Double> = mutableMapOf()
+                                valuemap["value"] = enteredText.toDouble()
+                                valuemap.putAll(makeValuemap(constraint.expression))
+                                val result = evalExpression(constraint.expression, valuemap)
+                                Log.d(
+                                    "ConstraintsForTemplate",
+                                    "expression:${constraint.expression}, value:${enteredText}, result:${result}"
+                                )
+                                if (constraint.status == "calculated") {
+                                    status = constraint.status
+                                    resultValue = result
+                                    break
+                                } else if (result > 0) {
+                                    status = constraint.status
+                                    break
+                                }
+                            }
+                        }
 
-                var status:String? = null
-                var resultValue: Double = 0.0
-                var defaultStatus: String? = null
-                try {
-                    constraintsInfo?.let { constraintsInfo ->
-                        constraintsInfo.constraints?.let { constraints ->
-                            for (constraint in constraints) {
-                                if (constraint.expression == "default") {
-                                    defaultStatus = constraint.status
-                                } else {
-                                    val valuemap: MutableMap<String, Double> = mutableMapOf()
-                                    valuemap["value"] = enteredText.toDouble()
-                                    valuemap.putAll(makeValuemap(constraint.expression))
-                                    val result = evalExpression(constraint.expression, valuemap)
-                                    Log.d(
-                                        "ConstraintsForTemplate",
-                                        "expression:${constraint.expression}, value:${enteredText}, result:${result}"
+                        if (status == null) status = defaultStatus
+                    }
+
+                    Log.d("ConstraintsForTemplate", "status = ${status}")
+                    constraintsInfo.events?.let { events ->
+                        for (event in events) {
+                            if (event.onStatus == status) {
+                                if (status == "calculated") {
+                                    setLinkCtrlFromTextBox(
+                                        event.targetId,
+                                        resultValue.toString()
                                     )
-                                    if (constraint.status == "calculated") {
-                                        status = constraint.status
-                                        resultValue = result
-                                        break
-                                    } else if (result > 0) {
-                                        status = constraint.status
-                                        break
-                                    }
+                                } else {
+                                    setLinkCtrlFromTextBox(
+                                        event.targetId,
+                                        event.targetValue.toString()
+                                    )
                                 }
-                            }
-
-                            if (status == null) status = defaultStatus
-                        }
-
-                        Log.d("ConstraintsForTemplate", "status = ${status}")
-                        constraintsInfo.events?.let { events ->
-                            for (event in events) {
-                                if (event.onStatus == status) {
-                                    if (status == "calculated") {
-                                        setLinkCtrlFromTextBox(
-                                            event.targetId,
-                                            resultValue.toString()
-                                        )
-                                    } else {
-                                        setLinkCtrlFromTextBox(
-                                            event.targetId,
-                                            event.targetValue.toString()
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        when (status) {
-                            "warning" -> {
-                                ctrl.setBackgroundResource(R.drawable.border_textview_yellow)
-                            }
-
-                            "error" -> {
-                                ctrl.setBackgroundResource(R.drawable.border_textview_red)
-                            }
-
-                            else -> {
-                                ctrl.setBackgroundResource(R.drawable.border_textview)
                             }
                         }
                     }
-                }catch (e: Exception){
-                    Log.e(
-                        "ConstraintsForTemplate",
-                        "Constraint 처리 실패",
-                        e
-                    )
+
+                    when (status) {
+                        "warning" -> {
+                            ctrl.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.warning
+                        }
+
+                        "error" -> {
+                            ctrl.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.error
+                        }
+
+                        else -> {
+                            ctrl.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.nomal
+                        }
+                    }
                 }
+            }catch (e: Exception){
+                Log.e(
+                    "ConstraintsForTemplate",
+                    "Constraint 처리 실패",
+                    e
+                )
             }
         }
+
+//        ctrl.setOnClickListener {
+//            if (ctrl.isReadOnly) return@setOnClickListener
+//            if(ctrlType == DO_TEXTBOX_TYPE.number) {
+//                component.option = "number"
+//            }
+//
+//            showInputDialog(context, ctrl.text.toString(), component.option) { enteredText ->
+//                ctrl.text = enteredText
+//
+//                val ctrlInfo = ctrl.tag as ControlInfo
+//                val pageTpl = overlayManager?.getPageTpl(pageNo)
+//                val ctrlLog = CtrlLog(
+//                    DocInfo(
+//                        overlayManager?.getOrNull()?.doc?.id ?: "",
+//                        overlayManager?.getOrNull()?.doc?.publishId ?: "",
+//                        ctrlInfo.pageNo,
+//                        pageTpl?.addPageSeq?:0,
+//                        pageTpl?.pdfPageNo ?: 0,
+//                        overlayManager?.getOrNull()?.pwplId ?: ""
+//                    ),
+//                    CtrlInfo(
+//                        ctrlInfo.id,
+//                        DOControlType.TEXTBOX.value
+//                    ),
+//                    userId,
+//                    null,
+//                    null,
+//                    enteredText
+//                )
+//                ppcEvent?.tryEmit(ctrlLog)
+//                overlayManager?.setValue(ctrlLog.ctrl.id, ctrlLog.doc.pageNo, ctrlLog.value)
+//
+//                var status:String? = null
+//                var resultValue: Double = 0.0
+//                var defaultStatus: String? = null
+//                try {
+//                    constraintsInfo?.let { constraintsInfo ->
+//                        constraintsInfo.constraints?.let { constraints ->
+//                            for (constraint in constraints) {
+//                                if (constraint.expression == "default") {
+//                                    defaultStatus = constraint.status
+//                                } else {
+//                                    val valuemap: MutableMap<String, Double> = mutableMapOf()
+//                                    valuemap["value"] = enteredText.toDouble()
+//                                    valuemap.putAll(makeValuemap(constraint.expression))
+//                                    val result = evalExpression(constraint.expression, valuemap)
+//                                    Log.d(
+//                                        "ConstraintsForTemplate",
+//                                        "expression:${constraint.expression}, value:${enteredText}, result:${result}"
+//                                    )
+//                                    if (constraint.status == "calculated") {
+//                                        status = constraint.status
+//                                        resultValue = result
+//                                        break
+//                                    } else if (result > 0) {
+//                                        status = constraint.status
+//                                        break
+//                                    }
+//                                }
+//                            }
+//
+//                            if (status == null) status = defaultStatus
+//                        }
+//
+//                        Log.d("ConstraintsForTemplate", "status = ${status}")
+//                        constraintsInfo.events?.let { events ->
+//                            for (event in events) {
+//                                if (event.onStatus == status) {
+//                                    if (status == "calculated") {
+//                                        setLinkCtrlFromTextBox(
+//                                            event.targetId,
+//                                            resultValue.toString()
+//                                        )
+//                                    } else {
+//                                        setLinkCtrlFromTextBox(
+//                                            event.targetId,
+//                                            event.targetValue.toString()
+//                                        )
+//                                    }
+//                                }
+//                            }
+//                        }
+//
+//                        when (status) {
+//                            "warning" -> {
+//                                ctrl.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.warning
+//                            }
+//
+//                            "error" -> {
+//                                ctrl.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.error
+//                            }
+//
+//                            else -> {
+//                                ctrl.resultStatusType = DO_TEXTBOX_RESULT_STATUS_TYPE.nomal
+//                            }
+//                        }
+//                    }
+//                }catch (e: Exception){
+//                    Log.e(
+//                        "ConstraintsForTemplate",
+//                        "Constraint 처리 실패",
+//                        e
+//                    )
+//                }
+//            }
+//        }
 
 //        ctrl.viewTreeObserver.addOnGlobalLayoutListener {
 //            val height = sizeContainer.height
@@ -868,10 +959,6 @@ class OverlayControllerView @JvmOverloads constructor(
             attachment.text?.let {
                 if (it.isNotEmpty()) setValue(it)
             }
-        }
-
-        ctrl.setOnClickListener {
-            ctrl.showInpuDialog()
         }
 
         ctrl.listenerChangeValues = { values ->
@@ -1420,55 +1507,6 @@ class OverlayControllerView @JvmOverloads constructor(
         for (delppc in removelist){
             ppcList.remove(delppc.id)
         }
-    }
-
-    fun showInputDialog(context: Context, initialText: String = "", option:String? = null, onTextEntered: (String) -> Unit) {
-        val editText = EditText(context).apply {
-            setText(initialText)
-            //hint = "입력하세요"
-            isSingleLine = true
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            includeFontPadding = false
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 23f)
-            setLineSpacing(0f, 1.0f)
-
-            if(option != null) {
-                when (option) {
-                    "number" -> {
-                        inputType = InputType.TYPE_CLASS_NUMBER
-                    }
-                }
-            }
-
-            setSelection(initialText.length)
-        }
-
-        val dialog = AlertDialog.Builder(context)
-            .setTitle("텍스트 입력")
-            .setView(editText)
-            .setPositiveButton("확인") { _, _ ->
-                onTextEntered(editText.text.toString())
-            }
-            .setNegativeButton("취소", null)
-            .create()
-
-        // 키보드 완료 버튼 누르면 확인 버튼 클릭
-        editText.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.performClick()
-                true
-            } else {
-                false
-            }
-        }
-
-        dialog.setOnShowListener {
-            editText.requestFocus()
-            val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
-        }
-
-        dialog.show()
     }
 
     fun showMultiLineInputDialog(

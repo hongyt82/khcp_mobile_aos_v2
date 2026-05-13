@@ -125,8 +125,8 @@ class DO_EditableTextBox @JvmOverloads constructor(
         return editMode   // true면 EditText 터치 차단 → 이동/리사이즈 동작
     }
 
-    override fun chageTextSize(pageHeightPx: Double) {
-        editText.chageTextSize(pageHeightPx)
+    override fun changeTextSize(pageHeightPx: Double) {
+        editText.changeTextSize(pageHeightPx)
     }
 }
 

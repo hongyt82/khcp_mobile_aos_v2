@@ -8,9 +8,13 @@ import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.util.Log
 import android.widget.CheckBox
+import android.widget.FrameLayout
+import android.widget.ImageView
 import androidx.appcompat.widget.AppCompatCheckBox
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.setMargins
 import androidx.lifecycle.MutableLiveData
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
@@ -19,16 +23,56 @@ import com.google.android.material.checkbox.MaterialCheckBox
 
 class DO_Checkbox @JvmOverloads constructor(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = android.R.attr.checkboxStyle
-) : AppCompatCheckBox(context, attrs, defStyleAttr), OverlayControl {
+    attrs: AttributeSet? = null
+) : FrameLayout(context, attrs), OverlayControl {
     override lateinit var controlId: String
-    override var isReadOnly: Boolean = false
+    private var _isReadOnly = false
+    override var isReadOnly: Boolean
+        set(value) {
+            _isReadOnly = value
+            if(_isReadOnly){
+                super.setEnabled(true)
+                setBackgroundResource(R.drawable.boder_component_readonly)
+            }else{
+                super.setEnabled(_isEnable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+        get() {
+            return _isReadOnly
+        }
+
+    private var _isEnable = false
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        _isEnable = enabled
+        if (!isReadOnly){
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+            else setBackgroundResource(R.drawable.boder_component_disable)
+        }
+    }
 
     private var checkedDrawable: Drawable? = null
     private var uncheckedDrawable: Drawable? = null
-    private var imageSize = 200
-    private var imagePadding = 0
+
+    private val ivCheckbox = ImageView(context)
+
+    private var _isChecked = false
+    var isChecked: Boolean
+        set(value) {
+            if (isReadOnly) return
+            _isChecked = value
+            if (_isChecked){
+                ivCheckbox.setImageDrawable(checkedDrawable)
+            }else{
+                ivCheckbox.setImageDrawable(uncheckedDrawable)
+            }
+            Log.d("checkbox", "DO_Checkbox setChecked() id:$tag, checked: $value")
+        }
+        get() {
+            return _isChecked
+        }
 
     var isRadioButton: Boolean = false
         private set
@@ -44,36 +88,33 @@ class DO_Checkbox @JvmOverloads constructor(
         try {
             checkedDrawable = a.getDrawable(R.styleable.DO_Checkbox_checkedDrawable)
             uncheckedDrawable = a.getDrawable(R.styleable.DO_Checkbox_uncheckedDrawable)
-            imageSize = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imageSize, 0)
-            imagePadding = a.getDimensionPixelSize(R.styleable.DO_Checkbox_imagePadding, 0)
         } finally {
             a.recycle()
         }
-        // 기본 스타일 세팅
-        buttonDrawable = null // 기본 체크아이콘 숨김 (필요 시)
-        compoundDrawablePadding = imagePadding
 
-        this.minWidth = 5
-        this.minHeight = 5
+        val layoutParams = LayoutParams(
+            LayoutParams.MATCH_PARENT,
+            LayoutParams.MATCH_PARENT
+        )
+        layoutParams.setMargins((1 * resources.displayMetrics.density).toInt())
+        ivCheckbox.layoutParams = layoutParams
+        addView(ivCheckbox)
+
+        setCheckedDrawableRes(R.drawable.ic_checkbox_checked)
+        setBackgroundResource(R.drawable.boder_component_nomal)
 
         // 초기 이미지 설정
         updateImage(animated = false)
 
-        // 상태 변화 리스너: setChecked 호출 시 자동으로 onCheckedChanged 호출됨
-        setOnCheckedChangeListener { _, _ ->
-            updateImage(animated = true)
+        setOnClickListener {
+            if (!isEnabled || isReadOnly) return@setOnClickListener
+            isChecked = !isChecked
+            listenerChecked?.invoke(isChecked)
         }
     }
 
     fun bind(controlId: String) {
         this.controlId = controlId
-    }
-
-    override fun setChecked(checked: Boolean) {
-        if (isReadOnly) return
-        super.setChecked(checked)
-        Log.d("TAG", "DO_Checkbox setChecked() id:$tag, checked: $checked")
-        // setOnCheckedChangeListener가 호출되어 updateImage가 실행되므로 보통 여기선 추가 작업 불필요
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -87,11 +128,6 @@ class DO_Checkbox @JvmOverloads constructor(
             post { updateImage(animated) }
             return
         }
-
-        val target = if (isChecked) checkedDrawable else uncheckedDrawable
-        val resized = target?.let { resizeDrawable(it, imageSize, imageSize) }
-
-        background = resized
     }
 
     private fun resizeDrawable(drawable: Drawable, width: Int, height: Int): Drawable {

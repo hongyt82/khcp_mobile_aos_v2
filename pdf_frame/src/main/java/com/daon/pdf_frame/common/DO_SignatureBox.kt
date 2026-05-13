@@ -18,7 +18,32 @@ class DO_SignatureBox @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs), OverlayControl {
     override lateinit var controlId: String
-    override var isReadOnly: Boolean = false
+    private var _isReadOnly = false
+    override var isReadOnly: Boolean
+        set(value) {
+            _isReadOnly = value
+            if(_isReadOnly){
+                super.setEnabled(true)
+                setBackgroundResource(R.drawable.boder_component_readonly)
+            }else{
+                super.setEnabled(_isEnable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+        get() {
+            return _isReadOnly
+        }
+
+    private var _isEnable = false
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        _isEnable = enabled
+        if (!isReadOnly){
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+            else setBackgroundResource(R.drawable.boder_component_disable)
+        }
+    }
 
     private var tvHint: TextView
     private var imageView: ImageView
@@ -32,6 +57,8 @@ class DO_SignatureBox @JvmOverloads constructor(
         imageView = findViewById(R.id.signature_image)
         tvHint = findViewById(R.id.tvHint)
         this.setOnClickListener { openSignatureDialog() }
+
+        setBackgroundResource(R.drawable.boder_component_nomal)
 
         imageView.scaleType = ImageView.ScaleType.FIT_CENTER
 

@@ -5,6 +5,7 @@ import android.content.res.Resources
 import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputType
 import android.text.TextPaint
 import android.util.Log
 import android.util.TypedValue
@@ -272,11 +273,12 @@ class DialogInPdfPage(
                 DOControlType.BUTTON_OXT -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXT)
                 DOControlType.BUTTON_OXTN -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXTN)
                 DOControlType.RADIO -> addRadioInControlView(controlInfo, parentsView)
-                DOControlType.TEXTBOX -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.nomal)
-                DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.number)
-                DOControlType.TEXTBOX_UNUSING -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.unsing)
-                DOControlType.TEXTBOX_NAME -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.username)
-                DOControlType.TEXTBOX_VERIFIER -> addTextBoxInControlView(controlInfo, parentsView, DO_TEXTBOX_TYPE.verifier)
+                DOControlType.TEXTBOX -> addTextBoxInControlView(controlInfo, parentsView)
+                DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_NUMBER)
+                DOControlType.TEXTBOX_MULTILINE -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+                DOControlType.TEXTBOX_UNUSING -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.unusing)
+                DOControlType.TEXTBOX_NAME -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT,DO_TEXTBOX_TYPE.username)
+                DOControlType.TEXTBOX_VERIFIER -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT,DO_TEXTBOX_TYPE.verifier)
                 DOControlType.CHECKBOX -> addCheckBoxInControlView(controlInfo, parentsView)
                 DOControlType.CIRCLESLASH -> addCircleslashInControlView(controlInfo, parentsView)
                 else -> {}
@@ -315,7 +317,7 @@ class DialogInPdfPage(
         }
     }
 
-    private fun addTextBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, textboxType:DO_TEXTBOX_TYPE) {
+    private fun addTextBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup, inputType:Int = InputType.TYPE_CLASS_TEXT, textboxType:DO_TEXTBOX_TYPE = DO_TEXTBOX_TYPE.nomal) {
         val layout = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             val params = LinearLayout.LayoutParams(
@@ -330,9 +332,6 @@ class DialogInPdfPage(
         val textView = EditText(context).apply{
             tag = controlInfo
             setText(controlInfo.value)
-            if (textboxType == DO_TEXTBOX_TYPE.number) {
-                inputType = EditorInfo.TYPE_CLASS_NUMBER
-            }
             includeFontPadding = false
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             setLineSpacing(0f, 1.0f)
@@ -345,7 +344,7 @@ class DialogInPdfPage(
             }
             layoutParams = params
         }
-
+        textView.inputType = inputType
         layout.addView(textView)
 
         controlInfo.unit?.let {
@@ -391,8 +390,8 @@ class DialogInPdfPage(
     private fun addCheckBoxInControlView(controlInfo: ControllInfo, parentsView: ViewGroup) {
         val checkbox = DO_Checkbox(context).apply{
             tag = controlInfo
-            setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
-            setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
+            //setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
+            //setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
             when(controlInfo.value )
             {
@@ -407,8 +406,8 @@ class DialogInPdfPage(
             params.setMargins(10, 0, 0, 0)
             layoutParams = params
 
-            width = 30
-            height = 30
+            //width = 30
+            //height = 30
         }
         parentsView.addView(checkbox)
 

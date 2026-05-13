@@ -26,46 +26,134 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:divider="?attr/dividerHorizontal"
             android:orientation="horizontal"
-            android:padding="10dp">
+            android:padding="10dp"
+            android:showDividers="middle">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:text="상태"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <RadioGroup
-                android:id="@+id/radioGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkedButton="@id/rbNomal"
+                android:layout_marginEnd="10dp"
                 android:orientation="horizontal">
 
-                <RadioButton
-                    android:id="@+id/rbNomal"
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="nomal" />
+                    android:layout_gravity="center_vertical"
+                    android:text="상태"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
-                <RadioButton
-                    android:id="@+id/rbDisable"
+                <RadioGroup
+                    android:id="@+id/radioGroup"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="disable" />
+                    android:checkedButton="@id/rbNomal"
+                    android:orientation="horizontal">
 
-                <RadioButton
-                    android:id="@+id/rbReadonly"
+                    <RadioButton
+                        android:id="@+id/rbNomal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="nomal" />
+
+                    <RadioButton
+                        android:id="@+id/rbDisable"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="disable" />
+
+                    <RadioButton
+                        android:id="@+id/rbReadonly"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="readonly" />
+
+                </RadioGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:orientation="horizontal">
+
+                <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="readonly" />
+                    android:layout_gravity="center_vertical"
+                    android:text="결과상태"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
-            </RadioGroup>
+                <RadioGroup
+                    android:id="@+id/radioGroupResultStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkedButton="@id/rbRSNomal"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbRSNomal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="정상" />
+
+                    <RadioButton
+                        android:id="@+id/rbRSWarring"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="경고" />
+
+                    <RadioButton
+                        android:id="@+id/rbRSError"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="에러" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:text="입력옵션"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/radioGroupTextInputMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checkedButton="@id/rbTIMDialog"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbTIMDialog"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="다이얼로그" />
+
+                    <RadioButton
+                        android:id="@+id/rbTIMEdit"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="에디터" />
+                </RadioGroup>
+            </LinearLayout>
+
         </LinearLayout>
 
         <androidx.core.widget.NestedScrollView
@@ -148,10 +236,10 @@
                                 android:layout_height="60dp"
                                 android:layout_gravity="center_vertical" />
 
-                            <com.daon.pdf_frame.common.DO_Textbox_edit
-                                android:id="@+id/DO_Textbox_edit"
+                            <com.daon.pdf_frame.common.DO_Textbox
+                                android:id="@+id/DO_Textbox_multiline"
                                 android:layout_width="300dp"
-                                android:layout_height="60dp"
+                                android:layout_height="120dp"
                                 android:layout_gravity="center_vertical" />
 
                         </LinearLayout>

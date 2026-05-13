@@ -4,8 +4,10 @@ import android.content.Context
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.Gravity
+import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.OverlayControl
@@ -18,14 +20,40 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs), OverlayControl {
     override lateinit var controlId: String
-    override var isReadOnly: Boolean = false
+    private var _isReadOnly = false
+    override var isReadOnly: Boolean
+        set(value) {
+            _isReadOnly = value
+            if(_isReadOnly){
+                super.setEnabled(true)
+                setBackgroundResource(R.drawable.boder_component_readonly)
+            }else{
+                super.setEnabled(_isEnable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+        get() {
+            return _isReadOnly
+        }
+
+    private var _isEnable = false
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        _isEnable = enabled
+        if (!isReadOnly){
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+            else setBackgroundResource(R.drawable.boder_component_disable)
+        }
+    }
     private lateinit var viewModel: DO_OXBoxViewModel
 
     private lateinit var uiType: OXUIType
     private lateinit var type: OXButtonType
 
 
-    private var textView: TextView? = null
+    private var imageView: ImageView? = null
+    private var layoutGroup: View? = null
     private var btnO: Button? = null
     private var btnX: Button? = null
     private var btnT: Button? = null
@@ -40,6 +68,8 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
         viewModel = DO_OXBoxViewModel(controlId, type)
         viewModel.valueChangeListener = valueChangeListener
 
+        setBackgroundResource(R.drawable.boder_component_nomal)
+
         when (uiType) {
             OXUIType.TEXT_CYCLE -> initTextCycle()
             OXUIType.BUTTON_GROUP -> initButtonGroup()
@@ -51,26 +81,17 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     // ================= UI TYPE 1 =================
     private fun initTextCycle() {
         inflate(context, R.layout.view_ox_button_group, this)
-        textView = findViewById(R.id.tvValue)
-        textView?.apply {
-            setBackgroundColor(Color.TRANSPARENT)
-            isSingleLine = false
-            gravity = Gravity.CENTER
-
-        }
-
+        imageView = findViewById(R.id.imageView)
+        layoutGroup = findViewById(R.id.layoutGroup)
         btnO = findViewById(R.id.btnO)
         btnX = findViewById(R.id.btnX)
         btnT = findViewById(R.id.btnT)
         btnNA = findViewById(R.id.btnNA)
 
-        textView?.visibility = VISIBLE
-        btnO?.visibility = GONE
-        btnX?.visibility = GONE
-        btnT?.visibility = GONE
-        btnNA?.visibility = GONE
+        imageView?.visibility = VISIBLE
+        layoutGroup?.visibility = GONE
 
-        textView?.setOnClickListener {
+        imageView?.setOnClickListener {
             if (isReadOnly) return@setOnClickListener
             viewModel.cycle()
         }
@@ -80,14 +101,15 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     private fun initButtonGroup() {
         inflate(context, R.layout.view_ox_button_group, this)
 
-        textView = findViewById(R.id.tvValue)
-
+        imageView = findViewById(R.id.imageView)
+        layoutGroup = findViewById(R.id.layoutGroup)
         btnO = findViewById(R.id.btnO)
         btnX = findViewById(R.id.btnX)
         btnNA = findViewById(R.id.btnNA)
         btnT = findViewById(R.id.btnT)
 
-        textView?.visibility = GONE
+        imageView?.visibility = GONE
+        layoutGroup?.visibility = VISIBLE
         btnO?.visibility = VISIBLE
         btnX?.visibility = VISIBLE
         btnT?.visibility = if(type==OXButtonType.OXT || type==OXButtonType.OXTN) VISIBLE else GONE
@@ -109,7 +131,15 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
     }
 
     private fun updateUI(state: OXState) {
-        textView?.text = state.value.ifEmpty { "선택" }
+        imageView?.setImageResource(
+            when(state){
+                OXState.O -> R.drawable.ic_circle
+                OXState.X -> R.drawable.ic_x
+                OXState.T -> R.drawable.ic_triangle
+                OXState.NA -> R.drawable.ic_na
+                else -> 0
+            }
+        )
 
         btnO?.isSelected = state == OXState.O
         btnX?.isSelected = state == OXState.X

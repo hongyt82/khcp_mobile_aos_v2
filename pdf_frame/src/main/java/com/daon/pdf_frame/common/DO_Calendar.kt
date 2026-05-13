@@ -1,8 +1,10 @@
 package com.daon.pdf_frame.common
 
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
 import android.view.Gravity
+import android.widget.FrameLayout
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
 import com.daon.pdf_frame.interface_class.OverlayControl
@@ -13,16 +15,32 @@ class DO_Calendar @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : BaseTextView(context, attrs, defStyleAttr), OverlayControl {
+) : FrameLayout(context, attrs, defStyleAttr), OverlayControl {
     override lateinit var controlId: String
-    override var isReadOnly: Boolean = false
+    private var _isReadOnly: Boolean = false
+    override var isReadOnly: Boolean
+        set(value) {
+            _isReadOnly = value
+            if (_isReadOnly){
+                textView.isEnabled = true
+                setBackgroundResource(R.drawable.boder_component_readonly)
+            }else{
+                textView.isEnabled = isEnabled
+                if (isEnabled) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+        get() {
+            return _isReadOnly
+        }
+
+    private val textView = BaseTextView(context)
 
     var format: String = "yyyy.MM.dd HH:mm"
         set(value) {
             field = value
-            hint = formatToHint(value)
+            textView.hint = formatToHint(value)
         }
-
     private val hasDate: Boolean
         get() = format.contains("y") || format.contains("M") || format.contains("d")
 
@@ -32,12 +50,20 @@ class DO_Calendar @JvmOverloads constructor(
     var listenerChangeCalendarValue: ((String) -> Unit)? = null
 
     init {
+        textView.layoutParams = LayoutParams (
+            LayoutParams.MATCH_PARENT, // width(px)
+            LayoutParams.MATCH_PARENT  // height(px)
+        )
+        addView(textView)
+
+        textView.setHintTextColor(Color.LTGRAY)
+
         isClickable = true
 
-        setBackgroundResource(R.drawable.border_textview)
-        gravity = Gravity.CENTER
+        setBackgroundResource(R.drawable.boder_component_nomal)
+        textView.gravity = Gravity.CENTER
 
-        hint = formatToHint(format)
+        textView.hint = formatToHint(format)
 
         setOnClickListener {
             if (isReadOnly) return@setOnClickListener
@@ -62,8 +88,8 @@ class DO_Calendar @JvmOverloads constructor(
             mode = mode
         ) { calendar ->
             val sdf = SimpleDateFormat(format, Locale.getDefault())
-            text = sdf.format(calendar.time)
-            listenerChangeCalendarValue?.invoke(text.toString())
+            textView.text = sdf.format(calendar.time)
+            listenerChangeCalendarValue?.invoke(textView.text.toString())
         }.show()
     }
 
@@ -75,13 +101,29 @@ class DO_Calendar @JvmOverloads constructor(
             }
         }.joinToString("")
 
-    override fun getValue(): String = text.toString()
+    override fun getValue(): String = textView.text.toString()
 
     override fun setValue(value: String) {
-        text = value
+        textView.text = value
     }
 
     override fun reset() {
-        text = ""
+        textView.text = ""
+    }
+
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        textView.isEnabled = enabled
+        if (!isReadOnly) {
+            if (enabled){
+                setBackgroundResource(R.drawable.boder_component_nomal)
+            }else{
+                setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+    }
+
+    fun chageTextSize(pageHeightPx: Double){
+        textView.changeTextSize(pageHeightPx)
     }
 }

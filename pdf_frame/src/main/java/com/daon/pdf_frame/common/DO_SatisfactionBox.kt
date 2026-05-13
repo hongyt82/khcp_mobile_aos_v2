@@ -18,7 +18,32 @@ class DO_SatisfactionBox @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr), OverlayControl {
     override lateinit var controlId: String
-    override var isReadOnly: Boolean = false
+    private var _isReadOnly = false
+    override var isReadOnly: Boolean
+        set(value) {
+            _isReadOnly = value
+            if(_isReadOnly){
+                super.setEnabled(true)
+                setBackgroundResource(R.drawable.boder_component_readonly)
+            }else{
+                super.setEnabled(_isEnable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+        get() {
+            return _isReadOnly
+        }
+
+    private var _isEnable = false
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        _isEnable = enabled
+        if (!isReadOnly){
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+            else setBackgroundResource(R.drawable.boder_component_disable)
+        }
+    }
 
     enum class State { NONE, SATISFIED, DISSATISFIED }
 
@@ -57,7 +82,7 @@ class DO_SatisfactionBox @JvmOverloads constructor(
         addView(textView)
         updateUI(State.NONE)
 
-        setBackgroundResource(R.drawable.border_textview)
+        setBackgroundResource(R.drawable.boder_component_nomal)
 
         setOnClickListener {
             if (isReadOnly) return@setOnClickListener
