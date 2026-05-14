@@ -8,6 +8,7 @@ import android.util.AttributeSet
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.inputmethod.InputMethodManager
+import com.daon.pdf_frame.R
 import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
 
@@ -27,7 +28,33 @@ class DO_EditableTextBox @JvmOverloads constructor(
     override val baseTextSize = 11f
 
     override lateinit var controlId: String
-    override var isReadOnly: Boolean = false
+    private var _isReadOnly = false
+    override var isReadOnly: Boolean
+        set(value) {
+            _isReadOnly = value
+            if(_isReadOnly){
+                super.setEnabled(true)
+                setBackgroundResource(R.drawable.boder_component_readonly)
+            }else{
+                super.setEnabled(_isEnable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
+            }
+        }
+        get() {
+            return _isReadOnly
+        }
+
+    private var _isEnable = false
+    override fun setEnabled(enabled: Boolean) {
+        super.setEnabled(enabled)
+        _isEnable = enabled
+        if (!isReadOnly){
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+            else setBackgroundResource(R.drawable.boder_component_disable)
+        }
+    }
+
     override fun getValue(): String {
         return text.toString()
     }
@@ -67,6 +94,7 @@ class DO_EditableTextBox @JvmOverloads constructor(
     }
 
     init {
+        setBackgroundResource(R.drawable.boder_component_nomal)
         // 내부 EditText 추가
         addView(editText, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         applyEditMode()

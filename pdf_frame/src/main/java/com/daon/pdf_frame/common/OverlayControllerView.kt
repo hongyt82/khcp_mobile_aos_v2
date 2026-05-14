@@ -347,9 +347,9 @@ class OverlayControllerView @JvmOverloads constructor(
                 when(DOControlType.from(ctrlInfo.type)){
                     DOControlType.TEXTBOX -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
                     DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_CLASS_NUMBER)
+                        InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED)
                     DOControlType.TEXTBOX_MULTILINE -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+                        InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                     DOControlType.TEXTBOX_UNUSING -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
                         InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.unusing)
                     DOControlType.TEXTBOX_NAME -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
@@ -471,17 +471,11 @@ class OverlayControllerView @JvmOverloads constructor(
         } as DO_Checkbox
         ctrl.apply {
             bind(component.id)
-            //setCheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_checked))
-            //setUncheckedDrawable(ContextCompat.getDrawable(context, R.drawable.checkbox_unchecked))
 
             isChecked = (component.value == "y")
-
-            listenerChecked = { newChecked ->
-                isChecked = newChecked
-            }
         }
         addCmponent(component, pageNo, pageSize, DOControlType.CHECKBOX, ctrl)
-        ctrl.setOnClickListener {
+        ctrl.listenerChecked = { newChecked ->
             val ctrlInfo = ctrl.tag as ControlInfo
             if (ctrl.isRadioButton){
                 val radioGroup = listRadioGroup.find { it.controlId == ctrl.radioButtonId }
@@ -571,7 +565,9 @@ class OverlayControllerView @JvmOverloads constructor(
             component.option?.let{ option ->
                 when(option){
                     "number" -> {
-                        inputType = InputType.TYPE_CLASS_NUMBER
+                        inputType = InputType.TYPE_CLASS_NUMBER or
+                                InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                                InputType.TYPE_NUMBER_FLAG_SIGNED
                     }
                 }
             }
@@ -1527,7 +1523,9 @@ class OverlayControllerView @JvmOverloads constructor(
 
             if(option != null) {
                 when(option) {
-                    "number" -> inputType = InputType.TYPE_CLASS_NUMBER
+                    "number" -> inputType = InputType.TYPE_CLASS_NUMBER or
+                            InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                            InputType.TYPE_NUMBER_FLAG_SIGNED
                 }
             }
 

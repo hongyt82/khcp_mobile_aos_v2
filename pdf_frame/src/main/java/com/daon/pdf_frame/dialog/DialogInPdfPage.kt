@@ -274,8 +274,10 @@ class DialogInPdfPage(
                 DOControlType.BUTTON_OXTN -> addButtonOXTNInControlView(controlInfo, parentsView, OXButtonType.OXTN)
                 DOControlType.RADIO -> addRadioInControlView(controlInfo, parentsView)
                 DOControlType.TEXTBOX -> addTextBoxInControlView(controlInfo, parentsView)
-                DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_NUMBER)
-                DOControlType.TEXTBOX_MULTILINE -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_TEXT_FLAG_MULTI_LINE)
+                DOControlType.TEXTBOX_NUM -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_NUMBER or
+                        InputType.TYPE_NUMBER_FLAG_DECIMAL or
+                        InputType.TYPE_NUMBER_FLAG_SIGNED)
+                DOControlType.TEXTBOX_MULTILINE -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                 DOControlType.TEXTBOX_UNUSING -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.unusing)
                 DOControlType.TEXTBOX_NAME -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT,DO_TEXTBOX_TYPE.username)
                 DOControlType.TEXTBOX_VERIFIER -> addTextBoxInControlView(controlInfo, parentsView, InputType.TYPE_CLASS_TEXT,DO_TEXTBOX_TYPE.verifier)
