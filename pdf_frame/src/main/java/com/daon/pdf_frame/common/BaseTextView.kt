@@ -16,7 +16,7 @@ open class BaseTextView  @JvmOverloads constructor(
     override val basePageHeight: Float = 690f
     override var baseTextSize: Float = 10f
 
-    var minTexSize: Float = 5f
+    var minTextSize: Float = 5f
 
     init {
         includeFontPadding = false
@@ -28,7 +28,7 @@ open class BaseTextView  @JvmOverloads constructor(
 
     override fun changeTextSize(pageHeightPx: Double) {
         val scale = pageHeightPx / basePageHeight
-        val textSize = max(minTexSize, (baseTextSize * scale).toFloat())
+        val textSize = max(minTextSize, (baseTextSize * scale).toFloat())
         setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize)
     }
 

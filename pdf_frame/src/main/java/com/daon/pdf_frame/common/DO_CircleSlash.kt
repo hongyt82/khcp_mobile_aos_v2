@@ -22,11 +22,11 @@ class DO_CircleSlash @JvmOverloads constructor(
             _isReadOnly = value
             if(_isReadOnly){
                 super.setEnabled(true)
-                setBackgroundResource(R.drawable.boder_component_readonly)
+                setBackgroundResource(R.drawable.boder_component_readonly_transparent)
             }else{
                 super.setEnabled(_isEnable)
-                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
-                else setBackgroundResource(R.drawable.boder_component_disable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+                else setBackgroundResource(R.drawable.boder_component_disable_transparent)
             }
         }
         get() {
@@ -38,8 +38,8 @@ class DO_CircleSlash @JvmOverloads constructor(
         super.setEnabled(enabled)
         _isEnable = enabled
         if (!isReadOnly){
-            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
-            else setBackgroundResource(R.drawable.boder_component_disable)
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+            else setBackgroundResource(R.drawable.boder_component_disable_transparent)
         }
     }
 
@@ -67,7 +67,7 @@ class DO_CircleSlash @JvmOverloads constructor(
         imageView.layoutParams = layoutParams
         addView(imageView)
 
-        setBackgroundResource(R.drawable.boder_component_nomal)
+        setBackgroundResource(R.drawable.boder_component_nomal_transparent)
         setOnClickListener {
             if (isReadOnly) return@setOnClickListener
             nextState()

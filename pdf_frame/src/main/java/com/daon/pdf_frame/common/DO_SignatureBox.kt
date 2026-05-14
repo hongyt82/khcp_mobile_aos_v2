@@ -24,11 +24,11 @@ class DO_SignatureBox @JvmOverloads constructor(
             _isReadOnly = value
             if(_isReadOnly){
                 super.setEnabled(true)
-                setBackgroundResource(R.drawable.boder_component_readonly)
+                setBackgroundResource(R.drawable.boder_component_readonly_transparent)
             }else{
                 super.setEnabled(_isEnable)
-                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
-                else setBackgroundResource(R.drawable.boder_component_disable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+                else setBackgroundResource(R.drawable.boder_component_disable_transparent)
             }
         }
         get() {
@@ -40,8 +40,8 @@ class DO_SignatureBox @JvmOverloads constructor(
         super.setEnabled(enabled)
         _isEnable = enabled
         if (!isReadOnly){
-            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
-            else setBackgroundResource(R.drawable.boder_component_disable)
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+            else setBackgroundResource(R.drawable.boder_component_disable_transparent)
         }
     }
 
@@ -58,7 +58,7 @@ class DO_SignatureBox @JvmOverloads constructor(
         tvHint = findViewById(R.id.tvHint)
         this.setOnClickListener { openSignatureDialog() }
 
-        setBackgroundResource(R.drawable.boder_component_nomal)
+        setBackgroundResource(R.drawable.boder_component_nomal_transparent)
 
         imageView.scaleType = ImageView.ScaleType.FIT_CENTER
 

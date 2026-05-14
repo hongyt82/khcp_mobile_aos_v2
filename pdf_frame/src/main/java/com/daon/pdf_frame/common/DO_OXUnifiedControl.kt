@@ -61,14 +61,24 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
 
     private var valueChangeListener: OXValueChangeListener? = null
 
-    fun bind(controlId: String, type: OXButtonType, uiType: OXUIType) {
+    init {
+        inflate(context, R.layout.view_ox_button_group, this)
+        imageView = findViewById(R.id.imageView)
+        layoutGroup = findViewById(R.id.layoutGroup)
+        btnO = findViewById(R.id.btnO)
+        btnX = findViewById(R.id.btnX)
+        btnT = findViewById(R.id.btnT)
+        btnNA = findViewById(R.id.btnNA)
+
+        setBackgroundResource(R.drawable.boder_component_nomal)
+    }
+
+    fun bind(controlId: String, type: OXButtonType, uiType: OXUIType = OXUIType.TEXT_CYCLE) {
         this.controlId = controlId
         this.uiType = uiType
         this.type = type
         viewModel = DO_OXBoxViewModel(controlId, type)
         viewModel.valueChangeListener = valueChangeListener
-
-        setBackgroundResource(R.drawable.boder_component_nomal)
 
         when (uiType) {
             OXUIType.TEXT_CYCLE -> initTextCycle()
@@ -80,16 +90,12 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
 
     // ================= UI TYPE 1 =================
     private fun initTextCycle() {
-        inflate(context, R.layout.view_ox_button_group, this)
-        imageView = findViewById(R.id.imageView)
-        layoutGroup = findViewById(R.id.layoutGroup)
-        btnO = findViewById(R.id.btnO)
-        btnX = findViewById(R.id.btnX)
-        btnT = findViewById(R.id.btnT)
-        btnNA = findViewById(R.id.btnNA)
-
         imageView?.visibility = VISIBLE
         layoutGroup?.visibility = GONE
+        btnO?.visibility = GONE
+        btnX?.visibility = GONE
+        btnT?.visibility = GONE
+        btnNA?.visibility = GONE
 
         imageView?.setOnClickListener {
             if (isReadOnly) return@setOnClickListener
@@ -99,15 +105,6 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
 
     // ================= UI TYPE 2 =================
     private fun initButtonGroup() {
-        inflate(context, R.layout.view_ox_button_group, this)
-
-        imageView = findViewById(R.id.imageView)
-        layoutGroup = findViewById(R.id.layoutGroup)
-        btnO = findViewById(R.id.btnO)
-        btnX = findViewById(R.id.btnX)
-        btnNA = findViewById(R.id.btnNA)
-        btnT = findViewById(R.id.btnT)
-
         imageView?.visibility = GONE
         layoutGroup?.visibility = VISIBLE
         btnO?.visibility = VISIBLE

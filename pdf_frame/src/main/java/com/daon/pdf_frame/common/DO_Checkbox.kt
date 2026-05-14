@@ -32,11 +32,11 @@ class DO_Checkbox @JvmOverloads constructor(
             _isReadOnly = value
             if(_isReadOnly){
                 super.setEnabled(true)
-                setBackgroundResource(R.drawable.boder_component_readonly)
+                setBackgroundResource(R.drawable.boder_component_readonly_transparent)
             }else{
                 super.setEnabled(_isEnable)
-                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
-                else setBackgroundResource(R.drawable.boder_component_disable)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+                else setBackgroundResource(R.drawable.boder_component_disable_transparent)
             }
         }
         get() {
@@ -48,8 +48,8 @@ class DO_Checkbox @JvmOverloads constructor(
         super.setEnabled(enabled)
         _isEnable = enabled
         if (!isReadOnly){
-            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
-            else setBackgroundResource(R.drawable.boder_component_disable)
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+            else setBackgroundResource(R.drawable.boder_component_disable_transparent)
         }
     }
 
@@ -101,7 +101,7 @@ class DO_Checkbox @JvmOverloads constructor(
         addView(ivCheckbox)
 
         setCheckedDrawableRes(R.drawable.ic_checkbox_checked)
-        setBackgroundResource(R.drawable.boder_component_nomal)
+        setBackgroundResource(R.drawable.boder_component_nomal_transparent)
 
         // 초기 이미지 설정
         updateImage(animated = false)

@@ -2,6 +2,7 @@ package com.daon.pdf_frame.common
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.res.Configuration
 import android.text.InputType
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -12,7 +13,10 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import androidx.core.view.setMargins
 import com.daon.pdf_frame.R
+import com.daon.pdf_frame.data.SizePt
 import com.daon.pdf_frame.interface_class.OverlayControl
+import kotlin.math.max
+import kotlin.math.min
 
 class DO_Textbox  @JvmOverloads constructor(
     context: Context,

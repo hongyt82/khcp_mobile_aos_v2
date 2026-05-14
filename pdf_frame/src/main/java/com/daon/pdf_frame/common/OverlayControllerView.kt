@@ -2,6 +2,7 @@ package com.daon.pdf_frame.common
 
 import android.app.AlertDialog
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.RectF
@@ -61,6 +62,8 @@ import kotlinx.coroutines.withContext
 import org.mariuszgromada.math.mxparser.*
 import kotlin.collections.iterator
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 class OverlayControllerView @JvmOverloads constructor(
     context: Context,
@@ -217,8 +220,15 @@ class OverlayControllerView @JvmOverloads constructor(
 
             if (controller is ChangeTextSizeFromPageSize) {
                 val tv = controller as ChangeTextSizeFromPageSize
-                val containerWidth = sizeContainer.width.toDouble()
+                var containerWidth = sizeContainer.width.toDouble()
+                val metrics = resources.displayMetrics
+                val orientation = resources.configuration.orientation
+                if (orientation == Configuration.ORIENTATION_PORTRAIT)
+                    containerWidth = min(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+                else
+                    containerWidth = max(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+
                 tv.changeTextSize(containerHeight)
             }
             return RectF(xpos, ypos, xpos+width, ypos+height)
@@ -297,7 +307,13 @@ class OverlayControllerView @JvmOverloads constructor(
 
             if (controller is ChangeTextSizeFromPageSize) {
                 val tv = controller as ChangeTextSizeFromPageSize
-                val containerWidth = sizeContainer.width.toDouble()
+                var containerWidth = sizeContainer.width.toDouble()
+                val metrics = resources.displayMetrics
+                val orientation = resources.configuration.orientation
+                if (orientation == Configuration.ORIENTATION_PORTRAIT)
+                    containerWidth = min(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+                else
+                    containerWidth = max(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
                 val containerHeight = containerWidth * (pageSize.h / pageSize.w)
                 tv.changeTextSize(containerHeight)
             }
@@ -344,31 +360,134 @@ class OverlayControllerView @JvmOverloads constructor(
                     constraints = constraintsCtrl.components.find { it.id == ctrlInfo.id }
                 }
 
-                when(DOControlType.from(ctrlInfo.type)){
-                    DOControlType.TEXTBOX -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED)
-                    DOControlType.TEXTBOX_MULTILINE -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
-                    DOControlType.TEXTBOX_UNUSING -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.unusing)
-                    DOControlType.TEXTBOX_NAME -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.username)
-                    DOControlType.TEXTBOX_VERIFIER -> addTextboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints,
-                        InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.verifier)
-                    DOControlType.CHECKBOX -> addCheckboxOnOverlay(context, ctrlInfo, curPageNum, pagesize,  constraints)
-                    DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraintsManager?.getTreeItem(ctrlInfo.id),constraints)
-                    DOControlType.CALENDAR_DATE, DOControlType.CALENDAR_DATETIME, DOControlType.CALENDAR_TIME,
-                    DOControlType.CALENDAR -> addCalendarOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    DOControlType.SIGNATURE_WORKER,
-                    DOControlType.SIGNATURE -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    DOControlType.SIGNATURE_VERIFIER -> addSignatureboxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    DOControlType.SATISFACTIONBOX -> addSatisfactionBoxOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints)
-                    DOControlType.BUTTON_OX -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OX)
-                    DOControlType.BUTTON_OXN -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OXN)
-                    DOControlType.BUTTON_OXT -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OXT)
-                    DOControlType.BUTTON_OXTN -> addButtonOXTNOnOverlay(context, ctrlInfo, curPageNum, pagesize, constraints, OXButtonType.OXTN)
-                    else -> continue
+                try {
+
+                    when (DOControlType.from(ctrlInfo.type)) {
+                        DOControlType.TEXTBOX -> addTextboxOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints
+                        )
+
+                        DOControlType.TEXTBOX_NUM -> addTextboxOnOverlay(
+                            context, ctrlInfo, curPageNum, pagesize, constraints,
+                            InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+                        )
+
+                        DOControlType.TEXTBOX_ML,
+                        DOControlType.TEXTBOX_MULTILINE -> addTextboxOnOverlay(
+                            context, ctrlInfo, curPageNum, pagesize, constraints,
+                            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                        )
+
+                        DOControlType.TEXTBOX_UNUSING -> addTextboxOnOverlay(
+                            context, ctrlInfo, curPageNum, pagesize, constraints,
+                            InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.unusing
+                        )
+
+                        DOControlType.TEXTBOX_NAME -> addTextboxOnOverlay(
+                            context, ctrlInfo, curPageNum, pagesize, constraints,
+                            InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.username
+                        )
+
+                        DOControlType.TEXTBOX_VERIFIER -> addTextboxOnOverlay(
+                            context, ctrlInfo, curPageNum, pagesize, constraints,
+                            InputType.TYPE_CLASS_TEXT, DO_TEXTBOX_TYPE.verifier
+                        )
+
+                        DOControlType.CHECKBOX -> addCheckboxOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints
+                        )
+
+                        DOControlType.CIRCLESLASH -> addCircleSlashOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraintsManager?.getTreeItem(ctrlInfo.id),
+                            constraints
+                        )
+
+                        DOControlType.CALENDAR_DATE, DOControlType.CALENDAR_DATETIME, DOControlType.CALENDAR_TIME,
+                        DOControlType.CALENDAR -> addCalendarOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints
+                        )
+
+                        DOControlType.SIGNATURE_WORKER,
+                        DOControlType.SIGNATURE -> addSignatureboxOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints
+                        )
+
+                        DOControlType.SIGNATURE_VERIFIER -> addSignatureboxOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints
+                        )
+
+                        DOControlType.SATISFACTIONBOX -> addSatisfactionBoxOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints
+                        )
+
+                        DOControlType.BUTTON_OX -> addButtonOXTNOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints,
+                            OXButtonType.OX
+                        )
+
+                        DOControlType.BUTTON_OXN -> addButtonOXTNOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints,
+                            OXButtonType.OXN
+                        )
+
+                        DOControlType.BUTTON_OXT -> addButtonOXTNOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints,
+                            OXButtonType.OXT
+                        )
+
+                        DOControlType.BUTTON_OXTN -> addButtonOXTNOnOverlay(
+                            context,
+                            ctrlInfo,
+                            curPageNum,
+                            pagesize,
+                            constraints,
+                            OXButtonType.OXTN
+                        )
+
+                        else -> continue
+                    }
+                }catch (e: Exception){
+                    Log.e("error", "loadControls()->DOControlType, ${e.message}")
                 }
             }
             suppressLayout(false)
@@ -572,7 +691,13 @@ class OverlayControllerView @JvmOverloads constructor(
                 }
             }
 
-            val containerWidth = sizeContainer.width.toDouble()
+            var containerWidth = sizeContainer.width.toDouble()
+            val metrics = resources.displayMetrics
+            val orientation = resources.configuration.orientation
+            if (orientation == Configuration.ORIENTATION_PORTRAIT)
+                containerWidth = min(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+            else
+                containerWidth = max(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
             val containerHeight = containerWidth * (pageSize.h / pageSize.w)
             changeTextSize(containerHeight)
         }
@@ -854,6 +979,16 @@ class OverlayControllerView @JvmOverloads constructor(
             val rc = setSizeChangedControl(attachment, pageSize, ctrl)
             tag = ControlInfo(attachment.id, rc.left, rc.top, rc.width(), rc.height(), pageNo, DOControlType.ATTACHMENT_TEXT,true)
 
+            var containerWidth = sizeContainer.width.toDouble()
+            val metrics = resources.displayMetrics
+            val orientation = resources.configuration.orientation
+            if (orientation == Configuration.ORIENTATION_PORTRAIT)
+                containerWidth = min(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+            else
+                containerWidth = max(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+            val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+            changeTextSize(containerHeight)
+
             Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
             Log.d("test", "addTextboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
         }
@@ -955,6 +1090,16 @@ class OverlayControllerView @JvmOverloads constructor(
             attachment.text?.let {
                 if (it.isNotEmpty()) setValue(it)
             }
+
+            var containerWidth = sizeContainer.width.toDouble()
+            val metrics = resources.displayMetrics
+            val orientation = resources.configuration.orientation
+            if (orientation == Configuration.ORIENTATION_PORTRAIT)
+                containerWidth = min(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+            else
+                containerWidth = max(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+            val containerHeight = containerWidth * (pageSize.h / pageSize.w)
+            changeTextSize(containerHeight)
         }
 
         ctrl.listenerChangeValues = { values ->
@@ -1209,9 +1354,16 @@ class OverlayControllerView @JvmOverloads constructor(
             }else if(component.type == DOControlType.CALENDAR_TIME.value){
                 format = "HH:mm"
             }
-            val containerWidth = sizeContainer.width.toDouble()
+
+            var containerWidth = sizeContainer.width.toDouble()
+            val metrics = resources.displayMetrics
+            val orientation = resources.configuration.orientation
+            if (orientation == Configuration.ORIENTATION_PORTRAIT)
+                containerWidth = min(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
+            else
+                containerWidth = max(metrics.widthPixels.toDouble(), metrics.heightPixels.toDouble())
             val containerHeight = containerWidth * (pageSize.h / pageSize.w)
-            chageTextSize(containerHeight)
+            changeTextSize(containerHeight)
         }
 
         addCmponent(component, pageNo, pageSize, DOControlType.CALENDAR, ctrl)
@@ -1726,6 +1878,7 @@ class OverlayControllerView @JvmOverloads constructor(
                     when(DOControlType.from(component.type)) {
                         DOControlType.TEXTBOX -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
                         DOControlType.TEXTBOX_NUM -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
+                        DOControlType.TEXTBOX_ML,
                         DOControlType.TEXTBOX_MULTILINE -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
                         DOControlType.TEXTBOX_UNUSING -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}
                         DOControlType.TEXTBOX_NAME -> { val textbox = ctrl as DO_Textbox; textbox.setValue(component.value)}

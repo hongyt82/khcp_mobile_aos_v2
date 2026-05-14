@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.widget.FrameLayout
 import com.daon.pdf_frame.R
 import com.daon.pdf_frame.dialog.DateTimePickerDialog
+import com.daon.pdf_frame.interface_class.ChangeTextSizeFromPageSize
 import com.daon.pdf_frame.interface_class.OverlayControl
 import java.text.SimpleDateFormat
 import java.util.Locale
@@ -15,7 +16,10 @@ class DO_Calendar @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0
-) : FrameLayout(context, attrs, defStyleAttr), OverlayControl {
+) : FrameLayout(context, attrs, defStyleAttr), OverlayControl, ChangeTextSizeFromPageSize {
+    override val basePageHeight: Float = 690f
+    override var baseTextSize: Float = 10f
+
     override lateinit var controlId: String
     private var _isReadOnly: Boolean = false
     override var isReadOnly: Boolean
@@ -123,7 +127,7 @@ class DO_Calendar @JvmOverloads constructor(
         }
     }
 
-    fun chageTextSize(pageHeightPx: Double){
+    override fun changeTextSize(pageHeightPx: Double){
         textView.changeTextSize(pageHeightPx)
     }
 }

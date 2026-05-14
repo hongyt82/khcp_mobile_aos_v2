@@ -12,16 +12,17 @@
         android:layout_margin="1dp"
         android:clickable="true"
         android:scaleType="fitCenter"
-        android:visibility="gone" />
+        android:visibility="visible" />
 
     <LinearLayout
         android:id="@+id/layoutGroup"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="horizontal"
         android:divider="@drawable/divider_space"
         android:dividerPadding="10dp"
-        android:showDividers="middle|beginning|end">
+        android:orientation="horizontal"
+        android:showDividers="middle|beginning|end"
+        android:visibility="gone">
 
         <Button
             android:id="@+id/btnO"

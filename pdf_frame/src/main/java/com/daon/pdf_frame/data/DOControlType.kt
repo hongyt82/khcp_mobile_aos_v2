@@ -4,6 +4,7 @@ enum class DOControlType(val value: String) {
     TEXTBOX("textbox"),
     TEXTBOX_NUM("textbox_num"),
     TEXTBOX_MULTILINE("textbox_multiline"),
+    TEXTBOX_ML("textbox_ml"),
     TEXTBOX_UNUSING("textbox_unusing"),
     TEXTBOX_NAME("textbox_name"),
     TEXTBOX_VERIFIER("textbox_verifier"),
