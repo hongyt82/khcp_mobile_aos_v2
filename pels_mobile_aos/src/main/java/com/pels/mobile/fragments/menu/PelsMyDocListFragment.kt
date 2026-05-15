@@ -149,7 +149,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
             selPdfInfo?.let { pdfInfo ->
                 viewModel.showLoading.value = true
-                viewModel.getItemInfo(requireActivity().application, pdfInfo)
+                viewModel.getItemInfo(pdfInfo)
             }
         }
 
@@ -168,7 +168,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
             selPdfInfo?.let { pdfInfo ->
                 viewModel.showLoading.value = true
-                viewModel.getItemInfo(requireActivity().application, pdfInfo)
+                viewModel.getItemInfo(pdfInfo)
             }
         }
 

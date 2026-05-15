@@ -1,6 +1,8 @@
 package com.pels.mobile.manager
 
+import android.util.Log
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.MutableLiveData
 import com.pels.mobile.fragments.detail.PelsOperatingDocDetailFragment
 import com.pels.mobile.fragments.menu.PelsDocumentFragment
 import com.pels.mobile.fragments.menu.PelsPdfListFragment
@@ -76,6 +78,10 @@ object PelsMainFragmentRegistry {
         const val OPERATING_DETAIL = "operating_detail"
     }
 
+    object Event {
+        val eventRequestDownloandDocument = MutableLiveData<String>()
+    }
+
     /**
      * 메뉴 타입에 해당하는 전용 Fragment 인스턴스를 생성한다.
      * 새 메뉴/Fragment 추가 시 여기 when 분기만 추가하면 된다.
@@ -112,18 +118,22 @@ object PelsMainFragmentRegistry {
                     )
                 }
                 onBridgeShowNativeAlert = { method, message, raw ->
-                    PelsWebViewBridgeLogs.logShowNativeAlert(
-                        screenTag = "DOC_OPERATING",
-                        method = method,
-                        message = message,
-                        rawPayload = raw
-                    )
-                    PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
-                        fragment = this,
-                        method = method,
-                        message = message,
-                        rawPayload = raw
-                    )
+                    Log.d("PelsWebview", "${message}")
+                    Event.eventRequestDownloandDocument.postValue(message)
+                    //message 로 전달받은 정보를 바탕으로 문서파일을 다운받는다...
+
+//                    PelsWebViewBridgeLogs.logShowNativeAlert(
+//                        screenTag = "DOC_OPERATING",
+//                        method = method,
+//                        message = message,
+//                        rawPayload = raw
+//                    )
+//                    PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+//                        fragment = this,
+//                        method = method,
+//                        message = message,
+//                        rawPayload = raw
+//                    )
                 }
                 onBridgeShowNativeInput = { method, field, value, raw ->
                     PelsWebViewBridgeLogs.logShowNativeInput(

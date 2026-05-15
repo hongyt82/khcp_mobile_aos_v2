@@ -22,6 +22,7 @@ import com.pels.mobile.views.webview.PelsWebViewFrame
 import com.pels.mobile.views.webview.jsdialog.PelsWebViewAppAlertJsDialogHandler
 import com.pels.mobile.frame.network.PelsNetworkMonitor
 import com.pels.mobile.frame.network.PelsNetworkState
+import com.pels.mobile.manager.PelsMainFragmentRegistry
 
 class PelsGuideFragment : Fragment(), PelsFragmentStaticRefReleasable {
 
@@ -64,6 +65,10 @@ class PelsGuideFragment : Fragment(), PelsFragmentStaticRefReleasable {
         setupJsBridge(frame)
         setupInitialLoad(frame)
         observeNetworkState(frame)
+
+        PelsMainFragmentRegistry.Event.eventRequestDownloandDocument.observe(viewLifecycleOwner) { message ->
+
+        }
     }
 
     private fun guideHomeUrl(): String {

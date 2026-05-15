@@ -111,7 +111,7 @@ class PelsMyDocListViewModel : ViewModel() {
 //        return response.examList
 //    }
 
-    fun getItemInfo(application: Application, item: ExamItem) {
+    fun getItemInfo(item: ExamItem) {
         viewModelScope.launch {
             try {
                 val response = PelsApiClient.pelsApi().examDetailM(PelsExamDetailMRequest(item.CHCK_SNO ?: 0, item.PWPL_ID ?: ""))
@@ -162,17 +162,6 @@ class PelsMyDocListViewModel : ViewModel() {
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
             }
         }
-    }
-
-    fun convertUrl(url: String): String {
-        // 이미 upload 포함이면 그대로 반환
-        if (url.contains("/upload/")) return url
-
-        // /YYYYMM/DD/ 패턴 앞에 upload 추가
-        return url.replace(
-            Regex("""/(\d{6}/\d{2}/)"""),
-            "/upload/$1"
-        )
     }
 
     fun findDownloadImage(overlayInfo: OverlayInfo?):List<ImageDownloadInfo>{
