@@ -8,6 +8,7 @@ enum class PelsMenuType {
     DOC_OPERATING,
     DOC_GUIDE,
     DOC_PARTNER,
+    DOC_ETC_FILE_LIST, //수행자가 직접올린 pdf리스트
     DOC_DRAWING,
 
     DOC_MYDOCS,

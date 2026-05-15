@@ -81,6 +81,7 @@ class PelsDummyRepository {
             PelsMenuType.DOC_OPERATING -> "OPERATING"
             PelsMenuType.DOC_GUIDE -> "GUIDE"
             PelsMenuType.DOC_PARTNER -> "PARTNER"
+            PelsMenuType.DOC_ETC_FILE_LIST -> "ECT_FILE_LIST"
             PelsMenuType.DOC_DRAWING -> "DRAWING"
             else -> ""
         }

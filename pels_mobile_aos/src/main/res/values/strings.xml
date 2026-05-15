@@ -22,6 +22,7 @@
     <string name="menu_operating">운영절차서</string>
     <string name="menu_guide">지침서</string>
     <string name="menu_partner">협력사절차서</string>
+    <string name="menu_etc_file_list">업로드파일</string>
     <string name="menu_drawing">도면</string>
     <string name="menu_my_doc">내문서</string>
     <string name="menu_sample">예제</string>

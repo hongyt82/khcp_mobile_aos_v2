@@ -266,6 +266,61 @@ object PelsMainFragmentRegistry {
                     )
                 }
             }
+        PelsMenuType.DOC_ETC_FILE_LIST -> CommonFragmentWebViewContainer().apply {
+            baseUrlProvider = { PelsWebViewConfig.BASE_URL }
+            loadSubPath(
+                "Exam_EtcFileList_M.do",
+                mapOf("USER_ID" to currentUserId())
+            )
+            onBridgeCallNativeApi = { endpoint, method, params, raw ->
+                // 여기서 Retrofit/OkHttp 를 사용해 실제 서버 API 호출 수행
+                // endpoint/method/params/rawPayload 를 조합해 Native 측 API 로직 구현
+                PelsWebViewBridgeLogs.logCallNativeApi(
+                    screenTag = "DOC_ETC_FILE_LIST",
+                    endpoint = endpoint,
+                    method = method,
+                    params = params,
+                    rawPayload = raw
+                )
+                PelsWebViewBridgeDefaultHandlers.handleCallNativeApi(
+                    fragment = this,
+                    endpoint = endpoint,
+                    method = method,
+                    params = params,
+                    rawPayload = raw
+                )
+            }
+            onBridgeShowNativeAlert = { method, message, raw ->
+                PelsWebViewBridgeLogs.logShowNativeAlert(
+                    screenTag = "DOC_ETC_FILE_LIST",
+                    method = method,
+                    message = message,
+                    rawPayload = raw
+                )
+                PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+                    fragment = this,
+                    method = method,
+                    message = message,
+                    rawPayload = raw
+                )
+            }
+            onBridgeShowNativeInput = { method, field, value, raw ->
+                PelsWebViewBridgeLogs.logShowNativeInput(
+                    screenTag = "DOC_ETC_FILE_LIST",
+                    method = method,
+                    field = field,
+                    value = value,
+                    rawPayload = raw
+                )
+                PelsWebViewBridgeDefaultHandlers.handleShowNativeInput(
+                    fragment = this,
+                    method = method,
+                    field = field,
+                    value = value,
+                    rawPayload = raw
+                )
+            }
+        }
         // 도면
         PelsMenuType.DOC_DRAWING -> CommonFragmentWebViewContainer().apply {
             baseUrlProvider = { PelsWebViewConfig.BASE_URL }
