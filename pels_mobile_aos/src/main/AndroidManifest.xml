@@ -151,6 +151,11 @@
             android:theme="@style/Theme.Pels.Main" />
 
         <activity
+            android:name="com.pels.mobile.test.actdetail.PelsTestExamEtcFileListApiActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Pels.Main" />
+
+        <activity
             android:name="com.pels.mobile.test.actdetail.PelsTestBugReportActivity"
             android:exported="false"
             android:theme="@style/Theme.Pels.Main" />

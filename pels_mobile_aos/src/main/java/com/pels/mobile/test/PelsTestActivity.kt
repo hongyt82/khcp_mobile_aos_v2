@@ -15,6 +15,7 @@ import com.pels.mobile.test.actdetail.PelsTestFileUploadCameraActivity
 import com.pels.mobile.test.actdetail.PelsTestExamCfyUpdateApiActivity
 import com.pels.mobile.test.actdetail.PelsTestExamDetailApiActivity
 import com.pels.mobile.test.actdetail.PelsTestExamJsonSaveApiActivity
+import com.pels.mobile.test.actdetail.PelsTestExamEtcFileListApiActivity
 import com.pels.mobile.test.actdetail.PelsTestExamSearchApiActivity
 import com.pels.mobile.test.actdetail.PelsTestLoginApiActivity
 import com.pels.mobile.test.actdetail.PelsTestDimensionUtilsActivity
@@ -87,6 +88,9 @@ class PelsTestActivity : PelsTestBaseActivity() {
         }
         binding.testSectionExamJsonSaveApi.setOnClickListener {
             startActivity(Intent(this, PelsTestExamJsonSaveApiActivity::class.java))
+        }
+        binding.testSectionExamEtcFileListApi.setOnClickListener {
+            startActivity(Intent(this, PelsTestExamEtcFileListApiActivity::class.java))
         }
         binding.testSectionSearchMatchPrefs.setOnClickListener {
             startActivity(Intent(this, PelsTestSearchMatchAndPrefsActivity::class.java))
