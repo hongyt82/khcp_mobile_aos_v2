@@ -111,6 +111,18 @@ interface PelsApiService {
         @Query("USER_ID") userId: String
     ): Call<List<PelsExamSearchMItemResponse>>
 
+    // ========== EXAM_ETC_FILE_LIST (Exam_EtcFileList_M.do) ==========
+    /**
+     * Exam_EtcFileList_M.do (GET)
+     *
+     * - request: USER_ID query param
+     * - response: JSON 배열 또는 단일 객체 (PWPL_ID, CHCK_SNO) — 본문은 [ResponseBody]로 수신 후 파싱
+     */
+    @GET("Exam_EtcFileList_M.do")
+    fun examEtcFileListM(
+        @Query("USER_ID") userId: String
+    ): Call<ResponseBody>
+
     // ========== EXAM_DETAIL (Exam_Detail_M.do) ==========
     /**
      * Exam_Detail_M.do (GET)

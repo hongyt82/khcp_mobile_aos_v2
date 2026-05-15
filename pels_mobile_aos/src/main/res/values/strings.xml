@@ -360,6 +360,17 @@
     <string name="test_exam_json_save_api_result_title">결과</string>
     <string name="test_exam_json_save_api_result_placeholder">(버튼을 눌러 호출)</string>
 
+    <!-- Exam_EtcFileList_M API 테스트 (나의 업로드파일 조회) -->
+    <string name="test_section_exam_etc_file_list_api">Exam_EtcFileList_M API</string>
+    <string name="test_exam_etc_file_list_api_title">Exam_EtcFileList_M.do API 테스트</string>
+    <string name="test_exam_etc_file_list_api_description">`PelsApiClient.pelsApi().examEtcFileListM(PelsExamEtcFileListMRequest)` 로 Exam_EtcFileList_M.do (GET, USER_ID) 를 호출합니다. 최종 URL은 `PELS_API_URL` 베이스 + Exam_EtcFileList_M.do 입니다.\n\n- 응답: PWPL_ID(발전소코드), CHCK_SNO(시험고유키). CHCK_SNO 로 시험상세조회 API를 이어 호출하면 PDF·JSON 을 단말로 받을 수 있습니다.\n- 본문이 JSON 배열 또는 단일 객체로 올 수 있어 앱에서 둘 다 파싱합니다.</string>
+    <string name="test_exam_etc_file_list_api_user_id_label">USER_ID (사번)</string>
+    <string name="test_exam_etc_file_list_api_user_id_hint">예: M1EU0004</string>
+    <string name="test_exam_etc_file_list_api_user_id_default">M1EU0004</string>
+    <string name="test_exam_etc_file_list_api_run_button">Exam_EtcFileList_M.do 호출</string>
+    <string name="test_exam_etc_file_list_api_result_title">결과</string>
+    <string name="test_exam_etc_file_list_api_result_placeholder">(버튼을 눌러 호출)</string>
+
     <!-- Ping test -->
     <string name="test_ping_title">네트워크 Ping / 도메인 접속 테스트</string>
     <string name="test_ping_description">단말 네트워크 상태와 특정 도메인(URL) 연결 가능 여부를 간단히 점검합니다.\n\n- 상단 상태: PelsNetworkMonitor 기준 (GOOD/WEAK/BLOCKED/UNKNOWN)\n- 도메인: http/https 포함 URL 또는 host만 입력 가능\n- 포트: 비워 두면 기본(443/80), 숫자를 넣으면 해당 포트 우선 테스트\n- 기간(초): 비워 두면 고정 횟수(최대 5회), 값을 넣으면 해당 시간 동안 Interval 방식으로 RTT 연속 측정\n- 테스트 결과: DNS 해석, TCP 연결 시도, 예외 메시지를 표시합니다.\n\n※ MDM/전용망 환경에서는 단말 정책/USIM/위치에 따라 결과가 달라질 수 있습니다.</string>

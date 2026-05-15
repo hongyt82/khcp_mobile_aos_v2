@@ -142,6 +142,13 @@
                 android:text="@string/test_section_exam_json_save_api" />
 
             <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/test_section_exam_etc_file_list_api"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/test_section_exam_etc_file_list_api" />
+
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/test_section_search_match_prefs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
