@@ -102,13 +102,13 @@ class DO_SatisfactionBox @JvmOverloads constructor(
     private fun updateUI(newState: State) {
         when (newState) {
             State.NONE -> {
-                textView.text = ""
+                textView.text = "만족/불만족"
                 textView.setTextColor(ContextCompat.getColor(context, android.R.color.darker_gray))
                 invalidate()
             }
             State.SATISFIED -> {
                 textView.text = "만족"
-                textView.setTextColor(ContextCompat.getColor(context, R.color.black))
+                textView.setTextColor(ContextCompat.getColor(context, android.R.color.holo_blue_light))
                 invalidate()
             }
             State.DISSATISFIED -> {

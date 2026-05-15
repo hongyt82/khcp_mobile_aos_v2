@@ -24,11 +24,11 @@ class DO_SignatureBox @JvmOverloads constructor(
             _isReadOnly = value
             if(_isReadOnly){
                 super.setEnabled(true)
-                setBackgroundResource(R.drawable.boder_component_readonly_transparent)
+                setBackgroundResource(R.drawable.boder_component_readonly)
             }else{
                 super.setEnabled(_isEnable)
-                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
-                else setBackgroundResource(R.drawable.boder_component_disable_transparent)
+                if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+                else setBackgroundResource(R.drawable.boder_component_disable)
             }
         }
         get() {
@@ -40,8 +40,8 @@ class DO_SignatureBox @JvmOverloads constructor(
         super.setEnabled(enabled)
         _isEnable = enabled
         if (!isReadOnly){
-            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal_transparent)
-            else setBackgroundResource(R.drawable.boder_component_disable_transparent)
+            if (_isEnable) setBackgroundResource(R.drawable.boder_component_nomal)
+            else setBackgroundResource(R.drawable.boder_component_disable)
         }
     }
 
@@ -56,9 +56,10 @@ class DO_SignatureBox @JvmOverloads constructor(
         LayoutInflater.from(context).inflate(R.layout.view_signature_box, this, true)
         imageView = findViewById(R.id.signature_image)
         tvHint = findViewById(R.id.tvHint)
+        tvHint.setTextColor(R.color.daon_dark_gray)
         this.setOnClickListener { openSignatureDialog() }
 
-        setBackgroundResource(R.drawable.boder_component_nomal_transparent)
+        setBackgroundResource(R.drawable.boder_component_nomal)
 
         imageView.scaleType = ImageView.ScaleType.FIT_CENTER
 
