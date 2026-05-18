@@ -25,7 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-class PelsGuideViewModel : ViewModel(){
+class PelsPdfDownloadViewModel : ViewModel(){
     var overlayInfo: OverlayInfo? = null
     var constraintsInfo: ConstraintsForTemplate? = null
     private val _errorMessage = MutableLiveData<String?>()
@@ -58,13 +58,26 @@ class PelsGuideViewModel : ViewModel(){
                 }else {
                     val docSession = DOFileManager.getInstance().createSession(CHCK_SNO, PWPL_ID ?: "")
                     if (overlayInfo!=null){
-                        //saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, item)
+                        saveFileOverly(docSession.overlayFile, examDetail?.frmOverJson!!, CHCK_SNO, PWPL_ID)
                     }
                     else docSession.overlayFile.delete()
 //                    if (constraintsInfo!=null) saveFileConstraints(docSession.constraintsFile, jsonResponse.FRM_CONS_JSON)
 //                    else docSession.constraintsFile.delete()
 
-                    //downloadPdf(pdfPath, downloadedDocInfo)
+                    val item = ExamItem(
+                        CHCK_SNO = CHCK_SNO,
+                        PWPL_ID = PWPL_ID
+                    )
+
+                    item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
+
+                    val downloadedDocInfo = DownloadedDocumentInfo(
+                        item,
+                        docSession
+                    )
+
+                    val newPdfPath = pdfPath ?: ""//convertUrl(pdfPath?:"")
+                    downloadPdf(newPdfPath, downloadedDocInfo)
                 }
             }catch(e: Exception){
                 _errorMessage.value = "데이터를 불러오는데 실패했습니다.\n${e.message}"
@@ -75,8 +88,8 @@ class PelsGuideViewModel : ViewModel(){
     // ======================
     // Overly.xml, Constraints.xml 저장하기
     // ======================
-    fun saveFileOverly(overlayfile:File, overlayStr: String, item: ExamItem) {
-        val reOverlayStr = setInsertDocBasicInfo(overlayStr, item)
+    fun saveFileOverly(overlayfile:File, overlayStr: String, CHCK_SNO: Long?, PWPL_ID: String?) {
+        val reOverlayStr = setInsertDocBasicInfo(overlayStr, CHCK_SNO, PWPL_ID)
 
         viewModelScope.launch {
             overlayfile.writeText(reOverlayStr)
@@ -89,20 +102,20 @@ class PelsGuideViewModel : ViewModel(){
         }
     }
 
-    fun setInsertDocBasicInfo(overlayStr: String, item: ExamItem): String{
+    fun setInsertDocBasicInfo(overlayStr: String, CHCK_SNO: Long?, PWPL_ID: String?): String{
         val overlayInfo = Gson().fromJson(overlayStr, OverlayInfo::class.java)
 
         if (overlayInfo.createDate == null) overlayInfo.createDate = nowKorea()
         if(overlayInfo.doc == null){
             overlayInfo.doc = Document(
-                id = item.PRCDOC_SNO.toString(),
-                publishId = item.CHCK_SNO.toString(),
-                name = item.PRCDOC_NM,
-                doc_type = item.DOC_TYP_CD
+                "",
+                publishId = CHCK_SNO.toString(),
+                name = "",
+                doc_type = ""
             )
         }
         if (overlayInfo.pwplId.isNullOrEmpty()){
-            overlayInfo.pwplId = item.PWPL_ID
+            overlayInfo.pwplId = PWPL_ID
         }
 
         return Gson().toJson(overlayInfo)

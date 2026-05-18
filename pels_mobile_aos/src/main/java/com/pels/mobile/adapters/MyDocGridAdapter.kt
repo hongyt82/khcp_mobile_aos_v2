@@ -57,7 +57,7 @@ class MyDocGridAdapter (
         holder.tvProjectState.text = "(${item.PRSTS_CFY_NM ?: "-" })"
         holder.tvCreateDate.text = item.FM_CHCK_STRT_DT ?: "0000.00.00"
         //holder.tvTestName.text = item.TITL_NM ?: "-"
-        holder.tvDownload.text = if(item.STATUS=="D") "다운완료" else ""
+        holder.tvDownload.text = if(item.isDownloadCompleted) "다운완료" else ""
 
         return view
     }
@@ -75,7 +75,7 @@ class MyDocGridAdapter (
         }
     }
 
-    fun updateDownloadStatus(chckSno: Long, status: String, gridView: GridView) {
+    fun updateDownloadStatus(chckSno: Long, status: String, gridView: GridView, isDownloadComplated: Boolean) {
         val index = items.indexOfFirst { it.CHCK_SNO == chckSno }
         if (index == -1) return
 
@@ -87,7 +87,7 @@ class MyDocGridAdapter (
         if (index in first..last) {
             val view = gridView.getChildAt(index - first)
             val holder = view.tag as MyDocGridAdapter.ViewHolder
-            holder.tvDownload.text = if (status == "D") "다운완료" else ""
+            holder.tvDownload.text = if (isDownloadComplated) "다운완료" else ""
         } else {
             notifyDataSetChanged()
         }

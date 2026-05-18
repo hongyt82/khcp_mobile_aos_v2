@@ -90,7 +90,7 @@ class PelsMyDocListViewModel : ViewModel() {
                 localList.forEach { localItem ->
                     for(item in filteredList){
                         if(item.CHCK_SNO == localItem.docInfo.CHCK_SNO && item.PWPL_ID == localItem.docInfo.PWPL_ID) {
-                            item.STATUS = "D"
+                            item.isDownloadCompleted = true
                             break
                         }
                     }

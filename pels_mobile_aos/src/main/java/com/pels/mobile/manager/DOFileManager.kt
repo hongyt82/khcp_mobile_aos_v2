@@ -90,7 +90,7 @@ class DOFileManager() {
     }
 
     fun insertDocument(downloadInfo: DownloadedDocumentInfo){
-        downloadInfo.docInfo.STATUS = downloadInfo.docInfo.PRSTS_CFY
+        downloadInfo.docInfo.STATUS = downloadInfo.docInfo.PRSTS_CFY?:"R"
         examItemDao.insert(downloadInfo.docInfo)
         documentFileDao.insert(downloadInfo.docSession.toDocumentFile())
     }

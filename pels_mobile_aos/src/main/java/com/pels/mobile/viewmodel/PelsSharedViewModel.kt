@@ -35,7 +35,7 @@ class PelsSharedViewModel : ViewModel() {
 
         downloadList.forEach { downDocInfo->
             if(downDocInfo.docInfo.STATUS.isNullOrEmpty()) {
-                downDocInfo.docInfo.STATUS = downDocInfo.docInfo.PRSTS_CFY
+                downDocInfo.docInfo.STATUS = downDocInfo.docInfo.PRSTS_CFY?:"R"
             }
             if (downDocInfo.docInfo.STATUS == "C") {
                 downDocInfo.updateStatus = "W"

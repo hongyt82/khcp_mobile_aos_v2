@@ -37,6 +37,7 @@ import com.pels.mobile.frame.utils.ActivityState
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
+import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
 
 class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
@@ -309,6 +310,10 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         }
 
         PelsMyDocListFragment.listenerDownloadedDocument = {
+            reloadLocalLists()
+        }
+
+        CommonFragmentWebViewContainer.listenerDownloadedDocument = {
             reloadLocalLists()
         }
     }

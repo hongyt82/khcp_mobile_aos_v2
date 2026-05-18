@@ -291,18 +291,20 @@ object PelsMainFragmentRegistry {
                 )
             }
             onBridgeShowNativeAlert = { method, message, raw ->
-                PelsWebViewBridgeLogs.logShowNativeAlert(
-                    screenTag = "DOC_ETC_FILE_LIST",
-                    method = method,
-                    message = message,
-                    rawPayload = raw
-                )
-                PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
-                    fragment = this,
-                    method = method,
-                    message = message,
-                    rawPayload = raw
-                )
+                Log.d("PelsWebview", "${message}")
+                Event.eventRequestDownloandDocument.postValue(message)
+//                PelsWebViewBridgeLogs.logShowNativeAlert(
+//                    screenTag = "DOC_ETC_FILE_LIST",
+//                    method = method,
+//                    message = message,
+//                    rawPayload = raw
+//                )
+//                PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+//                    fragment = this,
+//                    method = method,
+//                    message = message,
+//                    rawPayload = raw
+//                )
             }
             onBridgeShowNativeInput = { method, field, value, raw ->
                 PelsWebViewBridgeLogs.logShowNativeInput(

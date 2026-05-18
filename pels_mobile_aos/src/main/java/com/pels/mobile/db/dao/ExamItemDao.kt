@@ -253,10 +253,11 @@ class ExamItemDao(private val db: SQLiteDatabase) {
             PWPL_ID = c.getStringOrNull("PWPL_ID"),
             FM_RG_DT = c.getStringOrNull("FM_RG_DT"),
 
-            STATUS = c.getStringOrNull("STATUS"),
+            STATUS = c.getStringOrNull("STATUS")?:"R",
             OWNER_ID = c.getStringOrNull("OWNER_ID"),
 
             COMPLETED_DT = c.getStringOrNull("COMPLETED_DT"),
+
         )
     }
 

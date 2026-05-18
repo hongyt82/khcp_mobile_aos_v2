@@ -24,6 +24,7 @@ import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
 import com.pels.mobile.viewmodel.PelsMyDocListViewModel
 import com.pels.mobile.viewmodel.PelsOperatingViewModel
 import kotlinx.coroutines.launch
+import okhttp3.internal.notifyAll
 import kotlin.getValue
 
 class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragmentStaticRefReleasable {
@@ -119,7 +120,6 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         viewModel.items.observe(viewLifecycleOwner){ items ->
             binding.listview.adapter = MyDocListAdapter(requireContext(), items)
             //binding.gridView.adapter = MyDocGridAdapter(requireContext(), items)
-
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
@@ -142,7 +142,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
             selPdfInfo = viewModel.items.value?.get(position)
 
-            if (selPdfInfo?.STATUS == "D") {
+            if (selPdfInfo?.isDownloadCompleted == true) {
                 Toast.makeText(requireContext(), "이미 다운로드 된 문서입니다. 문서함에서 볼 수 있습니다.", Toast.LENGTH_SHORT).show()
                 return@setOnItemClickListener
             }
@@ -161,7 +161,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
             selPdfInfo = viewModel.items.value?.get(position)
 
-            if (selPdfInfo?.STATUS == "D") {
+            if (selPdfInfo?.isDownloadCompleted == true) {
                 Toast.makeText(requireContext(), "이미 다운로드 된 문서입니다. 문서함에서 볼 수 있습니다.", Toast.LENGTH_SHORT).show()
                 return@setOnItemClickListener
             }
@@ -183,11 +183,11 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             val listDoc = viewModel.items.value
             for (item in listDoc!!){
                 if (item.CHCK_SNO == downloadInfo.docInfo.CHCK_SNO) {
-                    item.STATUS = "D"
+                    item.isDownloadCompleted = true
                     //val adapter = binding.gridView.adapter as MyDocListAdapter
-                    //adapter.updateDownloadStatus(item.CHCK_SNO!!, "D", binding.gridView)
+                    //adapter.updateDownloadStatus(item.CHCK_SNO!!, "D", binding.gridView, true)
                     val adapter = binding.listview.adapter as MyDocListAdapter
-                    adapter.updateDownloadStatus(item.CHCK_SNO, "D", binding.listview)
+                    adapter.updateDownloadStatus(item.CHCK_SNO, "D", binding.listview, true)
                     Toast.makeText(requireContext(), "문서함에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
                     break
                 }

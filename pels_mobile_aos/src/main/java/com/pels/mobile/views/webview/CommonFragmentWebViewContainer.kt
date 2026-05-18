@@ -3,10 +3,14 @@ package com.pels.mobile.views.webview
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import com.pels.mobile.R
@@ -18,6 +22,17 @@ import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
 import com.pels.mobile.frame.network.PelsNetworkMonitor
 import com.pels.mobile.frame.network.PelsNetworkState
 import androidx.core.view.isVisible
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import com.pels.mobile.datas.DownloadedDocumentInfo
+import com.pels.mobile.datas.PDF_INFO
+import com.pels.mobile.manager.DOFileManager
+import com.pels.mobile.manager.PelsMainFragmentRegistry
+import com.pels.mobile.viewmodel.PelsPdfDownloadViewModel
+import kotlinx.coroutines.launch
+import kotlin.getValue
 
 /**
  * 공용 WebView 컨테이너 Fragment.
@@ -27,6 +42,10 @@ import androidx.core.view.isVisible
  * - 호출 측에서는 이 Fragment를 생성한 뒤 [baseUrlProvider]와 [loadSubPath] 등을 설정하여 사용한다.
  */
 class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasable {
+
+    companion object {
+        var listenerDownloadedDocument:((DownloadedDocumentInfo)->Unit)? = null
+    }
 
     private val TAG = "CommonWebViewContainer"
 
@@ -84,6 +103,10 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         params: Map<String, String>?,
         rawPayload: String?
     ) -> Unit)? = null
+
+    private val viewModel : PelsPdfDownloadViewModel by viewModels()
+    private var downloadDialog: AlertDialog? = null
+    private val listDoDownloadItem: MutableList<PDF_INFO> = mutableListOf()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -225,6 +248,9 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             // 최초 진입 시 기본 baseUrl 로드
             setupInitialLoad()
         }
+
+        viewModel.application = requireActivity().application
+        observeDownload()
     }
 
     override fun onDestroyView() {
@@ -618,6 +644,81 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             append(" detail="); append(detail)
         }
         PelsAppLog.captureError(PelsLogTags.WEB_VIEW, msg, tr)
+    }
+
+    private fun observeDownload() {
+        PelsMainFragmentRegistry.Event.eventRequestDownloandDocument.observe(viewLifecycleOwner) { message ->
+            listDoDownloadItem.clear()
+            try {
+                val type = object : TypeToken<List<PDF_INFO>>() {}.type
+                val result: List<PDF_INFO> = Gson().fromJson(message, type)
+                listDoDownloadItem.addAll(result)
+
+                if (listDoDownloadItem.isNotEmpty()) {
+                    val pdfInfo = listDoDownloadItem[0]
+                    listDoDownloadItem.remove(pdfInfo)
+                    viewModel.getItemInfo(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
+                }
+
+            } catch (e: Exception) {
+                Log.e("JSON", "parse error", e)
+            }
+        }
+
+        viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
+            errorMessage?.let {
+                //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                android.app.AlertDialog.Builder(requireContext())
+                    .setTitle("에러")
+                    .setMessage(it)
+                    .setPositiveButton("확인", null)
+                    .show()
+            }
+        }
+
+        viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { downloadInfo ->
+            viewLifecycleOwner.lifecycleScope.launch {
+                DOFileManager.getInstance().insertDocument(downloadInfo)
+                listenerDownloadedDocument?.invoke(downloadInfo)
+            }
+
+            if (listDoDownloadItem.isNotEmpty()) {
+                val pdfInfo = listDoDownloadItem[0]
+                listDoDownloadItem.remove(pdfInfo)
+                viewModel.getItemInfo(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
+            }else {
+                Toast.makeText(requireContext(), "문서함에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+
+        viewModel.isDownloading.observe(viewLifecycleOwner) { downloading ->
+            if (downloading) showDownloadDialog()
+            else hideDownloadDialog()
+        }
+    }
+
+    private fun showDownloadDialog() {
+        val view = layoutInflater.inflate(R.layout.dialog_download, null)
+        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
+        val tvPercent = view.findViewById<TextView>(R.id.tvPercent)
+
+        downloadDialog = AlertDialog.Builder(requireContext())
+            .setView(view)
+            .setCancelable(false) // ❗ 다운로드 중 터치 방지
+            .create()
+
+        viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
+            progressBar.progress = progress
+            tvPercent.text = "$progress%"
+        }
+
+        downloadDialog?.show()
+    }
+
+    private fun hideDownloadDialog() {
+        downloadDialog?.dismiss()
+        downloadDialog = null
     }
 }
 

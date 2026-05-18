@@ -65,10 +65,6 @@ class PelsGuideFragment : Fragment(), PelsFragmentStaticRefReleasable {
         setupJsBridge(frame)
         setupInitialLoad(frame)
         observeNetworkState(frame)
-
-        PelsMainFragmentRegistry.Event.eventRequestDownloandDocument.observe(viewLifecycleOwner) { message ->
-
-        }
     }
 
     private fun guideHomeUrl(): String {

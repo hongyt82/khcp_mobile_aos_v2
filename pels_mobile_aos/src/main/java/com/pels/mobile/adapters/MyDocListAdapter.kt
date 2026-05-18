@@ -62,7 +62,7 @@ class MyDocListAdapter (
             else if (item.PRSTS_CFY == "F") Color.BLUE
             else Color.BLACK)
         holder.tvCreateDate.text = item.CHCK_STRT_DT ?: "0000.00.00"
-        holder.tvDownload.text = if(item.STATUS=="D") "다운완료" else ""
+        holder.tvDownload.text = if(item.isDownloadCompleted) "다운완료" else ""
         holder.tvDownload.setTextColor(Color.RED)
         holder.tvCheckSno.text = "${item.CHCK_SNO}"
 
@@ -83,7 +83,7 @@ class MyDocListAdapter (
         }
     }
 
-    fun updateDownloadStatus(chckSno: Long, status: String, listView: ListView) {
+    fun updateDownloadStatus(chckSno: Long, status: String, listView: ListView, isDownloadComplated: Boolean) {
         val index = items.indexOfFirst { it.CHCK_SNO == chckSno }
         if (index == -1) return
 
@@ -95,7 +95,7 @@ class MyDocListAdapter (
         if (index in first..last) {
             val view = listView.getChildAt(index - first)
             val holder = view.tag as MyDocListAdapter.ViewHolder
-            holder.tvDownload.text = if (status == "D") "다운완료" else ""
+            holder.tvDownload.text = if (isDownloadComplated) "다운완료" else ""
         } else {
             notifyDataSetChanged()
         }
