@@ -27,6 +27,7 @@ import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.datas.PDF_INFO
 import com.pels.mobile.frame.utils.MaskingUtils
 import com.pels.mobile.frame.utils.TimeUtils
+import com.pels.mobile.views.ViewCheckWifi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,15 +58,15 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     )
 
     val menuTitleLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
-        PelsMenuType.DOC_OPERATING to "SAP_" + app.getString(R.string.menu_operating),
-        PelsMenuType.DOC_GUIDE to "SAP_" + app.getString(R.string.menu_guide),
-        PelsMenuType.DOC_PARTNER to "SAP_" + app.getString(R.string.menu_partner),
-        PelsMenuType.DOC_ETC_FILE_LIST to "SAP_" + app.getString(R.string.menu_etc_file_list),
-        PelsMenuType.DOC_DRAWING to "SAP_" + app.getString(R.string.menu_drawing),
+        PelsMenuType.DOC_OPERATING to app.getString(R.string.menu_operating),
+        PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
+        PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
+        PelsMenuType.DOC_ETC_FILE_LIST to app.getString(R.string.menu_etc_file_list),
+        PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
         PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_my_doc),
-        PelsMenuType.MY_PENDING to "문서함_" + app.getString(R.string.menu_pending),
-        PelsMenuType.MY_IN_PROGRESS to "문서함_" + app.getString(R.string.menu_in_progress),
-        PelsMenuType.MY_COMPLETED to "문서함_" + app.getString(R.string.menu_completed),
+        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending),
+        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress),
+        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed),
         PelsMenuType.ORDER_INPUT to app.getString(R.string.menu_order_input),
         PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order),
         PelsMenuType.CUSTOM1 to app.getString(R.string.menu_custom1),
@@ -78,6 +79,14 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         "SEARCH" to app.getString(R.string.category_search),
         "MY_DOCS" to app.getString(R.string.category_my_docs),
         "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box) + " (0)",
+        "ORDER" to app.getString(R.string.category_order),
+        "OTHER" to app.getString(R.string.category_other)
+    )
+
+    val categoryTitleLabels = mutableMapOf(
+        "SEARCH" to app.getString(R.string.category_search),
+        "MY_DOCS" to app.getString(R.string.category_my_docs),
+        "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box),
         "ORDER" to app.getString(R.string.category_order),
         "OTHER" to app.getString(R.string.category_other)
     )
@@ -113,6 +122,12 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         )
     )
 
+    private val _headerTitle = MutableLiveData<String>()
+    val headerTile = _headerTitle
+
+    private val _headerSubTitle = MutableLiveData<String>()
+    val headerSubTile = _headerSubTitle
+
     private val _currentMenu = MutableLiveData<PelsMenuType?>(null)
     val currentMenu: LiveData<PelsMenuType?> = _currentMenu
 
@@ -133,7 +148,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     private val _changeOverlayFile = MutableLiveData<PDF_INFO>()
     val changeOverlayFile: LiveData<PDF_INFO> = _changeOverlayFile
 
-
+    private val _eventLogout = MutableLiveData<Unit>()
+    val eventLogout: LiveData<Unit> = _eventLogout
 
 
     // 초기 상태: 모두 접힘
@@ -151,14 +167,19 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     val headerState: LiveData<PelsHeaderState> = _headerState
 
     /** 헤더 우측 네트워크 상태 표기 색상 (실시간 감지, Observing) */
-    private val _networkStatusColor =
-        MutableLiveData<Int>(PelsNetworkMonitor.stateToColor(PelsNetworkState.UNKNOWN))
-    val networkStatusColor: LiveData<Int> = _networkStatusColor
+    private val _networkStatus =
+        MutableLiveData<ViewCheckWifi.STATUS_WIFI>(ViewCheckWifi.STATUS_WIFI.disconnected)
+    val networkStatus: LiveData<ViewCheckWifi.STATUS_WIFI> = _networkStatus
 
     val listDocDownImages = mutableMapOf<Long, DocInfoForImageDown>()
 
     private val networkStateObserver = Observer<PelsNetworkState> { state ->
-        _networkStatusColor.postValue(PelsNetworkMonitor.stateToColor(state))
+        _networkStatus.postValue(when(state){
+            PelsNetworkState.GOOD -> ViewCheckWifi.STATUS_WIFI.connected
+            PelsNetworkState.WEAK -> ViewCheckWifi.STATUS_WIFI.warning
+            else -> ViewCheckWifi.STATUS_WIFI.disconnected
+    }    )
+
     }
 
     init {
@@ -169,9 +190,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             statusColor = 0xFF66BB6A.toInt()
         )
         PelsNetworkMonitor.state.observeForever(networkStateObserver)
-        _networkStatusColor.value = PelsNetworkMonitor.stateToColor(
-            PelsNetworkMonitor.state.value ?: PelsNetworkState.UNKNOWN
-        )
+        networkStateObserver.onChanged(PelsNetworkMonitor.state.value ?: PelsNetworkState.UNKNOWN)
     }
 
     override fun onCleared() {
@@ -210,6 +229,34 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             subInfo = buildHeaderUserText(),
             statusColor = color
         )
+
+        _headerTitle.value = menuLabels[menuType]
+
+        val category =  when(menuType) {
+            PelsMenuType.DOC_OPERATING,
+            PelsMenuType.DOC_GUIDE,
+            PelsMenuType.DOC_PARTNER,
+            PelsMenuType.DOC_ETC_FILE_LIST, //수행자가 직접올린 pdf리스트
+            PelsMenuType.DOC_DRAWING -> "SEARCH"
+
+            PelsMenuType.DOC_MYDOCS -> "MY_DOCS"
+
+                // 내 문서 소분류
+            PelsMenuType.MY_PENDING,
+            PelsMenuType.MY_IN_PROGRESS,
+            PelsMenuType.MY_COMPLETED -> "MY_DOCS_BOX"
+
+                // 오더검색 소분류
+            PelsMenuType.ORDER_INPUT,
+            PelsMenuType.MY_ORDER -> "ORDER"
+
+                // 기타양식 소분류
+            PelsMenuType.CUSTOM1,
+            PelsMenuType.CUSTOM2,
+            PelsMenuType.CUSTOM3 -> "OTHER"
+        }
+
+        _headerSubTitle.value = categoryTitleLabels[category]
     }
 
     /**
@@ -446,5 +493,9 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         return inputString
             ?.substringAfterLast('/')
             ?: ""
+    }
+
+    fun onClickedLogout(){
+        _eventLogout.postValue(Unit)
     }
 }

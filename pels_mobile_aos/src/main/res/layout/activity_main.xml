@@ -75,7 +75,7 @@
             android:layout_width="280dp"
             android:layout_height="match_parent"
             android:layout_gravity="start"
-            android:background="#00008B"
+            android:background="#1B2230"
             android:orientation="vertical"
             android:paddingHorizontal="4dp"
             android:paddingVertical="20dp">

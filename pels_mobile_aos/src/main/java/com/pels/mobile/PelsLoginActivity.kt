@@ -9,6 +9,7 @@ import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
 import android.widget.ArrayAdapter
 import android.graphics.Color
+import com.pels.mobile.adapters.LoginIdAdapter
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.frame.config.PelsAppLog
@@ -101,14 +102,14 @@ class PelsLoginActivity : PelsBaseActivity() {
         }
         if (PelsGlobalConfig.isDebugBuild()) {
             PelsAppLog.d(PelsLogTags.LOGIN, "debug build: attach trigger to debug label")
-            binding.ivBottomLogo.visibility = View.GONE
+            //binding.ivBottomLogo.visibility = View.GONE
             binding.tvDebugModeLabel.visibility = View.VISIBLE
-            PelsTestEntryTrigger.attachTrigger(this, binding.tvDebugModeLabel)
+            PelsTestEntryTrigger.attachTrigger(this, binding.ivLogo)
         } else {
             PelsAppLog.d(PelsLogTags.LOGIN, "release build: attach trigger to bottom logo")
-            binding.ivBottomLogo.visibility = View.VISIBLE
+            //binding.ivBottomLogo.visibility = View.VISIBLE
             binding.tvDebugModeLabel.visibility = View.GONE
-            PelsTestEntryTrigger.attachTrigger(this, binding.ivBottomLogo)
+            PelsTestEntryTrigger.attachTrigger(this, binding.ivLogo)
         }
         binding.etEmployeeId.setOnFocusChangeListener { v, hasFocus ->
             if (hasFocus) {
@@ -128,7 +129,7 @@ class PelsLoginActivity : PelsBaseActivity() {
                 is PelsLoginStatus.Loading -> {
                     PelsAppLog.d(PelsLogTags.LOGIN, "UI -> Loading")
                     binding.btnLogin.isEnabled = false
-                    binding.btnLogin.text = getString(R.string.login_loading)
+                    binding.tvLoginInButton.text = getString(R.string.login_loading)
                 }
 
                 is PelsLoginStatus.Success -> {
@@ -149,14 +150,14 @@ class PelsLoginActivity : PelsBaseActivity() {
                 is PelsLoginStatus.Error -> {
                     PelsAppLog.e(PelsLogTags.LOGIN, "UI -> Error. message=${status.message}")
                     binding.btnLogin.isEnabled = true
-                    binding.btnLogin.text = getString(R.string.login_button)
+                    binding.tvLoginInButton.text = getString(R.string.login_button)
                     Toast.makeText(this, status.message, Toast.LENGTH_SHORT).show()
                 }
 
                 is PelsLoginStatus.Idle -> {
                     PelsAppLog.d(PelsLogTags.LOGIN, "UI -> Idle")
                     binding.btnLogin.isEnabled = true
-                    binding.btnLogin.text = getString(R.string.login_button)
+                    binding.tvLoginInButton.text = getString(R.string.login_button)
                 }
             }
         }
@@ -199,9 +200,8 @@ class PelsLoginActivity : PelsBaseActivity() {
     private fun setAutoCompleteTextView(){
         val items = DOLoginDBManager.getInstance().getListLoginId()
 
-        val adapter = ArrayAdapter(
+        val adapter = LoginIdAdapter(
             this,
-            android.R.layout.simple_dropdown_item_1line,
             items
         )
 

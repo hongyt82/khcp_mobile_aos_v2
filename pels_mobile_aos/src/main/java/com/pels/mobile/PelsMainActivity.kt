@@ -1,6 +1,7 @@
 package com.pels.mobile
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.ProgressBar
@@ -224,6 +225,12 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             if (fragment is PelsDocTabFragment) {
                 fragment.reloadOverlayFile(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
             }
+        }
+
+        viewModel.eventLogout.observe(this) {
+            val intent = Intent(this, PelsLoginActivity::class.java)
+            startActivity(intent)
+            finish()
         }
 
         sharedViewModel.eventDeleteDocument.observe(this){ listDocInfo->

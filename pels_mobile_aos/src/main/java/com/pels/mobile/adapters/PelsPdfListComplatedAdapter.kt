@@ -1,11 +1,11 @@
 package com.pels.mobile.adapters
 
 import android.content.Context
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.ImageView
 import android.widget.TextView
 import com.pels.mobile.R
 import com.pels.mobile.datas.DownloadedDocumentInfo
@@ -31,6 +31,7 @@ class PelsPdfListComplatedAdapter(
                 .inflate(R.layout.item_pdf_list_complated_row, parent, false)
 
             holder = ViewHolder(
+                ivStack = view.findViewById(R.id.ivStack) as ImageView,
                 tvUploadStatus = view.findViewById(R.id.tvUploadStatus) as TextView,
                 tvType = view.findViewById(R.id.tvType) as TextView,
                 tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
@@ -50,18 +51,32 @@ class PelsPdfListComplatedAdapter(
 
         val item = getItem(position)
 
+        holder.ivStack.setImageResource( when(item.updateStatus){
+            "W" -> R.drawable.stack_wating
+            "S" -> R.drawable.stack_sending
+            "E" -> R.drawable.stack_fail
+            else -> R.drawable.stack_completed
+        })
+
         holder.tvUploadStatus.text = when(item.updateStatus){
             "W" -> "대기중"
-            "S" -> "전송중"
-            "E" -> "실패"
-            else -> "전송완료"
+            "S" -> "전송 중"
+            "E" -> "전송 실패"
+            else -> "전송 완료"
         }
 
         holder.tvUploadStatus.setTextColor(when(item.updateStatus){
-            "W" -> Color.RED
-            "S" -> Color.GREEN
-            "E" -> Color.BLUE
-            else -> Color.DKGRAY
+            "W" -> 0xFF1F2A44.toInt()
+            "S" -> 0xFFD89614.toInt()
+            "E" -> 0xFFC73E3E.toInt()
+            else -> 0xFF0E7C3A.toInt()
+        })
+
+        holder.tvUploadStatus.setBackgroundResource(when(item.updateStatus){
+            "W" -> R.drawable.border_fill_wating
+            "S" -> R.drawable.border_fill_sending
+            "E" -> R.drawable.border_fill_fail
+            else -> R.drawable.border_fill_completed
         })
 
         holder.tvProjectName.text = item.docInfo.CHCK_TITL ?: "-"
@@ -93,6 +108,7 @@ class PelsPdfListComplatedAdapter(
     }
 
     data class ViewHolder(
+        val ivStack: ImageView,
         val tvUploadStatus: TextView,
         val tvType: TextView,
         val tvDocNumber: TextView,

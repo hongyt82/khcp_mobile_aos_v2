@@ -1,84 +1,125 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:padding="10dp"
     android:gravity="center_vertical">
 
-    <TextView
-        android:id="@+id/tvUploadStatus"
+    <LinearLayout
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="상태"/>
+        android:layout_gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:id="@+id/tvCheckSno"
-        android:layout_width="70dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="시험번호" />
+        <ImageView
+            android:id="@+id/ivStack"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="5dp"
+            app:srcCompat="@drawable/stack_wating" />
+
+        <TextView
+            android:id="@+id/tvUploadStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/border_fill_wating"
+            android:gravity="center"
+            android:paddingLeft="8dp"
+            android:paddingTop="5dp"
+            android:paddingRight="8dp"
+            android:paddingBottom="5dp"
+            android:text="대기 중"
+            android:textColor="#1F2A44"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tvType"
         android:layout_width="50dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="타입" />
+        android:text="타입"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvDocNumber"
         android:layout_width="150dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="절차서번호" />
+        android:text="절차서번호"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvDocName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="start"
         android:minWidth="200dp"
-        android:text="절차서명" />
+        android:text="절차서명"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvCheckSno"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:text="시험번호"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvProjectName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:gravity="start"
         android:minWidth="200dp"
-        android:text="시험명" />
+        android:text="시험명"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvPeriod"
         android:layout_width="200dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="시험기간" />
+        android:text="시험기간"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvUserName"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="점검자" />
+        android:text="점검자"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 
 
     <TextView
         android:id="@+id/tvCreateDate"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
         android:text="등록일"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold"
         android:visibility="gone" />
 
     <TextView
         android:id="@+id/tvCompletedDate"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="0000.00.00" />
+        android:text="0000.00.00"
+        android:textColor="@color/black"
+        android:textSize="16sp"
+        android:textStyle="bold" />
 </LinearLayout>

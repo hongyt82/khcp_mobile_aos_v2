@@ -36,6 +36,7 @@
     <string name="menu_custom3">CUSTOM3</string>
 
     <!-- Sidebar: current work info -->
+    <string name="preject_name">PELS</string>
     <string name="sidebar_current_work_info">■ 현재 작업 정보</string>
 
     <!-- MainViewModel: category titles -->

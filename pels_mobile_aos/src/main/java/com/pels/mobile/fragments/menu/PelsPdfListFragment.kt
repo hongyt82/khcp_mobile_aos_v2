@@ -131,7 +131,11 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             if (parentTag == PelsMainFragmentRegistry.PdfListMode.COMPLETE) {
                 binding.listview.adapter = PelsPdfListComplatedAdapter(requireContext(), items)
             } else {
-                binding.listview.adapter = PelsPdfListAdapter(requireContext(), items)
+                val adapter = PelsPdfListAdapter(requireContext(), items)
+                binding.listview.adapter = adapter
+                adapter.listenerCheckedItem = {
+                    setBottomBarButtonEnable()
+                }
             }
         }
 
@@ -153,6 +157,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
                 sharedViewModel.loadDownloadList()
                 reloadList()
             }
+            setBottomBarButtonEnable()
         }
 
         viewModel.eventOpenDocumentSelected.observe(viewLifecycleOwner) {
@@ -237,5 +242,17 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             else -> ""
         }
         reloadList()
+    }
+
+    private fun setBottomBarButtonEnable(){
+        val adapter = binding.listview.adapter as PelsPdfListAdapter
+        val selectedItems = adapter.getSelectedItems()
+        if (selectedItems.size > 0){
+            binding.btnOpenSelected.isEnabled = true
+            binding.btnDeleteSelected.isEnabled = true
+        }else{
+            binding.btnOpenSelected.isEnabled = false
+            binding.btnDeleteSelected.isEnabled = false
+        }
     }
 }

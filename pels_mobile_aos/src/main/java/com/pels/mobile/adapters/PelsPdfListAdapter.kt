@@ -18,6 +18,15 @@ class PelsPdfListAdapter(
     private val context: Context,
     private var items: MutableList<DownloadedDocumentInfo>
 ) : BaseAdapter() {
+
+    data class CheckedItemInfo(
+        val position: Int,
+        val CHCK_SNO: Long,
+        val PWPL_ID:String,
+        val checked: Boolean
+    )
+
+    var listenerCheckedItem:((CheckedItemInfo)->Unit)? = null
     private val selectedItems = mutableSetOf<Long>() // CHCK_SNO 기준
 
     override fun getCount(): Int = items.size
@@ -85,6 +94,17 @@ class PelsPdfListAdapter(
                 selectedItems.add(id)
             } else {
                 selectedItems.remove(id)
+            }
+
+            listenerCheckedItem?.apply {
+                val item = getItem(position)
+                val itemInfo = CheckedItemInfo(
+                    position,
+                    item.docInfo.CHCK_SNO,
+                    item.docInfo.PWPL_ID?:"",
+                    isChecked
+                )
+                invoke(itemInfo)
             }
         }
 

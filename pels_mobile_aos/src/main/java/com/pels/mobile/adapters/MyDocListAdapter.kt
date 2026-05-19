@@ -6,8 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
-import android.widget.GridView
-import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ListView
 import android.widget.TextView
 import com.pels.mobile.R
@@ -29,8 +28,10 @@ class MyDocListAdapter (
         val holder: ViewHolder
 
         if (convertView == null) {
-            view = LayoutInflater.from(context).inflate(R.layout.item_mydoc_list, parent, false)
+            view = LayoutInflater.from(context).inflate(R.layout.item_mydoc_list_row, parent, false)
             holder = ViewHolder(
+                ivStack = view.findViewById(R.id.ivStack) as ImageView,
+                tvDownloadStatus = view.findViewById(R.id.tvDownloadStatus) as TextView,
                 tvProjectName = view.findViewById(R.id.tvProjectName) as TextView,
                 tvDocNumber = view.findViewById(R.id.tvDocNumber) as TextView,
                 tvDocName = view.findViewById(R.id.tvDocName) as TextView,
@@ -39,7 +40,6 @@ class MyDocListAdapter (
                 tvProjectState = view.findViewById(R.id.tvProjectState) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
                 tvType = view.findViewById(R.id.tvType) as TextView,
-                tvDownload = view.findViewById(R.id.tvDownload) as TextView,
                 tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView
             )
             view.tag = holder
@@ -49,6 +49,8 @@ class MyDocListAdapter (
         }
 
         val item = getItem(position)
+
+
 
         holder.tvProjectName.text = item.CHCK_TITL ?: "-"
         holder.tvDocNumber.text = item.PRCDOC_NO ?: "-"
@@ -62,12 +64,26 @@ class MyDocListAdapter (
             else if (item.PRSTS_CFY == "F") Color.BLUE
             else Color.BLACK)
         holder.tvCreateDate.text = item.CHCK_STRT_DT ?: "0000.00.00"
-        holder.tvDownload.text = if(item.isDownloadCompleted) "다운완료" else ""
-        holder.tvDownload.setTextColor(Color.RED)
         holder.tvCheckSno.text = "${item.CHCK_SNO}"
+        setDownloadStatus(item.isDownloadCompleted, holder)
 
 
         return view
+    }
+
+    private fun setDownloadStatus(isDownloadCompleted: Boolean, holder: ViewHolder){
+        if (isDownloadCompleted) {
+            holder.ivStack.setImageResource(R.drawable.stack_wating)
+            holder.tvDownloadStatus.setBackgroundResource(R.drawable.border_fill_wating)
+            holder.tvDownloadStatus.setText("다운로드 가능")
+            holder.tvDownloadStatus.setTextColor(0xFF1F2A44.toInt())
+
+        }else{
+            holder.ivStack.setImageResource(R.drawable.stack_completed)
+            holder.tvDownloadStatus.setBackgroundResource(R.drawable.border_fill_completed)
+            holder.tvDownloadStatus.text = "다운로드 완료"
+            holder.tvDownloadStatus.setTextColor(0xFF0E7C3A.toInt())
+        }
     }
 
     fun updateData(newItems: List<ExamItem>) {
@@ -83,7 +99,7 @@ class MyDocListAdapter (
         }
     }
 
-    fun updateDownloadStatus(chckSno: Long, status: String, listView: ListView, isDownloadComplated: Boolean) {
+    fun updateDownloadStatus(chckSno: Long, status: String, listView: ListView, isDownloadCompleted: Boolean) {
         val index = items.indexOfFirst { it.CHCK_SNO == chckSno }
         if (index == -1) return
 
@@ -95,13 +111,15 @@ class MyDocListAdapter (
         if (index in first..last) {
             val view = listView.getChildAt(index - first)
             val holder = view.tag as MyDocListAdapter.ViewHolder
-            holder.tvDownload.text = if (isDownloadComplated) "다운완료" else ""
+            setDownloadStatus(isDownloadCompleted, holder)
         } else {
             notifyDataSetChanged()
         }
     }
 
     private data class ViewHolder(
+        val ivStack: ImageView,
+        val tvDownloadStatus: TextView,
         val tvProjectName: TextView,
         val tvDocNumber: TextView,
         val tvDocName: TextView,
@@ -110,7 +128,6 @@ class MyDocListAdapter (
         val tvProjectState: TextView,
         val tvCreateDate: TextView,
         val tvType: TextView,
-        val tvDownload: TextView,
         val tvCheckSno: TextView
     )
 }

@@ -10,67 +10,63 @@
             type="com.pels.mobile.viewmodel.PelsMainViewModel" />
     </data>
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="@dimen/header_height"
-        android:background="#E0E0E0"
+        android:layout_height="wrap_content"
+        android:background="@color/pels_menu_background"
         android:elevation="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="@dimen/header_content_spacing"
-        android:paddingEnd="@dimen/header_content_spacing">
+        android:paddingTop="10dp"
+        android:paddingEnd="@dimen/header_content_spacing"
+        android:paddingBottom="10dp">
 
         <!-- 좌측: 사이드바 토글 버튼 (고정, 넓이 축소) -->
         <ImageView
             android:id="@+id/btnToggleSidebar"
             android:layout_width="@dimen/header_sidebar_btn_size"
             android:layout_height="@dimen/header_sidebar_btn_size"
+            android:layout_gravity="center_vertical|left"
             android:background="?attr/selectableItemBackground"
-            android:padding="8dp"
             android:contentDescription="@null"
-            android:src="@android:drawable/ic_menu_sort_by_size"
-            app:tint="#333333" />
+            android:src="@drawable/ic_menu2" />
 
         <!-- 중앙: 제목·부가정보 (경계 안에 맞춰 표시, 폰/태블릿 대응) -->
-        <FrameLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
             android:paddingStart="8dp"
             android:paddingEnd="8dp">
 
-            <com.pels.mobile.views.PelsBoundaryFitTextView
-                android:id="@+id/tvHeaderTitle"
+            <TextView
+                android:id="@+id/tvSubTitle"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_gravity="center_horizontal|left"
-                android:gravity="center_vertical"
-                android:text="@{viewModel.headerState.title}"
-                android:textColor="#333333"
-                android:textSize="@dimen/header_text_size" />
-
-            <Space
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-            <com.pels.mobile.views.PelsBoundaryFitTextView
-                android:id="@+id/tvHeaderSubInfo"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginStart="12dp"
-                android:gravity="center_vertical"
-                android:text="@{viewModel.headerState.subInfo}"
-                android:textColor="#333333"
-                android:textSize="@dimen/header_text_size"
+                android:text="@{viewModel.headerSubTile}"
+                android:textColor="#8B94A7"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="@{viewModel.headerTile}"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
                 android:textStyle="bold" />
-        </FrameLayout>
+        </LinearLayout>
 
         <!-- 우측: 네트워크 상태 표기 (넓이 축소) -->
-        <View
-            android:layout_width="@dimen/header_status_bar_width"
-            android:layout_height="@dimen/header_status_bar_height"
-            app:networkStatusColor="@{viewModel.networkStatusColor}"
-            tools:background="#66BB6A" />
-    </LinearLayout>
+        <com.pels.mobile.views.ViewCheckWifi
+            android:id="@+id/viewCheckWifi"
+            android:layout_width="100dp"
+            android:layout_height="30dp"
+            android:layout_gravity="right|center_vertical"
+            app:statusWifi="@{viewModel.networkStatus}" />
+    </FrameLayout>
 </layout>

@@ -86,28 +86,53 @@
                 android:showDividers="middle">
 
                 <Button
-                    android:id="@+id/btnUpdate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="전체 업데이트"
-                    android:onClick="@{()->viewModel.onClickedUpdate()}" />
-
-                <Button
                     android:id="@+id/btnDeleteSelected"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:background="@drawable/border_btn_round"
+                    android:drawableLeft="@drawable/ic_delete_select"
+                    android:enabled="false"
+                    android:minWidth="100dp"
+                    android:onClick="@{()->viewModel.onClickedDelete()}"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
                     android:text="삭제"
-                    android:onClick="@{()->viewModel.onClickedDelete()}" />
+                    android:textColor="@color/text_color_btn_round" />
+
+                <Space
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+
+                <Button
+                    android:id="@+id/btnUpdate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="right"
+                    android:layout_marginRight="10dp"
+                    android:background="@drawable/border_btn_round"
+                    android:drawableLeft="@drawable/ic_circle_select"
+                    android:minWidth="160dp"
+                    android:onClick="@{()->viewModel.onClickedUpdate()}"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="전체 업데이트"
+                    android:textColor="@color/text_color_btn_round" />
 
                 <Button
                     android:id="@+id/btnOpenSelected"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="열기"
-                    android:onClick="@{()->viewModel.onClickedOpenSelected()}" />
+                    android:layout_gravity="right"
+                    android:background="@drawable/border_btn_green"
+                    android:drawableLeft="@drawable/ic_open_select"
+                    android:enabled="false"
+                    android:minWidth="150dp"
+                    android:onClick="@{()->viewModel.onClickedOpenSelected()}"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:text="선택 열기"
+                    android:textColor="@color/text_color_btn_green" />
             </LinearLayout>
         </LinearLayout>
 

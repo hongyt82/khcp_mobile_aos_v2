@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- disable -->
+    <item
+        android:state_enabled="false"
+        android:color="#8B94A7" />
+
+    <!-- enable -->
+    <item
+        android:state_enabled="true"
+        android:color="#000000" />
+
+</selector>

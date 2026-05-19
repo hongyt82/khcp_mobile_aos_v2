@@ -29,8 +29,9 @@
                     android:layout_gravity="center"
                     android:layout_marginLeft="10dp"
                     android:layout_marginRight="10dp"
-                    app:srcCompat="@drawable/pdf_viewer_ic_arrow_back_alt"
-                    android:onClick="@{()->viewModel.onClickedBack()}"/>
+                    android:background="@drawable/border_btn_white"
+                    android:onClick="@{()->viewModel.onClickedBack()}"
+                    app:srcCompat="@drawable/ic_back_button" />
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
