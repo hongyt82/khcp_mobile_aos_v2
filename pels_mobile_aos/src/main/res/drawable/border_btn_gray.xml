@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- disable -->
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+
+            <solid android:color="#F2F4F7" />
+
+            <corners android:radius="8dp" />
+
+        </shape>
+    </item>
+
+    <!-- enable -->
+    <item android:state_enabled="true">
+
+        <shape android:shape="rectangle">
+
+            <solid android:color="#E6E9EE" />
+
+            <corners android:radius="8dp" />
+
+        </shape>
+
+    </item>
+
+</selector>

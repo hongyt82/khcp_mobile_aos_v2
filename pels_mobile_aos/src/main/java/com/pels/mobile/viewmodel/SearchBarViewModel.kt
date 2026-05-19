@@ -11,6 +11,8 @@ class SearchBarViewModel : ViewModel() {
     val eventBtnClickedNext = MutableLiveData<Unit>()
     val eventSearch = MutableLiveData<String>()
 
+    val eventSeachBtnClicked = MutableLiveData<Unit>()
+
     fun onClickedClose(){
         eventBtnClickedClose.postValue(Unit)
     }
@@ -21,5 +23,9 @@ class SearchBarViewModel : ViewModel() {
 
     fun onClickedNext() {
         eventBtnClickedNext.postValue(Unit)
+    }
+
+    fun onClickedSearch(){
+        eventSeachBtnClicked.postValue(Unit)
     }
 }

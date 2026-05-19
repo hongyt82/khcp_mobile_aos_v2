@@ -12,16 +12,9 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_popup"
+        android:background="@drawable/border_round_gray"
+        android:orientation="horizontal"
         android:padding="10dp">
-
-        <ImageButton
-            android:id="@+id/btn_close"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginRight="10dp"
-            android:onClick="@{()->viewModel.onClickedClose()}"
-            app:srcCompat="@drawable/ic_close" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -33,13 +26,15 @@
                 android:id="@+id/tvPageNum"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@{viewModel.curPageNumberText}" />
+                android:text="@{viewModel.curPageNumberText}"
+                android:textColor="@color/black" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="5dp"
-                android:text="Page" />
+                android:text="Page"
+                android:textColor="@color/black" />
         </LinearLayout>
 
         <ImageView
@@ -48,31 +43,34 @@
             android:layout_marginLeft="10dp"
             android:layout_marginRight="10dp"
             android:scaleType="fitXY"
-            app:srcCompat="@android:drawable/dark_header" />
+            app:srcCompat="@drawable/ic_divider_h_menu_dark" />
 
         <ImageButton
             android:id="@+id/btn_add_page"
             style="@android:style/Widget.ImageButton"
-            android:layout_width="50dp"
+            android:layout_width="60dp"
             android:layout_height="50dp"
+            android:background="@drawable/border_btn_gray"
             android:onClick="@{()->viewModel.onClickedAddPage()}"
             android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_add_page" />
+            app:srcCompat="@drawable/ic_page_add" />
 
         <ImageButton
             android:id="@+id/btn_sub_page"
             style="@android:style/Widget.ImageButton"
-            android:layout_width="50dp"
+            android:layout_width="60dp"
             android:layout_height="50dp"
+            android:background="@drawable/border_btn_gray"
             android:onClick="@{()->viewModel.onClickedSubPage()}"
             android:scaleType="fitCenter"
-            app:srcCompat="@drawable/ic_sub_page" />
+            app:srcCompat="@drawable/ic_page_delete" />
 
         <ImageButton
             android:id="@+id/btn_reload_page"
             style="@android:style/Widget.ImageButton"
-            android:layout_width="50dp"
+            android:layout_width="60dp"
             android:layout_height="50dp"
+            android:background="@drawable/border_btn_white"
             android:onClick="@{()->viewModel.onClickedReloadPage()}"
             android:scaleType="fitCenter"
             android:visibility="gone"
@@ -90,13 +88,14 @@
                 android:layout_marginLeft="10dp"
                 android:layout_marginRight="10dp"
                 android:scaleType="fitXY"
-                app:srcCompat="@android:drawable/dark_header" />
+                app:srcCompat="@drawable/ic_divider_h_menu_dark" />
 
             <ImageButton
                 android:id="@+id/btn_add_textbox"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="50dp"
+                android:layout_width="60dp"
                 android:layout_height="50dp"
+                android:background="@drawable/border_btn_gray"
                 android:onClick="@{()->viewModel.onClickedAddTextbox()}"
                 android:scaleType="fitCenter"
                 app:srcCompat="@drawable/ic_add_textbox" />
@@ -104,11 +103,12 @@
             <ImageButton
                 android:id="@+id/btn_add_camerabox"
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="50dp"
+                android:layout_width="60dp"
                 android:layout_height="50dp"
+                android:background="@drawable/border_btn_gray"
                 android:onClick="@{()->viewModel.onClickedAddCamerabox()}"
                 android:scaleType="fitCenter"
-                app:srcCompat="@drawable/ic_add_camera" />
+                app:srcCompat="@drawable/ic_camera_add" />
         </LinearLayout>
 
         <LinearLayout
@@ -125,17 +125,42 @@
                 android:layout_marginRight="10dp"
                 android:layout_weight="1"
                 android:scaleType="fitXY"
-                app:srcCompat="@android:drawable/dark_header" />
+                app:srcCompat="@drawable/ic_divider_h_menu_dark" />
 
             <ImageButton
                 style="@android:style/Widget.ImageButton"
-                android:layout_width="50dp"
+                android:layout_width="60dp"
                 android:layout_height="50dp"
                 android:layout_weight="1"
+                android:background="@drawable/border_btn_gray"
                 android:onClick="@{()->viewModel.onClickedAddAuditorBox()}"
                 android:scaleType="centerCrop"
                 app:srcCompat="@drawable/ic_auditor" />
 
         </LinearLayout>
+
+        <ImageView
+            android:id="@+id/imageView4"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="10dp"
+            android:layout_marginRight="10dp"
+            android:layout_weight="1"
+            android:scaleType="fitXY"
+            app:srcCompat="@drawable/ic_divider_h_menu_dark" />
+
+        <Button
+            android:id="@+id/btn_close"
+            android:layout_width="60dp"
+            android:layout_height="50dp"
+            android:layout_marginRight="10dp"
+            android:background="@drawable/border_btn_gray"
+            android:onClick="@{()->viewModel.onClickedClose()}"
+            android:text="닫기"
+            android:textColor="@color/black"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
     </LinearLayout>
+
 </layout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 배경: 투명 -->
+    <solid android:color="#E6E9EE"/>
+
+    <!-- 테두리 -->
+    <stroke
+        android:width="2dp"
+        android:color="#8B94A7"/>
+
+    <!-- 모서리 둥글게 (옵션) -->
+    <corners android:radius="8dp"/>
+
+</shape>

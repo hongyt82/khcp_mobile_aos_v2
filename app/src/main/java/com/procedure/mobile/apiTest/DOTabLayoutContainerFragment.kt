@@ -96,30 +96,30 @@ class DOTabLayoutContainerFragment : Fragment(){
             Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
         }
 
-        SendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
-            when (status) {
-                SendQueueManager.SEND_QUEUE_STATUS.done ->{
-                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
-                }
-                SendQueueManager.SEND_QUEUE_STATUS.sending -> {
-                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
-                }
-                else -> {
-                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
-                }
-            }
-        }
-
-        NetworkMonitor.changeNetworkStatus.observe(viewLifecycleOwner) { status ->
-            when (status) {
-                NetworkMonitor.NETWORK_STATUS.connected -> {
-                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.connected)
-                }
-                NetworkMonitor.NETWORK_STATUS.disconnected -> {
-                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.disconnected)
-                }
-            }
-        }
+//        SendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
+//            when (status) {
+//                SendQueueManager.SEND_QUEUE_STATUS.done ->{
+//                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.complated)
+//                }
+//                SendQueueManager.SEND_QUEUE_STATUS.sending -> {
+//                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.sending)
+//                }
+//                else -> {
+//                    viewModel.pdfViewerFragment?.setLogSendStatus(LOG_NETWORK_STATUS.faileSend)
+//                }
+//            }
+//        }
+//
+//        NetworkMonitor.changeNetworkStatus.observe(viewLifecycleOwner) { status ->
+//            when (status) {
+//                NetworkMonitor.NETWORK_STATUS.connected -> {
+//                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.connected)
+//                }
+//                NetworkMonitor.NETWORK_STATUS.disconnected -> {
+//                    viewModel.pdfViewerFragment?.setNetworkStatus(NETWORK_STATUS.disconnected)
+//                }
+//            }
+//        }
     }
 
     private fun initTabListFragment() {

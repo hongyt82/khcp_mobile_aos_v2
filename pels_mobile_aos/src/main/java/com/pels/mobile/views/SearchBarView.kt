@@ -28,6 +28,11 @@ class SearchBarView @JvmOverloads constructor(
         binding.viewModel = viewModel
         binding.lifecycleOwner = lifecycleOwner
         initControllers()
+
+        viewModel.eventSeachBtnClicked.observe(lifecycleOwner) {
+            val text = binding.etSearch.text.toString()
+            if(text.length > 0) viewModel.eventSearch.postValue(text)
+        }
     }
 
     private fun initControllers(){
@@ -52,6 +57,8 @@ class SearchBarView @JvmOverloads constructor(
                 // 입력 끝난 후 이벤트
             }
         })
+
+
 
         setLoadingViewVisibility(true)
     }

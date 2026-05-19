@@ -56,12 +56,12 @@ class MenuBarView  @JvmOverloads constructor(
         when (status) {
             NETWORK_STATUS.connected -> {
                 //viewModel.networkStatusResId.value = 0
-                binding.ivNetworkStatus.visibility = GONE
-                binding.ivSendQueueStatus.visibility = VISIBLE
+                //binding.ivNetworkStatus.visibility = GONE
+                //binding.ivSendQueueStatus.visibility = VISIBLE
             }
             NETWORK_STATUS.disconnected -> {
-                binding.ivNetworkStatus.visibility = VISIBLE
-                binding.ivSendQueueStatus.visibility = GONE
+                //binding.ivNetworkStatus.visibility = VISIBLE
+                //binding.ivSendQueueStatus.visibility = GONE
                 //viewModel.networkStatusResId.value = R.drawable.ic_disconnect
             }
         }

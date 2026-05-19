@@ -4,12 +4,16 @@ import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.View.GONE
+import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.daon.pdf_frame.data.LOG_NETWORK_STATUS
+import com.daon.pdf_frame.data.NETWORK_STATUS
 import com.daon.pdf_frame.data.ReqDownloadImageInfo
 import com.daon.pdf_frame.data.USER_PERMISSION
 import com.google.android.material.tabs.TabLayout
@@ -20,6 +24,9 @@ import com.pels.mobile.datas.TabItem
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.viewmodel.PelsDocTabViewModel
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketUserInfo
+import com.pels.mobile.frame.network.NetworkMonitor
+import com.pels.mobile.manager.DocUploadQueueManager
+import com.pels.mobile.manager.StrokeSendQueueManager
 import kotlin.getValue
 
 class PelsDocTabFragment : Fragment() {
@@ -56,6 +63,45 @@ class PelsDocTabFragment : Fragment() {
 
         // 🔥 핵심: 회전 복구
         restoreAfterRotation()
+
+        StrokeSendQueueManager.chageSendQueueStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                StrokeSendQueueManager.SEND_QUEUE_STATUS.done ->{
+                    setLogNetWorkStatus(LOG_NETWORK_STATUS.complated)
+                }
+                StrokeSendQueueManager.SEND_QUEUE_STATUS.sending -> {
+                    setLogNetWorkStatus(LOG_NETWORK_STATUS.sending)
+                }
+                else -> {
+                    setLogNetWorkStatus(LOG_NETWORK_STATUS.faileSend)
+                }
+            }
+        }
+
+        DocUploadQueueManager.chageUpdateQueueStatus.observe(viewLifecycleOwner) { status ->
+            when (status.status) {
+                DocUploadQueueManager.SEND_QUEUE_STATUS.done ->{
+                    setLogNetWorkStatus(LOG_NETWORK_STATUS.complated)
+                }
+                DocUploadQueueManager.SEND_QUEUE_STATUS.sending -> {
+                    setLogNetWorkStatus(LOG_NETWORK_STATUS.sending)
+                }
+                else -> {
+                    setLogNetWorkStatus(LOG_NETWORK_STATUS.faileSend)
+                }
+            }
+        }
+
+        NetworkMonitor.changeNetworkStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                NetworkMonitor.NETWORK_STATUS.connected -> {
+                    setNetworkStatus(NETWORK_STATUS.connected)
+                }
+                NetworkMonitor.NETWORK_STATUS.disconnected -> {
+                    setNetworkStatus(NETWORK_STATUS.disconnected)
+                }
+            }
+        }
     }
 
     private fun setupObservers() {
@@ -277,5 +323,28 @@ class PelsDocTabFragment : Fragment() {
         //else if(dd.docInfo.CNMR_ID == loginId) USER_PERMISSION.verifier
         //else if(dd.docInfo.ATWT_RQST_YN == "Y") USER_PERMISSION.auditor
         else USER_PERMISSION.viewer
+    }
+
+    fun setNetworkStatus(status: NETWORK_STATUS){
+        when (status) {
+            NETWORK_STATUS.connected -> {
+                binding.ivNetworkStatus.visibility = GONE
+                binding.ivSendQueueStatus.visibility = VISIBLE
+            }
+            NETWORK_STATUS.disconnected -> {
+                binding.ivNetworkStatus.visibility = VISIBLE
+                binding.ivSendQueueStatus.visibility = GONE
+            }
+        }
+    }
+
+    fun setLogNetWorkStatus(status: LOG_NETWORK_STATUS){
+        binding.ivSendQueueStatus.setImageResource(
+            when (status) {
+                LOG_NETWORK_STATUS.complated ->  R.drawable.ic_sync_completed
+                LOG_NETWORK_STATUS.sending -> R.drawable.ic_sync_send
+                LOG_NETWORK_STATUS.faileSend -> R.drawable.ic_sync_error
+            }
+        )
     }
 }

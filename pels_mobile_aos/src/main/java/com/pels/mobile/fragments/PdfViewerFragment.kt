@@ -437,6 +437,10 @@ PdfViewerFragment : Fragment() {
         binding.leftMenubarView.listenerMangExecutor = {
             showManageExecutorDialog()
         }
+
+        binding.leftMenubarView.listenerCloseMenu = {
+            showSubBarView(SUBBAR_TYPE.none)
+        }
     }
 
     private fun initSearchBarView() {

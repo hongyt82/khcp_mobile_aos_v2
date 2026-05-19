@@ -6,22 +6,22 @@
 
     <ImageButton
         android:id="@+id/btnPageFirst"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        app:srcCompat="@drawable/baseline_first_page_24" />
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_first" />
 
     <ImageButton
         android:id="@+id/btnPagePrevious"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        app:srcCompat="@drawable/baseline_arrow_back_ios_24" />
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_previous" />
 
     <EditText
         android:id="@+id/etCurrentPage"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="50dp"
         android:layout_weight="1"
         android:ems="3"
         android:focusable="true"
@@ -34,15 +34,15 @@
 
     <ImageButton
         android:id="@+id/btnPageNext"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        app:srcCompat="@drawable/baseline_arrow_forward_ios_24" />
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_next" />
 
     <ImageButton
         android:id="@+id/btnPageLast"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        app:srcCompat="@drawable/baseline_last_page_24" />
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_last" />
 </LinearLayout>

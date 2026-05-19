@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_popup"
+        android:background="@drawable/border_round_gray"
         android:orientation="vertical">
 
         <LinearLayout
@@ -23,22 +23,8 @@
             android:showDividers="middle">
 
             <ImageButton
-                android:layout_width="50dp"
-                android:layout_height="50dp"
-                android:onClick="@{()->viewModel.onClickedCose()}"
-                app:srcCompat="@drawable/ic_close" />
-
-            <ImageView
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginLeft="10dp"
-                android:layout_marginRight="10dp"
-                android:scaleType="fitXY"
-                app:srcCompat="@android:drawable/dark_header" />
-
-            <ImageButton
                 android:id="@+id/btnSelDrawmode"
-                android:layout_width="50dp"
+                android:layout_width="60dp"
                 android:layout_height="50dp"
                 android:onClick="@{()->viewModel.onClickedSelectDrawMode()}"
                 android:scaleType="fitCenter"
@@ -46,20 +32,40 @@
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnSelColor"
-                android:layout_width="50dp"
+                android:layout_width="60dp"
                 android:layout_height="50dp"
                 android:background="@drawable/btn_black_checked"
                 android:onClick="@{()->viewModel.onClickedSelectColor()}" />
 
             <TextView
                 android:id="@+id/tvSelThickness"
-                android:layout_width="50dp"
+                android:layout_width="60dp"
                 android:layout_height="50dp"
                 android:layout_gravity="center_vertical"
                 android:background="@drawable/bg_login_input"
                 android:gravity="center"
                 android:onClick="@{()->viewModel.onClickedSelectThickness()}"
                 android:text="@{viewModel.penThickness.toString()}"
+                android:textSize="24sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="10dp"
+                android:layout_marginRight="10dp"
+                android:scaleType="fitXY"
+                app:srcCompat="@drawable/ic_divider_h_menu_dark" />
+
+            <Button
+                android:id="@+id/btn_close"
+                android:layout_width="60dp"
+                android:layout_height="50dp"
+                android:layout_marginRight="10dp"
+                android:background="@drawable/border_btn_gray"
+                android:onClick="@{()->viewModel.onClickedCose()}"
+                android:text="닫기"
+                android:textColor="@color/black"
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
@@ -170,7 +176,7 @@
                 android:layout_height="50dp"
                 android:layout_weight="1"
                 android:max="@{viewModel.seekbarMax}"
-                android:min="@{viewModel.seekbarMin}"/>
+                android:min="@{viewModel.seekbarMin}" />
         </LinearLayout>
     </LinearLayout>
 </layout>

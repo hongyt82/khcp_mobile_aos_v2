@@ -17,7 +17,7 @@
         <com.pels.mobile.views.MenuBarView
             android:id="@+id/menuBarView"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
+            android:layout_height="wrap_content"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -37,27 +37,30 @@
             android:id="@+id/layoutExecutor"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
             android:layout_marginTop="10dp"
-            android:background="@drawable/bg_blue_border"
-            android:orientation="horizontal"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_green_border"
+            android:orientation="vertical"
             android:padding="10dp"
-            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/menuBarView">
 
             <TextView
                 android:id="@+id/tvExecutorTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="수행자 : "
-                android:textColor="@color/daon_blue" />
+                android:text="수행자"
+                android:textColor="#8B94A7"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvExecutor"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="아무개"
-                android:textColor="@color/daon_blue" />
+                android:textColor="#0E7C3A"
+                android:textSize="20sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <com.pels.mobile.views.RightMenuBarView
@@ -89,10 +92,11 @@
 
         <com.pels.mobile.views.EditPageBarView
             android:id="@+id/editPageBarView"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
             android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/menuBarView" />
 
@@ -100,6 +104,8 @@
             android:id="@+id/floatingDrawingToolbox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/pdfRenderView" />
@@ -149,10 +155,11 @@
 
         <com.pels.mobile.views.LeftMenuBarView
             android:id="@+id/leftMenubarView"
-            android:layout_width="400dp"
+            android:layout_width="0dp"
             android:layout_height="0dp"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/menuBarView" />
 
