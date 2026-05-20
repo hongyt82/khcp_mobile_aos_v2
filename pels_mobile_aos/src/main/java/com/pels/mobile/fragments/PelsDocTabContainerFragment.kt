@@ -53,6 +53,7 @@ import com.pels.mobile.api.syncapi.websocket.DOWebSocketUserInfo
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketConnection
 import com.pels.mobile.api.syncapi.websocket.DORoomOpenRegistry
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketSender
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.frame.config.PelsAppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -380,16 +381,23 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
             listenerCompleteDocument = {
                 activity?.runOnUiThread {
-                    AlertDialog.Builder(context)
-                        .setTitle("알림")
-                        .setMessage("현재 문서를 완료하겠습니까? 완료 후 문서가 닫힙니다.")
-                        .setPositiveButton("확인") { _, _ ->
-                            completeDocument()
-                            this@PelsDocTabContainerFragment.listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
-                        }
-                        .setNegativeButton("취소", null)
-                        .create()
-                        .show()
+//                    AlertDialog.Builder(context)
+//                        .setTitle("알림")
+//                        .setMessage("현재 문서를 완료하겠습니까? 완료 후 문서가 닫힙니다.")
+//                        .setPositiveButton("확인") { _, _ ->
+//                            completeDocument()
+//                            this@PelsDocTabContainerFragment.listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
+//                        }
+//                        .setNegativeButton("취소", null)
+//                        .create()
+//                        .show()
+                    PelsAlertDialog(this.requireContext(),
+                        "현재 문서를 완료하시겠습니까?",
+                        "문서가 완료된 후 닫힙니다."
+                    ){
+                        completeDocument()
+                        this@PelsDocTabContainerFragment.listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)
+                    }.show()
                 }
             }
 

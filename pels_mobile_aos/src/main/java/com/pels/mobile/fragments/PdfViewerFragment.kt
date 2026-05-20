@@ -66,6 +66,7 @@ import com.pels.mobile.datas.ChatItem
 import com.pels.mobile.datas.ChatUser
 import com.pels.mobile.datas.EXECUTOR
 import com.pels.mobile.dialogs.ExecutorManagerDialog
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.frame.model.PelsLoginStatus
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.viewmodel.ChattingViewModel
@@ -460,8 +461,10 @@ PdfViewerFragment : Fragment() {
             if (curSearchResultInCurPage()) {
                 val index = pdfTextLineManager.previousSearchResult()
                 binding.pdfRenderView.gotoSearchResult(index)
+                binding.searchBarView.setSearchIndex(index)
             } else {
-                binding.pdfRenderView.gotoNearstSearchResult(pdfTextLineManager.listSearchResult)
+                val index = binding.pdfRenderView.gotoNearstSearchResult(pdfTextLineManager.listSearchResult)
+                binding.searchBarView.setSearchIndex(index)
             }
         }
 
@@ -469,8 +472,10 @@ PdfViewerFragment : Fragment() {
             if (curSearchResultInCurPage()) {
                 val index = pdfTextLineManager.nextSearchResult()
                 binding.pdfRenderView.gotoSearchResult(index)
+                binding.searchBarView.setSearchIndex(index)
             } else {
-                binding.pdfRenderView.gotoNearstSearchResult(pdfTextLineManager.listSearchResult)
+                val index = binding.pdfRenderView.gotoNearstSearchResult(pdfTextLineManager.listSearchResult)
+                binding.searchBarView.setSearchIndex(index)
             }
         }
     }
@@ -482,8 +487,10 @@ PdfViewerFragment : Fragment() {
 
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
-            val message = "${curPageNumber + 1}페이지에 새로운 페이지를 추가하시겠습니까?"
-            showAlertDialog("알림", message) {
+            val message = "${curPageNumber + 1}페이지가 추가됩니다."
+            PelsAlertDialog(this.requireContext(),
+                "새로운 페이지를 추가하시겠습니까?",
+                message) {
                 val pagPtl = binding.pdfRenderView.addPdfPage(curPageNumber)
                 if (pagPtl != null) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
@@ -493,13 +500,15 @@ PdfViewerFragment : Fragment() {
                         pagPtl.addPageSeq,
                         pagPtl.pdfPageNo)
                 }
-            }
+            }.show()
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedSubPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
-            val message = "${curPageNumber}페이지를 삭제 하시겠습니까?"
-            showAlertDialog("알림", message) {
+            val message = "${curPageNumber}페이지가 삭제됩니다."
+            PelsAlertDialog(this.requireContext(),
+                "새로운 페이지를 삭제하시겠습니까?",
+                message) {
                 val pagPtl = binding.pdfRenderView.removePdfPage(curPageNumber)
                 if (pagPtl != null) {
                     binding.menuBarView.setPageTotalCount(binding.pdfRenderView.totalPageCount)
@@ -509,7 +518,7 @@ PdfViewerFragment : Fragment() {
                         pagPtl.addPageSeq,
                         pagPtl.pdfPageNo)
                 }
-            }
+            }.show()
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedReloadPage.observe(viewLifecycleOwner) {
@@ -705,17 +714,11 @@ PdfViewerFragment : Fragment() {
     }
 
     private fun showAlertDialog(title: String, message: String, positiveLisener: () -> Unit) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(message)
-            .setPositiveButton("예") { dialog, _ ->
-                positiveLisener()
-                dialog.dismiss()
-            }
-            .setNegativeButton("아니오") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
+        PelsAlertDialog(this.requireContext(),
+            title,
+            message) {
+            positiveLisener()
+        }.show()
     }
 
     private val cameraPermissionLauncher =

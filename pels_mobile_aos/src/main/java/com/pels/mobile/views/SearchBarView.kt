@@ -49,8 +49,8 @@ class SearchBarView @JvmOverloads constructor(
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                viewModel.searchCountText.value = "0"
-                binding.tvSearchCount.visibility = GONE
+                viewModel.searchCountText.value = "0/0"
+                //binding.tvSearchCount.visibility = GONE
             }
 
             override fun afterTextChanged(s: Editable?) {
@@ -65,15 +65,21 @@ class SearchBarView @JvmOverloads constructor(
 
     fun initSearching(){
         viewModel.searchText.value = ""
-        viewModel.searchCountText.value = "0"
-        binding.tvSearchCount.visibility = GONE
+        viewModel.searchCountText.value = "0/0"
+        viewModel.totalSearchCount = 0
+        //binding.tvSearchCount.visibility = GONE
     }
 
     fun setSearchCount(count: Int) {
-        binding.tvSearchCount.visibility = VISIBLE
+        //binding.tvSearchCount.visibility = VISIBLE
         val imm = binding.etSearch.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(binding.etSearch.windowToken, 0)
-        viewModel.searchCountText.value = count.toString()
+        viewModel.totalSearchCount = count
+        viewModel.searchCountText.value = "1/${count}"
+    }
+
+    fun setSearchIndex(index: Int) {
+        viewModel.searchCountText.value = "${index+1}/${viewModel.totalSearchCount}"
     }
 
     fun setLoadingViewVisibility(isLoading: Boolean) {

@@ -246,8 +246,12 @@ class DOFileManager() {
         return executorTableDao.getList(chckSno, pwplId)
     }
 
-    fun deleteExecutor(chckSno: Long, pwplId: String):Int{
+    fun deleteExecutorList(chckSno: Long, pwplId: String):Int{
         return executorTableDao.delete(chckSno, pwplId)
+    }
+
+    fun deleteExecutor(executor: EXECUTOR):Int{
+        return executorTableDao.deleteItem(executor.CHCK_SNO, executor.PWPL_ID, executor.executor_id)
     }
 
     fun setExecutorMain(em: EXECUTOR_MAIN):Long{

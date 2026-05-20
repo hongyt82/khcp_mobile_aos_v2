@@ -14,6 +14,7 @@ import com.pels.mobile.adapters.ExecutorAdapter
 import com.pels.mobile.datas.EXECUTOR
 import com.pels.mobile.datas.EXECUTOR_MAIN
 import com.pels.mobile.manager.DOFileManager
+import okhttp3.internal.notifyAll
 
 class ExecutorManagerDialog (
     context: Context,
@@ -32,6 +33,8 @@ class ExecutorManagerDialog (
         val btnAdd = findViewById<Button>(R.id.btnAdd)
         val btnOk = findViewById<Button>(R.id.btnOk)
         val btnClose = findViewById<Button>(R.id.btnClose)
+
+        window?.setBackgroundDrawableResource(android.R.color.transparent)
 
         initRecyclerView(recyclerView)
 
@@ -71,6 +74,17 @@ class ExecutorManagerDialog (
         btnClose.setOnClickListener {
             dismiss()
         }
+
+        adapter.listenerDelete = { pos ->
+            val delItem = adapter.getItem(pos)
+            delItem?.let {
+                if (pos == adapter.selectedPosition) {
+                    adapter.selectedPosition = 0
+                }
+                DOFileManager.getInstance().deleteExecutor(delItem)
+                adapter.deleteItem(delItem)
+            }
+        }
     }
 
     private fun initUserList(userInfo: EXECUTOR){
@@ -94,18 +108,8 @@ class ExecutorManagerDialog (
 
 
     private fun showInputDialog(context: Context, onResult: (String) -> Unit) {
-        val editText = EditText(context)
-
-        AlertDialog.Builder(context)
-            .setTitle("이름 입력")
-            .setView(editText)
-            .setPositiveButton("확인") { _, _ ->
-                val name = editText.text.toString()
-                if (name.isNotBlank()) {
-                    onResult(name)
-                }
-            }
-            .setNegativeButton("취소", null)
-            .show()
+        ExecutorInuptNameDialog(context) { name ->
+            onResult(name)
+        }.show()
     }
 }

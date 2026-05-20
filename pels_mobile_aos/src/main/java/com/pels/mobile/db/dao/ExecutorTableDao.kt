@@ -68,6 +68,23 @@ class ExecutorTableDao(private val db: SQLiteDatabase) {
         )
     }
 
+    fun deleteItem(
+        chckSno: Long,
+        pwplId: String,
+        executorId: Long
+    ): Int {
+
+        return db.delete(
+            TABLE,
+            "CHCK_SNO=? AND PWPL_ID=? AND executor_id=?",
+            arrayOf(
+                chckSno.toString(),
+                pwplId,
+                executorId.toString()
+            )
+        )
+    }
+
     private fun cursorToItem(c: Cursor): EXECUTOR {
 
         return EXECUTOR(

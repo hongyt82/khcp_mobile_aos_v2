@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 
 class SearchBarViewModel : ViewModel() {
     val searchText = MutableLiveData<String>()
-    val searchCountText = MutableLiveData<String>()
+    val searchCountText = MutableLiveData<String>("0/0")
     val eventBtnClickedClose = MutableLiveData<Unit>()
     val eventBtnClickedPrevious = MutableLiveData<Unit>()
     val eventBtnClickedNext = MutableLiveData<Unit>()
     val eventSearch = MutableLiveData<String>()
+
+    var totalSearchCount = 0
 
     val eventSeachBtnClicked = MutableLiveData<Unit>()
 

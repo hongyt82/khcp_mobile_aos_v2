@@ -95,6 +95,7 @@ class PageNavigateView  @JvmOverloads constructor(
 
     fun setPageTotalCount(pageTotalCount:Int){
         this.pageTotalCount = pageTotalCount
+        binding.etCurrentPage.setText("${lastCurPageNumber}/${pageTotalCount}")
     }
 
 
