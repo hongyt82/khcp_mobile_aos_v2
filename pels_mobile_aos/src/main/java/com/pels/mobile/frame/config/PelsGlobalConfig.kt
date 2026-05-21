@@ -26,8 +26,8 @@ object PelsGlobalConfig {
     /**
      * 타임스탬프용 url 주소  //"http://192.168.0.234:8484/"
      */
-    private val PELS_TIME_STAMP_API_URL_DEBUG: String = if(isLocalTest) "http://192.168.0.234:8484/" else "http://10.53.0.21:7200/"
-    private val PELS_TIME_STAMP_API_URL_RELEASE: String = if(isLocalTest) "http://192.168.0.234:8484/" else "http://10.53.0.21:8200/"
+    private val PELS_TIME_STAMP_API_URL_DEBUG: String = if(isLocalTest) "http://192.168.0.7:8484/pesl/" else "http://10.53.0.21:7200/pels/"
+    private val PELS_TIME_STAMP_API_URL_RELEASE: String = if(isLocalTest) "http://192.168.0.7:8484/pels/" else "http://10.53.0.21:8200/pels/"
 
     fun getTimeStampApiUrl(): String {
         return if (!isProductionMode) PELS_TIME_STAMP_API_URL_DEBUG else PELS_TIME_STAMP_API_URL_RELEASE
@@ -37,8 +37,8 @@ object PelsGlobalConfig {
     /**
      * 웹뷰용 기본 url 주소
      */
-    private var BASE_WEBVIEW_URL_DEBUG: String = if(isLocalTest) "http://218.157.239.4:19090/pels" else "http://10.53.0.21:7200/pels"
-    private var BASE_WEBVIEW_URL_RELEASE: String = if(isLocalTest) "http://218.157.239.4:19090/pels" else "http://10.53.0.21:8200/pels"
+    private var BASE_WEBVIEW_URL_DEBUG: String = if(isLocalTest) "http://218.157.239.4:19090/pels/" else "http://10.53.0.21:7200/pels/"
+    private var BASE_WEBVIEW_URL_RELEASE: String = if(isLocalTest) "http://218.157.239.4:19090/pels/" else "http://10.53.0.21:8200/pels/"
 
     fun getBaseWebViewUrl(): String {
         return if(!isProductionMode) BASE_WEBVIEW_URL_DEBUG else BASE_WEBVIEW_URL_RELEASE

@@ -6,7 +6,7 @@
         <domain includeSubdomains="false">218.157.239.4</domain>
         <domain includeSubdomains="false">192.168.0.83</domain>
         <domain includeSubdomains="false">192.168.0.234</domain>
-        <domain includeSubdomains="false">192.168.0.26</domain>
+        <domain includeSubdomains="false">192.168.0.7</domain>
         <domain includeSubdomains="false">10.53.0.21</domain>
     </domain-config>
 </network-security-config>
