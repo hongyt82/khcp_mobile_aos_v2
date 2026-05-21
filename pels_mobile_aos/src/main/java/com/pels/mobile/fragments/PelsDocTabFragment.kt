@@ -9,6 +9,7 @@ import android.view.View.VISIBLE
 import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
+import androidx.compose.runtime.traceEventEnd
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -213,7 +214,9 @@ class PelsDocTabFragment : Fragment() {
         val listTab = viewModel.tabs.value ?: return
         listDD.forEach { dd ->
             for (tabItem in listTab) {
-                if (tabItem.docInfo?.docInfo?.CHCK_SNO == dd.docInfo.CHCK_SNO) {
+                if (tabItem.docInfo?.docInfo?.CHCK_SNO == dd.docInfo.CHCK_SNO &&
+                    tabItem.docInfo?.docInfo?.PWPL_ID == dd.docInfo.PWPL_ID
+                ) {
                     removeTabById(tabItem.id)
                     break
                 }
