@@ -17,6 +17,7 @@ import com.pels.mobile.adapters.MyDocListAdapter
 import com.pels.mobile.databinding.FragmentMydocListBinding
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.ExamItem
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.lifecycle.PelsFragmentCleanup
 import com.pels.mobile.manager.lifecycle.PelsFragmentStaticRefReleasable
@@ -126,11 +127,16 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             viewModel.showLoading.value = false
             errorMessage?.let {
                 //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
-                android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("에러")
-                    .setMessage(it)
-                    .setPositiveButton("확인", null)
-                    .show()
+//                android.app.AlertDialog.Builder(requireContext())
+//                    .setTitle("에러")
+//                    .setMessage(it)
+//                    .setPositiveButton("확인", null)
+//                    .show()
+                PelsAlertDialog(requireContext(),
+                    "에러가 발생했습니다.",
+                    it){
+
+                }.show()
             }
         }
 

@@ -34,6 +34,7 @@ import com.pels.mobile.frame.screen.PelsScreenOrientation
 import com.pels.mobile.frame.screen.PelsScreenOrientationController
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.api.session.PelsSessionTimeoutHandler
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.frame.utils.ActivityState
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.viewmodel.PelsMainViewModel
@@ -181,11 +182,17 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         viewModel.errorMessage.observe( this) { errorMessage ->
             errorMessage?.let {
                 //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
-                android.app.AlertDialog.Builder(this)
-                    .setTitle("에러")
-                    .setMessage(it)
-                    .setPositiveButton("확인", null)
-                    .show()
+//                android.app.AlertDialog.Builder(this)
+//                    .setTitle("에러")
+//                    .setMessage(it)
+//                    .setPositiveButton("확인", null)
+//                    .show()
+
+                PelsAlertDialog(this,
+                    "에러가 발생했습니다.",
+                    it){
+
+                }.show()
             }
         }
         viewModel.navigateToMenu.observe(this) { menuType ->
@@ -278,11 +285,16 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             PelsPdfListFragment.getInstance(PdfListMode.PROGRESS).reloadList()
             PelsPdfListFragment.getInstance(PdfListMode.COMPLETE).reloadList()
 
-            AlertDialog.Builder(this)
-                .setTitle("알림")
-                .setMessage("업데이트 완료")
-                .setPositiveButton("확인", null)
-                .show()
+//            AlertDialog.Builder(this)
+//                .setTitle("알림")
+//                .setMessage("업데이트 완료")
+//                .setPositiveButton("확인", null)
+//                .show()
+            PelsAlertDialog(this,
+                "업데이트가 완료됬습니다.",
+                ""){
+
+            }.show()
         }
 
         sharedViewModel.eventChangeLists.observe(this){
@@ -373,11 +385,17 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 }
 
             }catch (e: Exception){
-                AlertDialog.Builder(this)
-                    .setTitle("알림")
-                    .setMessage("${e.message}")
-                    .setPositiveButton("확인", null)
-                    .show()
+//                AlertDialog.Builder(this)
+//                    .setTitle("알림")
+//                    .setMessage("${e.message}")
+//                    .setPositiveButton("확인", null)
+//                    .show()
+
+                PelsAlertDialog(this,
+                    "알림",
+                    "${e.message}"){
+
+                }.show()
             }
         }
     }

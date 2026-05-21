@@ -28,6 +28,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.pels.mobile.datas.DownloadedDocumentInfo
 import com.pels.mobile.datas.PDF_INFO
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.PelsMainFragmentRegistry
 import com.pels.mobile.viewmodel.PelsPdfDownloadViewModel
@@ -668,11 +669,17 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
             errorMessage?.let {
                 //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
-                android.app.AlertDialog.Builder(requireContext())
-                    .setTitle("에러")
-                    .setMessage(it)
-                    .setPositiveButton("확인", null)
-                    .show()
+//                android.app.AlertDialog.Builder(requireContext())
+//                    .setTitle("에러")
+//                    .setMessage(it)
+//                    .setPositiveButton("확인", null)
+//                    .show()
+
+                PelsAlertDialog(requireContext(),
+                    "에러가 발생했습니다.",
+                    it){
+
+                }.show()
             }
         }
 

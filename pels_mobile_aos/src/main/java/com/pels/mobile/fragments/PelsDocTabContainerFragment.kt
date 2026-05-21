@@ -54,6 +54,7 @@ import com.pels.mobile.api.syncapi.websocket.DOWebSocketConnection
 import com.pels.mobile.api.syncapi.websocket.DORoomOpenRegistry
 import com.pels.mobile.api.syncapi.websocket.DOWebSocketSender
 import com.pels.mobile.dialogs.PelsAlertDialog
+import com.pels.mobile.dialogs.PelsConfirmDialog
 import com.pels.mobile.frame.config.PelsAppLog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -115,14 +116,19 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                 // 해당 Room 은 실제로 뷰어가 열리지 않았으므로 Registry 에도 닫힌 상태로 정리해 둔다.
                 DORoomOpenRegistry.markClosed(roomId)
                 activity?.runOnUiThread {
-                    AlertDialog.Builder(context)
-                        .setTitle("알림")
-                        .setMessage("이미 이 문서는 다른 탭에서 열려 있습니다.")
-                        .setPositiveButton("확인") { _, _ ->
-                            // 중복 접속이므로 PdfViewer로 진입하지 않고 목록 화면을 유지한다.
-                            //loadTabListFragment()
-                        }
-                        .show()
+//                    AlertDialog.Builder(context)
+//                        .setTitle("알림")
+//                        .setMessage("이미 이 문서는 다른 탭에서 열려 있습니다.")
+//                        .setPositiveButton("확인") { _, _ ->
+//                            // 중복 접속이므로 PdfViewer로 진입하지 않고 목록 화면을 유지한다.
+//                            //loadTabListFragment()
+//                        }
+//                        .show()
+                    PelsAlertDialog(requireContext(),
+                        "이미 열려있는 문서입니다.",
+                        ""){
+
+                    }.show()
                 }
             },
         )
@@ -391,7 +397,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 //                        .setNegativeButton("취소", null)
 //                        .create()
 //                        .show()
-                    PelsAlertDialog(this.requireContext(),
+                    PelsConfirmDialog(this.requireContext(),
                         "현재 문서를 완료하시겠습니까?",
                         "문서가 완료된 후 닫힙니다."
                     ){

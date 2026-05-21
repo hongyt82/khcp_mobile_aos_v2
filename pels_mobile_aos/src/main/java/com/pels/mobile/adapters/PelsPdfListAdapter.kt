@@ -51,7 +51,7 @@ class PelsPdfListAdapter(
                 tvPeriod = view.findViewById(R.id.tvPeriod) as TextView,
                 tvUserName = view.findViewById(R.id.tvUserName) as TextView,
                 tvCreateDate = view.findViewById(R.id.tvCreateDate) as TextView,
-                checkBox = view.findViewById(R.id.checkBox) as CheckBox,
+                checkBox = view.findViewById(R.id.checkBox) as ImageView,
                 tvCheckSno = view.findViewById(R.id.tvCheckSno) as TextView
             )
             view.tag = holder
@@ -82,20 +82,24 @@ class PelsPdfListAdapter(
 
 
         val id = item.docInfo.CHCK_SNO ?: -1
-        // 기존 리스너 제거 (재사용 대응)
-        holder.checkBox.setOnCheckedChangeListener(null)
+//        // 기존 리스너 제거 (재사용 대응)
+//        holder.checkBox.setOnCheckedChangeListener(null)
 
         // 상태 반영
-        holder.checkBox.isChecked = selectedItems.contains(id)
+        holder.checkBox.isSelected = selectedItems.contains(id)
+        redrawCheckBox(holder.checkBox)
 
         // 체크 이벤트
-        holder.checkBox.setOnCheckedChangeListener { _, isChecked ->
+        holder.checkBox.setOnClickListener {
+            val isChecked = !holder.checkBox.isSelected
+            holder.checkBox.isSelected = isChecked
+            redrawCheckBox(holder.checkBox)
+
             if (isChecked) {
                 selectedItems.add(id)
             } else {
                 selectedItems.remove(id)
             }
-
             listenerCheckedItem?.apply {
                 val item = getItem(position)
                 val itemInfo = CheckedItemInfo(
@@ -106,9 +110,34 @@ class PelsPdfListAdapter(
                 )
                 invoke(itemInfo)
             }
+
         }
+//        holder.checkBox.setOnCheckedChangeListener { _, isChecked ->
+//            if (isChecked) {
+//                selectedItems.add(id)
+//            } else {
+//                selectedItems.remove(id)
+//            }
+//
+//            listenerCheckedItem?.apply {
+//                val item = getItem(position)
+//                val itemInfo = CheckedItemInfo(
+//                    position,
+//                    item.docInfo.CHCK_SNO,
+//                    item.docInfo.PWPL_ID?:"",
+//                    isChecked
+//                )
+//                invoke(itemInfo)
+//            }
+//        }
 
         return view
+    }
+
+    fun redrawCheckBox(ivCb: ImageView){
+        ivCb.setImageResource(if(ivCb.isSelected) R.drawable.ic_checkbox_checked
+            else R.drawable.ic_checkbox_unchecked
+        )
     }
 
     fun getSelectedItems(): List<DownloadedDocumentInfo> {
@@ -125,7 +154,7 @@ class PelsPdfListAdapter(
         val tvUserName: TextView,
         val tvPeriod: TextView,
         val tvCreateDate: TextView,
-        val checkBox: CheckBox,
+        val checkBox: ImageView,
         val tvCheckSno: TextView
     )
 }

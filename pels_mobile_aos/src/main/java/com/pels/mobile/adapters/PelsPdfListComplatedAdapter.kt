@@ -87,7 +87,8 @@ class PelsPdfListComplatedAdapter(
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
         holder.tvCreateDate.text = item.docInfo.FM_CHCK_STRT_DT ?: "0000.00.00"
         holder.tvCheckSno.text = "${item.docInfo.CHCK_SNO}"
-        holder.tvCompletedDate.text = item.docInfo.COMPLETED_DT ?: "0000.00.00"
+        val complatedDate = item.docInfo.COMPLETED_DT ?: "0000.00.00"
+        holder.tvCompletedDate.text = complatedDate.replace("T", " ").substring(0, 16)
 
 
 //        val imageResId = when (item.updateStatus) {

@@ -7,7 +7,6 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
-import android.widget.ArrayAdapter
 import android.graphics.Color
 import com.pels.mobile.adapters.LoginIdAdapter
 import com.pels.mobile.api.PelsApiClient
@@ -18,6 +17,7 @@ import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.databinding.ActivityLoginBinding
 import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.api.session.PelsSessionTimeoutHandler
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.frame.utils.PelsKeyboardAvoidance
 import com.pels.mobile.frame.utils.PelsValidationUtils
@@ -151,7 +151,14 @@ class PelsLoginActivity : PelsBaseActivity() {
                     PelsAppLog.e(PelsLogTags.LOGIN, "UI -> Error. message=${status.message}")
                     binding.btnLogin.isEnabled = true
                     binding.tvLoginInButton.text = getString(R.string.login_button)
-                    Toast.makeText(this, status.message, Toast.LENGTH_SHORT).show()
+                    //Toast.makeText(this, status.message, Toast.LENGTH_SHORT).show()
+                    PelsAlertDialog(
+                        this,
+                        "존재하지 않는 사번입니다.",
+                        "정확한 사번을 입력하세요."
+                    ) {
+
+                    }.show()
                 }
 
                 is PelsLoginStatus.Idle -> {

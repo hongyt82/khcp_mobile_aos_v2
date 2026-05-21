@@ -1,7 +1,6 @@
 package com.pels.mobile.fragments
 
 import android.Manifest
-import android.app.AlertDialog
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -66,8 +65,7 @@ import com.pels.mobile.datas.ChatItem
 import com.pels.mobile.datas.ChatUser
 import com.pels.mobile.datas.EXECUTOR
 import com.pels.mobile.dialogs.ExecutorManagerDialog
-import com.pels.mobile.dialogs.PelsAlertDialog
-import com.pels.mobile.frame.model.PelsLoginStatus
+import com.pels.mobile.dialogs.PelsConfirmDialog
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.viewmodel.ChattingViewModel
 import com.pels.mobile.viewmodel.PdfViewerViewModel
@@ -488,7 +486,7 @@ PdfViewerFragment : Fragment() {
         binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber + 1}페이지가 추가됩니다."
-            PelsAlertDialog(this.requireContext(),
+            PelsConfirmDialog(this.requireContext(),
                 "새로운 페이지를 추가하시겠습니까?",
                 message) {
                 val pagPtl = binding.pdfRenderView.addPdfPage(curPageNumber)
@@ -506,7 +504,7 @@ PdfViewerFragment : Fragment() {
         binding.editPageBarView.viewModel.eventBtnClickedSubPage.observe(viewLifecycleOwner) {
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지가 삭제됩니다."
-            PelsAlertDialog(this.requireContext(),
+            PelsConfirmDialog(this.requireContext(),
                 "새로운 페이지를 삭제하시겠습니까?",
                 message) {
                 val pagPtl = binding.pdfRenderView.removePdfPage(curPageNumber)
@@ -714,7 +712,7 @@ PdfViewerFragment : Fragment() {
     }
 
     private fun showAlertDialog(title: String, message: String, positiveLisener: () -> Unit) {
-        PelsAlertDialog(this.requireContext(),
+        PelsConfirmDialog(this.requireContext(),
             title,
             message) {
             positiveLisener()
