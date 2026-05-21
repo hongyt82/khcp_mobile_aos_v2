@@ -244,55 +244,6 @@ class DrawingControllerView @JvmOverloads constructor(
 
         Log.d("test", "actionMasked=${event.actionMasked}, fingerCount=${event.pointerCount}")
 
-        when (event.actionMasked) {
-
-            MotionEvent.ACTION_DOWN -> {
-                isWaitingSecondFinger = true
-                downTime = System.currentTimeMillis()
-            }
-
-            MotionEvent.ACTION_POINTER_DOWN -> {
-                if (event.pointerCount >= 2) {
-                    isMultiTouch = true
-                    isWaitingSecondFinger = false
-                    return false
-                }
-            }
-
-            MotionEvent.ACTION_MOVE -> {
-
-                if (isWaitingSecondFinger) {
-                    val elapsed = System.currentTimeMillis() - downTime
-
-                    if (event.pointerCount >= 2) {
-                        isMultiTouch = true
-                        isWaitingSecondFinger = false
-                        return false
-                    }
-
-                    if (elapsed < 50) {
-                        return true // 아직 대기
-                    } else {
-                        isWaitingSecondFinger = false
-                    }
-                }
-
-                if (isMultiTouch) return false
-            }
-
-            MotionEvent.ACTION_POINTER_UP -> {
-                if (event.pointerCount - 1 < 2) {
-                    isMultiTouch = false
-                }
-            }
-
-            MotionEvent.ACTION_UP,
-            MotionEvent.ACTION_CANCEL -> {
-                isMultiTouch = false
-                isWaitingSecondFinger = false
-            }
-        }
-
         // 🔥 여기부터 진짜 드로잉 로직
 
         val invMatrix = Matrix()
@@ -301,19 +252,48 @@ class DrawingControllerView @JvmOverloads constructor(
         invMatrix.mapPoints(touchPoint)
 
         when (event.actionMasked) {
+            MotionEvent.ACTION_POINTER_DOWN -> {
 
+                // 두손가락 진입
+                isMultiTouch = true
+
+                // 현재 stroke 제거
+                cancelCurrentStroke()
+
+                // 부모가 인터셉트 가능하게
+                parent?.requestDisallowInterceptTouchEvent(false)
+
+                // 현재 이벤트 스트림 종료
+                return false
+            }
             MotionEvent.ACTION_DOWN -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+
+                isMultiTouch = false
                 doEditing = true
+
                 if (drawingMode != DRAW_MODE.eraser) {
                     currentPath = Path().apply {
                         moveTo(touchPoint[0], touchPoint[1])
                     }
+
                     currentStrokeId = newStrokeId()
-                    paths.add(StrokeData(currentStrokeId, currentPath, Paint(currentPaint)))
+
+                    paths.add(
+                        StrokeData(
+                            currentStrokeId,
+                            currentPath,
+                            Paint(currentPaint)
+                        )
+                    )
                 }
             }
 
             MotionEvent.ACTION_MOVE -> {
+                if (isMultiTouch) {
+                    return false
+                }
+
                 if (drawingMode != DRAW_MODE.eraser) {
                     currentPath.lineTo(touchPoint[0], touchPoint[1])
                 } else {
@@ -321,26 +301,67 @@ class DrawingControllerView @JvmOverloads constructor(
                 }
             }
 
-            MotionEvent.ACTION_UP -> {
+            MotionEvent.ACTION_UP,
+            MotionEvent.ACTION_CANCEL-> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+
+                if (isMultiTouch) {
+                    isMultiTouch = false
+                    doEditing = false
+                    return false
+                }
+
                 if (doEditing) {
+
                     originPaths.clear()
                     originPaths.addAll(getPaths())
+
                     listenerChangePaths?.invoke(
-                        DrawingInfosForPage(pageNo, getPaths(), pageDataSeq)
+                        DrawingInfosForPage(
+                            pageNo,
+                            getPaths(),
+                            pageDataSeq
+                        )
                     )
 
                     if (drawingMode != DRAW_MODE.eraser) {
                         listenerChangePath?.invoke(
-                            Pair(pageNo, StrokeData(currentStrokeId, currentPath, currentPaint).toModel())
+                            Pair(
+                                pageNo,
+                                StrokeData(
+                                    currentStrokeId,
+                                    currentPath,
+                                    currentPaint
+                                ).toModel()
+                            )
                         )
                     }
                 }
+
                 doEditing = false
             }
         }
 
         invalidate()
         return true
+    }
+
+    private fun cancelCurrentStroke() {
+
+        if (drawingMode != DRAW_MODE.eraser) {
+            paths.removeAll { it.id == currentStrokeId }
+        }
+
+        currentPath.reset()
+
+        if (pageDataSeq > 0) {
+            pageDataSeq--
+        }
+
+        currentStrokeId = 0u
+        doEditing = false
+
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
