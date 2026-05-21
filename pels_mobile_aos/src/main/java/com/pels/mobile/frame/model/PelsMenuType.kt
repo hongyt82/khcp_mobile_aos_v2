@@ -5,6 +5,7 @@ package com.pels.mobile.frame.model
  */
 enum class PelsMenuType {
     // 문서검색(SAP) 소분류
+    SAP_SEARCH,
     DOC_OPERATING,
     DOC_GUIDE,
     DOC_PARTNER,

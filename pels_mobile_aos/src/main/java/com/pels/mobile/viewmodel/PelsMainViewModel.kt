@@ -41,6 +41,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
     // 1. 메뉴별 라벨 텍스트 관리 맵
     val menuLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
+        PelsMenuType.SAP_SEARCH to app.getString(R.string.menu_sap),
         PelsMenuType.DOC_OPERATING to app.getString(R.string.menu_operating),
         PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
@@ -58,6 +59,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     )
 
     val menuTitleLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
+        PelsMenuType.SAP_SEARCH to app.getString(R.string.menu_sap),
         PelsMenuType.DOC_OPERATING to app.getString(R.string.menu_operating),
         PelsMenuType.DOC_GUIDE to app.getString(R.string.menu_guide),
         PelsMenuType.DOC_PARTNER to app.getString(R.string.menu_partner),
@@ -153,12 +155,13 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
 
 
     // 초기 상태: 모두 접힘
-    val isSearchExpanded = MutableLiveData(false)
+    val isSearchExpanded = MutableLiveData(true)
+    val isSearchSAPExpanded = MutableLiveData(true)
 
-    //val isMyDocsExpanded = MutableLiveData(false)
-    val isMyDocsBoxExpanded = MutableLiveData(false)
-    val isOrderSearchExpanded = MutableLiveData(false)
-    val isOtherFormsExpanded = MutableLiveData(false)
+    //val isMyDocsExpanded = MutableLiveData(true)
+    val isMyDocsBoxExpanded = MutableLiveData(true)
+    val isOrderSearchExpanded = MutableLiveData(true)
+    val isOtherFormsExpanded = MutableLiveData(true)
 
     private val _showWorkInfoDialog = MutableLiveData<Boolean>()
     val showWorkInfoDialog: LiveData<Boolean> = _showWorkInfoDialog
@@ -233,13 +236,13 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         _headerTitle.value = menuLabels[menuType]
 
         val category =  when(menuType) {
+            PelsMenuType.SAP_SEARCH,
             PelsMenuType.DOC_OPERATING,
             PelsMenuType.DOC_GUIDE,
             PelsMenuType.DOC_PARTNER,
             PelsMenuType.DOC_ETC_FILE_LIST, //수행자가 직접올린 pdf리스트
+            PelsMenuType.DOC_MYDOCS,
             PelsMenuType.DOC_DRAWING -> "SEARCH"
-
-            PelsMenuType.DOC_MYDOCS -> "MY_DOCS"
 
                 // 내 문서 소분류
             PelsMenuType.MY_PENDING,
@@ -296,6 +299,7 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     fun toggleSidebar() = _isSidebarVisible.postValue(!(_isSidebarVisible.value ?: true))
     fun toggleSearch() = isSearchExpanded.postValue(!(isSearchExpanded.value ?: false))
     //fun toggleMyDocs() = isMyDocsExpanded.postValue(!(isMyDocsExpanded.value ?: false))
+    fun toggleSearchSAP() = isSearchSAPExpanded.postValue(!(isSearchSAPExpanded.value ?: false))
 
     fun toggleMyDocsBox() = isMyDocsBoxExpanded.postValue(!(isMyDocsBoxExpanded.value ?: false))
     fun toggleOrderSearch() =

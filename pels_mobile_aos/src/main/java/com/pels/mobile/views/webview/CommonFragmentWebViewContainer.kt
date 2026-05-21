@@ -694,7 +694,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                 listDoDownloadItem.remove(pdfInfo)
                 viewModel.getItemInfo(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
             }else {
-                Toast.makeText(requireContext(), "문서함에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "작업문서에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
             }
         }
 

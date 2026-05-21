@@ -85,7 +85,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <!-- 1. 문서검색(SAP) -->
+                <!-- 1. 문서검색 -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
@@ -127,60 +127,106 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
                     android:orientation="vertical"
                     android:visibility="@{viewModel.isSearchExpanded ? View.VISIBLE : View.GONE}">
 
+                    <!-- 1-1. SAP검색 -->
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="36dp"
                         android:layout_marginStart="12dp"
-                        android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_OPERATING)}">
+                        android:onClick="@{() -> viewModel.toggleSearchSAP()}">
 
-                        <androidx.appcompat.widget.AppCompatTextView
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:gravity="center_vertical"
-                            android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_OPERATING]}'
-                            android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_OPERATING ? 0xFF00FF00 : 0xAAFFFFFF}'
-                            app:autoSizeMaxTextSize="14sp"
-                            app:autoSizeMinTextSize="6sp"
-                            app:autoSizeTextType="uniform" />
+                            android:orientation="horizontal"
+                            android:paddingStart="4dp">
+                            <ImageView
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:background="@null"
+                                android:contentDescription="@null"
+                                app:arrowDownRes="@{R.mipmap.arrow_down}"
+                                app:arrowExpanded="@{viewModel.isSearchSAPExpanded}"
+                                app:arrowUpRes="@{R.mipmap.arrow_up}" />
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:gravity="center_vertical"
+                                android:maxLines="1"
+                                android:text="@{viewModel.menuLabels[PelsMenuType.SAP_SEARCH]}"
+                                android:textColor="@android:color/white"
+                                app:autoSizeMaxTextSize="16sp"
+                                app:autoSizeMinTextSize="6sp"
+                                app:autoSizeTextType="uniform" />
+                        </LinearLayout>
                     </FrameLayout>
 
-                    <FrameLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginStart="12dp"
-                        android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_GUIDE)}">
-
-                        <androidx.appcompat.widget.AppCompatTextView
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="20dp"
+                        android:orientation="vertical"
+                        android:visibility="@{viewModel.isSearchSAPExpanded ? View.VISIBLE : View.GONE}">
+                        <!-- 1-1-1. 운영절차서 -->
+                        <FrameLayout
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_GUIDE]}'
-                            android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_GUIDE ? 0xFF00FF00 : 0xAAFFFFFF}'
-                            app:autoSizeMaxTextSize="14sp"
-                            app:autoSizeMinTextSize="6sp"
-                            app:autoSizeTextType="uniform" />
-                    </FrameLayout>
+                            android:layout_height="36dp"
+                            android:layout_marginStart="12dp"
+                            android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_OPERATING)}">
 
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="36dp"
-                        android:layout_marginStart="12dp"
-                        android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_PARTNER)}">
-
-                        <androidx.appcompat.widget.AppCompatTextView
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_OPERATING]}'
+                                android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_OPERATING ? 0xFF00FF00 : 0xAAFFFFFF}'
+                                app:autoSizeMaxTextSize="14sp"
+                                app:autoSizeMinTextSize="6sp"
+                                app:autoSizeTextType="uniform" />
+                        </FrameLayout>
+                        <!-- 1-1-2. 지침서 -->
+                        <FrameLayout
                             android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_PARTNER]}'
-                            android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_PARTNER ? 0xFF00FF00 : 0xAAFFFFFF}'
-                            app:autoSizeMaxTextSize="14sp"
-                            app:autoSizeMinTextSize="6sp"
-                            app:autoSizeTextType="uniform" />
-                    </FrameLayout>
+                            android:layout_height="36dp"
+                            android:layout_marginStart="12dp"
+                            android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_GUIDE)}">
 
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_GUIDE]}'
+                                android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_GUIDE ? 0xFF00FF00 : 0xAAFFFFFF}'
+                                app:autoSizeMaxTextSize="14sp"
+                                app:autoSizeMinTextSize="6sp"
+                                app:autoSizeTextType="uniform" />
+                        </FrameLayout>
+                        <!-- 1-1-3. 협력사절차서 -->
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="36dp"
+                            android:layout_marginStart="12dp"
+                            android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_PARTNER)}">
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center_vertical"
+                                android:text='@{"- " + viewModel.menuLabels[PelsMenuType.DOC_PARTNER]}'
+                                android:textColor='@{viewModel.currentMenu == PelsMenuType.DOC_PARTNER ? 0xFF00FF00 : 0xAAFFFFFF}'
+                                app:autoSizeMaxTextSize="14sp"
+                                app:autoSizeMinTextSize="6sp"
+                                app:autoSizeTextType="uniform" />
+                        </FrameLayout>
+                    </LinearLayout>
+
+                    <!-- 1-2. 업로드파일 -->
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="36dp"
@@ -198,6 +244,7 @@
                             app:autoSizeTextType="uniform" />
                     </FrameLayout>
 
+                    <!-- 1-3. 도면 -->
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="36dp"
@@ -220,7 +267,7 @@
                 </LinearLayout>
 
                 <!-- 2. 내 문서 -->
-                <FrameLayout
+                <!--FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
                     android:layout_marginTop="16dp"
@@ -258,9 +305,9 @@
                             app:autoSizeMinTextSize="6sp"
                             app:autoSizeTextType="uniform" />
                     </LinearLayout>
-                </FrameLayout>
+                </FrameLayout-->
 
-                <!-- 3. 문서함 -->
+                <!-- 3. 작업문서 -->
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="44dp"
@@ -305,6 +352,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
                     android:orientation="vertical"
                     android:visibility="@{viewModel.isMyDocsBoxExpanded ? View.VISIBLE : View.GONE}">
 
@@ -406,6 +454,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
                     android:orientation="vertical"
                     android:visibility="@{viewModel.isOrderSearchExpanded ? View.VISIBLE : View.GONE}">
 
@@ -445,7 +494,7 @@
                 </LinearLayout>
 
                 <!-- 5. 기타양식 -->
-                <FrameLayout
+                <!--FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="8dp"
@@ -482,11 +531,12 @@
                             app:autoSizeMinTextSize="6sp"
                             app:autoSizeTextType="uniform" />
                     </LinearLayout>
-                </FrameLayout>
+                </FrameLayout>-->
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="20dp"
                     android:orientation="vertical"
                     android:visibility="@{viewModel.isOtherFormsExpanded ? View.VISIBLE : View.GONE}">
 

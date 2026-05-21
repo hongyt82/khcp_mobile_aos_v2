@@ -19,12 +19,13 @@
     <string name="login_debug_mode_label">개발전용 모드</string>
 
     <!-- MainViewModel: menu labels -->
+    <string name="menu_sap">SAP검색</string>
     <string name="menu_operating">운영절차서</string>
     <string name="menu_guide">지침서</string>
     <string name="menu_partner">협력사절차서</string>
     <string name="menu_etc_file_list">업로드파일</string>
     <string name="menu_drawing">도면</string>
-    <string name="menu_my_doc">내문서</string>
+    <string name="menu_my_doc">내검색이력</string>
     <string name="menu_sample">예제</string>
     <string name="menu_pending">대기중</string>
     <string name="menu_in_progress">진행중</string>
@@ -40,9 +41,9 @@
     <string name="sidebar_current_work_info">■ 현재 작업 정보</string>
 
     <!-- MainViewModel: category titles -->
-    <string name="category_search">문서검색(SAP)</string>
+    <string name="category_search">문서검색</string>
     <string name="category_my_docs">내 문서</string>
-    <string name="category_my_docs_box">문서함</string>
+    <string name="category_my_docs_box">작업문서</string>
     <string name="category_order">오더검색</string>
     <string name="category_other">기타양식</string>
 

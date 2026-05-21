@@ -151,7 +151,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             if (selPdfInfo?.isDownloadCompleted == true) {
                 PelsAlertDialog(requireContext(),
                     "이미 다운로드 된 문서입니다.",
-                    "문서함에서 볼 수 있습니다."){
+                    "작업문서에서 볼 수 있습니다."){
 
                 }.show()
                 return@setOnItemClickListener
@@ -174,7 +174,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             if (selPdfInfo?.isDownloadCompleted == true) {
                 PelsAlertDialog(requireContext(),
                     "이미 다운로드 된 문서입니다.",
-                    "문서함에서 볼 수 있습니다."){
+                    "작업문서에서 볼 수 있습니다."){
 
                 }.show()
                 return@setOnItemClickListener
@@ -203,8 +203,8 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
                     val adapter = binding.listview.adapter as MyDocListAdapter
                     adapter.updateDownloadStatus(item.CHCK_SNO, "D", binding.listview, true)
                     PelsAlertDialog(requireContext(),
-                        "문서함에 다운로드 완료되었습니다.",
-                        "문서함에서 볼 수 있습니다."){
+                        "작업문서에 다운로드 완료되었습니다.",
+                        "작업문서에서 볼 수 있습니다."){
 
                     }.show()
                     break
