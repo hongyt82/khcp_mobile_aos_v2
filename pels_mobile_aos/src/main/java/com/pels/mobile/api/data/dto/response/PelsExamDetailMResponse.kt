@@ -39,6 +39,25 @@ data class PelsExamDetailMResponse(
     val prcDocNm: String? = null,
 
     @SerializedName("PWPL_ID")
-    val pwplId: String? = null
+    val pwplId: String? = null,
+
+    @SerializedName("CHCK_TITLE")
+    val chckTitle: String? = null,
+
+    @SerializedName("PRSTS_CFY_NM")
+    val prstsCfyNm: String? = null,
+
+    @SerializedName("FRM_CONS_JSON")
+    val frmConsJson: String? = null,
+
+    @SerializedName("FM_CHCK_STRT_DT")
+    val fmChckStrtDt: String? = null,
+
+    @SerializedName("FM_CHCK_END_DT")
+    val fmChckEndDt: String? = null,
+
+    @SerializedName("PRSTS_CFY")
+    val prstsCfy: String? = null
+
 )
 

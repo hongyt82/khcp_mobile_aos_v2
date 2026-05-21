@@ -66,7 +66,18 @@ class PelsPdfDownloadViewModel : ViewModel(){
 
                     val item = ExamItem(
                         CHCK_SNO = CHCK_SNO,
-                        PWPL_ID = PWPL_ID
+                        PWPL_ID = PWPL_ID,
+                        PRCDOC_NM = examDetail?.prcDocNm,
+                        PRT_NO = examDetail?.prtNo,
+                        CHCK_TITL = examDetail?.chckTitle,
+                        PRSTS_CFY_NM = examDetail?.prstsCfyNm,
+                        CHKPR_ID = examDetail?.chkprId,
+                        CHKPR_FNM = examDetail?.chkprFnm,
+                        PRCDOC_NO = examDetail?.prcDocNo,
+                        FM_CHCK_STRT_DT = examDetail?.fmChckStrtDt,
+                        CHCK_END_DT = examDetail?.fmChckEndDt,
+                        PRSTS_CFY = examDetail?.prstsCfy,
+                        DOC_TYP_CD = examDetail?.docTypCd
                     )
 
                     item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
