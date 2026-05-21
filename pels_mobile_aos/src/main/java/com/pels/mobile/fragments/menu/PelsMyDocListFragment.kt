@@ -149,7 +149,11 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             selPdfInfo = viewModel.items.value?.get(position)
 
             if (selPdfInfo?.isDownloadCompleted == true) {
-                Toast.makeText(requireContext(), "이미 다운로드 된 문서입니다. 문서함에서 볼 수 있습니다.", Toast.LENGTH_SHORT).show()
+                PelsAlertDialog(requireContext(),
+                    "이미 다운로드 된 문서입니다.",
+                    "문서함에서 볼 수 있습니다."){
+
+                }.show()
                 return@setOnItemClickListener
             }
 
@@ -168,7 +172,11 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
             selPdfInfo = viewModel.items.value?.get(position)
 
             if (selPdfInfo?.isDownloadCompleted == true) {
-                Toast.makeText(requireContext(), "이미 다운로드 된 문서입니다. 문서함에서 볼 수 있습니다.", Toast.LENGTH_SHORT).show()
+                PelsAlertDialog(requireContext(),
+                    "이미 다운로드 된 문서입니다.",
+                    "문서함에서 볼 수 있습니다."){
+
+                }.show()
                 return@setOnItemClickListener
             }
 
@@ -194,7 +202,11 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
                     //adapter.updateDownloadStatus(item.CHCK_SNO!!, "D", binding.gridView, true)
                     val adapter = binding.listview.adapter as MyDocListAdapter
                     adapter.updateDownloadStatus(item.CHCK_SNO, "D", binding.listview, true)
-                    Toast.makeText(requireContext(), "문서함에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
+                    PelsAlertDialog(requireContext(),
+                        "문서함에 다운로드 완료되었습니다.",
+                        "문서함에서 볼 수 있습니다."){
+
+                    }.show()
                     break
                 }
             }

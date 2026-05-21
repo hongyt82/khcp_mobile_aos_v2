@@ -72,7 +72,7 @@ class MyDocListAdapter (
     }
 
     private fun setDownloadStatus(isDownloadCompleted: Boolean, holder: ViewHolder){
-        if (isDownloadCompleted) {
+        if (!isDownloadCompleted) {
             holder.ivStack.setImageResource(R.drawable.stack_wating)
             holder.tvDownloadStatus.setBackgroundResource(R.drawable.border_fill_wating)
             holder.tvDownloadStatus.setText("다운로드 가능")
