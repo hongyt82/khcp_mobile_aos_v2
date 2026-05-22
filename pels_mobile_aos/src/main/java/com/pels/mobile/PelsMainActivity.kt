@@ -491,15 +491,15 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     private fun setCountMenuMyDocs(totalCount: Int, pendingCount: Int, progressCount: Int, completedCount: Int){
-        binding.drawerMenu.tvMyDocsBoxMenu.text = getString(R.string.category_my_docs_box)+" (${totalCount})"
-        binding.drawerMenu.tvMyDocsMenuPending.text = "- "+getString(R.string.menu_pending)+" (${pendingCount})"
-        binding.drawerMenu.tvMyDocsMenuProgress.text = "- "+getString(R.string.menu_in_progress)+" (${progressCount})"
-        binding.drawerMenu.tvMyDocsMenuComplated.text = "- "+getString(R.string.menu_completed)+" (${completedCount})"
+        //binding.drawerMenu.tvMyDocsBoxMenu.text = getString(R.string.category_my_docs_box)+" (${totalCount})"
+        //binding.drawerMenu.tvMyDocsMenuPending.text = "- "+getString(R.string.menu_pending)+" (${pendingCount})"
+        //binding.drawerMenu.tvMyDocsMenuProgress.text = "- "+getString(R.string.menu_in_progress)+" (${progressCount})"
+        //binding.drawerMenu.tvMyDocsMenuComplated.text = "- "+getString(R.string.menu_completed)+" (${completedCount})"
 
-        viewModel.categoryTitles["MY_DOCS_BOX"] = getString(R.string.category_my_docs_box)+" (${totalCount})"
-        viewModel.menuLabels[PelsMenuType.MY_PENDING] = getString(R.string.menu_pending)+" (${pendingCount})"
-        viewModel.menuLabels[PelsMenuType.MY_IN_PROGRESS] = getString(R.string.menu_in_progress)+" (${progressCount})"
-        viewModel.menuLabels[PelsMenuType.MY_COMPLETED] = getString(R.string.menu_completed)+" (${completedCount})"
+        viewModel.menuCount_total.value = "${totalCount}"
+        viewModel.menuCount_pending.value = "${pendingCount}"
+        viewModel.menuCount_in_progress.value = "${progressCount}"
+        viewModel.menuCount_completed.value = "${completedCount}"
     }
 
     private fun showDownloadDialog() {

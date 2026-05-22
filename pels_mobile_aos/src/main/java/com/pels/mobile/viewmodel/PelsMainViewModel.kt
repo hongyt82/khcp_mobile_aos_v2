@@ -48,14 +48,11 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.DOC_ETC_FILE_LIST to app.getString(R.string.menu_etc_file_list),
         PelsMenuType.DOC_DRAWING to app.getString(R.string.menu_drawing),
         PelsMenuType.DOC_MYDOCS to app.getString(R.string.menu_my_doc),
-        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending) + " (0)",
-        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress) + " (0)",
-        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed) + " (0)",
+        PelsMenuType.MY_PENDING to app.getString(R.string.menu_pending),
+        PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress),
+        PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed),
         PelsMenuType.ORDER_INPUT to app.getString(R.string.menu_order_input),
-        PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order),
-        PelsMenuType.CUSTOM1 to app.getString(R.string.menu_custom1),
-        PelsMenuType.CUSTOM2 to app.getString(R.string.menu_custom2),
-        PelsMenuType.CUSTOM3 to app.getString(R.string.menu_custom3)
+        PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order)
     )
 
     val menuTitleLabels: MutableMap<PelsMenuType, String> = mutableMapOf(
@@ -70,27 +67,20 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
         PelsMenuType.MY_IN_PROGRESS to app.getString(R.string.menu_in_progress),
         PelsMenuType.MY_COMPLETED to app.getString(R.string.menu_completed),
         PelsMenuType.ORDER_INPUT to app.getString(R.string.menu_order_input),
-        PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order),
-        PelsMenuType.CUSTOM1 to app.getString(R.string.menu_custom1),
-        PelsMenuType.CUSTOM2 to app.getString(R.string.menu_custom2),
-        PelsMenuType.CUSTOM3 to app.getString(R.string.menu_custom3)
+        PelsMenuType.MY_ORDER to app.getString(R.string.menu_my_order)
     )
 
     // 2. 대분류 타이틀 관리
     val categoryTitles = mutableMapOf(
         "SEARCH" to app.getString(R.string.category_search),
-        "MY_DOCS" to app.getString(R.string.category_my_docs),
-        "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box) + " (0)",
-        "ORDER" to app.getString(R.string.category_order),
-        "OTHER" to app.getString(R.string.category_other)
+        "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box),
+        "ORDER" to app.getString(R.string.category_order)
     )
 
     val categoryTitleLabels = mutableMapOf(
         "SEARCH" to app.getString(R.string.category_search),
-        "MY_DOCS" to app.getString(R.string.category_my_docs),
         "MY_DOCS_BOX" to app.getString(R.string.category_my_docs_box),
-        "ORDER" to app.getString(R.string.category_order),
-        "OTHER" to app.getString(R.string.category_other)
+        "ORDER" to app.getString(R.string.category_order)
     )
 
     // 3. 메뉴별 Header 상태 정의 (변칙 적용 데이터)
@@ -123,6 +113,11 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
             0xFFAB47BC.toInt()
         )
     )
+
+    val menuCount_total = MutableLiveData<String>("0")
+    val menuCount_pending = MutableLiveData<String>("0")
+    val menuCount_in_progress = MutableLiveData<String>("0")
+    val menuCount_completed = MutableLiveData<String>("0")
 
     private val _headerTitle = MutableLiveData<String>()
     val headerTile = _headerTitle
@@ -157,11 +152,8 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     // 초기 상태: 모두 접힘
     val isSearchExpanded = MutableLiveData(true)
     val isSearchSAPExpanded = MutableLiveData(true)
-
-    //val isMyDocsExpanded = MutableLiveData(true)
     val isMyDocsBoxExpanded = MutableLiveData(true)
     val isOrderSearchExpanded = MutableLiveData(true)
-    val isOtherFormsExpanded = MutableLiveData(true)
 
     private val _showWorkInfoDialog = MutableLiveData<Boolean>()
     val showWorkInfoDialog: LiveData<Boolean> = _showWorkInfoDialog
@@ -304,9 +296,6 @@ class PelsMainViewModel(application: Application) : AndroidViewModel(application
     fun toggleMyDocsBox() = isMyDocsBoxExpanded.postValue(!(isMyDocsBoxExpanded.value ?: false))
     fun toggleOrderSearch() =
         isOrderSearchExpanded.postValue(!(isOrderSearchExpanded.value ?: false))
-
-
-    fun toggleOtherForms() = isOtherFormsExpanded.postValue(!(isOtherFormsExpanded.value ?: false))
 
     fun updateDocument(dd: DownloadedDocumentInfo) {
         viewModelScope.launch {
