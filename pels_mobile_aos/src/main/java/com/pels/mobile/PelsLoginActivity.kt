@@ -8,6 +8,7 @@ import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import android.view.inputmethod.EditorInfo
 import android.graphics.Color
+import android.widget.ArrayAdapter
 import com.pels.mobile.adapters.LoginIdAdapter
 import com.pels.mobile.api.PelsApiClient
 import com.pels.mobile.frame.base.PelsBaseActivity
@@ -204,16 +205,56 @@ class PelsLoginActivity : PelsBaseActivity() {
         PelsAppLog.d(PelsLogTags.LOGIN, "onSaveInstanceState: employeeId=$employeeId")
     }
 
-    private fun setAutoCompleteTextView(){
-        val items = DOLoginDBManager.getInstance().getListLoginId()
+    private fun setAutoCompleteTextView() {
 
-        val adapter = LoginIdAdapter(
-            this,
-            items
+        val items =
+            DOLoginDBManager.getInstance()
+                .getListLoginId()
+
+        PelsAppLog.d(
+            PelsLogTags.LOGIN,
+            "login id count=${items.size}"
         )
 
+        val adapter =
+            ArrayAdapter(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                items
+            )
+
         binding.etEmployeeId.setAdapter(adapter)
+
+        // 즉시 dropdown 표시
         binding.etEmployeeId.threshold = 0
+
+        // 클릭 시 전체 표시
+        binding.etEmployeeId.setOnClickListener {
+
+            binding.etEmployeeId.showDropDown()
+        }
+
+        // 포커스 시 전체 표시
+        binding.etEmployeeId.setOnFocusChangeListener { v, hasFocus ->
+
+            if (hasFocus) {
+
+                v.post {
+
+                    if (v.isAttachedToWindow &&
+                        v.windowToken != null
+                    ) {
+
+                        binding.etEmployeeId.setText(
+                            binding.etEmployeeId.text,
+                            false
+                        )
+
+                        binding.etEmployeeId.showDropDown()
+                    }
+                }
+            }
+        }
     }
 
     companion object {
