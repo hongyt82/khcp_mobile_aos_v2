@@ -26,7 +26,7 @@ object PelsGlobalConfig {
     /**
      * 타임스탬프용 url 주소  //"http://192.168.0.234:8484/"
      */
-    private val PELS_TIME_STAMP_API_URL_DEBUG: String = if(isLocalTest) "http://192.168.0.7:8484/pesl/" else "http://10.53.0.21:7200/pels/"
+    private val PELS_TIME_STAMP_API_URL_DEBUG: String = if(isLocalTest) "http://192.168.0.7:8484/pels/" else "http://10.53.0.21:7200/pels/"
     private val PELS_TIME_STAMP_API_URL_RELEASE: String = if(isLocalTest) "http://192.168.0.7:8484/pels/" else "http://10.53.0.21:8200/pels/"
 
     fun getTimeStampApiUrl(): String {

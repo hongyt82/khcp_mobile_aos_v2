@@ -33,6 +33,7 @@ data class ExamItem(
      * 점검 시간 정보
      * ========================= */
     val FM_CHCK_STRT_DT: String? = null,
+    val FM_CHCK_END_DT: String? = null,
     val CHCK_STRT_DT: String? = null,     // 점검 시작 시간
     val CHCK_END_DT: String? = null,      // 점검 종료 시간
 

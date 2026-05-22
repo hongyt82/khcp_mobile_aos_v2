@@ -63,7 +63,7 @@ class MyDocListAdapter (
             if (item.PRSTS_CFY == "C") Color.RED
             else if (item.PRSTS_CFY == "F") Color.BLUE
             else Color.BLACK)
-        holder.tvCreateDate.text = item.CHCK_STRT_DT ?: "0000.00.00"
+        holder.tvCreateDate.text = item.FM_RG_DT ?: "0000.00.00"
         holder.tvCheckSno.text = "${item.CHCK_SNO}"
         setDownloadStatus(item.isDownloadCompleted, holder)
 

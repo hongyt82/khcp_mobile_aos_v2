@@ -11,6 +11,24 @@ import com.google.gson.annotations.SerializedName
  * FRM_OVER_JSON 은 큰 문자열(JSON string)로 내려온다.
  */
 data class PelsExamDetailMResponse(
+    @SerializedName("PRCDOC_SNO")
+    val prcdocSno: Long? = null,
+
+    @SerializedName("CHCK_DT")
+    val chckDt: String? = null,
+
+    @SerializedName("CHCK_START_DT")
+    val chckStartDt: String? = null,
+
+    @SerializedName("CHCK_END_DT")
+    val chckEndDt: String? = null,
+
+    @SerializedName("OWNER_ID")
+    val ownerId: String? = null,
+
+    @SerializedName("FM_RG_DT")
+    val fmRgDt: String? = null,
+
     @SerializedName("PRT_NO")
     val prtNo: String? = null,
 
@@ -32,6 +50,9 @@ data class PelsExamDetailMResponse(
     @SerializedName("PRCDOC_NO")
     val prcDocNo: String? = null,
 
+    @SerializedName("PRCDOC_RVSN_NO")
+    val prcDocRvsnNo: String? = null,
+
     @SerializedName("DOC_TYP_CD")
     val docTypCd: String? = null,
 
@@ -41,8 +62,8 @@ data class PelsExamDetailMResponse(
     @SerializedName("PWPL_ID")
     val pwplId: String? = null,
 
-    @SerializedName("CHCK_TITLE")
-    val chckTitle: String? = null,
+    @SerializedName("CHCK_TITL")
+    val chckTitl: String? = null,
 
     @SerializedName("PRSTS_CFY_NM")
     val prstsCfyNm: String? = null,

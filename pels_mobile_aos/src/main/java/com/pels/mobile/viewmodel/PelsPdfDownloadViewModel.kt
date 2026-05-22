@@ -65,19 +65,24 @@ class PelsPdfDownloadViewModel : ViewModel(){
 //                    else docSession.constraintsFile.delete()
 
                     val item = ExamItem(
-                        CHCK_SNO = CHCK_SNO,
-                        PWPL_ID = PWPL_ID,
+                        PRCDOC_NO = examDetail?.prcDocNo,
                         PRCDOC_NM = examDetail?.prcDocNm,
+                        PRCDOC_RVSN_NO = examDetail?.prcDocRvsnNo,
+                        PRCDOC_SNO = examDetail?.prcdocSno,
                         PRT_NO = examDetail?.prtNo,
-                        CHCK_TITL = examDetail?.chckTitle,
+                        DOC_TYP_CD = examDetail?.docTypCd,
+                        CHCK_TITL = examDetail?.chckTitl,
+                        CHCK_DT = examDetail?.chckDt,
+                        CHCK_SNO = CHCK_SNO,
                         PRSTS_CFY_NM = examDetail?.prstsCfyNm,
+                        PRSTS_CFY = examDetail?.prstsCfy,
+                        FM_CHCK_STRT_DT = examDetail?.fmChckStrtDt,
+                        FM_CHCK_END_DT = examDetail?.fmChckEndDt,
                         CHKPR_ID = examDetail?.chkprId,
                         CHKPR_FNM = examDetail?.chkprFnm,
-                        PRCDOC_NO = examDetail?.prcDocNo,
-                        FM_CHCK_STRT_DT = examDetail?.fmChckStrtDt,
-                        CHCK_END_DT = examDetail?.fmChckEndDt,
-                        PRSTS_CFY = examDetail?.prstsCfy,
-                        DOC_TYP_CD = examDetail?.docTypCd
+                        OWNER_ID = examDetail?.ownerId,
+                        PWPL_ID = PWPL_ID,
+                        FM_RG_DT = examDetail?.fmRgDt
                     )
 
                     item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
