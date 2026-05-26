@@ -64,6 +64,15 @@
 # Gson
 -keepattributes Signature
 -keepattributes *Annotation*
+
+-dontwarn sun.misc.**
+
+-keep class com.google.gson.** { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+
+# model
+-keep class com.pels.mobile.model.** { *; }
+
 # API 요청/응답 DTO (JSON 매핑용) - 현재 소스 기준 패키지
 -keep class com.pels.mobile.api.data.dto.** { *; }
 
