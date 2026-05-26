@@ -203,7 +203,7 @@
 
                             <com.daon.pdf_frame.common.DO_SatisfactionBox
                                 android:id="@+id/DO_Satisfactionbox"
-                                android:layout_width="100dp"
+                                android:layout_width="150dp"
                                 android:layout_height="60dp"
                                 android:layout_gravity="center_vertical" />
 

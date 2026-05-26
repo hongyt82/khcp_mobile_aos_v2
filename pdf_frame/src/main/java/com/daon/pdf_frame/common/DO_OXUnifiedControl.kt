@@ -98,7 +98,7 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
         btnNA?.visibility = GONE
 
         imageView?.setOnClickListener {
-            if (isReadOnly) return@setOnClickListener
+            if (isReadOnly || !isEnabled) return@setOnClickListener
             viewModel.cycle()
         }
     }
@@ -112,10 +112,10 @@ class DO_OXUnifiedControl @JvmOverloads constructor(
         btnT?.visibility = if(type==OXButtonType.OXT || type==OXButtonType.OXTN) VISIBLE else GONE
         btnNA?.visibility = if(type==OXButtonType.OXN || type==OXButtonType.OXTN) VISIBLE else GONE
 
-        btnO?.setOnClickListener { viewModel.setState(OXState.O) }
-        btnX?.setOnClickListener { viewModel.setState(OXState.X) }
-        btnT?.setOnClickListener { viewModel.setState(OXState.T) }
-        btnNA?.setOnClickListener { viewModel.setState(OXState.NA) }
+        btnO?.setOnClickListener {  if (isReadOnly || !isEnabled) return@setOnClickListener viewModel.setState(OXState.O) }
+        btnX?.setOnClickListener {  if (isReadOnly || !isEnabled) return@setOnClickListener viewModel.setState(OXState.X) }
+        btnT?.setOnClickListener {  if (isReadOnly || !isEnabled) return@setOnClickListener viewModel.setState(OXState.T) }
+        btnNA?.setOnClickListener {  if (isReadOnly || !isEnabled) return@setOnClickListener viewModel.setState(OXState.NA) }
 
     }
 

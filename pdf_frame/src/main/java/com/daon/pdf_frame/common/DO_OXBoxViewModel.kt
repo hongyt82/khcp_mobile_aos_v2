@@ -15,6 +15,7 @@ class DO_OXBoxViewModel (
     var valueChangeListener: OXValueChangeListener? = null
 
     fun setState(state: OXState) {
+
         if (_state.value == state) return   // ⭐ 중복 방지
         _state.value = state
         notifyChange()
