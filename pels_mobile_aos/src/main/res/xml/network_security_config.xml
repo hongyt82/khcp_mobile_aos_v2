@@ -8,5 +8,6 @@
         <domain includeSubdomains="false">192.168.0.234</domain>
         <domain includeSubdomains="false">192.168.0.7</domain>
         <domain includeSubdomains="false">10.53.0.21</domain>
+        <domain includeSubdomains="false">192.168.0.40</domain>
     </domain-config>
 </network-security-config>
