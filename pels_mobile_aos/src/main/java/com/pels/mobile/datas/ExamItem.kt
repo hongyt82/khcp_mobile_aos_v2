@@ -41,8 +41,8 @@ data class ExamItem(
     /* =========================
      * 담당자 정보
      * ========================= */
-    val CHKPR_ID: String? = null,         // 점검자 ID
-    val CHKPR_FNM: String? = null,        // 점검자 이름
+    val CHKPR_ID: String? = null,         // 수행자 ID
+    val CHKPR_FNM: String? = null,        // 수행자 이름
 
     /* =========================
      * 내부 사용 필드

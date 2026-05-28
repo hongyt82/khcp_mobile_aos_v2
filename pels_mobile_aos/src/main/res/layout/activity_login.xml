@@ -83,9 +83,9 @@
 
                     <ImageView
                         android:id="@+id/ivLogo"
-                        android:layout_width="200dp"
-                        android:layout_height="200dp"
-                        android:layout_marginBottom="40dp"
+                        android:layout_width="140dp"
+                        android:layout_height="140dp"
+                        android:layout_marginBottom="20dp"
                         app:srcCompat="@drawable/simbol_hansuwon" />
 
                     <TextView
@@ -93,7 +93,7 @@
                         android:layout_height="wrap_content"
                         android:text="디지털 문서수행 시스템"
                         android:textColor="#000000"
-                        android:textSize="40sp"
+                        android:textSize="32sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -102,28 +102,28 @@
                         android:layout_marginTop="8dp"
                         android:text="KHNP Document Management"
                         android:textColor="#8B94A7"
-                        android:textSize="20sp"
+                        android:textSize="12sp"
                         android:textStyle="normal" />
 
                     <AutoCompleteTextView
                         android:id="@+id/etEmployeeId"
-                        android:layout_width="400dp"
-                        android:layout_height="60dp"
-                        android:layout_marginTop="40dp"
+                        android:layout_width="300dp"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="25dp"
                         android:background="@drawable/bg_login_input"
                         android:gravity="center"
                         android:hint="사번 7자리 입력"
                         android:imeOptions="actionDone"
                         android:inputType="textNoSuggestions"
-                        android:paddingHorizontal="16dp"
+                        android:paddingHorizontal="8dp"
                         android:singleLine="true"
                         android:textColor="#000000"
-                        android:textSize="22sp" />
+                        android:textSize="20sp" />
 
                     <FrameLayout
-                        android:layout_width="400dp"
-                        android:layout_height="60dp"
-                        android:layout_marginTop="20dp">
+                        android:layout_width="300dp"
+                        android:layout_height="40dp"
+                        android:layout_marginTop="10dp">
 
                         <androidx.appcompat.widget.AppCompatButton
                             android:id="@+id/btnLogin"
@@ -143,8 +143,9 @@
 
                             <ImageView
                                 android:id="@+id/imageView3"
-                                android:layout_width="30dp"
-                                android:layout_height="30dp"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:layout_gravity="center_vertical"
                                 android:layout_marginRight="10dp"
                                 app:srcCompat="@drawable/ic_login" />
 
@@ -155,7 +156,7 @@
                                 android:layout_gravity="center"
                                 android:text="로그인"
                                 android:textColor="#555555"
-                                android:textSize="22sp"
+                                android:textSize="20sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </FrameLayout>

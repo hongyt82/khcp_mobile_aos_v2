@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:divider="@drawable/divider_list"
+    android:padding="10dp"
+    android:showDividers="middle">
+
+    <TextView
+        android:id="@+id/tvDownload"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:text="다운로드 여부" />
+
+    <TextView
+        android:id="@+id/tvType"
+        android:layout_width="50dp"
+        android:layout_height="wrap_content"
+        android:text="타입"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/tvDocNumber"
+        android:layout_width="150dp"
+        android:layout_height="wrap_content"
+        android:text="절차서번호" />
+
+    <TextView
+        android:id="@+id/tvDocName"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:minWidth="200dp"
+        android:text="절차서명" />
+
+    <TextView
+        android:id="@+id/tvCheckSno"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:text="시험번호" />
+
+    <TextView
+        android:id="@+id/tvProjectName"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:minWidth="200dp"
+        android:text="시험명" />
+
+    <TextView
+        android:id="@+id/tvUserName"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:text="수행자" />
+
+    <TextView
+        android:id="@+id/tvProjectState"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:text="진행상태" />
+
+    <TextView
+        android:id="@+id/tvPeriod"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:text="시험기간" />
+
+    <TextView
+        android:id="@+id/tvCreateDate"
+        android:layout_width="100dp"
+        android:layout_height="wrap_content"
+        android:text="등록일" />
+
+</LinearLayout>

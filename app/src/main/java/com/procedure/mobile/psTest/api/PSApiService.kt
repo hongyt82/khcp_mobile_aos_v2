@@ -143,8 +143,8 @@ data class ExamItem(
     /* =========================
      * 담당자 정보
      * ========================= */
-    val CHKPR_ID: String?,         // 점검자 ID
-    val CHKPR_FNM: String?,        // 점검자 이름
+    val CHKPR_ID: String?,         // 수행자 ID
+    val CHKPR_FNM: String?,        // 수행자 이름
     val CNMR_ID: String?,          // 확인자 ID
     val CNMR_FNM: String?,         // 확인자 이름
     val WRKOR_NO: String?,         // 작업자 번호

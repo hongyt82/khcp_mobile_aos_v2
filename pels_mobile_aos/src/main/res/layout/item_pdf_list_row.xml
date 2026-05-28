@@ -31,7 +31,7 @@
             android:gravity="center_vertical"
             android:text="타입"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -41,7 +41,7 @@
             android:gravity="center_vertical"
             android:text="절차서번호"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -53,7 +53,7 @@
             android:minWidth="200dp"
             android:text="절차서명"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -63,7 +63,7 @@
             android:gravity="center_vertical"
             android:text="시험번호"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -75,7 +75,7 @@
             android:minWidth="200dp"
             android:text="시험명"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -85,7 +85,7 @@
             android:gravity="center_vertical"
             android:text="시험기간"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -93,9 +93,9 @@
             android:layout_width="100dp"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:text="점검자"
+            android:text="수행자"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -105,7 +105,7 @@
             android:gravity="center_vertical"
             android:text="등록일"
             android:textColor="@color/black"
-            android:textSize="16sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="visible" />
     </LinearLayout>

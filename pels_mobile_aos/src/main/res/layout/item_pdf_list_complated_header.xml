@@ -10,6 +10,7 @@
         android:layout_height="wrap_content"
         android:text="다운로드 여부"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -18,6 +19,7 @@
         android:layout_height="wrap_content"
         android:text="타입"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -26,6 +28,7 @@
         android:layout_height="wrap_content"
         android:text="절차서번호"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -36,6 +39,7 @@
         android:minWidth="200dp"
         android:text="절차서명"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -44,6 +48,7 @@
         android:layout_height="wrap_content"
         android:text="시험번호"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -54,6 +59,7 @@
         android:minWidth="200dp"
         android:text="시험명"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -62,14 +68,16 @@
         android:layout_height="wrap_content"
         android:text="시험기간"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/tvUserName"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:text="점검자"
+        android:text="수행자"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <TextView
@@ -78,6 +86,7 @@
         android:layout_height="wrap_content"
         android:text="등록일"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold"
         android:visibility="gone" />
 
@@ -87,5 +96,6 @@
         android:layout_height="wrap_content"
         android:text="완료일"
         android:textColor="#5A6478"
+        android:textSize="12sp"
         android:textStyle="bold" />
 </LinearLayout>

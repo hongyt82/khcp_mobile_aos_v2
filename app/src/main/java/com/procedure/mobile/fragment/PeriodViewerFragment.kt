@@ -97,7 +97,7 @@ class PeriodViewerFragment : Fragment(), WebSocketEventHandler, MessageCommunica
     lateinit var PRCDOC_NO: String
     lateinit var DOC_TYP: String
     lateinit var DOC_PART_NO: String
-    lateinit var CHKPR_ID: String // 점검자ID
+    lateinit var CHKPR_ID: String // 수행자ID
     lateinit var CNMR_ID: String // 확인자ID
     lateinit var ATWT_ID: String // 입회자ID
 

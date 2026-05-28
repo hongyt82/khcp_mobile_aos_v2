@@ -44,7 +44,7 @@
         android:layout_width="100dp"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:text="점검자" />
+        android:text="수행자" />
 
     <TextView
         android:id="@+id/tvPRSTS_CFY_NM"
