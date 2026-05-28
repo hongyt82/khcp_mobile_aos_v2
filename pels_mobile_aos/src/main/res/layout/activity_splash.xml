@@ -19,17 +19,17 @@
 
             <ImageView
                 android:id="@+id/imageView"
-                android:layout_width="240dp"
-                android:layout_height="240dp"
+                android:layout_width="140dp"
+                android:layout_height="140dp"
                 app:srcCompat="@drawable/simbol_hansuwon" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="40dp"
+                android:layout_marginTop="20dp"
                 android:text="디지털 문서수행 시스템"
                 android:textColor="#000000"
-                android:textSize="40sp"
+                android:textSize="34sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -38,7 +38,7 @@
                 android:layout_marginTop="12dp"
                 android:text="KHNP Document Management"
                 android:textColor="#8B94A7"
-                android:textSize="20sp" />
+                android:textSize="12sp" />
 
         </LinearLayout>
 
