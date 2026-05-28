@@ -193,6 +193,7 @@ class PelsWebView @JvmOverloads constructor(
             allowFileAccess = false
             allowContentAccess = true
             mediaPlaybackRequiresUserGesture = true
+            setupFocus(this@PelsWebView)
         }
         isHorizontalScrollBarEnabled = false
         isVerticalScrollBarEnabled = true
@@ -219,6 +220,13 @@ class PelsWebView @JvmOverloads constructor(
             getUiListener = { uiListener },
             getListener = { listener }
         )
+    }
+
+    private fun setupFocus(view: View) {
+        view.isFocusable = true
+        view.isFocusableInTouchMode = true
+        view.requestFocus()
+        view.requestFocusFromTouch()
     }
 
     override fun loadUrl(url: String) {
