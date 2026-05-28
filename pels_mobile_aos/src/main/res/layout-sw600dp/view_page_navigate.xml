@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <ImageButton
+        android:id="@+id/btnPageFirst"
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_first" />
+
+    <ImageButton
+        android:id="@+id/btnPagePrevious"
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_previous" />
+
+    <EditText
+        android:id="@+id/etCurrentPage"
+        android:layout_width="wrap_content"
+        android:layout_height="50dp"
+        android:layout_weight="1"
+        android:ems="3"
+        android:focusable="true"
+        android:focusableInTouchMode="true"
+        android:gravity="center"
+        android:imeOptions="actionGo"
+        android:includeFontPadding="false"
+        android:inputType="number"
+        android:text="1" />
+
+    <ImageButton
+        android:id="@+id/btnPageNext"
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_next" />
+
+    <ImageButton
+        android:id="@+id/btnPageLast"
+        android:layout_width="60dp"
+        android:layout_height="50dp"
+        android:background="@drawable/border_btn_white"
+        app:srcCompat="@drawable/ic_navi_last" />
+</LinearLayout>

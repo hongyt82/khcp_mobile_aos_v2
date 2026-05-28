@@ -92,10 +92,10 @@
                     android:background="@drawable/border_btn_round"
                     android:drawableLeft="@drawable/ic_delete_select"
                     android:enabled="false"
-                    android:minWidth="130dp"
+                    android:maxWidth="130dp"
                     android:onClick="@{()->viewModel.onClickedDelete()}"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
                     android:text="선택 삭제"
                     android:textColor="@color/text_color_btn_round" />
 
@@ -112,10 +112,10 @@
                     android:layout_marginRight="10dp"
                     android:background="@drawable/border_btn_round"
                     android:drawableLeft="@drawable/ic_circle_select"
-                    android:minWidth="160dp"
+                    android:maxWidth="160dp"
                     android:onClick="@{()->viewModel.onClickedUpdate()}"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
                     android:text="전체 업데이트"
                     android:textColor="@color/text_color_btn_round" />
 
@@ -127,10 +127,10 @@
                     android:background="@drawable/border_btn_green"
                     android:drawableLeft="@drawable/ic_open_select"
                     android:enabled="false"
-                    android:minWidth="150dp"
+                    android:maxWidth="150dp"
                     android:onClick="@{()->viewModel.onClickedOpenSelected()}"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
                     android:text="선택 열기"
                     android:textColor="@color/text_color_btn_green" />
             </LinearLayout>

@@ -51,7 +51,7 @@
                 android:layout_height="wrap_content"
                 android:text="수행자"
                 android:textColor="#8B94A7"
-                android:textSize="12sp" />
+                android:textSize="8sp" />
 
             <TextView
                 android:id="@+id/tvExecutor"
@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:text="아무개"
                 android:textColor="#0E7C3A"
-                android:textSize="20sp"
+                android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>
 

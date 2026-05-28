@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/layoutAllBackground"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#01000000">
+    <ScrollView
+        android:layout_width="400dp"
+        android:layout_height="match_parent"
+        android:scrollbarStyle="insideOverlay"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#1F2A44"
+            android:divider="@drawable/divider_list"
+            android:orientation="vertical"
+            android:padding="10dp"
+            android:showDividers="middle">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingVertical="20dp">
+
+                <FrameLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:background="@drawable/border_round_dark_gray"
+                    android:padding="8dp">
+
+                    <ImageView
+                        android:id="@+id/imageView6"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:srcCompat="@drawable/ic_man" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginLeft="10dp"
+                    android:orientation="vertical"
+                    android:padding="5dp">
+
+                    <TextView
+                        android:id="@+id/tvUserName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="임회자"
+                        android:textColor="@color/white"
+                        android:textSize="34sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvUserNumber"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginRight="10dp"
+                        android:text="000000"
+                        android:textColor="#8B94A7"
+                        android:textSize="16sp" />
+
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnMageExecutor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:drawableLeft="@drawable/ic_man"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   수행자관리"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnEcap"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   E-CAP"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnAddIssue"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   개선추가"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnAddBest"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   우수추가"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnCamplain"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   수행 불만족"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnComplete"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:drawableLeft="@drawable/ic_ok_white"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   수행 완료"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:drawableLeft="@drawable/ic_save_white"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   문서 저장"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnClosePage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="#1F2A44"
+                android:drawableLeft="@drawable/ic_doc_out"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp"
+                android:text="   문서 닫기"
+                android:textColor="@color/white"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideline"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/layoutEtcDocList"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/textView"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@color/tab_stroke"
+                    android:padding="5dp"
+                    android:text="절차서 목록"
+                    android:visibility="gone" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/etcDocListView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="400dp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

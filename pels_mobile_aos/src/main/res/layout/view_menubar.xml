@@ -18,6 +18,7 @@
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="1dp"
+            android:layout_gravity="center_vertical"
             android:layout_marginBottom="5dp"
             android:background="#E6E9EE">
 
@@ -26,69 +27,73 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp">
+            android:layout_gravity="center_vertical"
+            android:paddingStart="5dp"
+            android:paddingEnd="5dp">
 
             <ImageButton
                 android:id="@+id/btnLeftMenu"
                 style="@style/Widget.AppCompat.ImageButton"
-                android:layout_width="60dp"
-                android:layout_height="50dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center_vertical"
                 android:background="@drawable/border_btn_white"
                 android:onClick="@{()->viewModel.onClickedBtnLeftMenu()}"
-                android:scaleType="center"
+                android:scaleType="fitXY"
                 app:srcCompat="@drawable/ic_menu_green" />
 
             <ImageButton
                 android:id="@+id/btnEditPage"
-                android:layout_width="60dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center_vertical"
                 android:background="@drawable/border_btn_white"
                 android:onClick="@{()->viewModel.onClickedEditingMode()}"
-                android:scaleType="center"
+                android:scaleType="fitXY"
                 app:srcCompat="@drawable/ic_edit_mode" />
 
             <LinearLayout
                 android:id="@+id/layoutDrawMode"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
-                android:layout_gravity="center"
+                android:layout_gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <ImageButton
                     android:id="@+id/btnDrawingMode"
-                    android:layout_width="60dp"
-                    android:layout_height="50dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center_vertical"
                     android:background="@drawable/border_btn_white"
                     android:onClick="@{()->viewModel.onClickedDrawingMode()}"
-                    android:scaleType="center"
+                    android:scaleType="fitXY"
                     app:srcCompat="@drawable/ic_drawing_mode" />
 
                 <ImageButton
                     android:id="@+id/btnNoDrawingMode"
-                    android:layout_width="60dp"
-                    android:layout_height="50dp"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center_vertical"
                     android:background="@drawable/border_btn_white"
                     android:onClick="@{()->viewModel.onClickedNoDrawingMode()}"
-                    android:scaleType="center"
+                    android:scaleType="fitXY"
                     android:visibility="gone"
                     app:srcCompat="@drawable/ic_drawing_mode" />
             </LinearLayout>
 
             <ImageButton
                 android:id="@+id/btnSearch"
-                android:layout_width="60dp"
-                android:layout_height="50dp"
-                android:layout_gravity="center"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center_vertical"
                 android:background="@drawable/border_btn_white"
                 android:onClick="@{()->viewModel.onClickedBtnSearch()}"
-                android:scaleType="center"
+                android:scaleType="fitXY"
                 app:srcCompat="@drawable/ic_search" />
 
             <ImageView
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="30dp"
                 android:layout_gravity="center_vertical"
                 app:srcCompat="@drawable/ic_divider_h_menu" />
 
@@ -96,7 +101,7 @@
                 android:id="@+id/pageNaigate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center" />
+                android:layout_gravity="center_vertical" />
 
             <Space
                 android:layout_width="wrap_content"
@@ -146,13 +151,13 @@
                     android:padding="4dp"
                     android:text="● 동기화"
                     android:textColor="#4CAF50"
-                    android:textSize="12sp" />
+                    android:textSize="8sp" />
 
                 <CheckBox
                     android:id="@+id/cbSyncScroll"
                     style="@style/Widget.AppCompat.CompoundButton.CheckBox"
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="30dp"
                     android:checked="@{viewModel.cbSyncScrolled}"
                     android:drawableLeft="@drawable/baseline_follow_the_signs_24" />
 
@@ -166,22 +171,22 @@
 
                     <ImageButton
                         android:id="@+id/btnSyncMember"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
                         android:onClick="@{()->viewModel.onClickedBtnSyncMember()}"
                         app:srcCompat="@drawable/baseline_supervised_user_circle_24" />
 
                     <TextView
                         android:id="@+id/tvMemberBadge"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
+                        android:layout_width="15dp"
+                        android:layout_height="15dp"
                         android:layout_gravity="right|top"
                         android:background="@drawable/bg_badge_red"
                         android:gravity="center"
                         android:includeFontPadding="false"
                         android:text="1"
                         android:textColor="@android:color/white"
-                        android:textSize="10sp"
+                        android:textSize="8sp"
                         android:visibility="visible" />
                 </FrameLayout>
 

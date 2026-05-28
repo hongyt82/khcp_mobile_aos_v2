@@ -34,7 +34,7 @@
             android:paddingBottom="5dp"
             android:text="다운로드 가능"
             android:textColor="#1F2A44"
-            android:textSize="12sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 
