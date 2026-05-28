@@ -251,6 +251,9 @@ class DrawingControllerView @JvmOverloads constructor(
         val touchPoint = floatArrayOf(event.x, event.y)
         invMatrix.mapPoints(touchPoint)
 
+        val toolType = event.getToolType(0)
+        Log.d("test", "toolType = ${toolType}")
+
         when (event.actionMasked) {
             MotionEvent.ACTION_POINTER_DOWN -> {
 
