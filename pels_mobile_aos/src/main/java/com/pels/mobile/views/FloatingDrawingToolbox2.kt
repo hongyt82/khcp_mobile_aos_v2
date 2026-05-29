@@ -41,6 +41,8 @@ class FloatingDrawingToolbox2 @JvmOverloads constructor(
 
         binding.seekBar.progress = thinknessModePen
 
+        setBtnSelTool()
+
         viewModel.penThickness.observe(lifecycleOwner) { thickness ->
             if(viewModel.drawMode.value == DRAW_MODE.pen){
                 thinknessModePen = thickness
@@ -128,9 +130,9 @@ class FloatingDrawingToolbox2 @JvmOverloads constructor(
     }
 
     private fun setBtnSelTool(){
-        binding.btnPen?.isSelected = viewModel.drawMode.value == DRAW_MODE.pen
-        binding.btnHighlight?.isSelected = viewModel.drawMode.value == DRAW_MODE.highlighter
-        binding.btnEraser?.isSelected = viewModel.drawMode.value == DRAW_MODE.eraser
+        binding.btnPen.isSelected = viewModel.drawMode.value == DRAW_MODE.pen
+        binding.btnHighlight.isSelected = viewModel.drawMode.value == DRAW_MODE.highlighter
+        binding.btnEraser.isSelected = viewModel.drawMode.value == DRAW_MODE.eraser
     }
 
     private fun setBtnSelColor(){

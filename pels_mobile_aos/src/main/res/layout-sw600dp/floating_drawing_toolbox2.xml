@@ -19,13 +19,13 @@
             android:layout_height="wrap_content"
             android:divider="@drawable/divider_space"
             android:orientation="horizontal"
-            android:padding="10dp"
+            android:padding="6dp"
             android:showDividers="middle">
 
             <ImageButton
                 android:id="@+id/btnSelDrawmode"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/border_btn_drawing_ic"
                 android:onClick="@{()->viewModel.onClickedSelectDrawMode()}"
                 android:padding="5dp"
@@ -34,23 +34,23 @@
 
             <ImageButton
                 android:id="@+id/btnSelColor"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/border_btn_drawing_ic"
                 android:onClick="@{()->viewModel.onClickedSelectColor()}"
                 android:padding="5dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/ic_pen_black"/>
+                android:src="@drawable/ic_pen_black" />
 
             <ImageButton
                 android:id="@+id/btnSelThickness"
-                android:layout_width="50dp"
-                android:layout_height="50dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/border_btn_drawing_ic"
                 android:onClick="@{()->viewModel.onClickedSelectThickness()}"
                 android:padding="5dp"
                 android:scaleType="fitXY"
-                android:src="@drawable/ic_thickness"/>
+                android:src="@drawable/ic_thickness" />
 
             <!--<TextView
                 android:id="@+id/tvSelThickness"
@@ -74,14 +74,14 @@
 
             <Button
                 android:id="@+id/btn_close"
-                android:layout_width="60dp"
-                android:layout_height="50dp"
+                android:layout_width="50dp"
+                android:layout_height="40dp"
                 android:layout_marginRight="10dp"
                 android:background="@drawable/border_btn_gray"
                 android:onClick="@{()->viewModel.onClickedCose()}"
                 android:text="닫기"
                 android:textColor="@color/black"
-                android:textSize="24sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
@@ -108,8 +108,9 @@
                 android:showDividers="middle">
 
                 <ImageButton
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:id="@+id/btnPen"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.selectMode(`pen`)}"
                     android:padding="5dp"
@@ -117,8 +118,9 @@
                     android:src="@drawable/ic_pen" />
 
                 <ImageButton
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:id="@+id/btnHighlight"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.selectMode(`highlighter`)}"
                     android:padding="5dp"
@@ -126,8 +128,9 @@
                     android:src="@drawable/ic_highlighter" />
 
                 <ImageButton
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:id="@+id/btnEraser"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.selectMode(`eraser`)}"
                     android:padding="5dp"
@@ -159,8 +162,8 @@
 
                 <ImageButton
                     android:id="@+id/btnBlack"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.onColorSelected(@color/black)}"
                     android:padding="5dp"
@@ -169,8 +172,8 @@
 
                 <ImageButton
                     android:id="@+id/btnRed"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.onColorSelected(@color/red)}"
                     android:padding="5dp"
@@ -179,8 +182,8 @@
 
                 <ImageButton
                     android:id="@+id/btnYellow"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.onColorSelected(@color/yellow)}"
                     android:padding="5dp"
@@ -189,8 +192,8 @@
 
                 <ImageButton
                     android:id="@+id/btnGreen"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.onColorSelected(@color/green)}"
                     android:padding="5dp"
@@ -199,8 +202,8 @@
 
                 <ImageButton
                     android:id="@+id/btnBlue"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:background="@drawable/border_btn_drawing_ic"
                     android:onClick="@{()->viewModel.onColorSelected(@color/blue)}"
                     android:padding="5dp"
@@ -229,19 +232,19 @@
                 android:padding="10dp">
 
                 <TextView
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_vertical"
                     android:background="@drawable/bg_login_input"
                     android:gravity="center"
                     android:text="@{viewModel.penThickness.toString()}"
-                    android:textSize="24sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <SeekBar
                     android:id="@+id/seekBar"
                     android:layout_width="0dp"
-                    android:layout_height="50dp"
+                    android:layout_height="40dp"
                     android:layout_weight="1"
                     android:max="@{viewModel.seekbarMax}"
                     android:min="@{viewModel.seekbarMin}" />
