@@ -65,7 +65,7 @@
             android:background="@drawable/border_btn_gray"
             android:onClick="@{()->viewModel.onClickedSubPage()}"
             android:scaleType="fitXY"
-            app:srcCompat="@drawable/ic_page_delete" />
+            app:srcCompat="@drawable/btn_page_delete" />
 
         <ImageButton
             android:id="@+id/btn_reload_page"

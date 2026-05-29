@@ -515,6 +515,7 @@ PdfViewerFragment : Fragment() {
                         pagPtl.page,
                         pagPtl.addPageSeq,
                         pagPtl.pdfPageNo)
+                    checkEnableBtnPageDel()
                 }
             }.show()
         }
@@ -624,9 +625,19 @@ PdfViewerFragment : Fragment() {
                 binding.pageNaigate.setCurrentPageNumber(currentPage)
                 binding.menuBarView.setCurrentPageNumber(currentPage)
                 binding.editPageBarView.viewModel.curPageNumber = currentPage
+                checkEnableBtnPageDel()
                 showPageNavigate()
             }
         }
+    }
+
+    private fun checkEnableBtnPageDel(){
+        var enableBtnPageDel = false
+        val pageTpl = viewModel.overlayManager?.getPageTpl(curPageNumber)
+        pageTpl?.let{
+            if(it.pdfPageNo <= 0 && it.addPageSeq > 0) enableBtnPageDel = true
+        }
+        binding.editPageBarView.enableBtnDeletePage(enableBtnPageDel)
     }
 
     private fun initFloatingDrawingToolbox() {

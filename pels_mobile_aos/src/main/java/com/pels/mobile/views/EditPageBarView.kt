@@ -37,4 +37,8 @@ class EditPageBarView   @JvmOverloads constructor(
         binding.btnAddTextbox.visibility = if (emtt.TOOL_EDIT_PAGE_ADD_TEXT_BOX) VISIBLE else GONE
         binding.btnAddCamerabox.visibility = if (emtt.TOOL_EDIT_PAGE_ADD_CAMERA_BOX) VISIBLE else GONE
     }
+
+    fun enableBtnDeletePage(enable: Boolean) {
+        binding.btnSubPage.isEnabled = enable
+    }
 }

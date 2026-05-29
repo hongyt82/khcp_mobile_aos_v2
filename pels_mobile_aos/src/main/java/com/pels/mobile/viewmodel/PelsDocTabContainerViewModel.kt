@@ -27,7 +27,7 @@ class PelsDocTabContainerViewModel : ViewModel() {
         TOOL_EDIT_PAGE = true,
         TOOL_EDIT_PAGE_ADD_TEXT_BOX = false,
         TOOL_EDIT_PAGE_ADD_CAMERA_BOX = true,
-        TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = false,
+        TOOL_EDIT_PAGE_ADD_AUIDTOR_BOX = true,
         TOOL_USING_QR = false,
         TOOL_USING_GROUP_BOX = false,
         NETWORK_SYNC_MODE = true,
