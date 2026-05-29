@@ -14,24 +14,24 @@
         android:layout_height="wrap_content"
         android:background="#EAEEF5"
         android:divider="@drawable/divider_space"
-        android:minHeight="80dp"
         android:orientation="horizontal"
-        android:padding="10dp"
+        android:padding="8dp"
         android:showDividers="middle|beginning|end">
 
         <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:layout_weight="1">
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
                 <FrameLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:background="@drawable/border_textview"
                     android:padding="2dp">
@@ -49,23 +49,23 @@
                         android:singleLine="true"
                         android:text="@={viewModel.searchText}"
                         android:textColor="@color/black"
-                        android:textColorHint="@color/daon_dark_gray" />
+                        android:textColorHint="@color/daon_dark_gray"
+                        android:textSize="16sp" />
 
                 </FrameLayout>
 
                 <Button
                     android:id="@+id/btnSearch"
                     android:layout_width="60dp"
-                    android:layout_height="50dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center"
                     android:layout_marginLeft="10dp"
                     android:background="@drawable/border_btn_dark"
+                    android:onClick="@{()->viewModel.onClickedSearch()}"
                     android:text="검색"
                     android:textColor="@color/white"
                     android:textSize="20sp"
-                    android:textStyle="bold"
-                    android:onClick="@{()->viewModel.onClickedSearch()}"
-                    />
+                    android:textStyle="bold" />
 
                 <ImageView
                     android:id="@+id/imageView5"
@@ -79,7 +79,7 @@
                 <ImageButton
                     android:id="@+id/btnPrevious"
                     android:layout_width="60dp"
-                    android:layout_height="50dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_vertical"
                     android:background="@drawable/border_btn_round"
                     android:onClick="@{()->viewModel.onClickedPrevious()}"
@@ -88,7 +88,7 @@
                 <TextView
                     android:id="@+id/tvSearchCount"
                     android:layout_width="70dp"
-                    android:layout_height="50dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="right|center_vertical"
                     android:gravity="center"
                     android:includeFontPadding="false"
@@ -99,7 +99,7 @@
                 <ImageButton
                     android:id="@+id/btnNext"
                     android:layout_width="60dp"
-                    android:layout_height="50dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center_vertical"
                     android:background="@drawable/border_btn_round"
                     android:onClick="@{()->viewModel.onClickedNext()}"
@@ -127,7 +127,8 @@
 
         <ImageView
             android:layout_width="wrap_content"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
             android:layout_marginLeft="10dp"
             android:layout_marginRight="10dp"
             android:scaleType="fitXY"
@@ -136,13 +137,14 @@
         <Button
             android:id="@+id/btn_close"
             android:layout_width="60dp"
-            android:layout_height="50dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical"
             android:layout_marginRight="10dp"
             android:background="@drawable/border_btn_gray"
             android:onClick="@{()->viewModel.onClickedClose()}"
             android:text="닫기"
             android:textColor="@color/black"
-            android:textSize="24sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
     </LinearLayout>
