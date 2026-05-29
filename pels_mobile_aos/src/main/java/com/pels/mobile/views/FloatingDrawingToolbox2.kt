@@ -67,7 +67,7 @@ class FloatingDrawingToolbox2 @JvmOverloads constructor(
                 setBtnSelColor()
                 binding.btnSelDrawmode.setImageResource(R.drawable.ic_pen)
                 binding.btnSelColor.visibility = VISIBLE
-                binding.tvSelThickness.visibility = VISIBLE
+                binding.btnSelThickness.visibility = VISIBLE
             } else if(mode == DRAW_MODE.highlighter){
                 binding.seekBar.progress = thinknessModeHighlighter
                 viewModel.penThickness.value = thinknessModeHighlighter
@@ -75,12 +75,13 @@ class FloatingDrawingToolbox2 @JvmOverloads constructor(
                 setBtnSelColor()
                 binding.btnSelDrawmode.setImageResource(R.drawable.ic_highlighter)
                 binding.btnSelColor.visibility = VISIBLE
-                binding.tvSelThickness.visibility = VISIBLE
+                binding.btnSelThickness.visibility = VISIBLE
             } else {
                 binding.btnSelDrawmode.setImageResource(R.drawable.ic_eraser)
                 binding.btnSelColor.visibility = GONE
-                binding.tvSelThickness.visibility = GONE
+                binding.btnSelThickness.visibility = GONE
             }
+            setBtnSelTool()
             viewModel.closeAllSubLayout()
         }
 
@@ -126,6 +127,12 @@ class FloatingDrawingToolbox2 @JvmOverloads constructor(
         })
     }
 
+    private fun setBtnSelTool(){
+        binding.btnPen?.isSelected = viewModel.drawMode.value == DRAW_MODE.pen
+        binding.btnHighlight?.isSelected = viewModel.drawMode.value == DRAW_MODE.highlighter
+        binding.btnEraser?.isSelected = viewModel.drawMode.value == DRAW_MODE.eraser
+    }
+
     private fun setBtnSelColor(){
         var color: Int = Color.BLACK
         if (viewModel.drawMode.value == DRAW_MODE.pen) {
@@ -134,15 +141,26 @@ class FloatingDrawingToolbox2 @JvmOverloads constructor(
             color = colorModeHighlighter
         }
 
-        binding.btnSelColor.setBackgroundResource(
-            when(color){
-                Color.BLACK -> com.daon.pdf_frame.R.drawable.btn_black_checked
-                Color.RED -> com.daon.pdf_frame.R.drawable.btn_red_checked
-                Color.YELLOW -> com.daon.pdf_frame.R.drawable.btn_yellow_checked
-                Color.GREEN -> com.daon.pdf_frame.R.drawable.btn_green_checked
-                Color.BLUE -> com.daon.pdf_frame.R.drawable.btn_blue_checked
-                else -> com.daon.pdf_frame.R.drawable.btn_black_checked
+        binding.btnSelColor.setImageResource(
+            when(color) {
+                Color.BLACK -> R.drawable.ic_pen_black
+                Color.RED -> R.drawable.ic_pen_red
+                Color.YELLOW -> R.drawable.ic_pen_yellow
+                Color.GREEN -> R.drawable.ic_pen_green
+                Color.BLUE -> R.drawable.ic_pen_blue
+                else -> R.drawable.ic_pen_black
             }
         )
+
+//        binding.btnSelColor.setBackgroundResource(
+//            when(color){
+//                Color.BLACK -> com.daon.pdf_frame.R.drawable.btn_black_checked
+//                Color.RED -> com.daon.pdf_frame.R.drawable.btn_red_checked
+//                Color.YELLOW -> com.daon.pdf_frame.R.drawable.btn_yellow_checked
+//                Color.GREEN -> com.daon.pdf_frame.R.drawable.btn_green_checked
+//                Color.BLUE -> com.daon.pdf_frame.R.drawable.btn_blue_checked
+//                else -> com.daon.pdf_frame.R.drawable.btn_black_checked
+//            }
+//        )
     }
 }

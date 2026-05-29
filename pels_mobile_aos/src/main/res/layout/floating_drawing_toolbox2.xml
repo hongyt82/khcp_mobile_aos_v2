@@ -26,32 +26,49 @@
                 android:id="@+id/btnSelDrawmode"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
+                android:background="@drawable/border_btn_drawing_ic"
                 android:onClick="@{()->viewModel.onClickedSelectDrawMode()}"
-                android:scaleType="fitCenter"
+                android:padding="5dp"
+                android:scaleType="fitXY"
                 android:src="@drawable/ic_pen" />
 
-            <androidx.appcompat.widget.AppCompatButton
+            <ImageButton
                 android:id="@+id/btnSelColor"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
-                android:background="@drawable/btn_black_checked"
-                android:onClick="@{()->viewModel.onClickedSelectColor()}" />
+                android:background="@drawable/border_btn_drawing_ic"
+                android:onClick="@{()->viewModel.onClickedSelectColor()}"
+                android:padding="5dp"
+                android:scaleType="fitXY"
+                android:src="@drawable/ic_pen_black" />
 
-            <TextView
-                android:id="@+id/tvSelThickness"
-                android:layout_width="40dp"
+            <ImageButton
+                android:id="@+id/btnSelThickness"
+                android:layout_width="30dp"
                 android:layout_height="30dp"
+                android:background="@drawable/border_btn_drawing_ic"
+                android:onClick="@{()->viewModel.onClickedSelectThickness()}"
+                android:padding="5dp"
+                android:scaleType="fitXY"
+                android:src="@drawable/ic_thickness" />
+
+            <!--<TextView
+                android:id="@+id/tvSelThickness"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
                 android:layout_gravity="center_vertical"
                 android:background="@drawable/bg_login_input"
                 android:gravity="center"
                 android:onClick="@{()->viewModel.onClickedSelectThickness()}"
                 android:text="@{viewModel.penThickness.toString()}"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="24sp"
+                android:textStyle="bold" /> -->
 
             <ImageView
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
+                android:layout_marginLeft="5dp"
+                android:layout_marginRight="5dp"
                 android:scaleType="fitXY"
                 app:srcCompat="@drawable/ic_divider_h_menu_dark" />
 
@@ -64,117 +81,175 @@
                 android:onClick="@{()->viewModel.onClickedCose()}"
                 android:text="닫기"
                 android:textColor="@color/black"
-                android:textSize="14sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/layoutDrawMode"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:divider="@drawable/divider_space"
-            android:orientation="horizontal"
-            android:padding="5dp"
-            android:showDividers="middle"
+            android:orientation="vertical"
             android:visibility="gone">
 
-            <ImageButton
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@{viewModel.isPenMode ? @drawable/selected_bg : @drawable/unselected_bg}"
-                android:onClick="@{()->viewModel.selectMode(`pen`)}"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_pen" />
+            <View
+                android:id="@+id/view4"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:background="#8B94A7" />
 
-            <ImageButton
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@{viewModel.isHighlighterMode ? @drawable/selected_bg : @drawable/unselected_bg}"
-                android:onClick="@{()->viewModel.selectMode(`highlighter`)}"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_highlighter" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_space"
+                android:orientation="horizontal"
+                android:padding="10dp"
+                android:showDividers="middle">
 
-            <ImageButton
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@{viewModel.isEraserMode ? @drawable/selected_bg : @drawable/unselected_bg}"
-                android:onClick="@{()->viewModel.selectMode(`eraser`)}"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_eraser" />
+                <ImageButton
+                    android:id="@+id/btnPen"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.selectMode(`pen`)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_pen" />
+
+                <ImageButton
+                    android:id="@+id/btnHighlight"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.selectMode(`highlighter`)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_highlighter" />
+
+                <ImageButton
+                    android:id="@+id/btnEraser"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.selectMode(`eraser`)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_eraser" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/layoutColor"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:divider="@drawable/divider_space"
-            android:orientation="horizontal"
-            android:padding="5dp"
-            android:showDividers="middle"
+            android:orientation="vertical"
             android:visibility="gone">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnBlack"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/btn_black_checked"
-                android:onClick="@{()->viewModel.onColorSelected(@color/black)}" />
+            <View
+                android:id="@+id/view3"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:background="#8B94A7" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnRed"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/btn_red_checked"
-                android:onClick="@{()->viewModel.onColorSelected(@color/red)}" />
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:divider="@drawable/divider_space"
+                android:orientation="horizontal"
+                android:padding="10dp"
+                android:showDividers="middle">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnYellow"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/btn_yellow_checked"
-                android:onClick="@{()->viewModel.onColorSelected(@color/yellow)}" />
+                <ImageButton
+                    android:id="@+id/btnBlack"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.onColorSelected(@color/black)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_pen_black" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnGreen"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/btn_green_checked"
-                android:onClick="@{()->viewModel.onColorSelected(@color/green)}" />
+                <ImageButton
+                    android:id="@+id/btnRed"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.onColorSelected(@color/red)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_pen_red" />
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnBlue"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:background="@drawable/btn_blue_checked"
-                android:onClick="@{()->viewModel.onColorSelected(@color/blue)}" />
+                <ImageButton
+                    android:id="@+id/btnYellow"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.onColorSelected(@color/yellow)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_pen_yellow" />
+
+                <ImageButton
+                    android:id="@+id/btnGreen"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.onColorSelected(@color/green)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_pen_green" />
+
+                <ImageButton
+                    android:id="@+id/btnBlue"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:background="@drawable/border_btn_drawing_ic"
+                    android:onClick="@{()->viewModel.onColorSelected(@color/blue)}"
+                    android:padding="5dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/ic_pen_blue" />
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/layoutThinckness"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:padding="5dp"
+            android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_gravity="center_vertical"
-                android:background="@drawable/bg_login_input"
-                android:gravity="center"
-                android:text="@{viewModel.penThickness.toString()}"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+            <View
+                android:id="@+id/view2"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:background="#8B94A7" />
 
-            <SeekBar
-                android:id="@+id/seekBar"
-                android:layout_width="150dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:max="@{viewModel.seekbarMax}"
-                android:min="@{viewModel.seekbarMin}" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="10dp">
+
+                <TextView
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="@drawable/bg_login_input"
+                    android:gravity="center"
+                    android:text="@{viewModel.penThickness.toString()}"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <SeekBar
+                    android:id="@+id/seekBar"
+                    android:layout_width="0dp"
+                    android:layout_height="30dp"
+                    android:layout_weight="1"
+                    android:max="@{viewModel.seekbarMax}"
+                    android:min="@{viewModel.seekbarMin}" />
+            </LinearLayout>
         </LinearLayout>
+
     </LinearLayout>
 </layout>

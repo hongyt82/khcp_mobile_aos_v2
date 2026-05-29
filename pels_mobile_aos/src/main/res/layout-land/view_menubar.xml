@@ -41,16 +41,6 @@
                 android:scaleType="fitXY"
                 app:srcCompat="@drawable/ic_menu_green" />
 
-            <ImageButton
-                android:id="@+id/btnEditPage"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_gravity="center_vertical"
-                android:background="@drawable/border_btn_white"
-                android:onClick="@{()->viewModel.onClickedEditingMode()}"
-                android:scaleType="fitXY"
-                app:srcCompat="@drawable/ic_edit_mode" />
-
             <LinearLayout
                 android:id="@+id/layoutDrawMode"
                 android:layout_width="wrap_content"
@@ -66,7 +56,7 @@
                     android:background="@drawable/border_btn_white"
                     android:onClick="@{()->viewModel.onClickedDrawingMode()}"
                     android:scaleType="fitXY"
-                    app:srcCompat="@drawable/ic_drawing_mode" />
+                    app:srcCompat="@drawable/ic_drawing_pen" />
 
                 <ImageButton
                     android:id="@+id/btnNoDrawingMode"
@@ -77,24 +67,13 @@
                     android:onClick="@{()->viewModel.onClickedNoDrawingMode()}"
                     android:scaleType="fitXY"
                     android:visibility="gone"
-                    app:srcCompat="@drawable/ic_drawing_mode" />
+                    app:srcCompat="@drawable/ic_drawing_pen" />
             </LinearLayout>
 
-            <ImageButton
-                android:id="@+id/btnSearch"
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_gravity="center_vertical"
-                android:background="@drawable/border_btn_white"
-                android:onClick="@{()->viewModel.onClickedBtnSearch()}"
-                android:scaleType="fitXY"
-                app:srcCompat="@drawable/ic_search" />
-
-            <ImageView
+            <Space
                 android:layout_width="wrap_content"
-                android:layout_height="30dp"
-                android:layout_gravity="center_vertical"
-                app:srcCompat="@drawable/ic_divider_h_menu" />
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
 
             <com.pels.mobile.views.PageNavigateView
                 android:id="@+id/pageNaigate"
@@ -106,6 +85,26 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
+
+            <ImageButton
+                android:id="@+id/btnEditPage"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/border_btn_white"
+                android:onClick="@{()->viewModel.onClickedEditingMode()}"
+                android:scaleType="fitXY"
+                app:srcCompat="@drawable/ic_editing_mode_camera" />
+
+            <ImageButton
+                android:id="@+id/btnSearch"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/border_btn_white"
+                android:onClick="@{()->viewModel.onClickedBtnSearch()}"
+                android:scaleType="fitXY"
+                app:srcCompat="@drawable/ic_search" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
