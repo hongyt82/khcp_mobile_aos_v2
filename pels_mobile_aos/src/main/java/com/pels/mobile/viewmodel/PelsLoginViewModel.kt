@@ -40,12 +40,12 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
                 PelsLoginStatus.Error(getApplication<Application>().getString(R.string.prompt_employee_id))
             return
         }
-        if (!PelsValidationUtils.isNonBlankAlphaNumeric(employeeId)) {
-            PelsAppLog.e(PelsLogTags.LOGIN, "performLogin blocked: invalid employeeId=$employeeId")
-            _loginStatus.value =
-                PelsLoginStatus.Error(getApplication<Application>().getString(R.string.prompt_employee_id_invalid))
-            return
-        }
+//        if (!PelsValidationUtils.isNonBlankAlphaNumeric(employeeId)) {
+//            PelsAppLog.e(PelsLogTags.LOGIN, "performLogin blocked: invalid employeeId=$employeeId")
+//            _loginStatus.value =
+//                PelsLoginStatus.Error(getApplication<Application>().getString(R.string.prompt_employee_id_invalid))
+//            return
+//        }
 
         viewModelScope.launch {
             PelsAppLog.d(PelsLogTags.LOGIN, "login coroutine started")
@@ -60,9 +60,15 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
                         "API success. resp.userId=${resp?.userId}, resp.userName=${resp?.userName}, resp.deptName=${resp?.deptNm}"
                     )
                     if (resp != null) {
-                        PelsLoginSessionStore.setLoginResponse(resp)
-                        DOLoginDBManager.getInstance().insertLoginUser(resp)
-                        PelsAppLog.d(PelsLogTags.LOGIN, "session stored: userId=${resp.userId}")
+                        if(resp.userId.isNullOrEmpty() || resp.userName.isNullOrEmpty()) {
+                            _loginStatus.value =
+                                PelsLoginStatus.Error("등록된 사번이 아닙니다.")
+                            return@launch
+                        }else {
+                            PelsLoginSessionStore.setLoginResponse(resp)
+                            DOLoginDBManager.getInstance().insertLoginUser(resp)
+                            PelsAppLog.d(PelsLogTags.LOGIN, "session stored: userId=${resp.userId}")
+                        }
                     } else {
                         PelsAppLog.e(PelsLogTags.LOGIN, "session not stored: response is null")
                     }
