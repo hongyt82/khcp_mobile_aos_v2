@@ -60,7 +60,7 @@ class PelsLoginViewModel(application: Application) : AndroidViewModel(applicatio
                         "API success. resp.userId=${resp?.userId}, resp.userName=${resp?.userName}, resp.deptName=${resp?.deptNm}"
                     )
                     if (resp != null) {
-                        if(resp.userId.isNullOrEmpty() || resp.userName.isNullOrEmpty()) {
+                        if(resp.status?.lowercase() == "f"  || resp.userId.isNullOrEmpty() || resp.userName.isNullOrEmpty()) {
                             _loginStatus.value =
                                 PelsLoginStatus.Error("등록된 사번이 아닙니다.")
                             return@launch

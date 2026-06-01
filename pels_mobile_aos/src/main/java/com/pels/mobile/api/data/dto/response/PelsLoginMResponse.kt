@@ -76,5 +76,8 @@ data class PelsLoginMResponse(
     val jjtxt5: String? = null,
 
     @SerializedName("JJTXT")
-    val jjtxt: String? = null
+    val jjtxt: String? = null,
+
+    @SerializedName("STATUS")
+    val status: String? = null
 )
