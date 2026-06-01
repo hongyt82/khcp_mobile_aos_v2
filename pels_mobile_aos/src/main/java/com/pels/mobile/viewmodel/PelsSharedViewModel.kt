@@ -62,6 +62,7 @@ class PelsSharedViewModel : ViewModel() {
         val listDocInfo: MutableList<DownloadedDocumentInfo> = mutableListOf()
 
         for (delItem in deleteList) {
+            if (delItem.CHCK_SNO == null || delItem.PWPL_ID.isNullOrEmpty()) continue
             val dd = findDocument(delItem.CHCK_SNO, delItem.PWPL_ID) ?: continue
             listDocInfo.add(dd)
         }

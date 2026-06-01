@@ -178,6 +178,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             selPdfInfo = viewModel.items.value?.get(position)
             selPdfInfo?.let { pdfInfo ->
                 //viewModel.showLoading.value = true
+                if(parentTag ==  PelsMainFragmentRegistry.PdfListMode.COMPLETE) return@setOnItemClickListener
                 sharedViewModel.eventOpenDocument.postValue(pdfInfo)
             }
         }
@@ -186,6 +187,7 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             selPdfInfo = viewModel.items.value?.get(position)
             selPdfInfo?.let { pdfInfo ->
                 //viewModel.showLoading.value = true
+                if(parentTag ==  PelsMainFragmentRegistry.PdfListMode.COMPLETE) return@setOnItemClickListener
                 sharedViewModel.eventOpenDocument.postValue(pdfInfo)
             }
         }

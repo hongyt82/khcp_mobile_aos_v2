@@ -112,7 +112,7 @@
                         android:layout_marginTop="25dp"
                         android:background="@drawable/bg_login_input"
                         android:gravity="center"
-                        android:hint="사번 7자리 입력"
+                        android:hint="사번을 입력해 주세요"
                         android:imeOptions="actionDone"
                         android:inputType="textNoSuggestions"
                         android:paddingHorizontal="8dp"

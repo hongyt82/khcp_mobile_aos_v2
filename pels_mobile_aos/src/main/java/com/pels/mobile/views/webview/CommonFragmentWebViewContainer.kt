@@ -659,10 +659,18 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                     val pdfInfo = listDoDownloadItem[0]
                     listDoDownloadItem.remove(pdfInfo)
                     viewModel.getItemInfo(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
+                } else {
+                    PelsAlertDialog(requireContext(),
+                        "다운로드 할 문서가 없습니다.",
+                        "다운로드 할 문서를 선택해 주세요.") {}.show()
                 }
 
             } catch (e: Exception) {
                 Log.e("JSON", "parse error", e)
+
+                PelsAlertDialog(requireContext(),
+                    "다운로드 문서 정보를 파서할 수 없습니다.",
+                    "${message}") {}.show()
             }
         }
 

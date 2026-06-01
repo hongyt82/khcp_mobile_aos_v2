@@ -230,7 +230,8 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         viewModel.changeOverlayFile.observe(this) { pdfInfo ->
             val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
             if (fragment is PelsDocTabFragment) {
-                fragment.reloadOverlayFile(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
+                if (pdfInfo.CHCK_SNO != null && !pdfInfo.PWPL_ID.isNullOrEmpty())
+                    fragment.reloadOverlayFile(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
             }
         }
 

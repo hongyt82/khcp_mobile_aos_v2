@@ -266,7 +266,8 @@
                         android:layout_width="match_parent"
                         android:layout_height="36dp"
                         android:layout_marginStart="12dp"
-                        android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_DRAWING)}">
+                        android:onClick="@{() -> viewModel.onMenuSelected(PelsMenuType.DOC_DRAWING)}"
+                        android:visibility="gone">
 
                         <androidx.appcompat.widget.AppCompatTextView
                             android:layout_width="match_parent"
@@ -471,7 +472,8 @@
                     android:background="?attr/selectableItemBackground"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.toggleOrderSearch()}">
+                    android:onClick="@{() -> viewModel.toggleOrderSearch()}"
+                    android:visibility="gone">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -508,7 +510,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="20dp"
                     android:orientation="vertical"
-                    android:visibility="@{viewModel.isOrderSearchExpanded ? View.VISIBLE : View.GONE}">
+                    android:visibility="gone">
 
                     <!-- 3-1. 오더번호입력 -->
                     <FrameLayout

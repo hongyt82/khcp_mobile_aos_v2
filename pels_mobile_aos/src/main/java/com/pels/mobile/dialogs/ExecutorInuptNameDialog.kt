@@ -29,8 +29,12 @@ class ExecutorInuptNameDialog (
         btnOk.setOnClickListener {
             val name = etName.text.toString()
             if (!name.isEmpty()) {
-                onInputName(name)
-                dismiss()
+                ExecutorInuptNameComfirmDialog(context) { isConfirm ->
+                    if(isConfirm){
+                        onInputName(name)
+                        dismiss()
+                    }
+                }.show()
             } else {
                 Toast.makeText(context, "추가할 이름을 입력하세요.", Toast.LENGTH_SHORT).show()
             }
