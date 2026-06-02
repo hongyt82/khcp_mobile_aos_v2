@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+    <data>
+        <variable
+            name="viewModel"
+            type="com.mpps.mobile.activity.LoginViewModel"
+            />
+    </data>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@android:color/white"
+            android:fitsSystemWindows="true"
+            tools:context=".activity.LogInActivity">
+
+            <!--    <ImageView-->
+            <!--        android:id="@+id/backgroundImageView"-->
+            <!--        android:layout_width="match_parent"-->
+            <!--        android:layout_height="match_parent"-->
+            <!--        android:src="@drawable/cover"-->
+            <!--        android:scaleType="centerCrop"/>-->
+
+            <TextView
+                android:id="@+id/version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentTop="true"
+                android:layout_alignParentEnd="true"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="12dp"
+                android:backgroundTint="@color/daon_blue"
+                android:onClick="@{()->viewModel.onVersionClick()}"
+                android:text="@{viewModel.versionText}"
+                app:textColor="@{viewModel.versionTextColor}" />
+
+
+            <!--    <LinearLayout-->
+            <!--        android:layout_width="wrap_content"-->
+            <!--        android:layout_height="wrap_content"-->
+            <!--        android:layout_centerHorizontal="true"-->
+            <!--        android:layout_marginTop="8dp"-->
+            <!--        android:gravity="center_vertical"-->
+            <!--        android:orientation="horizontal">-->
+            <!--        <com.google.android.material.switchmaterial.SwitchMaterial-->
+            <!--            android:id="@+id/switch_sync"-->
+            <!--            android:layout_width="wrap_content"-->
+            <!--            android:layout_height="wrap_content" />-->
+
+            <!--        <TextView-->
+            <!--            android:id="@+id/tv_sync"-->
+            <!--            android:layout_width="wrap_content"-->
+            <!--            android:layout_height="wrap_content"-->
+            <!--            android:layout_marginHorizontal="4dp"-->
+            <!--            android:text="동기화 OFF" />-->
+            <!--    </LinearLayout>-->
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:layout_centerVertical="true"
+                android:orientation="vertical"
+                android:padding="16dp">
+                <!--        android:background="@drawable/login_form_background"-->
+
+                <TextView
+                    android:id="@+id/title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="한국수력원자력"
+                    android:textAlignment="center"
+                    android:textSize="26sp" />
+                <!--        android:textColor="@android:color/white"-->
+
+
+                <TextView
+                    android:id="@+id/subtitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="18dp"
+                    android:text="모바일 플랜트"
+                    android:textAlignment="center"
+                    android:textSize="21sp" />
+                <!--        android:textColor="@android:color/white"-->
+
+
+                <TextView
+                    android:id="@+id/subtitle2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="(모바일 절차서)"
+                    android:textAlignment="center"
+                    android:textSize="21sp" />
+                <!--        android:textColor="@android:color/white"-->
+
+                <LinearLayout
+                    android:layout_width="192dp"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/subtitle"
+                    android:layout_centerHorizontal="true"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="32dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/sabun"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@android:drawable/edit_text"
+                        android:hint="사번"
+                        android:inputType="text"
+                        android:padding="12dp"
+                        android:text="@={viewModel.sabunText}" />
+
+                    <ImageButton
+                        android:id="@+id/recent_login_button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:onClick="@{()->viewModel.onRecentLoginClick()}"
+                        android:src="@drawable/baseline_switch_account_24" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/login_button"
+                    android:layout_width="192dp"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/sabun"
+                    android:layout_centerHorizontal="true"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="4dp"
+                    android:backgroundTint="@color/daon_blue"
+                    android:onClick="@{()->viewModel.onLoginClick()}"
+                    android:padding="12dp"
+                    android:text="로그인"
+                    android:textColor="@android:color/white" />
+            </LinearLayout>
+        </RelativeLayout>
+    </ScrollView>
+
+</layout>

@@ -21,3 +21,4 @@ include(':pdf_frame')
 include(':pels_mobile_aos')
 include(':ssotestmockup')
 include(':ssotestcaller')
+include ':mpps_mobile_aos'

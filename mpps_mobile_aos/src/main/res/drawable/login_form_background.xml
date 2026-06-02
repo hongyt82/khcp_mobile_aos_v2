@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/drawable/rounded_background.xml -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#50000000" /> <!-- 반투명 검정색 (50% 투명도) -->
+    <corners android:radius="4dp" /> <!-- 모서리를 16dp로 둥글게 -->
+</shape>
