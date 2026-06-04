@@ -47,6 +47,7 @@ class PelsMyDocListViewModel : ViewModel() {
     val showLoading = MutableLiveData(false)
 
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
+    val downloadComplatedCount = MutableLiveData<String>()
     val isDownloading = MutableLiveData(false)
 
     private val _startDownloadImageList = MutableLiveData<DownloadedDocumentInfo>()
@@ -297,9 +298,11 @@ class PelsMyDocListViewModel : ViewModel() {
 
     fun downloadImages(downDocInfo: DownloadedDocumentInfo){
         viewModelScope.launch {
-            for (imageInfo in listDownImage) {
-                showLoading.value = true
-                isDownloading.value = true
+            isDownloading.value = true
+            downloadComplatedCount.value = "0/${listDownImage.size}"
+
+            for ((index, imageInfo) in listDownImage.withIndex()) {
+
                 downloadProgress.value = 0
 
                 try{
@@ -328,11 +331,13 @@ class PelsMyDocListViewModel : ViewModel() {
                 } catch (e: Exception) {
                     e.printStackTrace()
                     _errorMessage.value = e.message ?: "이미지 다운로드 실패"
+
                 } finally {
-                    showLoading.value = false
-                    isDownloading.value = false
+                    downloadProgress.value = 100
+                    downloadComplatedCount.value = "${index+1}/${listDownImage.size}"
                 }
             }
+            isDownloading.value = false
             changeInfoDownloadImageOnOverlay(downDocInfo)
             _downloadedPdfFile.postValue(downDocInfo)
         }

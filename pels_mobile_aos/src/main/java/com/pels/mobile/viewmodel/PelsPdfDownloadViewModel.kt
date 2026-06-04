@@ -30,13 +30,20 @@ class PelsPdfDownloadViewModel : ViewModel(){
     var constraintsInfo: ConstraintsForTemplate? = null
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
-    private val _downloadedPdfFile = MutableLiveData<DownloadedDocumentInfo>()
-    val downloadedPdfFile: LiveData<DownloadedDocumentInfo> = _downloadedPdfFile
+    private val _downloadedPdfFile = MutableLiveData<DownloadedDocumentInfo?>()
+    val downloadedPdfFile: LiveData<DownloadedDocumentInfo?> = _downloadedPdfFile
 
     val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
+
+    val downloadCompletedText = MutableLiveData<String>()
+
     val isDownloading = MutableLiveData(false)
 
     var application: Application? = null
+
+    fun resetDownloadedPdfFile(){
+        _downloadedPdfFile.postValue(null)
+    }
 
     fun getItemInfo(CHCK_SNO: Long?, PWPL_ID: String?) {
         viewModelScope.launch {
@@ -143,7 +150,6 @@ class PelsPdfDownloadViewModel : ViewModel(){
     // ======================
     fun downloadPdf(inpdfuri: String, downDocInfo: DownloadedDocumentInfo) {
         viewModelScope.launch {
-            isDownloading.value = true
             downloadProgress.value = 0
 
             Log.d("DOC_DOWNLOAD", "downloadPdf(pdfurl:$inpdfuri)")
@@ -151,9 +157,6 @@ class PelsPdfDownloadViewModel : ViewModel(){
             val file = downDocInfo.docSession.pdfFile
 
             var pdfuri = inpdfuri
-//            if (!pdfuri.contains("/pels/")){
-//                pdfuri = pdfuri.replace("/upload/", "/pels/upload/")
-//            }
 
             try {
                 // .part(임시파일)가 남아있으면 완료 파일로 인지하지 않고 재다운로드한다.
@@ -192,7 +195,7 @@ class PelsPdfDownloadViewModel : ViewModel(){
                 e.printStackTrace()
                 _errorMessage.value = e.message ?: "PDF 다운로드 실패"
             } finally {
-                isDownloading.value = false
+                downloadProgress.value = 100
             }
         }
     }

@@ -223,26 +223,36 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
     }
 
     private fun showDownloadDialog() {
-        val view = layoutInflater.inflate(R.layout.dialog_download, null)
-        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
-        val tvPercent = view.findViewById<TextView>(R.id.tvPercent)
+        if (downloadDialog == null) {
+            val view = layoutInflater.inflate(R.layout.dialog_download, null)
+            val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
+            val tvPercent = view.findViewById<TextView>(R.id.tvPercent)
+            val tvCompletedCount = view.findViewById<TextView>(R.id.tvCompletedCount)
 
-        downloadDialog = AlertDialog.Builder(requireContext())
-            .setView(view)
-            .setCancelable(false) // ❗ 다운로드 중 터치 방지
-            .create()
+            downloadDialog = AlertDialog.Builder(requireContext())
+                .setView(view)
+                .setCancelable(false) // ❗ 다운로드 중 터치 방지
+                .create()
 
-        viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
-            progressBar.progress = progress
-            tvPercent.text = "$progress%"
+            viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
+                progressBar.progress = progress
+                tvPercent.text = "$progress%"
+            }
+
+            viewModel.downloadComplatedCount.observe(viewLifecycleOwner) { szCount ->
+                tvCompletedCount.visibility = view.visibility
+                tvCompletedCount.text = szCount
+            }
+
+            downloadDialog?.show()
         }
-
-        downloadDialog?.show()
     }
 
     private fun hideDownloadDialog() {
         downloadDialog?.dismiss()
         downloadDialog = null
+        viewModel.downloadProgress.removeObservers(viewLifecycleOwner)
+        viewModel.downloadComplatedCount.removeObservers(viewLifecycleOwner)
     }
 
     fun updateGridColumns(screenWidth: Int) {
