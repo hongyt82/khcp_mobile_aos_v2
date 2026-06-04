@@ -1,7 +1,7 @@
 package com.mpps.mobile.network.repository
 
-import com.procedure.mobile.data.parseCheckFormTypeList
-import com.procedure.mobile.network.createRetrofitService
+import com.mpps.mobile.data.parseCheckFormTypeList
+import com.mpps.mobile.network.createRetrofitService
 
 class CheckFormTypeRepository {
     private val service = createRetrofitService()

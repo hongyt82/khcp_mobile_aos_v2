@@ -1,7 +1,7 @@
 package com.mpps.mobile.network.repository
 
-import com.procedure.mobile.data.AccountStorage
-import com.procedure.mobile.network.ApiService
+import com.mpps.mobile.data.AccountStorage
+import com.mpps.mobile.network.ApiService
 
 class LoginRepository(
     private val api: ApiService,

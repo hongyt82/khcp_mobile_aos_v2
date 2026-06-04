@@ -347,6 +347,11 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
     }
 
     private fun showDocTabFragment(dd: DownloadedDocumentInfo) {
+        //drawerLayout 잠금
+        binding.drawerLayout.setDrawerLockMode(
+            DrawerLayout.LOCK_MODE_LOCKED_CLOSED
+        )
+
         val fm = supportFragmentManager
         var fragment = fm.findFragmentByTag(TAG_DOC_VIEWER)
         if (fragment == null) {
@@ -413,6 +418,11 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         binding.docTabContentContainer.visibility = View.GONE
         binding.layoutLoading.visibility = View.GONE
         viewModel.isDocViewerOpened = false
+
+        //drawerLayout 잠금
+        binding.drawerLayout.setDrawerLockMode(
+            DrawerLayout.LOCK_MODE_UNLOCKED
+        )
     }
 
     private fun reloadLocalLists(){

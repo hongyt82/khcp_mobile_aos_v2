@@ -12,9 +12,12 @@
           <set>
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/app" />
+            <option value="$PROJECT_DIR$/mpps_mobile_aos" />
             <option value="$PROJECT_DIR$/pdf_frame" />
             <option value="$PROJECT_DIR$/pdfbox" />
             <option value="$PROJECT_DIR$/pels_mobile_aos" />
+            <option value="$PROJECT_DIR$/ssotestcaller" />
+            <option value="$PROJECT_DIR$/ssotestmockup" />
           </set>
         </option>
       </GradleProjectSettings>

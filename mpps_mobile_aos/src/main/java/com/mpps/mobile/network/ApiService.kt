@@ -1,6 +1,6 @@
 package com.mpps.mobile.network
 
-import com.procedure.mobile.data.UserInfo
+import com.mpps.mobile.data.UserInfo
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -58,7 +58,7 @@ interface ApiService {
         @Query("GRUP_CFY_CD") grupCfyCd: String
     ): String
 
-    @GET("LoginJson.do")
+    @GET("Login_M.do")
     suspend fun getLogIn(@Query("LOGIN_ID") logInId: String): String
 
     @GET("Message_Search_M.do")
@@ -248,12 +248,12 @@ interface ApiService {
     ): ResponseBody
 }
 
-//val baseUrl = "http://10.53.0.21:7200/"
+val baseUrl = "http://10.53.0.21:7200/mpps/"
 //var baseUrl = "http://10.53.0.21:8200/"
-//val baseUrlLogIn = "http://10.53.0.21/"
+val baseUrlLogIn = "http://10.53.0.21:7200/mpps/"
 
-var baseUrl = "http://218.157.239.4:18080/"
-val baseUrlLogIn = "http://218.157.239.4/"
+//var baseUrl = "http://218.157.239.4:18080/"
+//val baseUrlLogIn = "http://218.157.239.4/"
 
 
 

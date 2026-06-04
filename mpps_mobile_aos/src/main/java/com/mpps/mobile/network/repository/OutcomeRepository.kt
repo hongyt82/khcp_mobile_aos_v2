@@ -1,8 +1,8 @@
 package com.mpps.mobile.network.repository
 
-import com.procedure.mobile.data.OutcomeItem
-import com.procedure.mobile.data.parseJsonOutcomeList
-import com.procedure.mobile.network.createRetrofitService
+import com.mpps.mobile.data.OutcomeItem
+import com.mpps.mobile.data.parseJsonOutcomeList
+import com.mpps.mobile.network.createRetrofitService
 
 class OutcomeRepository {
 

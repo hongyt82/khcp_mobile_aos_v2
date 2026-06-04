@@ -1,8 +1,8 @@
 package com.mpps.mobile.network.repository
 
-import com.procedure.mobile.data.BoardListItem
-import com.procedure.mobile.data.parseBoardList
-import com.procedure.mobile.network.createRetrofitService
+import com.mpps.mobile.data.BoardListItem
+import com.mpps.mobile.data.parseBoardList
+import com.mpps.mobile.network.createRetrofitService
 
 class DashboardRepository {
     private val service = createRetrofitService()

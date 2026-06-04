@@ -38,17 +38,17 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         private val lock = Any()
 
         /** 태그별 싱글톤 (PENDING / PROGRESS / COMPLETE 각 1개씩) */
-        fun getInstance(tag: String): PelsPdfListFragment = synchronized(lock) {
-            instanceMap.getOrPut(tag) {
-                PelsPdfListFragment().apply { arguments = Bundle().apply { putString(PelsMainFragmentRegistry.Args.ARG_LIST_MODE, tag) } }
+        fun getInstance(listType: String): PelsPdfListFragment = synchronized(lock) {
+            instanceMap.getOrPut(listType) {
+                PelsPdfListFragment().apply { arguments = Bundle().apply { putString(PelsMainFragmentRegistry.Args.ARG_LIST_MODE, listType) } }
             }
         }
 
-        /** @deprecated Use getInstance(tag) for singleton. Kept for API compatibility. */
-        fun newInstance(tag: String): PelsPdfListFragment = getInstance(tag)
+        /** @deprecated Use getInstance(listType) for singleton. Kept for API compatibility. */
+        private fun newInstance(listType: String): PelsPdfListFragment = getInstance(listType)
 
-        internal fun removeFromCache(tag: String?) {
-            if (tag != null) synchronized(lock) { instanceMap.remove(tag) }
+        internal fun removeFromCache(listType: String?) {
+            if (listType != null) synchronized(lock) { instanceMap.remove(listType) }
         }
     }
 

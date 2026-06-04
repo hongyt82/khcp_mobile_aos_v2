@@ -13,7 +13,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.mpps.mobile.databinding.ActivityMainBinding
 import com.mpps.mobile.R
 import com.mpps.mobile.network.NetworkMonitor
-import com.mpps.mobile.fragment.tab_layout.TabLayoutFragment
 import com.mpps.mobile.network.SendQueueManager
 
 class MainActivity : AppCompatActivity(){
@@ -69,12 +68,12 @@ class MainActivity : AppCompatActivity(){
     }
 
     fun loadTabList(){
-        val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
+        //val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
     }
 
     fun updateGridColumns(screenWidth: Int) {
-        val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
-        tabList.updateGridColumns(screenWidth)
+        //val tabList = supportFragmentManager.findFragmentById(R.id.containerFragment) as TabLayoutFragment
+        //tabList.updateGridColumns(screenWidth)
     }
 
     fun showDialogAskFinish(){

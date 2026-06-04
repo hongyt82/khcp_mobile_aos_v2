@@ -36,7 +36,7 @@ class PelsDocumentFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         /** @deprecated Use getInstance(type) for singleton. Kept for API compatibility. */
-        fun newInstance(type: PelsMenuType): PelsDocumentFragment = getInstance(type)
+        private fun newInstance(type: PelsMenuType): PelsDocumentFragment = getInstance(type)
 
         internal fun removeFromCache(menuTypeName: String?) {
             if (menuTypeName != null) synchronized(lock) { instanceMap.remove(menuTypeName) }

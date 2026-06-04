@@ -7,9 +7,9 @@ import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.procedure.mobile.network.logApi.ApiClient
+import com.mpps.mobile.network.logApi.ApiClient
 import com.daon.pdf_frame.data.CtrlLog
-import com.procedure.mobile.network.db.CtrlLogDbHelper
+import com.mpps.mobile.network.db.CtrlLogDbHelper
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

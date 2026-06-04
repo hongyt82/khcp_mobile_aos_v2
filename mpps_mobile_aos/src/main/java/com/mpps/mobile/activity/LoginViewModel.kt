@@ -2,7 +2,10 @@ package com.mpps.mobile.activity
 
 import androidx.lifecycle.*
 import com.mpps.mobile.R
+import com.mpps.mobile.data.UserInfo
+import com.mpps.mobile.data.parseJsonUser
 import com.mpps.mobile.network.repository.LoginRepository
+import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val repo: LoginRepository
@@ -53,32 +56,35 @@ class LoginViewModel(
     }
 
     fun onLoginClick() {
-//        val id = sabunText.value ?: ""
-//
-//        if (id.length < 5) {
-//            showToastEvent.value = "사번을 입력해주세요."
-//            return
-//        }
-//
-//        showLoadingDialog.value = true
-//
-//        viewModelScope.launch {
-//            try {
-//                val xml = repo.login(id)
-//                parseJsonUser(xml)
-//
-//                if (UserInfo.USER_ID.isNullOrEmpty()){
-//                    showToastEvent.value = "등록되지 않은 사용자 입니다."
-//                    return@launch
-//                }
-//
-//                repo.saveAccount(id)
-//                loginSuccessEvent.postValue(Unit)
-//            } catch (e: Exception) {
-//                loginFailEvent.postValue("네트워크 확인이 필요합니다.")
-//            }
-//        }
-        loginSuccessEvent.postValue(Unit)
+        val id = sabunText.value ?: ""
+
+        if (id.length < 5) {
+            showToastEvent.value = "사번을 입력해주세요."
+            return
+        }
+
+        showLoadingDialog.value = true
+
+        viewModelScope.launch {
+            try {
+                val xml = repo.login(id)
+                parseJsonUser(xml)
+
+                if (UserInfo.USER_ID.isNullOrEmpty()){
+                    showToastEvent.value = "등록되지 않은 사용자 입니다."
+                    showLoadingDialog.value = false
+                    return@launch
+                }
+
+                repo.saveAccount(id)
+                loginSuccessEvent.postValue(Unit)
+                showLoadingDialog.value = false
+            } catch (e: Exception) {
+                loginFailEvent.postValue("네트워크 확인이 필요합니다.")
+                showLoadingDialog.value = false
+            }
+        }
+        //loginSuccessEvent.postValue(Unit)
     }
 
     fun onRecentLoginClick() {

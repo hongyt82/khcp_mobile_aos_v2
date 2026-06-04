@@ -1,8 +1,8 @@
 package com.mpps.mobile.network.repository
 
-import com.procedure.mobile.data.FormNoteItem
-import com.procedure.mobile.data.parseJsonFormNoteList
-import com.procedure.mobile.network.createRetrofitService
+import com.mpps.mobile.data.FormNoteItem
+import com.mpps.mobile.data.parseJsonFormNoteList
+import com.mpps.mobile.network.createRetrofitService
 
 class FormNoteRepository {
 
