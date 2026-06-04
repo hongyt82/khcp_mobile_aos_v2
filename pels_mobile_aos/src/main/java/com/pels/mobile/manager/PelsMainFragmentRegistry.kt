@@ -114,6 +114,7 @@ object PelsMainFragmentRegistry {
                     )
                 }
                 onBridgeShowNativeAlert = { method, message, raw ->
+
                     Log.d("PelsWebview", "${message}")
                     Event.eventRequestDownloandDocument.postValue(message)
                     //message 로 전달받은 정보를 바탕으로 문서파일을 다운받는다...
@@ -124,12 +125,14 @@ object PelsMainFragmentRegistry {
 //                        message = message,
 //                        rawPayload = raw
 //                    )
-//                    PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
-//                        fragment = this,
-//                        method = method,
-//                        message = message,
-//                        rawPayload = raw
-//                    )
+                    // 웹쪽으로 Ack 검증 웹 => 안드로이드 (필수)
+                    PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+                        fragment = this,
+                        method = method,
+                        message = message,
+                        rawPayload = raw,
+                        false
+                    )
                 }
                 onBridgeShowNativeInput = { method, field, value, raw ->
                     PelsWebViewBridgeLogs.logShowNativeInput(
@@ -188,12 +191,14 @@ object PelsMainFragmentRegistry {
 //                        message = message,
 //                        rawPayload = raw
 //                    )
-//                    PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
-//                        fragment = this,
-//                        method = method,
-//                        message = message,
-//                        rawPayload = raw
-//                    )
+                    // 웹쪽으로 Ack 검증 웹 <= 안드로이드 (request id) 필수
+                    PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+                        fragment = this,
+                        method = method,
+                        message = message,
+                        rawPayload = raw,
+                        false
+                    )
                 }
                 onBridgeShowNativeInput = { method, field, value, raw ->
                     PelsWebViewBridgeLogs.logShowNativeInput(
@@ -249,7 +254,8 @@ object PelsMainFragmentRegistry {
                         fragment = this,
                         method = method,
                         message = message,
-                        rawPayload = raw
+                        rawPayload = raw,
+                        false
                     )
                 }
                 onBridgeShowNativeInput = { method, field, value, raw ->
@@ -306,7 +312,8 @@ object PelsMainFragmentRegistry {
                         fragment = this,
                         method = method,
                         message = message,
-                        rawPayload = raw
+                        rawPayload = raw,
+                        false
                     )
                 }
                 onBridgeShowNativeInput = { method, field, value, raw ->
@@ -326,6 +333,7 @@ object PelsMainFragmentRegistry {
                     )
                 }
             }
+
         PelsMenuType.DOC_ETC_FILE_LIST -> CommonFragmentWebViewContainer().apply {
             baseUrlProvider = { PelsWebViewConfig.BASE_URL }
             loadSubPath(
@@ -359,12 +367,14 @@ object PelsMainFragmentRegistry {
 //                    message = message,
 //                    rawPayload = raw
 //                )
-//                PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
-//                    fragment = this,
-//                    method = method,
-//                    message = message,
-//                    rawPayload = raw
-//                )
+                // 필수 Ack 전송 웹쪽으로 필수 선언 웹쪽으로 Ack 검증 웹 <= 안드로이드 (request id)
+                PelsWebViewBridgeDefaultHandlers.handleShowNativeAlert(
+                    fragment = this,
+                    method = method,
+                    message = message,
+                    rawPayload = raw,
+                    false
+                )
             }
             onBridgeShowNativeInput = { method, field, value, raw ->
                 PelsWebViewBridgeLogs.logShowNativeInput(
@@ -419,7 +429,8 @@ object PelsMainFragmentRegistry {
                     fragment = this,
                     method = method,
                     message = message,
-                    rawPayload = raw
+                    rawPayload = raw,
+                    false
                 )
             }
             onBridgeShowNativeInput = { method, field, value, raw ->
