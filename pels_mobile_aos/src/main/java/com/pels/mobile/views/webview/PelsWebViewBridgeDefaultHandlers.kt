@@ -62,29 +62,42 @@ object PelsWebViewBridgeDefaultHandlers {
         fragment: Fragment,
         method: String,
         message: String?,
-        rawPayload: String?
+        rawPayload: String?,
+        isShowAlert: Boolean?
     ) {
-        runOnUiThread(fragment) {
-            val context = fragment.context ?: return@runOnUiThread
-            val webView = findWebView(fragment)
-            val text = message ?: context.getString(R.string.test_webview_bridge_alert_default)
-            // JS alert 에 가까운 단순 확인 다이얼로그
-            PelsAppAlertDialog.showJsAlert(
-                context = context,
-                message = text,
-                onConfirm = {
-                    runOnUiThread(fragment) {
-                        sendAck(
-                            webView = findWebView(fragment),
-                            method = method,
-                            rawPayload = rawPayload,
-                            status = "OK",
-                            detail = null
-                        )
-                    }
-                },
-                cancelable = true
-            )
+        if (isShowAlert == true) {
+            runOnUiThread(fragment) {
+                val context = fragment.context ?: return@runOnUiThread
+                val webView = findWebView(fragment)
+                val text = message ?: context.getString(R.string.test_webview_bridge_alert_default)
+                // JS alert 에 가까운 단순 확인 다이얼로그
+                PelsAppAlertDialog.showJsAlert(
+                    context = context,
+                    message = text,
+                    onConfirm = {
+                        runOnUiThread(fragment) {
+                            sendAck(
+                                webView = findWebView(fragment),
+                                method = method,
+                                rawPayload = rawPayload,
+                                status = "OK",
+                                detail = null
+                            )
+                        }
+                    },
+                    cancelable = true
+                )
+            }
+        } else {
+            runOnUiThread(fragment) {
+                sendAck(
+                    webView = findWebView(fragment),
+                    method = method,
+                    rawPayload = rawPayload,
+                    status = "OK",
+                    detail = null
+                )
+            }
         }
     }
 
