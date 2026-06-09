@@ -46,7 +46,7 @@ import kotlin.getValue
 class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasable {
 
     companion object {
-        var listenerDownloadedDocument:((DownloadedDocumentInfo)->Unit)? = null
+        var listenerDownloadedDocument: ((DownloadedDocumentInfo) -> Unit)? = null
     }
 
     private val TAG = "CommonWebViewContainer"
@@ -106,8 +106,12 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         rawPayload: String?
     ) -> Unit)? = null
 
-    private val viewModel : PelsPdfDownloadViewModel by viewModels()
+    private val viewModel: PelsPdfDownloadViewModel by viewModels()
     private var downloadDialog: AlertDialog? = null
+    private var ddProgressBar: ProgressBar? = null
+    private var ddTvPercent: TextView? = null
+    private var ddTvCompletedCount: TextView? = null
+    private var hideDownloadDialogRunnable: Runnable? = null
     private val listDoDownloadItem: MutableList<PDF_INFO> = mutableListOf()
     private var countDownloadItem = 0
 
@@ -258,6 +262,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
 
     override fun onDestroyView() {
         cancelPreloadTimeout()
+        cancelPendingHideDownloadDialog()
         super.onDestroyView()
     }
 
@@ -660,24 +665,28 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                 countDownloadItem = listDoDownloadItem.size
 
                 if (listDoDownloadItem.isNotEmpty()) {
-                    viewModel.isDownloading.postValue(true)
-                    viewModel.downloadCompletedText.postValue("${countDownloadItem-listDoDownloadItem.size}/$countDownloadItem")
+                    beginDownloadSession()
+                    viewModel.downloadCompletedText.postValue("${countDownloadItem - listDoDownloadItem.size}/$countDownloadItem")
                     val pdfInfo = listDoDownloadItem[0]
                     listDoDownloadItem.remove(pdfInfo)
                     viewModel.getItemInfo(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
                     PelsMainFragmentRegistry.Event.eventRequestDownloandDocument.postValue(null)
                 } else {
-                    PelsAlertDialog(requireContext(),
+                    PelsAlertDialog(
+                        requireContext(),
                         "다운로드 할 문서가 없습니다.",
-                        "다운로드 할 문서를 선택해 주세요.") {}.show()
+                        "다운로드 할 문서를 선택해 주세요."
+                    ) {}.show()
                 }
 
             } catch (e: Exception) {
                 Log.e("JSON", "parse error", e)
 
-                PelsAlertDialog(requireContext(),
+                PelsAlertDialog(
+                    requireContext(),
                     "다운로드 문서 정보를 파서할 수 없습니다.",
-                    "${message}") {}.show()
+                    "${message}"
+                ) {}.show()
             }
         }
 
@@ -690,9 +699,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
 //                    .setPositiveButton("확인", null)
 //                    .show()
 
-                PelsAlertDialog(requireContext(),
+                PelsAlertDialog(
+                    requireContext(),
                     "에러가 발생했습니다.",
-                    it){
+                    it
+                ) {
 
                 }.show()
             }
@@ -705,14 +716,18 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                 listenerDownloadedDocument?.invoke(downloadInfo)
 
                 viewModel.downloadProgress.postValue(100)
-                viewModel.downloadCompletedText.postValue("${countDownloadItem-listDoDownloadItem.size}/$countDownloadItem")
+                viewModel.downloadCompletedText.postValue("${countDownloadItem - listDoDownloadItem.size}/$countDownloadItem")
 
                 if (listDoDownloadItem.isNotEmpty()) {
+                    viewModel.downloadProgress.postValue(0)
+                    applyDownloadDialogState(
+                        progress = 0,
+                        completedText = viewModel.downloadCompletedText.value
+                    )
                     val pdfInfo = listDoDownloadItem[0]
                     listDoDownloadItem.remove(pdfInfo)
                     viewModel.getItemInfo(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID)
-                }else {
-                    Toast.makeText(requireContext(), "작업문서에 다운로드 완료되었습니다.", Toast.LENGTH_SHORT).show()
+                } else {
                     viewModel.resetDownloadedPdfFile()
                     viewModel.isDownloading.postValue(false)
                 }
@@ -720,50 +735,121 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         }
 
 
+        viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
+            applyDownloadDialogState(
+                progress = progress,
+                completedText = viewModel.downloadCompletedText.value
+            )
+        }
+
+        viewModel.downloadCompletedText.observe(viewLifecycleOwner) { text ->
+            applyDownloadDialogState(
+                progress = viewModel.downloadProgress.value ?: 0,
+                completedText = text
+            )
+        }
+
         viewModel.isDownloading.observe(viewLifecycleOwner) { downloading ->
-            if (downloading) showDownloadDialog()
-            else hideDownloadDialog()
+            if (downloading) {
+                showDownloadDialog()
+            } else if (viewModel.consumeDownloadAborted()) {
+                // 배치 중간 실패: 남은 대기 목록 폐기 후 즉시 다이얼로그 종료
+                listDoDownloadItem.clear()
+                dismissDownloadDialogImmediately()
+            } else {
+                hideDownloadDialog()
+            }
+        }
+    }
+
+    /** 새 다운로드 세션 시작: 이전 hide 예약 취소 + progress 0 + 다이얼로그 표시 */
+    private fun beginDownloadSession() {
+        cancelPendingHideDownloadDialog()
+        viewModel.prepareDownloadSession()
+        viewModel.downloadProgress.postValue(0)
+        viewModel.isDownloading.postValue(true)
+    }
+
+    private fun cancelPendingHideDownloadDialog() {
+        hideDownloadDialogRunnable?.let { runnable ->
+            view?.removeCallbacks(runnable)
+        }
+        hideDownloadDialogRunnable = null
+    }
+
+    private fun applyDownloadDialogState(progress: Int, completedText: String?) {
+        ddProgressBar?.progress = progress
+        ddTvPercent?.text = "$progress%"
+        if (completedText != null) {
+            ddTvCompletedCount?.visibility = View.VISIBLE
+            ddTvCompletedCount?.text = completedText
         }
     }
 
     private fun showDownloadDialog() {
-        if (downloadDialog == null) {
-            val view = layoutInflater.inflate(R.layout.dialog_download, null)
-            val dd_progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
-            val dd_tvPercent = view.findViewById<TextView>(R.id.tvPercent)
-            val dd_tvCompletedCount = view.findViewById<TextView>(R.id.tvCompletedCount)
+        cancelPendingHideDownloadDialog()
 
-
-
-            downloadDialog = AlertDialog.Builder(requireContext())
-                .setView(view)
-                .setCancelable(false) // ❗ 다운로드 중 터치 방지
-                .create()
-
-            viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
-                dd_progressBar?.progress = progress
-                dd_tvPercent?.text = "$progress%"
-            }
-
-            viewModel.downloadCompletedText.observe(viewLifecycleOwner) { text ->
-                dd_tvCompletedCount?.visibility = View.VISIBLE
-                dd_tvCompletedCount?.text = text
-            }
-
-            downloadDialog?.show()
+        if (downloadDialog?.isShowing == true) {
+            applyDownloadDialogState(
+                progress = viewModel.downloadProgress.value ?: 0,
+                completedText = viewModel.downloadCompletedText.value
+            )
+            return
         }
+
+        val dialogView = layoutInflater.inflate(R.layout.dialog_download, null)
+        ddProgressBar = dialogView.findViewById(R.id.progressBar)
+        ddTvPercent = dialogView.findViewById(R.id.tvPercent)
+        ddTvCompletedCount = dialogView.findViewById(R.id.tvCompletedCount)
+
+        downloadDialog?.dismiss()
+        downloadDialog = AlertDialog.Builder(requireContext())
+            .setView(dialogView)
+            .setCancelable(false)
+            .create()
+
+        applyDownloadDialogState(
+            progress = viewModel.downloadProgress.value ?: 0,
+            completedText = viewModel.downloadCompletedText.value
+        )
+
+        downloadDialog?.show()
     }
 
+    private fun dismissDownloadDialogImmediately() {
+        cancelPendingHideDownloadDialog()
+        downloadDialog?.dismiss()
+        downloadDialog = null
+        ddProgressBar = null
+        ddTvPercent = null
+        ddTvCompletedCount = null
+    }
+
+    /** 전체 배치 정상 완료 시: 100% 표시 후 1초 뒤 Toast + dismiss 동시 처리 */
     private fun hideDownloadDialog() {
-        if (listDoDownloadItem.isEmpty()) {
-            viewModel.downloadCompletedText.postValue("$countDownloadItem/$countDownloadItem")
-            viewModel.downloadProgress.postValue(100)
-            view?.postDelayed({
-                downloadDialog?.dismiss()
-                downloadDialog = null
-                viewModel.downloadProgress.removeObservers(viewLifecycleOwner)
-                viewModel.downloadCompletedText.removeObservers(viewLifecycleOwner)
-            }, 1000)
+        cancelPendingHideDownloadDialog()
+
+        val completedText = "$countDownloadItem/$countDownloadItem"
+        viewModel.downloadCompletedText.value = completedText
+        viewModel.downloadProgress.value = 100
+        applyDownloadDialogState(progress = 100, completedText = completedText)
+
+        hideDownloadDialogRunnable = Runnable {
+            if (isAdded) {
+                Toast.makeText(
+                    requireContext(),
+                    "작업문서에 다운로드 완료되었습니다.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            downloadDialog?.dismiss()
+            downloadDialog = null
+            ddProgressBar = null
+            ddTvPercent = null
+            ddTvCompletedCount = null
+            hideDownloadDialogRunnable = null
+        }.also { runnable ->
+            view?.postDelayed(runnable, 1000)
         }
     }
 }

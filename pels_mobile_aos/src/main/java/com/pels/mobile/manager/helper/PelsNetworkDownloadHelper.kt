@@ -2,6 +2,8 @@ package com.pels.mobile.manager.helper
 
 import android.content.Context
 import android.os.SystemClock
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import kotlinx.coroutines.withTimeout
 import okhttp3.ResponseBody
 import java.io.File
@@ -66,7 +68,7 @@ object PelsNetworkDownloadHelper {
 
         try {
             // 이전 실패/강제종료로 남아있는 .part가 있으면 시작 시점에 정리한다.
-            // (동일 dest에 대해 "length>0라서 성공으로 오인"되는 케이스를 줄이기 위한 안전장치)
+            // (동일 dest에 대해 "length > 0 라서 성공으로 오인"되는 케이스를 줄이기 위한 안전장치)
             if (policy.useTempFile && tmpFile.exists()) {
                 runCatching { tmpFile.delete() }
             }
@@ -79,12 +81,28 @@ object PelsNetworkDownloadHelper {
                 body.use { b ->
                     val total = runCatching { b.contentLength() }.getOrDefault(-1L)
                     val totalSafe = if (total > 0) total else 0L
+                    val contentType = b.contentType()?.toString()
                     var downloaded = 0L
+
+                    PelsAppLog.d(
+                        PelsLogTags.DOC_DOWNLOAD,
+                        buildString {
+                            append("fetch_ok ")
+                            append("sourceUrl=").append(sourceUrl ?: "null")
+                            append(" destFile=").append(destFile.name)
+                            append(" contentType=").append(contentType ?: "null")
+                            append(" contentLength(raw)=").append(total)
+                            append(" totalBytes(forProgress)=").append(totalSafe)
+                            if (total <= 0) {
+                                append(" [WARN: Content-Length 없음 → 퍼센트 진행률 계산 불가]")
+                            }
+                        }
+                    )
 
                     // 실제 성공 완료
                     trace.mark(
                         phase = "fetch_ok",
-                        extra = "contentLength=$total"
+                        extra = "contentLength=$total contentType=$contentType"
                     )
 
                     b.byteStream().use { input ->
@@ -92,6 +110,9 @@ object PelsNetworkDownloadHelper {
                             val buffer = ByteArray(policy.bufferSizeBytes)
 
                             var lastSnapshotAtMs = SystemClock.elapsedRealtime()
+
+                            var lastProgressLogAtMs = SystemClock.elapsedRealtime()
+                            var lastLoggedPercent = -1
 
                             while (true) {
                                 val read = input.read(buffer)
@@ -109,7 +130,41 @@ object PelsNetworkDownloadHelper {
                                         totalBytes = totalSafe
                                     )
                                 }
+
+                                // Content-Length 디버그: 5초마다 또는 10% 단위로 스냅샷
+                                val shouldLogProgress = when {
+                                    totalSafe <= 0 -> now - lastProgressLogAtMs >= 5_000L
+                                    else -> {
+                                        val percent = ((downloaded * 100) / totalSafe).toInt()
+                                        percent != lastLoggedPercent && (percent % 10 == 0 || percent >= 99)
+                                    }
+                                }
+                                if (shouldLogProgress) {
+                                    lastProgressLogAtMs = now
+                                    if (totalSafe > 0) {
+                                        lastLoggedPercent = ((downloaded * 100) / totalSafe).toInt()
+                                    }
+                                    PelsAppLog.d(
+                                        PelsLogTags.DOC_DOWNLOAD,
+                                        "streaming downloaded=$downloaded totalBytes=$totalSafe " +
+                                                "contentLength(raw)=$total " +
+                                                (if (totalSafe > 0) "percent=$lastLoggedPercent%" else "[no Content-Length]")
+                                    )
+                                }
                             }
+
+                            PelsAppLog.d(
+                                PelsLogTags.DOC_DOWNLOAD,
+                                "stream_done downloaded=$downloaded contentLength(raw)=$total " +
+                                        "totalBytes=$totalSafe destFile=${destFile.name} " +
+                                        (if (totalSafe > 0 && downloaded != totalSafe) {
+                                            "[WARN: downloaded != contentLength]"
+                                        } else if (totalSafe <= 0) {
+                                            "[INFO: Content-Length 없이 완료, actualSize=$downloaded]"
+                                        } else {
+                                            "[OK]"
+                                        })
+                            )
                         }
                     }
                 }

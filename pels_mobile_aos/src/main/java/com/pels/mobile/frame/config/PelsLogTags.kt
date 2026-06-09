@@ -35,5 +35,7 @@ object PelsLogTags {
     /** 업로드 이미지 경로 해석/로딩 */
     const val UPLOADED_IMAGE_LOADER = "UploadedImageLoader"
 
+    /** PDF/파일 네트워크 다운로드 (Content-Length·진행률 디버그) */
+    const val DOC_DOWNLOAD = "DOC_DOWNLOAD"
 
 }
