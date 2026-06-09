@@ -114,6 +114,8 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
     private var hideDownloadDialogRunnable: Runnable? = null
     private val listDoDownloadItem: MutableList<PDF_INFO> = mutableListOf()
     private var countDownloadItem = 0
+    /** [beginDownloadSession] 이후 정상/실패 종료가 있었을 때만 완료 UI(Toast 등)를 허용 */
+    private var downloadSessionActive = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -754,9 +756,13 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
                 showDownloadDialog()
             } else if (viewModel.consumeDownloadAborted()) {
                 // 배치 중간 실패: 남은 대기 목록 폐기 후 즉시 다이얼로그 종료
+                downloadSessionActive = false
                 listDoDownloadItem.clear()
+                countDownloadItem = 0
                 dismissDownloadDialogImmediately()
-            } else {
+            } else if (downloadSessionActive) {
+                // 초기 isDownloading=false 구독 시점에는 호출하지 않음 (WebView 로드 시 Toast 오발 방지)
+                downloadSessionActive = false
                 hideDownloadDialog()
             }
         }
@@ -765,6 +771,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
     /** 새 다운로드 세션 시작: 이전 hide 예약 취소 + progress 0 + 다이얼로그 표시 */
     private fun beginDownloadSession() {
         cancelPendingHideDownloadDialog()
+        downloadSessionActive = true
         viewModel.prepareDownloadSession()
         viewModel.downloadProgress.postValue(0)
         viewModel.isDownloading.postValue(true)
@@ -827,6 +834,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
 
     /** 전체 배치 정상 완료 시: 100% 표시 후 1초 뒤 Toast + dismiss 동시 처리 */
     private fun hideDownloadDialog() {
+        if (countDownloadItem <= 0) {
+            dismissDownloadDialogImmediately()
+            return
+        }
+
         cancelPendingHideDownloadDialog()
 
         val completedText = "$countDownloadItem/$countDownloadItem"
@@ -848,6 +860,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
             ddTvPercent = null
             ddTvCompletedCount = null
             hideDownloadDialogRunnable = null
+            countDownloadItem = 0
         }.also { runnable ->
             view?.postDelayed(runnable, 1000)
         }

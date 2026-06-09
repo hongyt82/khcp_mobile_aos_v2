@@ -11,7 +11,9 @@ import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.databinding.ActivitySplashBinding
 import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.frame.utils.ActivityState
+import com.pels.mobile.test.PelsTestEntryTrigger
 import kr.vs21.mportalkit.lib.MPortal
 
 /**
@@ -19,27 +21,73 @@ import kr.vs21.mportalkit.lib.MPortal
  */
 class PelsIntroActivity : PelsBaseActivity() {
 
+    private val tag = "PelsIntroActivity"
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var navigateRunnable: Runnable? = null
+    private var ssoReadyForNavigation = false
+    private var autoNavigationCompleted = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        DataBindingUtil.setContentView<ActivitySplashBinding>(this, R.layout.activity_splash)
+        val binding = DataBindingUtil.setContentView<ActivitySplashBinding>(this, R.layout.activity_splash)
 
         if (ActivityState.isMainRunning) {
             finish()
             return
         }
 
+        binding.imageView.setOnLongClickListener {
+            cancelAutoNavigation()
+            PelsTestEntryTrigger.showTestEntryPasswordDialog(this) {
+                scheduleAutoNavigation()
+            }
+            true
+        }
+
         val ssoReady = initSSOLogin()
-        PelsAppLog.d("PelsIntroActivity", "$ssoReady")
-        Handler(Looper.getMainLooper()).postDelayed({
+        ssoReadyForNavigation = ssoReady
+        PelsAppLog.d(tag, "ssoReady=$ssoReady")
+        scheduleAutoNavigation()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Urgent/테스트 화면에서 돌아온 경우 자동 이동을 다시 예약한다.
+        if (!autoNavigationCompleted && navigateRunnable == null && !isFinishing) {
+            scheduleAutoNavigation()
+        }
+    }
+
+    override fun onDestroy() {
+        cancelAutoNavigation()
+        super.onDestroy()
+    }
+
+    private fun scheduleAutoNavigation(delayMs: Long = NAVIGATION_DELAY_MS) {
+        if (autoNavigationCompleted || isFinishing) return
+        cancelAutoNavigation()
+        val runnable = Runnable {
+            navigateRunnable = null
+            if (autoNavigationCompleted || isFinishing || isDestroyed) return@Runnable
+            autoNavigationCompleted = true
             // sso 정보를 정상적으로 전달 true PelMainActivity 로 이동
             // sso 정보를 정상적으로 전달받지 못하면 false PelsLoginActivity 로 이동
-            // 일단은 현재의 단계를 잔여 시키며 false 발생시 처리 루틴이 어떠한 부분이 될지는 향후 고민 필요
-            val next = if (ssoReady) PelsMainActivity::class.java else PelsLoginActivity::class.java
-            PelsAppLog.d("PelsIntroActivity", "$next")
+            val next = if (ssoReadyForNavigation) {
+                PelsMainActivity::class.java
+            } else {
+                PelsLoginActivity::class.java
+            }
+            PelsAppLog.d(tag, "next=$next")
             startActivity(Intent(this, next))
             finish()
-        }, 2000)
+        }
+        navigateRunnable = runnable
+        mainHandler.postDelayed(runnable, delayMs)
+    }
 
+    private fun cancelAutoNavigation() {
+        navigateRunnable?.let { mainHandler.removeCallbacks(it) }
+        navigateRunnable = null
     }
 
     /**
@@ -49,8 +97,9 @@ class PelsIntroActivity : PelsBaseActivity() {
      */
     private fun initSSOLogin(): Boolean {
         val portalIntent = intent
+        val useMock = portalIntent.getBooleanExtra(EXTRA_USE_CALLER_MOCK, false)
         return try {
-            val loginResponse = if (portalIntent.getBooleanExtra(EXTRA_USE_CALLER_MOCK, false)) {
+            val loginResponse = if (useMock) {
                 // MockUp
                 buildUserInfoFromCallerExtras(portalIntent)
             } else {
@@ -67,13 +116,25 @@ class PelsIntroActivity : PelsBaseActivity() {
 
             // 전달값이 비정상/미존재하면 SSO로 간주하지 않음 (데이터 기준으로 blank 오는 부분에 대한 사항 없을것 같긴한데 혹시나)
             val userId = loginResponse.userId?.trim().orEmpty()
-            if (userId.isBlank()) return false
+            if (userId.isBlank()) {
+                PelsAppLog.captureError(
+                    PelsLogTags.SSO,
+                    "initSSOLogin failed: blank_userId mock=$useMock",
+                    null,
+                )
+                return false
+            }
 
             PelsLoginSessionStore.setLoginResponse(loginResponse)
             //사용이력 전송 (앱코드, 서비스코드, 사번) optional => 현재의 값은 DB 에서만 확인되는 값이라고 한다. 외부 웹 UI 는 따로 제공하지 않는다함.
             //MPortal.getInstance().sendLog("APP09", "TEST01", mpi.eno)
             true
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            PelsAppLog.captureError(
+                PelsLogTags.SSO,
+                "initSSOLogin exception: mock=$useMock msg=${t.message}",
+                t,
+            )
             Toast.makeText(this, "SSO 초기화 실패: 로그인으로 이동합니다.", Toast.LENGTH_SHORT).show()
             false
         }
@@ -103,6 +164,8 @@ class PelsIntroActivity : PelsBaseActivity() {
      * MockUp Extra Data Key (CallerMainActivity 쪽에 선언되어 있는 부분)
      */
     companion object {
+        private const val NAVIGATION_DELAY_MS = 2000L
+
         // ssotestcaller에서 전달하는 mock 플래그 / 사용자 정보 key들
         private const val EXTRA_USE_CALLER_MOCK = "com.mock.ssotestcaller.EXTRA_USE_CALLER_MOCK"
         private const val EXTRA_EMP_NO = "com.mock.ssotestcaller.EXTRA_EMP_NO"

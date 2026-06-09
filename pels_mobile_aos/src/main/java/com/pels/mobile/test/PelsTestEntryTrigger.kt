@@ -39,6 +39,15 @@ object PelsTestEntryTrigger {
      */
     @JvmStatic
     fun showTestEntryPasswordDialog(activity: Activity) {
+        showTestEntryPasswordDialog(activity, onStayOnScreen = null)
+    }
+
+    /**
+     * @param onStayOnScreen Urgent/테스트 화면으로 이동하지 않고 다이얼로그만 닫힌 경우 호출.
+     *   (Intro 스플래시 등 자동 화면 전환을 재개할 때 사용)
+     */
+    @JvmStatic
+    fun showTestEntryPasswordDialog(activity: Activity, onStayOnScreen: (() -> Unit)?) {
         val titleRes = if (PelsDebugUtils.isDebuggable(activity)) {
             // 디버그: 테스트 모드 + Urgent(에러 수집) 둘 다 가능
             R.string.entry_dialog_title_test_and_urgent
@@ -46,6 +55,7 @@ object PelsTestEntryTrigger {
             // 릴리즈: Urgent(에러 수집)만 사용
             R.string.urgent_entry_dialog_title
         }
+        var entryLaunched = false
         PelsAppAlertDialog.showPasswordInput(
             context = activity,
             titleRes = titleRes,
@@ -53,6 +63,7 @@ object PelsTestEntryTrigger {
             hintRes = R.string.test_entry_password_hint,
             onPositive = { input ->
                 if (input == PelsGlobalConfig.URGENT_ENTRY_PASSWORD) {
+                    entryLaunched = true
                     activity.startActivity(
                         Intent(
                             activity,
@@ -60,13 +71,18 @@ object PelsTestEntryTrigger {
                         )
                     )
                 } else if (PelsDebugUtils.isDebuggable(activity) && input == PelsGlobalConfig.TEST_ENTRY_PASSWORD) {
+                    entryLaunched = true
                     activity.startActivity(Intent(activity, PelsTestActivity::class.java))
                 } else {
                     Toast.makeText(activity, R.string.test_entry_password_wrong, Toast.LENGTH_SHORT)
                         .show()
                 }
             },
-            onNegative = null
+            onDismiss = if (onStayOnScreen != null) {
+                { if (!entryLaunched) onStayOnScreen() }
+            } else {
+                null
+            },
         )
     }
 }

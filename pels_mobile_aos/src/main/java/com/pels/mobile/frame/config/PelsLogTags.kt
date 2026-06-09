@@ -23,6 +23,9 @@ object PelsLogTags {
     /** 로그인 플로우 (LoginActivity/ViewModel 등) */
     const val LOGIN = "PelsLogin"
 
+    /** Intro/포털 SSO 초기화 */
+    const val SSO = "PelsSSO"
+
     /** PelsBoundaryFitTextView (경계 맞춤 글자 크기 계산 등) */
     const val BOUNDARY_FIT_TEXT_VIEW = "BoundaryFitTextView"
 

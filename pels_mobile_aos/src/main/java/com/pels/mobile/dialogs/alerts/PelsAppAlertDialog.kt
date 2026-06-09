@@ -90,7 +90,8 @@ object PelsAppAlertDialog {
         messageRes: Int,
         hintRes: Int,
         onPositive: (String) -> Unit,
-        onNegative: (() -> Unit)? = null
+        onNegative: (() -> Unit)? = null,
+        onDismiss: (() -> Unit)? = null,
     ) {
         val padPx = DimensionUtils.dpToPx(context, 16)
         val editText = EditText(context).apply {
@@ -98,14 +99,18 @@ object PelsAppAlertDialog {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
             setPadding(padPx, padPx, padPx, padPx)
         }
-        AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context)
             .setTitle(titleRes)
             .setMessage(messageRes)
             .setView(editText)
             .setPositiveButton(R.string.confirm) { _, _ -> onPositive(editText.text.toString()) }
             .setNegativeButton(R.string.cancel) { _, _ -> onNegative?.invoke() }
             .setCancelable(true)
-            .show()
+            .create()
+        if (onDismiss != null) {
+            dialog.setOnDismissListener { onDismiss() }
+        }
+        dialog.show()
     }
 
     /**

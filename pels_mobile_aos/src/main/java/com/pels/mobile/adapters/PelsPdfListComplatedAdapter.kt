@@ -87,8 +87,7 @@ class PelsPdfListComplatedAdapter(
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
         holder.tvCreateDate.text = item.docInfo.FM_RG_DT ?: "0000.00.00"
         holder.tvCheckSno.text = "${item.docInfo.CHCK_SNO}"
-        val complatedDate = item.docInfo.COMPLETED_DT ?: "0000.00.00"
-        holder.tvCompletedDate.text = complatedDate.replace("T", " ").substring(0, 16)
+        holder.tvCompletedDate.text = formatCompletedDate(item.docInfo.COMPLETED_DT)
 
 
 //        val imageResId = when (item.updateStatus) {
@@ -106,6 +105,16 @@ class PelsPdfListComplatedAdapter(
         return items.filter {
             selectedItems.contains(it.docInfo.CHCK_SNO)
         }
+    }
+
+    /**
+     * 완료일시 표시용. ISO(`yyyy-MM-ddTHH:mm:ss...`)는 분 단위(16자)까지 표시하고,
+     * null·짧은 값은 잘라내지 않아 [StringIndexOutOfBoundsException]을 방지한다.
+     */
+    private fun formatCompletedDate(raw: String?): String {
+        if (raw.isNullOrBlank()) return "0000.00.00"
+        val normalized = raw.replace("T", " ").trim()
+        return if (normalized.length >= 16) normalized.substring(0, 16) else normalized
     }
 
     data class ViewHolder(
