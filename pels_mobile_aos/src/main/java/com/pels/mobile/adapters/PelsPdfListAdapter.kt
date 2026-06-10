@@ -65,7 +65,7 @@ class PelsPdfListAdapter(
         holder.tvProjectName.text = item.docInfo.CHCK_TITL ?: "-"
         holder.tvType.text = item.docInfo.DOC_TYP_CD ?: "-"
         holder.tvDocNumber.text = item.docInfo.PRCDOC_NO ?: "-"
-        holder.tvDocName.text = item.docInfo.PRCDOC_NM ?: "-"
+        holder.tvDocName.text = getDocName(item)
         holder.tvPeriod.text = item.docInfo.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
         holder.tvUserName.text = item.docInfo.CHKPR_FNM ?: "-"
         holder.tvCreateDate.text = item.docInfo.FM_RG_DT ?: "0000.00.00"
@@ -132,6 +132,17 @@ class PelsPdfListAdapter(
 //        }
 
         return view
+    }
+
+    private fun getDocName(item: DownloadedDocumentInfo): String {
+        if (item.docInfo.PRCDOC_NM.isNullOrEmpty()) {
+            if(item.docInfo.FRM_NM.isNullOrEmpty()) {
+                return "-"
+            }
+            return item.docInfo.FRM_NM
+        }
+
+        return item.docInfo.PRCDOC_NM
     }
 
     fun redrawCheckBox(ivCb: ImageView){

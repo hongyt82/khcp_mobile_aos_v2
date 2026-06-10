@@ -78,7 +78,9 @@ data class PelsExamDetailMResponse(
     val fmChckEndDt: String? = null,
 
     @SerializedName("PRSTS_CFY")
-    val prstsCfy: String? = null
+    val prstsCfy: String? = null,
 
+    @SerializedName("FRM_NM")
+    val frmNm: String? = null
 )
 

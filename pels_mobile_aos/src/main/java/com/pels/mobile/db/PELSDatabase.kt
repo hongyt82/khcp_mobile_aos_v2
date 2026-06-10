@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 class PELSDatabase(context: Context)
-    : SQLiteOpenHelper(context, "pels.db", null, 2) {
+    : SQLiteOpenHelper(context, "pels.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
 
@@ -36,7 +36,8 @@ class PELSDatabase(context: Context)
                 FM_RG_DT TEXT,
                 STATUS TEXT,
                 OWNER_ID TEXT,
-                COMPLETED_DT TEXT
+                COMPLETED_DT TEXT,
+                FRM_NM TEXT
             )
             """.trimIndent()
         )
@@ -112,16 +113,28 @@ class PELSDatabase(context: Context)
         oldVersion: Int,
         newVersion: Int
     ) {
-        if (oldVersion < 2) {
-            db.beginTransaction()
-            try {
+        db.beginTransaction()
+        try {
+
+            if (oldVersion < 2) {
                 if (!columnExists(db, "exam_item", "COMPLETED_DT")) {
-                    db.execSQL("ALTER TABLE exam_item ADD COLUMN COMPLETED_DT TEXT")
+                    db.execSQL(
+                        "ALTER TABLE exam_item ADD COLUMN COMPLETED_DT TEXT"
+                    )
                 }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
             }
+
+            if (oldVersion < 3) {
+                if (!columnExists(db, "exam_item", "FRM_NM")) {
+                    db.execSQL(
+                        "ALTER TABLE exam_item ADD COLUMN FRM_NM TEXT"
+                    )
+                }
+            }
+
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
         }
     }
 

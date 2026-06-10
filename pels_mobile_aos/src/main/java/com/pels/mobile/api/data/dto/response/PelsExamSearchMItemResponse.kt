@@ -55,7 +55,10 @@ data class PelsExamSearchMItemResponse(
     val pwplId: String? = null,
 
     @SerializedName("FM_RG_DT")
-    val fmRgDt: String? = null
+    val fmRgDt: String? = null,
+
+    @SerializedName("FRM_NM")
+    val frmNm: String? = null
 )
 
 fun PelsExamSearchMItemResponse.toExamItem(): ExamItem {

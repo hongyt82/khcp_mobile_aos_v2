@@ -17,6 +17,8 @@ data class ExamItem(
     val PRT_NO: String? = null,           // 문서 번호
     val DOC_TYP_CD: String? = null,        // 문서 타입
 
+    val FRM_NM: String? = null,             //업로드 파일(기타양식) 이름
+
     /* =========================
      * 시험 / 점검 정보
      * ========================= */

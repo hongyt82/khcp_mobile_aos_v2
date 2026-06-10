@@ -54,7 +54,7 @@ class MyDocListAdapter (
 
         holder.tvProjectName.text = item.CHCK_TITL ?: "-"
         holder.tvDocNumber.text = item.PRCDOC_NO ?: "-"
-        holder.tvDocName.text = item.PRCDOC_NM ?: "-"
+        holder.tvDocName.text = getDocName(item)
         holder.tvPeriod.text = item.CHCK_DT ?: "0000.00.00 ~ 0000.00.00"
         holder.tvType.text = item.DOC_TYP_CD ?: "-"
         holder.tvUserName.text = item.CHKPR_FNM ?: "-"
@@ -69,6 +69,17 @@ class MyDocListAdapter (
 
 
         return view
+    }
+
+    private fun getDocName(item: ExamItem): String {
+        if (item.PRCDOC_NM.isNullOrEmpty()) {
+            if(item.FRM_NM.isNullOrEmpty()) {
+                return "-"
+            }
+            return item.FRM_NM
+        }
+
+        return item.PRCDOC_NM
     }
 
     private fun setDownloadStatus(isDownloadCompleted: Boolean, holder: ViewHolder){

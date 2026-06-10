@@ -234,6 +234,8 @@ class ExamItemDao(private val db: SQLiteDatabase) {
             PRT_NO = c.getStringOrNull("PRT_NO"),
             DOC_TYP_CD = c.getStringOrNull("DOC_TYP_CD"),
 
+            FRM_NM = c.getStringOrNull("FRM_NM"),
+
             CHCK_TITL = c.getStringOrNull("CHCK_TITL"),
             CHCK_DT = c.getStringOrNull("CHCK_DT"),
             CHCK_SNO = c.getLong(c.getColumnIndexOrThrow("CHCK_SNO")),
@@ -290,6 +292,7 @@ class ExamItemDao(private val db: SQLiteDatabase) {
         cv.put("STATUS", item.STATUS)
         cv.put("OWNER_ID", item.OWNER_ID)
         cv.put("COMPLETED_DT", item.COMPLETED_DT)
+        cv.put("FRM_NM", item.FRM_NM)
 
         return cv
     }

@@ -121,11 +121,13 @@ class PelsPdfDownloadViewModel : ViewModel() {
                         PRSTS_CFY = examDetail?.prstsCfy,
                         FM_CHCK_STRT_DT = examDetail?.fmChckStrtDt,
                         FM_CHCK_END_DT = examDetail?.fmChckEndDt,
+                        CHCK_STRT_DT = examDetail?.chckStartDt,
                         CHKPR_ID = examDetail?.chkprId,
                         CHKPR_FNM = examDetail?.chkprFnm,
                         OWNER_ID = examDetail?.ownerId,
                         PWPL_ID = PWPL_ID,
-                        FM_RG_DT = examDetail?.fmRgDt
+                        FM_RG_DT = examDetail?.fmRgDt,
+                        FRM_NM = examDetail?.frmNm
                     )
 
                     item.OWNER_ID = PelsLoginSessionStore.getLoginResponse()?.userId
