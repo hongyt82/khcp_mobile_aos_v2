@@ -7,7 +7,7 @@ import com.pels.mobile.BuildConfig
  */
 object PelsGlobalConfig {
     /** 로컬 ip 테스트용 */
-    val isLocalTest = false
+    val isLocalTest = true
     var isProductionMode = false//!isDebugBuild()
 
     /** Debug 빌드 시 사용할 API Base URL (끝에 / 포함 권장) */

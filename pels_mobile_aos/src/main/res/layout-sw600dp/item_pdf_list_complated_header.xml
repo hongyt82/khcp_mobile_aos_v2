@@ -8,7 +8,7 @@
         android:id="@+id/tvUploadStatus"
         android:layout_width="100dp"
         android:layout_height="wrap_content"
-        android:text="다운로드 여부"
+        android:text="상태"
         android:textColor="#5A6478"
         android:textStyle="bold" />
 

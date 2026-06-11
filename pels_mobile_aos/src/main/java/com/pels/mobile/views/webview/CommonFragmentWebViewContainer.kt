@@ -497,6 +497,11 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
         })
     }
 
+    fun canGoBack(): Boolean {
+        return frame.webView.canGoBack()
+    }
+    fun goBack() = frame.webView.goBack()
+
     private fun setupJsBridge() {
         frame.webView.setJavascriptBridgeListener(
             PelsWebViewBridgeHandler(

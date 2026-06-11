@@ -26,6 +26,8 @@ object PelsMainFragmentRegistry {
     private fun currentUserId(): String =
         PelsLoginSessionStore.getLoginResponse()?.userId?.takeIf { it.isNotBlank() }.orEmpty()
 
+    var currentWebViewContainer: CommonFragmentWebViewContainer? = null
+
     /** Fragment·Dialog 캐시·표시·findFragmentByTag 식별용 태그 (유형별 관리) */
     object Tags {
         /** 메뉴 유형: 사이드바·메인 영역 메뉴 Fragment 태그 */
@@ -90,6 +92,7 @@ object PelsMainFragmentRegistry {
     fun createFragmentForMenu(menuType: PelsMenuType): Fragment = when (menuType) {
         PelsMenuType.SAP_SEARCH ->
             CommonFragmentWebViewContainer().apply {
+                currentWebViewContainer = this
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
@@ -157,6 +160,7 @@ object PelsMainFragmentRegistry {
         // 운영절차서
         PelsMenuType.DOC_OPERATING ->
             CommonFragmentWebViewContainer().apply {
+                currentWebViewContainer = this
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
@@ -220,6 +224,7 @@ object PelsMainFragmentRegistry {
         // 지침서
         PelsMenuType.DOC_GUIDE ->
             CommonFragmentWebViewContainer().apply {
+                currentWebViewContainer = this
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
@@ -278,6 +283,7 @@ object PelsMainFragmentRegistry {
         // 협력사절차서
         PelsMenuType.DOC_PARTNER ->
             CommonFragmentWebViewContainer().apply {
+                currentWebViewContainer = this
                 baseUrlProvider = { PelsWebViewConfig.BASE_URL }
                 loadSubPath(
                     "Exam_Input_M.do",
@@ -335,6 +341,7 @@ object PelsMainFragmentRegistry {
             }
 
         PelsMenuType.DOC_ETC_FILE_LIST -> CommonFragmentWebViewContainer().apply {
+            currentWebViewContainer = this
             baseUrlProvider = { PelsWebViewConfig.BASE_URL }
             loadSubPath(
                 "Exam_EtcFileList_M.do",
@@ -395,6 +402,7 @@ object PelsMainFragmentRegistry {
         }
         // 도면
         PelsMenuType.DOC_DRAWING -> CommonFragmentWebViewContainer().apply {
+            currentWebViewContainer = this
             baseUrlProvider = { PelsWebViewConfig.BASE_URL }
             loadSubPath(
                 "Exam_Input_M.do",

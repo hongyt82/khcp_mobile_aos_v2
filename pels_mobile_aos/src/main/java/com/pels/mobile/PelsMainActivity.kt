@@ -34,9 +34,11 @@ import com.pels.mobile.frame.screen.PelsScreenOrientation
 import com.pels.mobile.frame.screen.PelsScreenOrientationController
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.api.session.PelsSessionTimeoutHandler
+import com.pels.mobile.databinding.ActivitySplashBinding
 import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.frame.utils.ActivityState
 import com.pels.mobile.frame.utils.ImeUtils
+import com.pels.mobile.manager.PelsMainFragmentRegistry
 import com.pels.mobile.viewmodel.PelsMainViewModel
 import com.pels.mobile.viewmodel.PelsSharedViewModel
 import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
@@ -69,7 +71,9 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         binding.lifecycleOwner = this
         binding.viewModel = viewModel
         binding.includeHeader.lifecycleOwner = this
@@ -445,7 +449,14 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 PelsAppLog.d(PelsLogTags.WEB_VIEW, "MainActivity.handleOnBackPressed: invoked")
-                if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+
+                val curWebview = PelsMainFragmentRegistry.currentWebViewContainer
+
+                if ((viewModel.currentMenu.value == PelsMenuType.SAP_SEARCH ||
+                    viewModel.currentMenu.value == PelsMenuType.DOC_ETC_FILE_LIST) &&
+                    curWebview?.canGoBack() ?: false){
+                    curWebview.goBack()
+                } else if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     PelsAppLog.d(
                         PelsLogTags.WEB_VIEW,
                         "MainActivity.handleOnBackPressed: close drawer"

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="viewModel"
+            type="com.pels.mobile.viewmodel.PelsMainViewModel" />
+    </data>
+
+    <androidx.drawerlayout.widget.DrawerLayout
+        android:id="@+id/drawerLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true">
+
+        <!-- 메인 영역 (전체 너비, 드로어가 위에 겹쳐서 슬라이드) -->
+        <LinearLayout
+            android:id="@+id/mainContent"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#F5F5F5"
+            android:orientation="vertical">
+
+            <!-- [HEADER] include: API/저장값에 따른 유동 변경은 layout_main_header.xml·HeaderState에서 처리 -->
+            <include
+                android:id="@+id/includeHeader"
+                layout="@layout/layout_main_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:viewModel="@{viewModel}" />
+
+            <!-- [MAIN] -->
+            <FrameLayout
+                android:id="@+id/contentContainer"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_margin="2dp"
+                android:layout_weight="1"
+                android:background="@android:color/white"
+                android:elevation="1dp" />
+
+            <!-- [FOOTER] include: 향후 동적 문구 시 layout_main_footer.xml·변수만 추가 -->
+            <include
+                layout="@layout/layout_main_footer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/layoutLoading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#66000000"
+            android:visibility="gone">
+
+            <ProgressBar
+                style="?android:attr/progressBarStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:indeterminate="true" />
+        </FrameLayout>
+
+        <!-- 좌측 네비게이션 드로어 (메인 위에 겹침) -->
+        <FrameLayout
+            android:id="@+id/docTabContentContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@android:color/white"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/drawerSidebar"
+            android:layout_width="@dimen/drawer_width"
+            android:layout_height="match_parent"
+            android:layout_gravity="start"
+            android:background="#1B2230"
+            android:orientation="vertical"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="20dp">
+
+            <include
+                android:id="@+id/drawerMenu"
+                layout="@layout/layout_main_drawer_menus"
+                app:viewModel="@{viewModel}" />
+        </LinearLayout>
+
+    </androidx.drawerlayout.widget.DrawerLayout>
+    <!-- [DOCUMENT TAB] -->
+</layout>
