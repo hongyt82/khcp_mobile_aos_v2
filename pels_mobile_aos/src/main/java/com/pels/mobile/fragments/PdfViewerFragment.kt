@@ -219,13 +219,13 @@ PdfViewerFragment : Fragment() {
         binding.pdfRenderView.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 showPageNavigate()
-                if (!binding.pdfRenderView.editMode && oldSubbarType!= SUBBAR_TYPE.serach_view && !binding.pdfRenderView.isLastToFingerScroll()) {
-                    if (orientation == Configuration.ORIENTATION_PORTRAIT){
-                        showSubBarView(SUBBAR_TYPE.page_navigate)
-                    }else {
-                        showSubBarView(SUBBAR_TYPE.none)
-                    }
-                }
+//                if (!binding.pdfRenderView.editMode && oldSubbarType!= SUBBAR_TYPE.serach_view && !binding.pdfRenderView.isLastToFingerScroll()) {
+//                    if (orientation == Configuration.ORIENTATION_PORTRAIT){
+//                        showSubBarView(SUBBAR_TYPE.page_navigate)
+//                    }else {
+//                        showSubBarView(SUBBAR_TYPE.none)
+//                    }
+//                }
             }
 
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
