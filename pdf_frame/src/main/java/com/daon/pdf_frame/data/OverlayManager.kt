@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.MutableLiveData
 import com.google.gson.Gson
+import kotlin.math.min
 
 /**
  *
@@ -195,9 +196,9 @@ class OverlayManager {
 
             val ctrlId = cached!!.doc?.id+cached!!.doc?.publishId+pageNum.toString().padStart(3, '0')+System.nanoTime().toString()
 
-
-            val attWidth: Float = if(type == DOAttachmentType.AUDITORBOX) 200f else pt.width.toFloat()/2f
-            val attHeith: Float = if(type == DOAttachmentType.AUDITORBOX) 100f else pt.width.toFloat()/2f
+            val tarSize = min(pt.width, pt.height)
+            val attWidth: Float = if(type == DOAttachmentType.AUDITORBOX) 200f else tarSize.toFloat()/2f
+            val attHeith: Float = if(type == DOAttachmentType.AUDITORBOX) 100f else tarSize.toFloat()/2f
             val attX: Float = (pt.width.toFloat()-attWidth)/2f
             val attY: Float = (pt.height.toFloat()-attHeith)/2f
 
