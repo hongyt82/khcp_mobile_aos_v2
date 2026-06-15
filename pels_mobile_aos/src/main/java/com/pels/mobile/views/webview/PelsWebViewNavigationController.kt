@@ -167,10 +167,10 @@ class PelsWebViewNavigationController(
     /**
      * 안드로이드 물리 Back 키를 WebView 히스토리 Back과 연결하기 위한 핸들러.
      *
-     * - 네트워크가 BLOCKED 인 경우: 소비하고 안내 콜백 호출
+     * - 네트워크가 BLOCKED 인 경우 => 기존 네트워크 상태 안내 콜백 호출
      * - WebView 히스토리가 있으면 goBack 수행 후 true 반환
-     * - 히스토리가 없고, 현재 URL이 홈이 **아니면** 홈 URL로 이동(loadUrl) 후 true 반환
-     * - 히스토리가 없고, 현재 URL이 이미 홈이면 false 반환 (호스트가 Activity back 처리)
+     * - WebView 히스토리가 없고 현재 URL이 홈이 아니면 홈 URL로 이동 loadUrl 진행 후 true 반환
+     * - WebView 히스토리가 없고 현재 URL이 이미 홈이면 false 반환 (Activity back 처리)
      */
     fun handlePhysicalBack(): Boolean {
         val wv = webView ?: run {

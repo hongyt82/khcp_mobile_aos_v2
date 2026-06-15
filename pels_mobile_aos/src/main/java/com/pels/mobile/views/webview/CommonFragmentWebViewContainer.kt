@@ -500,7 +500,14 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
     fun canGoBack(): Boolean {
         return frame.webView.canGoBack()
     }
+
     fun goBack() = frame.webView.goBack()
+
+    /**
+     * 물리 Back 키를 상단 WebView 네비 뒤로가기와 동일한 정책으로 처리한다.
+     * @return true 이면 WebView가 백을 소비(goBack·홈 이동·네트워크 안내)했으므로 Activity 백을 진행하지 않는다.
+     */
+    fun handlePhysicalBack(): Boolean = webNav?.handlePhysicalBack() ?: false
 
     private fun setupJsBridge() {
         frame.webView.setJavascriptBridgeListener(

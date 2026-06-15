@@ -5,6 +5,7 @@ import androidx.fragment.app.FragmentManager
 import com.pels.mobile.datas.OperatingDocItem
 import com.pels.mobile.manager.task.PelsFragmentTaskStrategy
 import com.pels.mobile.frame.model.PelsMenuType
+import com.pels.mobile.views.webview.CommonFragmentWebViewContainer
 
 /**
  * MainActivity 의 Fragment 전환을 한 곳에서 수행하는 네비게이터.
@@ -41,6 +42,9 @@ class PelsMainFragmentNavigator(
             PelsMainFragmentRegistry.createFragmentForMenu(menuType)
         }
         stackManager.showFragment(tag, fragment)
+        if (fragment is CommonFragmentWebViewContainer) {
+            PelsMainFragmentRegistry.currentWebViewContainer = fragment
+        }
     }
 
     /**
