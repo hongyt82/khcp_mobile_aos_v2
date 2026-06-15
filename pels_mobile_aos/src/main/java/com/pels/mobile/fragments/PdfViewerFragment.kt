@@ -65,6 +65,7 @@ import com.pels.mobile.datas.ChatItem
 import com.pels.mobile.datas.ChatUser
 import com.pels.mobile.datas.EXECUTOR
 import com.pels.mobile.dialogs.ExecutorManagerDialog
+import com.pels.mobile.dialogs.PelsAlertDialog
 import com.pels.mobile.dialogs.PelsConfirmDialog
 import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.viewmodel.ChattingViewModel
@@ -529,11 +530,19 @@ PdfViewerFragment : Fragment() {
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.observe(viewLifecycleOwner) {
-            binding.pdfRenderView.addCameraBoxInPage(curPageNumber)
+            PelsConfirmDialog(requireContext(),
+                "${curPageNumber}페이지에 카메라 컨트롤을 추가하시겠습니까?",
+                "페이지 중앙에 카메라 컨트롤이 추가됩니다.") {
+                binding.pdfRenderView.addCameraBoxInPage(curPageNumber)
+            }.show()
         }
 
         binding.editPageBarView.viewModel.eventBtnClickedAddAuditorBox.observe(viewLifecycleOwner) {
-            binding.pdfRenderView.addAuditorBoxInPage(curPageNumber)
+            PelsConfirmDialog(requireContext(),
+                "${curPageNumber}페이지에 입회점 컨트롤을 추가하시겠습니까?",
+                "페이지 중앙에 입회점 컨트롤이 추가됩니다.") {
+                binding.pdfRenderView.addAuditorBoxInPage(curPageNumber)
+            }.show()
         }
     }
 

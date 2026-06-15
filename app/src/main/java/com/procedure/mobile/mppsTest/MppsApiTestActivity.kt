@@ -25,7 +25,7 @@ class MppsApiTestActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) {
-                        apiService.loginM("M1EU0004")
+                        apiService.loginM("12290489")
                     }
 
                     binding.tvResult.text = "loginM result=${result}"
@@ -39,7 +39,7 @@ class MppsApiTestActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) {
-                        apiService.examSearchM("M1EU0004")
+                        apiService.examSearchM("12290489")
                     }
 
                     binding.tvResult.text = "examSearchM result=${result}"

@@ -195,16 +195,22 @@ class OverlayManager {
 
             val ctrlId = cached!!.doc?.id+cached!!.doc?.publishId+pageNum.toString().padStart(3, '0')+System.nanoTime().toString()
 
+
+            val attWidth: Float = if(type == DOAttachmentType.AUDITORBOX) 200f else pt.width.toFloat()/2f
+            val attHeith: Float = if(type == DOAttachmentType.AUDITORBOX) 100f else pt.width.toFloat()/2f
+            val attX: Float = (pt.width.toFloat()-attWidth)/2f
+            val attY: Float = (pt.height.toFloat()-attHeith)/2f
+
             val attachment = Attachment(
                 id = ctrlId,
                 type = type.value,
                 url = null,
                 null,
                 text = "",
-                100f,
-                100f,
-                if(type == DOAttachmentType.AUDITORBOX) 200f else 100f,
-                if(type == DOAttachmentType.AUDITORBOX) 100f else 50f
+                attX,
+                attY,
+                attWidth,
+                attHeith
             )
 
             pt.attachments!!.add(attachment)
