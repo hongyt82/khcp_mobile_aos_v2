@@ -2,7 +2,7 @@ package com.mpps.mobile.network
 
 import android.util.Log
 import com.mpps.mobile.data.UserInfo
-import com.mpps.mobile.`interface`.WebSocketEventHandler
+import com.mpps.mobile.interface_class.WebSocketEventHandler
 import com.mpps.mobile.syncActivate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay

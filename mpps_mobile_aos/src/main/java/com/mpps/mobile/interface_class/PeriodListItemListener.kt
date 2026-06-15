@@ -1,4 +1,4 @@
-package com.mpps.mobile.`interface`
+package com.mpps.mobile.interface_class
 
 import com.mpps.mobile.data.DocItem
 import com.mpps.mobile.data.DocItemData

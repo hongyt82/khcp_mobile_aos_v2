@@ -1,4 +1,4 @@
-package com.mpps.mobile.`interface`
+package com.mpps.mobile.interface_class
 
 interface MasterButtonListener {
     fun onDissatisfactionHandler(isLeft: Boolean) {}
