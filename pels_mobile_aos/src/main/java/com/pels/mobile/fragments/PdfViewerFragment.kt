@@ -987,18 +987,23 @@ PdfViewerFragment : Fragment() {
                 isReadOnly=isReadOnly)
         }
 
-        val fileOverlay = File(overlayJsonPath)
-        if (fileOverlay.exists()) {
-            val strOverlay = fileOverlay.readText(Charsets.UTF_8)
-            val overlayJson = Gson().fromJson(strOverlay, OverlayInfo::class.java)
-            overlayJson?.let { binding.pdfRenderView.overlayManager.set(it) }
+        if (!overlayJsonPath.isNullOrEmpty()) {
+            val fileOverlay = File(overlayJsonPath)
+            if (fileOverlay.exists()) {
+                val strOverlay = fileOverlay.readText(Charsets.UTF_8)
+                val overlayJson = Gson().fromJson(strOverlay, OverlayInfo::class.java)
+                overlayJson?.let { binding.pdfRenderView.overlayManager.set(it) }
+            }
         }
 
-        val fileConstraints = File(constraintsJsonPath)
-        if(fileConstraints.exists()) {
-            val strConstraints = fileConstraints.readText(Charsets.UTF_8)
-            val constraintsJson = Gson().fromJson(strConstraints, ConstraintsForTemplate::class.java)
-            constraintsJson?.let { binding.pdfRenderView.constraintsManager.set(it) }
+        if (!constraintsJsonPath.isNullOrEmpty()) {
+            val fileConstraints = File(constraintsJsonPath)
+            if (fileConstraints.exists()) {
+                val strConstraints = fileConstraints.readText(Charsets.UTF_8)
+                val constraintsJson =
+                    Gson().fromJson(strConstraints, ConstraintsForTemplate::class.java)
+                constraintsJson?.let { binding.pdfRenderView.constraintsManager.set(it) }
+            }
         }
     }
 
@@ -1340,7 +1345,7 @@ PdfViewerFragment : Fragment() {
 
     fun reloadOverlayFile(){
         if (viewModel.overlayJsonPath.isNullOrEmpty()) return
-        val fileOverlay = File(viewModel.overlayJsonPath)
+        val fileOverlay = File(viewModel.overlayJsonPath!!)
         if (fileOverlay.exists()) {
             val strOverlay = fileOverlay.readText(Charsets.UTF_8)
             val overlayJson = Gson().fromJson(strOverlay, OverlayInfo::class.java)
