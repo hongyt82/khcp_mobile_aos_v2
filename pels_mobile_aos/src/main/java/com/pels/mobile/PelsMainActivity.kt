@@ -202,7 +202,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         viewModel.navigateToMenu.observe(this) { menuType ->
             ImeUtils.hideKeyboard(this)
             when (menuType) {
-                // 모든 메뉴는 메뉴 타입별 Fragment (예: CommonFragmentWebViewContainer 인스턴스)를 통해 표시
+                // 모든 메뉴는 메뉴 타입별 Fragment (예>> CommonFragmentWebViewContainer 인스턴스)를 통해 표시
                 else -> fragmentNavigator.showMenu(menuType)
             }
             binding.drawerLayout.closeDrawer(GravityCompat.START)
@@ -451,11 +451,16 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
                 PelsAppLog.d(PelsLogTags.WEB_VIEW, "MainActivity.handleOnBackPressed: invoked")
 
                 val curWebview = PelsMainFragmentRegistry.currentWebViewContainer
+                val isDocSearchWebViewMenu =
+                    viewModel.currentMenu.value == PelsMenuType.SAP_SEARCH ||
+                        viewModel.currentMenu.value == PelsMenuType.DOC_ETC_FILE_LIST
 
-                if ((viewModel.currentMenu.value == PelsMenuType.SAP_SEARCH ||
-                    viewModel.currentMenu.value == PelsMenuType.DOC_ETC_FILE_LIST) &&
-                    curWebview?.canGoBack() ?: false){
-                    curWebview.goBack()
+                if (isDocSearchWebViewMenu && curWebview?.handlePhysicalBack() == true) {
+                    PelsAppLog.d(
+                        PelsLogTags.WEB_VIEW,
+                        "MainActivity.handleOnBackPressed: consumed by WebView nav"
+                    )
+                    return
                 } else if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
                     PelsAppLog.d(
                         PelsLogTags.WEB_VIEW,
