@@ -10,7 +10,9 @@ import android.util.Log
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import android.view.VelocityTracker
 import android.view.animation.AccelerateDecelerateInterpolator
+import android.widget.OverScroller
 import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -56,6 +58,10 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
     private var lastTwoFingerY = 0f
     fun isLastToFingerScroll(): Boolean = isTwoFingerScroll
 
+    private var velocityTracker: VelocityTracker? = null
+    private val scroller = OverScroller(context)
+    private var flingRunnable: Runnable? = null
+
     init {
         setWillNotDraw(false)
         layoutManager = ZoomableLinearLayoutManager(context) { getZoomScale() }
@@ -93,7 +99,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                 MotionEvent.ACTION_MOVE -> {
                     if (isTwoFingerScroll) {
                         val dy = y - lastTwoFingerY
-
+                        velocityTracker?.addMovement(ev)
                         scrollBy(0, -dy.toInt())
 
                         if (scaleFactor==1f) {
@@ -104,7 +110,7 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                                 val x = ev.getX(pointerIndex)
                                 val y = ev.getY(pointerIndex)
                                 val dx = x - lastTouchX
-                                val dy = y - lastTouchY
+                                //val dy = y - lastTouchY
                                 posX += dx * scaleFactor
                                 //posY += dy * scaleFactor
                                 val contentWidth = width * scaleFactor
@@ -143,6 +149,13 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                         activePointerId = ev.getPointerId(newPointerIndex)
                     }
                     Log.d("DRAW_TOUCH_EVET", "onTouchEvent ACTION_POINTER_UP")
+
+                    velocityTracker?.computeCurrentVelocity(1000)
+
+                    startFling(
+                        velocityTracker?.xVelocity ?: 0f,
+                        velocityTracker?.yVelocity ?: 0f
+                    )
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     isTwoFingerScroll = false
@@ -169,6 +182,13 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                 lastTouchX = ev.x
                 lastTouchY = ev.y
                 activePointerId = ev.getPointerId(0)
+
+                if(scaleFactor>1f) {
+                    scroller.forceFinished(true)
+                    velocityTracker?.recycle()
+                    velocityTracker = VelocityTracker.obtain()
+                    velocityTracker?.addMovement(ev)
+                }
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -187,6 +207,8 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                         lastTouchX = x
                         lastTouchY = y
                     }
+
+                    velocityTracker?.addMovement(ev)
                 }
                 notifyOverlay()
             }
@@ -201,6 +223,22 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
                     activePointerId = ev.getPointerId(newPointerIndex)
                 }
                 notifyOverlay()
+            }
+
+            MotionEvent.ACTION_UP -> {
+                if (scaleFactor>1f) {
+                    velocityTracker?.addMovement(ev)
+
+                    velocityTracker?.computeCurrentVelocity(1000)
+
+                    val vx = velocityTracker?.xVelocity ?: 0f
+                    val vy = velocityTracker?.yVelocity ?: 0f
+
+                    startFling(vx, vy)
+
+                    velocityTracker?.recycle()
+                    velocityTracker = null
+                }
             }
 
             MotionEvent.ACTION_CANCEL -> {
@@ -513,6 +551,59 @@ class PinchZoomRecyclerView2 @JvmOverloads constructor(
         }
 
         return mostVisiblePosition
+    }
+
+    private fun startFling(
+        velocityX: Float,
+        velocityY: Float
+    ) {
+
+        if (scaleFactor <= 1f) return
+
+        val contentWidth = width * scaleFactor
+        val contentHeight = height * scaleFactor * (adapter?.itemCount?:1)
+
+        val minX =
+            -(contentWidth - width).toInt()
+
+        val minY =
+            -(contentHeight - height).toInt()
+
+        scroller.fling(
+            posX.toInt(),
+            posY.toInt(),
+
+            velocityX.toInt(),
+            velocityY.toInt(),
+
+            minX,
+            0,
+
+            minY,
+            0
+        )
+
+        flingRunnable?.let {
+            removeCallbacks(it)
+        }
+
+        flingRunnable = object : Runnable {
+
+            override fun run() {
+
+                if (scroller.computeScrollOffset()) {
+
+                    posX = scroller.currX.toFloat()
+                    posY = scroller.currY.toFloat()
+
+                    invalidate()
+
+                    postOnAnimation(this)
+                }
+            }
+        }
+
+        postOnAnimation(flingRunnable!!)
     }
 
     companion object {
