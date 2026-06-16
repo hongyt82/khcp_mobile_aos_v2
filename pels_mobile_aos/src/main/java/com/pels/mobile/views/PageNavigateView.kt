@@ -87,7 +87,14 @@ class PageNavigateView  @JvmOverloads constructor(
             }
         }
 
-        binding.etCurrentPage.setOnFocusChangeListener { _, hasFocus ->
+        binding.etCurrentPage.setOnFocusChangeListener { v, hasFocus ->
+            if (!hasFocus) {
+                val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE)
+                        as InputMethodManager
+
+                imm.hideSoftInputFromWindow(v.windowToken, 0)
+            }
+
             binding.etCurrentPage.setText("${lastCurPageNumber}")
             listenerFocusChange?.invoke(hasFocus)
         }
@@ -105,5 +112,11 @@ class PageNavigateView  @JvmOverloads constructor(
         binding.etCurrentPage.setText("${lastCurPageNumber}/${pageTotalCount}")
     }
 
+    fun hideKeyboard() {
+        val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE)
+                as InputMethodManager
 
+        imm.hideSoftInputFromWindow(windowToken, 0)
+        binding.etCurrentPage.clearFocus()
+    }
 }
