@@ -26,6 +26,7 @@ import com.pels.mobile.manager.helper.PelsNetworkDownloadHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 import java.io.File
 
 class PelsPdfDownloadViewModel : ViewModel() {
@@ -273,7 +274,26 @@ class PelsPdfDownloadViewModel : ViewModel() {
                 downloadProgress.value = 100
                 _downloadedPdfFile.postValue(downDocInfo)
 
+            } catch (e: HttpException) {
+                when (e.code()) {
+                    423 -> {
+                        PelsAppLog.w(
+                            PelsLogTags.DOC_DOWNLOAD,
+                            "downloadPdf locked chckSno=$chckSno"
+                        )
+
+                        _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요."
+                    }
+
+                    else -> {
+                        _errorMessage.value = "PDF 다운로드 실패 (${e.code()})"
+                    }
+                }
+
+                abortDownloadSession()
+
             } catch (e: Exception) {
+
                 PelsAppLog.e(
                     PelsLogTags.DOC_DOWNLOAD,
                     "downloadPdf fail chckSno=$chckSno url=$pdfuri",

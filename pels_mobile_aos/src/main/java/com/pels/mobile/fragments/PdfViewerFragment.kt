@@ -253,6 +253,7 @@ PdfViewerFragment : Fragment() {
 
         binding.layoutExecutor.setOnClickListener {
             showManageExecutorDialog()
+            binding.pageNaigate.hideKeyboard()
         }
     }
 
@@ -266,11 +267,13 @@ PdfViewerFragment : Fragment() {
 //        }
 
         binding.pdfRenderView.listenerRequestCameraOpen = { cameraBox ->
+            binding.pageNaigate.hideKeyboard()
             viewModel.tempCameraBox = cameraBox
             checkCameraPermissionAndOpen()
         }
 
         binding.pdfRenderView.listenerRequestGalleryOpen = { cameraBox ->
+            binding.pageNaigate.hideKeyboard()
             viewModel.tempCameraBox = cameraBox
             openGallery()
         }
@@ -312,6 +315,7 @@ PdfViewerFragment : Fragment() {
         }
 
         chatViewModel.closeEvent.observe(viewLifecycleOwner) {
+            binding.pageNaigate.hideKeyboard()
             viewModel.eventChangeChattingView.postValue(false)
         }
 
@@ -348,10 +352,12 @@ PdfViewerFragment : Fragment() {
         }
 
         binding.menuBarView.viewModel.eventClickSyncIndicator.observe(viewLifecycleOwner) {
+            binding.pageNaigate.hideKeyboard()
             listenerClickSyncIndicator?.invoke()
         }
 
         binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner){
+            binding.pageNaigate.hideKeyboard()
             val listChatUser = viewModel.userList
             if (listChatUser.isEmpty()) {
                 listenerBtnSyncMember?.invoke()
@@ -368,14 +374,17 @@ PdfViewerFragment : Fragment() {
         }
 
         binding.menuBarView.viewModel.eventBtnLeftMenu.observe(viewLifecycleOwner) {
+            binding.pageNaigate.hideKeyboard()
             showSubBarView(SUBBAR_TYPE.left_menu)
         }
 
         binding.menuBarView.viewModel.eventBtnRightMenu.observe(viewLifecycleOwner) {
+            binding.pageNaigate.hideKeyboard()
             showSubBarView(SUBBAR_TYPE.right_menu)
         }
 
         binding.menuBarView.viewModel.eventDrawingMode.observe(viewLifecycleOwner) { drawingMode ->
+            binding.pageNaigate.hideKeyboard()
             if (binding.pdfRenderView.pdfRendererCoreInitialised) {
                 binding.pdfRenderView.setEnableDrawing(drawingMode)
                 if (drawingMode)  showSubBarView(SUBBAR_TYPE.drawing_toolbox)
@@ -383,6 +392,7 @@ PdfViewerFragment : Fragment() {
             }
         }
         binding.rightMenuBarView.listenerDrawingMode = { drawingMode ->
+            binding.pageNaigate.hideKeyboard()
             if (binding.pdfRenderView.pdfRendererCoreInitialised) {
                 binding.pdfRenderView.setEnableDrawing(drawingMode)
                 showSubBarView(SUBBAR_TYPE.drawing_toolbox)
@@ -390,14 +400,17 @@ PdfViewerFragment : Fragment() {
         }
 
         binding.menuBarView.viewModel.eventBtnSearch.observe(viewLifecycleOwner) {
+            binding.pageNaigate.hideKeyboard()
             showSubBarView(SUBBAR_TYPE.serach_view)
         }
 
         binding.rightMenuBarView.listenerSearch =  {
+            binding.pageNaigate.hideKeyboard()
             showSubBarView(SUBBAR_TYPE.serach_view)
         }
 
         binding.menuBarView.viewModel.eventEditingMode.observe(viewLifecycleOwner) { editingMode ->
+            binding.pageNaigate.hideKeyboard()
             binding.pdfRenderView.changeEditPageMode(editingMode)
             if (editingMode) {
                 showSubBarView(SUBBAR_TYPE.edit_page_bar_view)
@@ -408,16 +421,19 @@ PdfViewerFragment : Fragment() {
 
 
         binding.rightMenuBarView.listenerEditPage = {
+            binding.pageNaigate.hideKeyboard()
             binding.pdfRenderView.changeEditPageMode(true)
             showSubBarView(SUBBAR_TYPE.edit_page_bar_view)
         }
 
         binding.rightMenuBarView.listenerShowGroupBox =  {
+            binding.pageNaigate.hideKeyboard()
             binding.pdfRenderView.showDialogGroupInCurrentPage()
             showSubBarView(SUBBAR_TYPE.none)
         }
 
         binding.rightMenuBarView.listenerQRCode = { barcode ->
+            binding.pageNaigate.hideKeyboard()
             binding.pdfRenderView.showQrCodeInCurrentPage(barcode)
             showSubBarView(SUBBAR_TYPE.none)
         }
