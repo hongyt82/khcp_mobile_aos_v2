@@ -47,6 +47,22 @@ class DrawingControllerView @JvmOverloads constructor(
             field = value
         }
 
+    private var eraserX = -1f
+    private var eraserY = -1f
+    private var showEraserCursor = false
+
+    private val eraserCursorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLACK
+        style = Paint.Style.STROKE
+        strokeWidth = 2f
+    }
+
+    private val eraserCursorFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        alpha = 120
+        style = Paint.Style.FILL
+    }
+
     //두손가락 판단 지연
     private var isWaitingSecondFinger = false
     private var downTime = 0L
@@ -290,6 +306,12 @@ class DrawingControllerView @JvmOverloads constructor(
                         )
                     )
                 }
+
+                if (drawingMode == DRAW_MODE.eraser) {
+                    eraserX = touchPoint[0]
+                    eraserY = touchPoint[1]
+                    showEraserCursor = true
+                }
             }
 
             MotionEvent.ACTION_MOVE -> {
@@ -300,6 +322,8 @@ class DrawingControllerView @JvmOverloads constructor(
                 if (drawingMode != DRAW_MODE.eraser) {
                     currentPath.lineTo(touchPoint[0], touchPoint[1])
                 } else {
+                    eraserX = touchPoint[0]
+                    eraserY = touchPoint[1]
                     erasingDrawLines(touchPoint[0], touchPoint[1])
                 }
             }
@@ -341,6 +365,10 @@ class DrawingControllerView @JvmOverloads constructor(
                     }
                 }
 
+                if (drawingMode == DRAW_MODE.eraser) {
+                    showEraserCursor = false
+                }
+
                 doEditing = false
             }
         }
@@ -371,6 +399,26 @@ class DrawingControllerView @JvmOverloads constructor(
         transformMatrix?.let { canvas.concat(it) }
         paths.forEach { strokdata ->
             canvas.drawPath(strokdata.path, strokdata.paint)
+        }
+
+        if (drawingMode == DRAW_MODE.eraser &&
+            showEraserCursor) {
+
+            val radius = baseThickness * 2
+
+            canvas.drawCircle(
+                eraserX,
+                eraserY,
+                radius,
+                eraserCursorFillPaint
+            )
+
+            canvas.drawCircle(
+                eraserX,
+                eraserY,
+                radius,
+                eraserCursorPaint
+            )
         }
     }
 
