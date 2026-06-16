@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
+import androidx.compose.ui.unit.dp
 import com.pels.mobile.databinding.ViewPageNavigateBinding
 
 class PageNavigateView  @JvmOverloads constructor(
@@ -48,16 +49,22 @@ class PageNavigateView  @JvmOverloads constructor(
         }
 
         binding.etCurrentPage.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-                // 현재 값이 비어있지 않으면 그 값을 저장해둠
-                if (!s.isNullOrEmpty()) {
-                }
-            }
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
 
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val text = s?.toString() ?: ""
+
+                val paint = binding.etCurrentPage.paint
+                val textWidth = paint.measureText(text)
+
+                val params = binding.etCurrentPage.layoutParams
+                params.width = (textWidth + 40.dp.value).toInt() // 여백 추가
+                binding.etCurrentPage.layoutParams = params
+            }
 
             override fun afterTextChanged(s: Editable?) {}
         })
+
         binding.etCurrentPage.setOnEditorActionListener { v, actionId, event ->
             if (actionId == EditorInfo.IME_ACTION_DONE ||
                 actionId == EditorInfo.IME_ACTION_GO ||

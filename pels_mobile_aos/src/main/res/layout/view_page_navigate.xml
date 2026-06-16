@@ -24,7 +24,6 @@
         android:id="@+id/etCurrentPage"
         android:layout_width="wrap_content"
         android:layout_height="35dp"
-        android:layout_weight="1"
         android:ems="3"
         android:focusable="true"
         android:focusableInTouchMode="true"
@@ -32,7 +31,10 @@
         android:imeOptions="actionGo"
         android:includeFontPadding="false"
         android:inputType="number"
-        android:text="1"
+        android:maxWidth="300dp"
+        android:minWidth="10dp"
+        android:singleLine="true"
+        android:text="10000/100000"
         android:textSize="10sp" />
 
     <ImageButton
