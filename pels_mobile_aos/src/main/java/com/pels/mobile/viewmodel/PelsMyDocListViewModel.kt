@@ -25,9 +25,12 @@ import com.pels.mobile.manager.DOFileManager
 import com.pels.mobile.manager.helper.PelsDownloadPolicy
 import com.pels.mobile.manager.helper.PelsNetworkDownloadHelper
 import com.pels.mobile.api.session.PelsLoginSessionStore
+import com.pels.mobile.frame.config.PelsAppLog
+import com.pels.mobile.frame.config.PelsLogTags
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 import java.io.File
 
 class PelsMyDocListViewModel : ViewModel() {
@@ -286,6 +289,16 @@ class PelsMyDocListViewModel : ViewModel() {
                     _startDownloadImageList.postValue(downDocInfo)
                 }
 
+            } catch (e: HttpException) {
+                when (e.code()) {
+                    423 -> {
+                        _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요."
+                    }
+
+                    else -> {
+                        _errorMessage.value = "PDF 다운로드 실패 (${e.code()})"
+                    }
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
                 _errorMessage.value = e.message ?: "PDF 다운로드 실패"
@@ -327,6 +340,16 @@ class PelsMyDocListViewModel : ViewModel() {
                                 }
                             }
                         )
+                    }
+                } catch (e: HttpException) {
+                    when (e.code()) {
+                        423 -> {
+                            _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요."
+                        }
+
+                        else -> {
+                            _errorMessage.value = "이미지 다운로드 실패 (${e.code()})"
+                        }
                     }
                 } catch (e: Exception) {
                     e.printStackTrace()
