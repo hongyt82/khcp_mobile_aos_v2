@@ -59,6 +59,12 @@ open class EditableContainerView @JvmOverloads constructor(
         isAntiAlias = true
     }
 
+    private val movePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLUE
+        strokeWidth = 3.dp
+        style = Paint.Style.STROKE
+    }
+
     private val xPaint = Paint().apply {
         color = Color.WHITE
         strokeWidth = 6.dp
@@ -108,6 +114,31 @@ open class EditableContainerView @JvmOverloads constructor(
         canvas.drawCircle(deleteLeft + deleteBtnSize / 2, deleteTop + deleteBtnSize / 2, deleteBtnSize / 2, deletePaint)
         canvas.drawLine(deleteLeft + 10.dp, deleteTop + 10.dp, deleteBtnSize - 10.dp, deleteBtnSize - 10.dp, xPaint)
         canvas.drawLine(deleteLeft + 10.dp, deleteTop + 38.dp, deleteBtnSize - 10.dp, deleteTop + 10.dp, xPaint)
+
+
+        val cx = width / 2f
+        val cy = height / 2f
+        val len = 20.dp
+
+// 십자
+        canvas.drawLine(cx - len, cy, cx + len, cy, movePaint)
+        canvas.drawLine(cx, cy - len, cx, cy + len, movePaint)
+
+// ←
+        canvas.drawLine(cx - len, cy, cx - len + 8.dp, cy - 8.dp, movePaint)
+        canvas.drawLine(cx - len, cy, cx - len + 8.dp, cy + 8.dp, movePaint)
+
+// →
+        canvas.drawLine(cx + len, cy, cx + len - 8.dp, cy - 8.dp, movePaint)
+        canvas.drawLine(cx + len, cy, cx + len - 8.dp, cy + 8.dp, movePaint)
+
+// ↑
+        canvas.drawLine(cx, cy - len, cx - 8.dp, cy - len + 8.dp, movePaint)
+        canvas.drawLine(cx, cy - len, cx + 8.dp, cy - len + 8.dp, movePaint)
+
+// ↓
+        canvas.drawLine(cx, cy + len, cx - 8.dp, cy + len - 8.dp, movePaint)
+        canvas.drawLine(cx, cy + len, cx + 8.dp, cy + len - 8.dp, movePaint)
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {

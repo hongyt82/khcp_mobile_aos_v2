@@ -48,7 +48,7 @@ class DO_EditableCameraBox @JvmOverloads constructor(
             LayoutParams.MATCH_PARENT,
             LayoutParams.MATCH_PARENT
         )
-        setBackgroundColor(Color.LTGRAY)
+        setBackgroundColor(0x66000000)
 
         setOnClickListener {
             if (editMode || this.drawable == null) return@setOnClickListener

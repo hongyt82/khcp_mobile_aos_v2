@@ -16,7 +16,7 @@ class FloatingDrawingToolboxViewModel2: ViewModel() {
     val isHighlighterMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.highlighter }
     val isEraserMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.eraser }
     val seekbarMin: LiveData<Int> = drawMode.map { 1 }
-    val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 60 else 30 }
+    val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 10 else 10 }
 
     val dismissDialog = MutableLiveData(false)
 
