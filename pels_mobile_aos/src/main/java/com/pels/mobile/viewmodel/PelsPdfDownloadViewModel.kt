@@ -225,7 +225,7 @@ class PelsPdfDownloadViewModel : ViewModel() {
                     PelsNetworkDownloadHelper.downloadToFileFromResult(
                         destFile = file,
                         policy = PelsDownloadPolicy(
-                            overallTimeoutMs = 120_000L,
+                            overallTimeoutMs = 300_000L,
                             deletePartialOnFailure = true,
                             useTempFile = true,
                             bufferSizeBytes = 8 * 1024

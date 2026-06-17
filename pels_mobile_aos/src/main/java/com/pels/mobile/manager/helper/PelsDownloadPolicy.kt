@@ -9,7 +9,7 @@ package com.pels.mobile.manager.helper
  */
 data class PelsDownloadPolicy(
     /** 다운로드 전체 작업 상한. (네트워크 지연/무한 대기 방지용) */
-    val overallTimeoutMs: Long = 120_000L,
+    val overallTimeoutMs: Long = 300_000L,
     /** 실패 시 목적 파일/임시 파일 등 부분 파일을 정리할지 여부 */
     val deletePartialOnFailure: Boolean = true,
     /**
