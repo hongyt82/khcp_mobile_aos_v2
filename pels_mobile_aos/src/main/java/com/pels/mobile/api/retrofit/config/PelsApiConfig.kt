@@ -18,10 +18,10 @@ object PelsApiConfig {
     var connectTimeoutMs: Long = 20_000L
 
     /** 읽기 타임아웃 (ms) */
-    var readTimeoutMs: Long = 120_000L
+    var readTimeoutMs: Long = 300_000L
 
     /** 쓰기 타임아웃 (ms) */
-    var writeTimeoutMs: Long = 120_000L
+    var writeTimeoutMs: Long = 300_000L
 
     var apiCallTimeOut: Long = 40_000L
 
