@@ -279,10 +279,26 @@ class PelsPdfDownloadViewModel : ViewModel() {
                     423 -> {
                         PelsAppLog.w(
                             PelsLogTags.DOC_DOWNLOAD,
-                            "downloadPdf locked chckSno=$chckSno"
+                            "423: downloadPdf locked chckSno=$chckSno"
                         )
 
                         _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요."
+                    }
+                    403 -> {
+                        PelsAppLog.w(
+                            PelsLogTags.DOC_DOWNLOAD,
+                            "403: downloadPdf locked chckSno=$chckSno"
+                        )
+
+                        _errorMessage.value = "제한된 권한이 있는 파일입니다."
+                    }
+                    404 -> {
+                        PelsAppLog.w(
+                            PelsLogTags.DOC_DOWNLOAD,
+                            "404: downloadPdf locked chckSno=$chckSno"
+                        )
+
+                        _errorMessage.value = "존재하지 않는 파일입니다."
                     }
 
                     else -> {

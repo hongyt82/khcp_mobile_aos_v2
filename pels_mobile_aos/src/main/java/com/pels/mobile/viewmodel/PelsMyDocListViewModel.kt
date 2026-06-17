@@ -290,21 +290,31 @@ class PelsMyDocListViewModel : ViewModel() {
                 }
 
             } catch (e: HttpException) {
-                when (e.code()) {
-                    423 -> {
-                        _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요."
-                    }
-
-                    else -> {
-                        _errorMessage.value = "PDF 다운로드 실패 (${e.code()})"
-                    }
-                }
+                sendMessageHttpException(e)
             } catch (e: Exception) {
                 e.printStackTrace()
                 _errorMessage.value = e.message ?: "PDF 다운로드 실패"
             } finally {
                 showLoading.value = false
                 isDownloading.value = false
+            }
+        }
+    }
+
+    private fun sendMessageHttpException(e: HttpException){
+        when (e.code()) {
+            423 -> {
+                _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요. (423)"
+            }
+            403 -> {
+                _errorMessage.value = "제한된 권한이 있는 파일입니다. (403)"
+            }
+            404 -> {
+                _errorMessage.value = "존재하지 않는 파일입니다. (404)"
+            }
+
+            else -> {
+                _errorMessage.value = "PDF 다운로드 실패 (${e.code()})"
             }
         }
     }
@@ -342,15 +352,7 @@ class PelsMyDocListViewModel : ViewModel() {
                         )
                     }
                 } catch (e: HttpException) {
-                    when (e.code()) {
-                        423 -> {
-                            _errorMessage.value = "현재 다른 사용자가 작업 중인 문서입니다. 잠시 후 다시 시도하세요."
-                        }
-
-                        else -> {
-                            _errorMessage.value = "이미지 다운로드 실패 (${e.code()})"
-                        }
-                    }
+                    sendMessageHttpException(e)
                 } catch (e: Exception) {
                     e.printStackTrace()
                     _errorMessage.value = e.message ?: "이미지 다운로드 실패"
