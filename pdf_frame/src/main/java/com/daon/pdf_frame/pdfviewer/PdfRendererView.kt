@@ -66,6 +66,7 @@ import com.daon.pdf_frame.dialog.DialogInPdfPage
 import com.daon.pdf_frame.pdfviewer.PdfViewAdapter.PdfPageViewHolder
 import com.daon.pdf_frame.pdfviewer.util.CacheManager
 import com.daon.pdf_frame.pdfviewer.util.CacheStrategy
+import com.daon.pdf_frame.pdfviewer.util.PdfPageRotationLoader
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -132,7 +133,7 @@ class PdfRendererView @JvmOverloads constructor(
     private var pageMargin: Rect = Rect(0, 0, 0, 0)
     // endregion
 
-    private var userId:String="userId"
+    private var userId: String = "userId"
 
     val overlayManager = OverlayManager()
     val constraintsManager = ConstraintsManager()
@@ -170,12 +171,13 @@ class PdfRendererView @JvmOverloads constructor(
 
     //region Public APIs
     fun isZoomedIn(): Boolean = this::recyclerView.isInitialized && recyclerView.isZoomedIn()
-    fun getZoomScale(): Float = if (this::recyclerView.isInitialized) recyclerView.getZoomScale() else 1f
+    fun getZoomScale(): Float =
+        if (this::recyclerView.isInitialized) recyclerView.getZoomScale() else 1f
 
-    var listenerRequestCameraOpen: ((DO_EditableCameraBox)-> Unit)? = null
-    var listenerRequestGalleryOpen: ((DO_EditableCameraBox)-> Unit)? = null
-    var listenerSetNACircleSlash: ((List<TreeItem>)-> Unit)? = null
-    var listenerMovetoPage:((Int)->Unit)? = null
+    var listenerRequestCameraOpen: ((DO_EditableCameraBox) -> Unit)? = null
+    var listenerRequestGalleryOpen: ((DO_EditableCameraBox) -> Unit)? = null
+    var listenerSetNACircleSlash: ((List<TreeItem>) -> Unit)? = null
+    var listenerMovetoPage: ((Int) -> Unit)? = null
 
     // 🔹 뷰 레벨에서도 기억해 둔다(어댑터 생성 전/후 모두 커버)
 //    private var overlayProvider: ((Int) -> OverlayPageData<Any?>?)? = null
@@ -275,7 +277,12 @@ class PdfRendererView @JvmOverloads constructor(
      * @param file The PDF file to render.
      * @param cacheStrategy Cache strategy to apply.
      */
-    fun initWithFile(file: File, userPermission: USER_PERMISSION = USER_PERMISSION.viewer, isReadOnly: Boolean=false, cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE) {
+    fun initWithFile(
+        file: File,
+        userPermission: USER_PERMISSION = USER_PERMISSION.viewer,
+        isReadOnly: Boolean = false,
+        cacheStrategy: CacheStrategy = CacheStrategy.MAXIMIZE_PERFORMANCE
+    ) {
         this.cacheStrategy = cacheStrategy
         val cacheIdentifier = file.name
         this.userPermission = userPermission
@@ -284,9 +291,11 @@ class PdfRendererView @JvmOverloads constructor(
         statusListener?.onPdfRenderStart()
         viewScope.launch {
             try {
-                val fileDescriptor = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                val pageRotations = PdfPageRotationLoader.loadFromFile(context, file)
+                val fileDescriptor =
+                    ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
                 val renderer =
-                    PdfRendererCore.create(fileDescriptor)
+                    PdfRendererCore.create(fileDescriptor, pageRotations)
                 withContext(Dispatchers.Main) {
                     initializeRenderer(renderer)
                     statusListener?.onPdfLoadSuccess(file.absolutePath)
@@ -301,10 +310,16 @@ class PdfRendererView @JvmOverloads constructor(
 
     /**
      * Initializes the PDF view with a content [Uri]. Useful for opening from storage provider.
+     * 저장소에 저장된 File 을 열때 PDFBox 를 통해 각 PDF 장 180 도 로 뒤집혔는지 확인후 인지된 사항을 가지고
+     * PdfRenderCore 에서 보정 처리한다.applyPageOrientationFix
      *
      * @param uri The Uri to the PDF file.
      */
-    fun initWithUri(uri: Uri, userPermission: USER_PERMISSION = USER_PERMISSION.viewer, isReadOnly: Boolean = false) {
+    fun initWithUri(
+        uri: Uri,
+        userPermission: USER_PERMISSION = USER_PERMISSION.viewer,
+        isReadOnly: Boolean = false
+    ) {
         val cacheIdentifier = uri.toString().hashCode().toString()
         this.userPermission = userPermission
 
@@ -312,10 +327,11 @@ class PdfRendererView @JvmOverloads constructor(
 
         viewScope.launch {
             try {
+                val pageRotations = PdfPageRotationLoader.loadFromUri(context, uri)
                 val fileDescriptor =
                     context.contentResolver.openFileDescriptor(uri, "r") ?: return@launch
                 val renderer =
-                    PdfRendererCore.create(fileDescriptor)
+                    PdfRendererCore.create(fileDescriptor, pageRotations)
                 withContext(Dispatchers.Main) {
                     initializeRenderer(renderer)
                     statusListener?.onPdfLoadSuccess("uri:$uri")
@@ -361,7 +377,8 @@ class PdfRendererView @JvmOverloads constructor(
             listenerRequestCameraOpen,
             listenerRequestGalleryOpen,
             listenerSetNACircleSlash,
-            listenerMovetoPage
+            listenerMovetoPage,
+            renderWidthProvider = { recyclerView.width }
         )
 
         recyclerView.apply {
@@ -381,7 +398,12 @@ class PdfRendererView @JvmOverloads constructor(
                 totalPageCount = { totalPageCount },
                 updatePage = { updatePageNumberDisplay(it) },
                 schedulePrefetch = { page ->
-                    pdfRendererCore.schedulePrefetch(page, recyclerView.width, recyclerView.height, 0)
+                    pdfRendererCore.schedulePrefetch(
+                        page,
+                        recyclerView.width,
+                        recyclerView.height,
+                        0
+                    )
                 }
             )
         )
@@ -419,12 +441,12 @@ class PdfRendererView @JvmOverloads constructor(
         }
     }
 
-    private fun setNACircleSlashInOverlayManager(list: List<TreeItem>?){
+    private fun setNACircleSlashInOverlayManager(list: List<TreeItem>?) {
         list?.let { treeItems ->
             treeItems.forEach { treeItem ->
                 val (resultPageNo, resultItem) = overlayManager.findCtrl(treeItem.id)
                 resultItem?.let { item ->
-                    if(item.type == "circleslash") {
+                    if (item.type == "circleslash") {
                         item.value = "na"
                         val pageTpl = overlayManager.getPageTpl(resultPageNo)
                         ppcEvent.tryEmit(
@@ -433,7 +455,7 @@ class PdfRendererView @JvmOverloads constructor(
                                     overlayManager.getOrNull()?.doc?.id ?: "",
                                     overlayManager.getOrNull()?.doc?.publishId ?: "",
                                     resultPageNo,
-                                    pageTpl?.addPageSeq?:0,
+                                    pageTpl?.addPageSeq ?: 0,
                                     pageTpl?.pdfPageNo ?: 0,
                                     overlayManager.getOrNull()?.pwplId ?: ""
                                 ),
@@ -444,7 +466,8 @@ class PdfRendererView @JvmOverloads constructor(
                                 userId,
                                 null,
                                 null,
-                                "na")
+                                "na"
+                            )
                         )
                     }
                 }
@@ -453,12 +476,12 @@ class PdfRendererView @JvmOverloads constructor(
         }
     }
 
-    fun loadAssetTemplate(assetName:String){
+    fun loadAssetTemplate(assetName: String) {
         val json = resources.getAssets().open(assetName).bufferedReader().use { it.readText() }
         overlayManager.loadFromJson(json)
     }
 
-    fun loadAssetConstraints(assetName:String){
+    fun loadAssetConstraints(assetName: String) {
         val json = resources.getAssets().open(assetName).bufferedReader().use { it.readText() }
         constraintsManager.loadFromJson(json)
     }
@@ -479,7 +502,8 @@ class PdfRendererView @JvmOverloads constructor(
         }
 
         recyclerView.postDelayed({
-            val layoutManager = recyclerView.layoutManager as? LinearLayoutManager ?: return@postDelayed
+            val layoutManager =
+                recyclerView.layoutManager as? LinearLayoutManager ?: return@postDelayed
             val adapter = recyclerView.adapter ?: return@postDelayed
             if (adapter.itemCount == 0) return@postDelayed
 
@@ -511,7 +535,8 @@ class PdfRendererView @JvmOverloads constructor(
 
     private fun updatePageNumberDisplay(position: Int) {
         if (position != NO_POSITION) {
-            tvPageNo.text = context.getString(R.string.pdfView_page_no, position + 1, totalPageCount)
+            tvPageNo.text =
+                context.getString(R.string.pdfView_page_no, position + 1, totalPageCount)
             //pageNo.visibility = VISIBLE
             if (position == 0) {
                 tvPageNo.postDelayed({ tvPageNo.visibility = GONE }, 3000)
@@ -599,7 +624,7 @@ class PdfRendererView @JvmOverloads constructor(
 //        return pdfRendererCore.
 //    }
 
-    private fun getBitmapByPage(page: Int, callback: (Bitmap?) -> Unit){
+    private fun getBitmapByPage(page: Int, callback: (Bitmap?) -> Unit) {
         val reqWidth = recyclerView.width
         pdfRendererCore.requestBitmap(page, reqWidth, callback)
     }
@@ -706,23 +731,22 @@ class PdfRendererView @JvmOverloads constructor(
         drawingSettings.enableDrawing.postValue(isEnabled)
     }
 
-    fun clearDrawing(){
+    fun clearDrawing() {
         pdfViewAdapter.clearDrawing()
     }
 
-    fun reDrawing(){
+    fun reDrawing() {
         lifecycleOwner.lifecycleScope.launch {
             while (true) {
                 if (!::pdfViewAdapter.isInitialized) {
                     delay(500)
-                }else {
+                } else {
                     pdfViewAdapter.reDrawing()
                     break
                 }
             }
         }
     }
-
 
 
 //    suspend fun getBitmapFromPdfPage(pageNo:Int):Bitmap? {
@@ -737,13 +761,13 @@ class PdfRendererView @JvmOverloads constructor(
         pdfViewAdapter.notifyDataSetChanged()
     }
 
-    fun setListSearchResult(listSearchResult: List<SearchLineInfo>):Int{
+    fun setListSearchResult(listSearchResult: List<SearchLineInfo>): Int {
         if (!::pdfViewAdapter.isInitialized) return 0
         pdfViewAdapter.setSearchResult(listSearchResult)
         return gotoNearstSearchResult(listSearchResult)
     }
 
-    fun gotoNearstSearchResult(listSearchResult: List<SearchLineInfo>):Int{
+    fun gotoNearstSearchResult(listSearchResult: List<SearchLineInfo>): Int {
         if (listSearchResult.isNotEmpty()) {
             val curpageIndex = recyclerView.getCurrentPageIndex()
             var nearestIndex = -1
@@ -796,7 +820,7 @@ class PdfRendererView @JvmOverloads constructor(
         // 제한 적용
         var finalOffset = 0
 
-        if(minOffset < maxOffset) {
+        if (minOffset < maxOffset) {
             finalOffset = desiredOffset.coerceIn(minOffset, maxOffset).toInt()
         }
 
@@ -814,11 +838,11 @@ class PdfRendererView @JvmOverloads constructor(
         lm.scrollToPositionWithOffset(targetPage, finalOffset)
     }
 
-    fun addPdfPage(pageNum:Int): PageTpl? {
+    fun addPdfPage(pageNum: Int): PageTpl? {
         if (!overlayManager.isInitialized) return null
 
-        val pagePtl = overlayManager.insertPage(pageNum+1)
-        if(pagePtl != null){
+        val pagePtl = overlayManager.insertPage(pageNum + 1)
+        if (pagePtl != null) {
             pdfViewAdapter.notifyDataSetChanged()
             return pagePtl
         }
@@ -826,7 +850,7 @@ class PdfRendererView @JvmOverloads constructor(
         return null
     }
 
-    fun sendPPCEventAddPdfPage(pageNum:Int, pageAddSeq:Int, pdfPageNo:Int) {
+    fun sendPPCEventAddPdfPage(pageNum: Int, pageAddSeq: Int, pdfPageNo: Int) {
         val pageInfo = PagePPCEventInfo(
             PAGE_NO = pageNum,
             PAGE_ADD_SEQ = pageAddSeq,
@@ -856,11 +880,11 @@ class PdfRendererView @JvmOverloads constructor(
         ppcEvent.tryEmit(ctrlLog)
     }
 
-    fun removePdfPage(pageNum:Int): PageTpl? {
+    fun removePdfPage(pageNum: Int): PageTpl? {
         if (!overlayManager.isInitialized) return null
 
         val pageTpl = overlayManager.removePage(pageNum)
-        if (pageTpl != null){
+        if (pageTpl != null) {
             pdfViewAdapter.notifyDataSetChanged()
             return pageTpl
         }
@@ -868,7 +892,7 @@ class PdfRendererView @JvmOverloads constructor(
         return null
     }
 
-    fun sendPPCEventRemovePdfPage(pageNum: Int, pageAddSeq:Int, pdfPageNo:Int){
+    fun sendPPCEventRemovePdfPage(pageNum: Int, pageAddSeq: Int, pdfPageNo: Int) {
 
         val pageInfo = PagePPCEventInfo(
             PAGE_NO = pageNum,
@@ -899,12 +923,12 @@ class PdfRendererView @JvmOverloads constructor(
         ppcEvent.tryEmit(ctrlLog)
     }
 
-    fun reloadPdfPage(pageIndex:Int): Boolean {
+    fun reloadPdfPage(pageIndex: Int): Boolean {
         if (!overlayManager.isInitialized) return false
         return false
     }
 
-    fun sendEventAddAttachment(attachment: Attachment, pageNo:Int){
+    fun sendEventAddAttachment(attachment: Attachment, pageNo: Int) {
         val valueJson = AttachmentPPCEventInfo(
             ATTACHMENT_EVENT_TYPE.ADD.value,
             attachment
@@ -916,7 +940,7 @@ class PdfRendererView @JvmOverloads constructor(
                 overlayManager?.getOrNull()?.doc?.id ?: "",
                 overlayManager?.getOrNull()?.doc?.publishId ?: "",
                 pageNo,
-                pageTpl?.addPageSeq?:0,
+                pageTpl?.addPageSeq ?: 0,
                 pageTpl?.pdfPageNo ?: 0,
                 overlayManager?.getOrNull()?.pwplId ?: ""
             ),
@@ -932,12 +956,12 @@ class PdfRendererView @JvmOverloads constructor(
         ppcEvent?.tryEmit(ctrlLog)
     }
 
-    fun addTextBoxInPage(pageIndex:Int): Boolean {
+    fun addTextBoxInPage(pageIndex: Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
         val attachment = overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.TEXT)
 
-        if(attachment != null){
+        if (attachment != null) {
             sendEventAddAttachment(attachment, pageIndex)
             reDrawPage(pageIndex, true)
             return true
@@ -946,12 +970,12 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
-    fun addCameraBoxInPage(pageIndex:Int): Boolean {
+    fun addCameraBoxInPage(pageIndex: Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
         val attachment = overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.CAMERA)
 
-        if(attachment != null){
+        if (attachment != null) {
             sendEventAddAttachment(attachment, pageIndex)
             reDrawPage(pageIndex, true)
             return true
@@ -960,12 +984,13 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
-    fun addAuditorBoxInPage(pageIndex:Int): Boolean {
+    fun addAuditorBoxInPage(pageIndex: Int): Boolean {
         if (!overlayManager.isInitialized) return false
 
-        val attachment = overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.AUDITORBOX)
+        val attachment =
+            overlayManager.addAttachmentCtrlInPage(pageIndex, DOAttachmentType.AUDITORBOX)
 
-        if(attachment != null){
+        if (attachment != null) {
             sendEventAddAttachment(attachment, pageIndex)
             reDrawPage(pageIndex, true)
             return true
@@ -974,9 +999,11 @@ class PdfRendererView @JvmOverloads constructor(
         return false
     }
 
-    fun showDialogGroupInCurrentPage(){
-        val pageTemplate = overlayManager.getPageTpl(recyclerView.getCurrentPageIndex()+1) ?: return
-        val pageConstraints = constraintsManager.getPageInfo(pageTemplate.constraintPageNo) ?: return
+    fun showDialogGroupInCurrentPage() {
+        val pageTemplate =
+            overlayManager.getPageTpl(recyclerView.getCurrentPageIndex() + 1) ?: return
+        val pageConstraints =
+            constraintsManager.getPageInfo(pageTemplate.constraintPageNo) ?: return
 
         if (pageConstraints.dialoges.isNullOrEmpty()) return
 
@@ -985,15 +1012,22 @@ class PdfRendererView @JvmOverloads constructor(
         if (pageConstraints.dialoges.size > 1) {
             //다이얼로그 선택하기...
             val popup = DialogComponentPopup(pageConstraints.dialoges) { component ->
-                showDialogInPdfPage(pageTemplate, listRadioGroup,component)
+                showDialogInPdfPage(pageTemplate, listRadioGroup, component)
             }
-            popup.show((context as AppCompatActivity).supportFragmentManager, "DialogComponentPopup")
+            popup.show(
+                (context as AppCompatActivity).supportFragmentManager,
+                "DialogComponentPopup"
+            )
         } else {
-            showDialogInPdfPage(pageTemplate, listRadioGroup,pageConstraints.dialoges[0])
+            showDialogInPdfPage(pageTemplate, listRadioGroup, pageConstraints.dialoges[0])
         }
     }
 
-    private fun showDialogInPdfPage(pageTemplate: PageTpl, listRadioGroup:List<RadioGroupInfo>, dialogInfo: DialogInComponent){
+    private fun showDialogInPdfPage(
+        pageTemplate: PageTpl,
+        listRadioGroup: List<RadioGroupInfo>,
+        dialogInfo: DialogInComponent
+    ) {
         val dialog = DialogInPdfPage(
             (context as AppCompatActivity),
             pageTemplate,
@@ -1009,7 +1043,7 @@ class PdfRendererView @JvmOverloads constructor(
         )
     }
 
-    fun showQrCodeInCurrentPage(barcode:String?) {
+    fun showQrCodeInCurrentPage(barcode: String?) {
         if (barcode.isNullOrEmpty()) return
 
         val activity = context as? AppCompatActivity ?: return
@@ -1047,11 +1081,11 @@ class PdfRendererView @JvmOverloads constructor(
 
     }
 
-    private fun findPageWithQRCode(barcode:String):Pair<Int, QRDialogInComponent?>{
+    private fun findPageWithQRCode(barcode: String): Pair<Int, QRDialogInComponent?> {
         constraintsManager.getOrNull()?.let { constraints ->
             constraints.pages.forEach { page ->
                 page.qr_dialoges?.forEach { qrDialog ->
-                    if(qrDialog.qr == barcode) {
+                    if (qrDialog.qr == barcode) {
                         return Pair(page.constraintPageNo, qrDialog)
                     }
                 }
@@ -1060,18 +1094,18 @@ class PdfRendererView @JvmOverloads constructor(
         return Pair(-1, null)
     }
 
-    fun updateDrawingView(pageNum:Int){
+    fun updateDrawingView(pageNum: Int) {
         val holder = findHolder(pageNum)
         holder?.setDrawingControllerWithPageNo(pageNum)
         Log.d("DO_WS", "updateDrawingView pageNum=${pageNum}")
     }
 
-    fun updateOverlayView(pageNum:Int){
+    fun updateOverlayView(pageNum: Int) {
         val holder = findHolder(pageNum)
         holder?.updateOverlayView()
     }
 
-    fun findHolder(pageNum: Int): PdfViewAdapter.PdfPageViewHolder?{
+    fun findHolder(pageNum: Int): PdfViewAdapter.PdfPageViewHolder? {
         val position = pageNum - 1
 
         return recyclerView
@@ -1079,10 +1113,10 @@ class PdfRendererView @JvmOverloads constructor(
                 as? PdfViewAdapter.PdfPageViewHolder
     }
 
-    fun setCtrlValue(ctrlId: String, pageNum: Int, value: String) : Boolean{
+    fun setCtrlValue(ctrlId: String, pageNum: Int, value: String): Boolean {
         overlayManager.findCtrl(ctrlId, pageNum) ?: return false
 
-        if(overlayManager.setValue(ctrlId, pageNum, value)) {
+        if (overlayManager.setValue(ctrlId, pageNum, value)) {
             updateOverlayView(pageNum)
             return true
         }
@@ -1107,7 +1141,7 @@ class PdfRendererView @JvmOverloads constructor(
         holder?.changeEditMode(true)
     }
 
-    fun setUserId(id:String){
+    fun setUserId(id: String) {
         userId = id
     }
 
@@ -1115,26 +1149,29 @@ class PdfRendererView @JvmOverloads constructor(
         return recyclerView.isLastToFingerScroll()
     }
 
-    private fun findListRadioGroup(pageTemplate: PageTpl,  pageConstraints: ConstraintsInPage):List<RadioGroupInfo> {
-        val list:MutableList<RadioGroupInfo> = mutableListOf()
+    private fun findListRadioGroup(
+        pageTemplate: PageTpl,
+        pageConstraints: ConstraintsInPage
+    ): List<RadioGroupInfo> {
+        val list: MutableList<RadioGroupInfo> = mutableListOf()
         val components = pageConstraints.components
 
-        for(component in components) {
+        for (component in components) {
             val groupby = component.groupby ?: continue
-            if(groupby.isEmpty()) continue
+            if (groupby.isEmpty()) continue
 
             val listCheckboxes: MutableList<String> = mutableListOf()
             var radioValue = -1
 
-            for((index, ctrlInfo)in groupby.withIndex()){
+            for ((index, ctrlInfo) in groupby.withIndex()) {
                 listCheckboxes.add(ctrlInfo.id)
-                if(ctrlInfo.value == "y"){
+                if (ctrlInfo.value == "y") {
                     radioValue = index
                 }
             }
 
             val radioGroup = RadioGroupInfo(
-                component.id?:"",
+                component.id ?: "",
                 radioValue,
                 listCheckboxes
             )

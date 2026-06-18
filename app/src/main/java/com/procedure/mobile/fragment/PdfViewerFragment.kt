@@ -83,22 +83,22 @@ PdfViewerFragment : Fragment() {
 
     private var oldSubbarType: SUBBAR_TYPE = SUBBAR_TYPE.none
 
-    var listenerChangePageNum: ((Int)->Unit)? = null
-    var listenerClickSyncIndicator: (()->Unit)? = null
-    var listenerBtnSyncMember: (()->Unit)? = null
-    var listenerCloseDocument: (()->Unit)? = null
+    var listenerChangePageNum: ((Int) -> Unit)? = null
+    var listenerClickSyncIndicator: (() -> Unit)? = null
+    var listenerBtnSyncMember: (() -> Unit)? = null
+    var listenerCloseDocument: (() -> Unit)? = null
 
-    var listenerSaveDocument: (()->Unit)? = null
+    var listenerSaveDocument: (() -> Unit)? = null
 
-    var listenerCompleteDocument: (()->Unit)? = null
+    var listenerCompleteDocument: (() -> Unit)? = null
 
 
-    var listenerPdfRenderEnd: ((Boolean)->Unit)? = null
-    var listenerPdfRenderStart: (()->Unit)? = null
+    var listenerPdfRenderEnd: ((Boolean) -> Unit)? = null
+    var listenerPdfRenderStart: (() -> Unit)? = null
 
-    var listenerNewImageFileSaved: ((ImageUploadInfo)->Unit)? = null
+    var listenerNewImageFileSaved: ((ImageUploadInfo) -> Unit)? = null
 
-    var listenerNeedDownloadImage: ((ReqDownloadImageInfo)->Unit)? = null
+    var listenerNeedDownloadImage: ((ReqDownloadImageInfo) -> Unit)? = null
 
 
     private val hideDelay = 3000L
@@ -167,14 +167,18 @@ PdfViewerFragment : Fragment() {
             model.enableMenuToolTop = it
         }
 
-        if (model.pdfFile!=null && model.userPermission!=null){
-            binding.pdfRenderView.initWithFile(model.pdfFile!!, model.userPermission!!, model.isReadOnly)
+        if (model.pdfFile != null && model.userPermission != null) {
+            binding.pdfRenderView.initWithFile(
+                model.pdfFile!!,
+                model.userPermission!!,
+                model.isReadOnly
+            )
 
             setEnableMenuToolTop()
             settingUserPermission()
             showNetworkSyncMode(needShowNetworkMode)
 
-            if(model.overlayJsonPath!=null){
+            if (model.overlayJsonPath != null) {
                 val fileOverlay = File(model.overlayJsonPath!!)
                 if (fileOverlay.exists()) {
                     val strOverlay = fileOverlay.readText(Charsets.UTF_8)
@@ -183,7 +187,7 @@ PdfViewerFragment : Fragment() {
                 }
             }
 
-            if(model.constraintsJsonPath!=null) {
+            if (model.constraintsJsonPath != null) {
                 val fileConstraints = File(model.constraintsJsonPath!!)
                 if (fileConstraints.exists()) {
                     val strConstraints = fileConstraints.readText(Charsets.UTF_8)
@@ -195,7 +199,7 @@ PdfViewerFragment : Fragment() {
         }
     }
 
-    private fun initCtrl(){
+    private fun initCtrl() {
         binding.menuBarView.bindViewModel(this, viewLifecycleOwner)
         binding.searchBarView.bindViewModel(this, viewLifecycleOwner)
         binding.editPageBarView.bindViewModel(this, viewLifecycleOwner)
@@ -206,13 +210,14 @@ PdfViewerFragment : Fragment() {
         val orientation = resources.configuration.orientation
         setMenuConfigurationChanged(orientation)
 
-        binding.pdfRenderView.recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        binding.pdfRenderView.recyclerView.addOnScrollListener(object :
+            RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 showPageNavigate()
-                if (!binding.pdfRenderView.editMode && oldSubbarType!= SUBBAR_TYPE.serach_view) {
-                    if (orientation == Configuration.ORIENTATION_PORTRAIT){
+                if (!binding.pdfRenderView.editMode && oldSubbarType != SUBBAR_TYPE.serach_view) {
+                    if (orientation == Configuration.ORIENTATION_PORTRAIT) {
                         showSubBarView(SUBBAR_TYPE.page_navigate)
-                    }else {
+                    } else {
                         showSubBarView(SUBBAR_TYPE.none)
                     }
                 }
@@ -242,7 +247,7 @@ PdfViewerFragment : Fragment() {
     }
 
     @OptIn(ExperimentalBadgeUtils::class)
-    private fun initObserver(){
+    private fun initObserver() {
 //        model.overlayManager?.let { overlayManager ->
 //            overlayManager.initializedOverlayEvent.observe(viewLifecycleOwner) { initialized ->
 //                binding.menuBarView.showPageNaigateButton(initialized)
@@ -281,13 +286,13 @@ PdfViewerFragment : Fragment() {
         }
 
         model.eventChangeChattingView.observe(viewLifecycleOwner) { isShowing ->
-            if(model.enableMenuToolTop?.NETWORK_SYNC_MODE == false) return@observe
-            if(model.enableMenuToolTop?.NETWORK_SYNC_SUB_CHAT == false) return@observe
-            if (binding.menuBarView.getNetworkSyncMode()==false) return@observe
+            if (model.enableMenuToolTop?.NETWORK_SYNC_MODE == false) return@observe
+            if (model.enableMenuToolTop?.NETWORK_SYNC_SUB_CHAT == false) return@observe
+            if (binding.menuBarView.getNetworkSyncMode() == false) return@observe
 
             binding.chattingView.visibility = if (isShowing) View.VISIBLE else View.GONE
             binding.layoutShowChat.visibility = if (isShowing) View.GONE else View.VISIBLE
-            if(isShowing) model.notReadChatCount.postValue(0)
+            if (isShowing) model.notReadChatCount.postValue(0)
 
         }
 
@@ -308,12 +313,12 @@ PdfViewerFragment : Fragment() {
                         if (item is ChatItem.Message) newCount++
                     }
 
-                    val showChatView =  model.eventChangeChattingView.value as Boolean
+                    val showChatView = model.eventChangeChattingView.value as Boolean
                     if (showChatView) {
                         model.notReadChatCount.postValue(0)
                         model.readChatCount = newCount
                     } else {
-                        model.notReadChatCount.postValue(newCount-model.readChatCount)
+                        model.notReadChatCount.postValue(newCount - model.readChatCount)
                     }
                 }
             }
@@ -336,13 +341,13 @@ PdfViewerFragment : Fragment() {
             listenerClickSyncIndicator?.invoke()
         }
 
-        binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner){
+        binding.menuBarView.viewModel.eventBtnSyncMember.observe(viewLifecycleOwner) {
             val listChatUser = model.userList
             if (listChatUser.isEmpty()) {
                 listenerBtnSyncMember?.invoke()
                 return@observe
             }
-            val listUserName:MutableList<String> = mutableListOf()
+            val listUserName: MutableList<String> = mutableListOf()
 
             listChatUser.forEach { item ->
                 listUserName.add(item.USER_NAME)
@@ -367,7 +372,7 @@ PdfViewerFragment : Fragment() {
             }
         }
 
-        binding.rightMenuBarView.listenerSearch =  {
+        binding.rightMenuBarView.listenerSearch = {
             showSubBarView(SUBBAR_TYPE.serach_view)
         }
 
@@ -376,7 +381,7 @@ PdfViewerFragment : Fragment() {
             showSubBarView(SUBBAR_TYPE.edit_page_bar_view)
         }
 
-        binding.rightMenuBarView.listenerShowGroupBox =  {
+        binding.rightMenuBarView.listenerShowGroupBox = {
             binding.pdfRenderView.showDialogGroupInCurrentPage()
             showSubBarView(SUBBAR_TYPE.none)
         }
@@ -448,7 +453,8 @@ PdfViewerFragment : Fragment() {
                     binding.pdfRenderView.sendPPCEventAddPdfPage(
                         pagPtl.page,
                         pagPtl.addPageSeq,
-                        pagPtl.pdfPageNo)
+                        pagPtl.pdfPageNo
+                    )
                 }
             }
         }
@@ -464,7 +470,8 @@ PdfViewerFragment : Fragment() {
                     binding.pdfRenderView.sendPPCEventRemovePdfPage(
                         pagPtl.page,
                         pagPtl.addPageSeq,
-                        pagPtl.pdfPageNo)
+                        pagPtl.pdfPageNo
+                    )
                 }
             }
         }
@@ -526,9 +533,9 @@ PdfViewerFragment : Fragment() {
 
                 val savedPageNum = model.savedPageNum
                 Log.d("savepage", "savedPageNum=$savedPageNum")
-                if (savedPageNum>1){
+                if (savedPageNum > 1) {
                     if (binding.pdfRenderView.pdfRendererCoreInitialised) {
-                        binding.pdfRenderView.jumpToPage(savedPageNum-1, false)
+                        binding.pdfRenderView.jumpToPage(savedPageNum - 1, false)
                     }
                 }
             }
@@ -598,7 +605,13 @@ PdfViewerFragment : Fragment() {
         isReadOnly: Boolean = false
     ) {
         copyPdfFromAssetsToCache(pdfFilePath)?.let { pdfFile ->
-            model.loadPdfFileFromAssets(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly)
+            model.loadPdfFileFromAssets(
+                pdfFile,
+                pdfPassword,
+                overlayJsonPath,
+                constraintsJsonPath,
+                isReadOnly
+            )
             model.pdfFile?.let {
                 binding.pdfRenderView.initWithFile(it)
             }
@@ -612,6 +625,7 @@ PdfViewerFragment : Fragment() {
             binding.pdfRenderView.loadAssetConstraints(assetName)
         }
     }
+
     fun copyPdfFromAssetsToCache(assetFileName: String): File? {
         return try {
             val inputStream = this.requireContext().assets.open(assetFileName)
@@ -632,7 +646,8 @@ PdfViewerFragment : Fragment() {
 
     //현재 페이지에 현재 마킹된 검색결과가 있는 확인
     private fun curSearchResultInCurPage(): Boolean {
-        val curSearchResult = pdfTextLineManager.listSearchResult.getOrNull(pdfTextLineManager.curSearchResultNum)
+        val curSearchResult =
+            pdfTextLineManager.listSearchResult.getOrNull(pdfTextLineManager.curSearchResultNum)
         model.overlayManager?.let { overlayManager ->
             if (overlayManager.isInitialized) {
                 val pagPtl = overlayManager.getPageTpl(curPageNumber)
@@ -717,7 +732,7 @@ PdfViewerFragment : Fragment() {
                 )
 
                 var publicId = model.overlayManager?.getPublishId() ?: "0"
-                if(publicId.isEmpty()) publicId = "0"
+                if (publicId.isEmpty()) publicId = "0"
                 val pwplId = model.overlayManager?.getPWPL_ID() ?: ""
 
                 val imgInfo = ImageUploadInfo(
@@ -791,8 +806,9 @@ PdfViewerFragment : Fragment() {
     }
 
     private fun createTempImageUri(): Uri {
-        val file = if (model.imagesDir.isNullOrEmpty()) File(requireContext().filesDir, "temp_capture.jpg")
-                   else File(model.imagesDir, "temp_capture.jpg")
+        val file =
+            if (model.imagesDir.isNullOrEmpty()) File(requireContext().filesDir, "temp_capture.jpg")
+            else File(model.imagesDir, "temp_capture.jpg")
 
 
         return FileProvider.getUriForFile(
@@ -825,7 +841,10 @@ PdfViewerFragment : Fragment() {
     fun saveBitmapToInternalStorage(context: Context, bitmap: Bitmap): String {
         val attachmentId = model.tempCameraBox?.controlId ?: ""
 
-        val file = if (model.imagesDir.isNullOrEmpty()) File(context.filesDir, "${attachmentId}_${System.currentTimeMillis()}.jpg")
+        val file = if (model.imagesDir.isNullOrEmpty()) File(
+            context.filesDir,
+            "${attachmentId}_${System.currentTimeMillis()}.jpg"
+        )
         else File(model.imagesDir, "${attachmentId}_${System.currentTimeMillis()}.jpg")
 
         FileOutputStream(file).use { out ->
@@ -846,7 +865,15 @@ PdfViewerFragment : Fragment() {
     ) {
         val pdfFile = File(pdfFilePath)
 
-        loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, userPermission, isReadOnly, imagesDir)
+        loadPdfFile(
+            pdfFile,
+            pdfPassword,
+            overlayJsonPath,
+            constraintsJsonPath,
+            userPermission,
+            isReadOnly,
+            imagesDir
+        )
     }
 
     fun setPdfFileInfo(
@@ -857,12 +884,19 @@ PdfViewerFragment : Fragment() {
         userPermission: USER_PERMISSION,
         isReadOnly: Boolean,
         imagesDir: String? = null
-    ){
+    ) {
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
         }
-        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly, imagesDir)
+        model.loadPdfFile(
+            pdfFile,
+            pdfPassword,
+            overlayJsonPath,
+            constraintsJsonPath,
+            isReadOnly,
+            imagesDir
+        )
         model.userPermission = userPermission
     }
 
@@ -880,13 +914,21 @@ PdfViewerFragment : Fragment() {
             return
         }
 
-        model.loadPdfFile(pdfFile, pdfPassword, overlayJsonPath, constraintsJsonPath, isReadOnly, imagesDir)
+        model.loadPdfFile(
+            pdfFile,
+            pdfPassword,
+            overlayJsonPath,
+            constraintsJsonPath,
+            isReadOnly,
+            imagesDir
+        )
 
         model.pdfFile?.let {
             binding.pdfRenderView.initWithFile(
-                file=it,
-                userPermission=userPermission,
-                isReadOnly=isReadOnly)
+                file = it,
+                userPermission = userPermission,
+                isReadOnly = isReadOnly
+            )
         }
 
         val fileOverlay = File(overlayJsonPath)
@@ -897,9 +939,10 @@ PdfViewerFragment : Fragment() {
         }
 
         val fileConstraints = File(constraintsJsonPath)
-        if(fileConstraints.exists()) {
+        if (fileConstraints.exists()) {
             val strConstraints = fileConstraints.readText(Charsets.UTF_8)
-            val constraintsJson = Gson().fromJson(strConstraints, ConstraintsForTemplate::class.java)
+            val constraintsJson =
+                Gson().fromJson(strConstraints, ConstraintsForTemplate::class.java)
             constraintsJson?.let { binding.pdfRenderView.constraintsManager.set(it) }
         }
     }
@@ -912,7 +955,7 @@ PdfViewerFragment : Fragment() {
         userPermission: USER_PERMISSION,
         isReadOnly: Boolean,
         imagesDir: String? = null
-    ){
+    ) {
         if (!pdfFile.exists()) {
             Log.e("PDF", "PDF 파일이 존재하지 않음: ${pdfFile.absolutePath}")
             return
@@ -923,9 +966,10 @@ PdfViewerFragment : Fragment() {
         binding.pdfRenderView.initWithFile(
             file = pdfFile,
             userPermission = userPermission,
-            isReadOnly = isReadOnly)
-        overlayJson?.let{binding.pdfRenderView.overlayManager.set(it)}
-        constraintsJson?.let{binding.pdfRenderView.constraintsManager.set(it)}
+            isReadOnly = isReadOnly
+        )
+        overlayJson?.let { binding.pdfRenderView.overlayManager.set(it) }
+        constraintsJson?.let { binding.pdfRenderView.constraintsManager.set(it) }
     }
 
     override fun onDestroyView() {
@@ -983,7 +1027,7 @@ PdfViewerFragment : Fragment() {
     }
 
     @OptIn(ExperimentalBadgeUtils::class)
-    fun setLogSendStatus(status: LOG_NETWORK_STATUS){
+    fun setLogSendStatus(status: LOG_NETWORK_STATUS) {
         binding.menuBarView.setLogNetWorkStatus(status)
     }
 
@@ -997,14 +1041,14 @@ PdfViewerFragment : Fragment() {
     }
 
     @OptIn(ExperimentalBadgeUtils::class)
-    fun showNetworkSyncMode(show: Boolean){
+    fun showNetworkSyncMode(show: Boolean) {
         val nwsMode = model.enableMenuToolTop?.NETWORK_SYNC_MODE ?: false
         val nwsChat = model.enableMenuToolTop?.NETWORK_SYNC_SUB_CHAT ?: false
-        binding.menuBarView.showNetworkSyncMode(nwsMode&&show)
+        binding.menuBarView.showNetworkSyncMode(nwsMode && show)
 
-        if(nwsMode&&show&&nwsChat) {
+        if (nwsMode && show && nwsChat) {
             model.eventChangeChattingView.postValue(false)
-        }else {
+        } else {
             binding.layoutShowChat.visibility = View.GONE
             binding.chattingView.visibility = View.GONE
         }
@@ -1030,32 +1074,32 @@ PdfViewerFragment : Fragment() {
         if (ctrlId == "drawing") {
             model.overlayManager?.setStrokeValue(pageNum, value)
             binding.pdfRenderView.updateDrawingView(pageNum)
-        }else if(ctrlId == "addPage") {
+        } else if (ctrlId == "addPage") {
             binding.pdfRenderView.addPdfPage(value.toInt())
-        }else if(ctrlId == "removePage") {
+        } else if (ctrlId == "removePage") {
             binding.pdfRenderView.removePdfPage(value.toInt())
-        }else if(type == "camera" || appceInfo!=null){
+        } else if (type == "camera" || appceInfo != null) {
             syncSetCameraValue(ctrlId, pageNum, value)
-        }else {
+        } else {
             binding.pdfRenderView.setCtrlValue(ctrlId, pageNum, value)
         }
     }
 
-    fun setChatUserList(chatUserlist:List<ChatUser>){
+    fun setChatUserList(chatUserlist: List<ChatUser>) {
         model.userList.clear()
         model.userList.addAll(chatUserlist)
         setBadgeSyncMamber(chatUserlist.size)
     }
 
-    fun setBadgeSyncMamber(count:Int) {
+    fun setBadgeSyncMamber(count: Int) {
         binding.menuBarView.setBadgeSyncMamber(count)
     }
 
-    fun isSyncScroll(): Boolean{
+    fun isSyncScroll(): Boolean {
         return binding.menuBarView.isSyncScroll()
     }
 
-    fun getPPCEvent():MutableSharedFlow<CtrlLog>{
+    fun getPPCEvent(): MutableSharedFlow<CtrlLog> {
         return binding.pdfRenderView.ppcEvent
     }
 
@@ -1075,7 +1119,8 @@ PdfViewerFragment : Fragment() {
             showPageNavigate()
         }
     }
-    fun showPageNavigate(){
+
+    fun showPageNavigate() {
         if (canShowPageNavigateView) {
             binding.pageNaigate.visibility = View.VISIBLE
             handler.removeCallbacks(hideRunnable)
@@ -1083,7 +1128,7 @@ PdfViewerFragment : Fragment() {
         }
     }
 
-    fun gotoPage(pageNum: Int){
+    fun gotoPage(pageNum: Int) {
         if (binding.pdfRenderView.pdfRendererCoreInitialised) {
             var smoothScroll = true
             if (abs(curPageNumber - pageNum) > 3) smoothScroll = false
@@ -1094,12 +1139,12 @@ PdfViewerFragment : Fragment() {
         showPageNavigate()
     }
 
-    fun showSubBarView(intype:SUBBAR_TYPE) {
+    fun showSubBarView(intype: SUBBAR_TYPE) {
         var type = intype
         if (type == SUBBAR_TYPE.page_navigate) {
             val orientation = resources.configuration.orientation
             setMenuConfigurationChanged(orientation)
-        }else if(type != SUBBAR_TYPE.none && type != SUBBAR_TYPE.serach_view){
+        } else if (type != SUBBAR_TYPE.none && type != SUBBAR_TYPE.serach_view) {
             binding.pageNaigate.visibility = View.GONE
         }
 
@@ -1122,12 +1167,17 @@ PdfViewerFragment : Fragment() {
             binding.rightMenuBarView.drawingMode = false
         }
 
-        binding.rightMenuBarView.visibility = if(type==SUBBAR_TYPE.right_menu) View.VISIBLE else View.GONE
-        binding.leftMenubarView.visibility = if(type==SUBBAR_TYPE.left_menu) View.VISIBLE else View.GONE
-        binding.searchBarView.visibility = if(type==SUBBAR_TYPE.serach_view) View.VISIBLE else View.GONE
-        binding.editPageBarView.visibility = if(type==SUBBAR_TYPE.edit_page_bar_view) View.VISIBLE else View.GONE
-        binding.floatingDrawingToolbox.visibility = if(type==SUBBAR_TYPE.drawing_toolbox) View.VISIBLE else View.GONE
-        if (type== SUBBAR_TYPE.drawing_toolbox){
+        binding.rightMenuBarView.visibility =
+            if (type == SUBBAR_TYPE.right_menu) View.VISIBLE else View.GONE
+        binding.leftMenubarView.visibility =
+            if (type == SUBBAR_TYPE.left_menu) View.VISIBLE else View.GONE
+        binding.searchBarView.visibility =
+            if (type == SUBBAR_TYPE.serach_view) View.VISIBLE else View.GONE
+        binding.editPageBarView.visibility =
+            if (type == SUBBAR_TYPE.edit_page_bar_view) View.VISIBLE else View.GONE
+        binding.floatingDrawingToolbox.visibility =
+            if (type == SUBBAR_TYPE.drawing_toolbox) View.VISIBLE else View.GONE
+        if (type == SUBBAR_TYPE.drawing_toolbox) {
             binding.pdfRenderView.setEnableDrawing(true)
             binding.rightMenuBarView.drawingMode = true
         }
@@ -1135,30 +1185,30 @@ PdfViewerFragment : Fragment() {
         oldSubbarType = type
     }
 
-    fun requestEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP){
+    fun requestEnableMenuToolTop(emtt: ENABLE_MENU_TOOL_TOP) {
         needEnableMenuToolTop = emtt
-        if (this.view != null){
+        if (this.view != null) {
             model.enableMenuToolTop = emtt
             setEnableMenuToolTop()
             settingUserPermission()
         }
     }
 
-    private fun setEnableMenuToolTop(){
-        model.enableMenuToolTop?.let { emtt->
+    private fun setEnableMenuToolTop() {
+        model.enableMenuToolTop?.let { emtt ->
             binding.leftMenubarView.setEnableMenuToolTop(emtt)
             binding.rightMenuBarView.setEnableMenuToolTop(emtt)
             binding.menuBarView.setEnableMenuToolTop(emtt)
             binding.editPageBarView.setEnableMenuToolTop(emtt)
 
-            if(!emtt.NETWORK_SYNC_MODE || !emtt.NETWORK_SYNC_SUB_CHAT){
+            if (!emtt.NETWORK_SYNC_MODE || !emtt.NETWORK_SYNC_SUB_CHAT) {
                 binding.layoutShowChat.visibility = View.GONE
                 binding.chattingView.visibility = View.GONE
             }
         }
     }
 
-    private fun settingUserPermission(){
+    private fun settingUserPermission() {
         model.userPermission?.let { userPermission ->
             binding.leftMenubarView.settingUserPermission(userPermission, model.isReadOnly)
             binding.rightMenuBarView.settingUserPermission(userPermission, model.isReadOnly)
@@ -1170,12 +1220,12 @@ PdfViewerFragment : Fragment() {
         chatViewModel.addChatMessage(item)
     }
 
-    fun setUserId(userNumber:String){
+    fun setUserId(userNumber: String) {
         binding.leftMenubarView.setUserId(userNumber)
         binding.pdfRenderView.setUserId(userNumber)
     }
 
-    fun setUserName(userName:String){
+    fun setUserName(userName: String) {
         binding.leftMenubarView.setUserName(userName)
     }
 
@@ -1183,10 +1233,10 @@ PdfViewerFragment : Fragment() {
         return model.overlayManager
     }
 
-    fun updateAattachmentCamera(imgInfo: ImageUploadInfo){
+    fun updateAattachmentCamera(imgInfo: ImageUploadInfo) {
         val pageTpl = model.overlayManager?.getPageTpl(imgInfo.pageNo) ?: return
         val attachments = pageTpl.attachments ?: return
-        for(ctrl in attachments) {
+        for (ctrl in attachments) {
             if (ctrl.id == imgInfo.attachmentId) {
                 ctrl.url = imgInfo.url
                 listenerSaveDocument?.invoke()
@@ -1195,7 +1245,7 @@ PdfViewerFragment : Fragment() {
         }
     }
 
-    fun reloadOverlayFile(){
+    fun reloadOverlayFile() {
         if (model.overlayJsonPath.isNullOrEmpty()) return
         val fileOverlay = File(model.overlayJsonPath)
         if (fileOverlay.exists()) {
@@ -1209,14 +1259,14 @@ PdfViewerFragment : Fragment() {
         }
     }
 
-    fun syncSetCameraValue(ctrlId:String, pageNum:Int, value:String){
+    fun syncSetCameraValue(ctrlId: String, pageNum: Int, value: String) {
         val pageTpl = model.overlayManager?.getPageTpl(pageNum) ?: return
         val appceInfo = Gson().fromJson(value, AttachmentPPCEventInfo::class.java)
         val attachment = appceInfo.attachment
 
-        when(appceInfo.eventType){
+        when (appceInfo.eventType) {
             ATTACHMENT_EVENT_TYPE.ADD.value -> {
-                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                if (pageTpl.attachments == null) pageTpl.attachments = mutableListOf<Attachment>()
                 var existAttachment = false
                 for (am in pageTpl.attachments!!) {
                     if (am.id == attachment.id) {
@@ -1228,8 +1278,9 @@ PdfViewerFragment : Fragment() {
                 }
                 if (!existAttachment) pageTpl.attachments?.add(attachment)
             }
+
             ATTACHMENT_EVENT_TYPE.CHANGE_LAYOUT.value -> {
-                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                if (pageTpl.attachments == null) pageTpl.attachments = mutableListOf<Attachment>()
                 for (am in pageTpl.attachments!!) {
                     if (am.id == attachment.id) {
                         am.x = attachment.x
@@ -1242,8 +1293,9 @@ PdfViewerFragment : Fragment() {
                     }
                 }
             }
+
             ATTACHMENT_EVENT_TYPE.REMOVE.value -> {
-                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                if (pageTpl.attachments == null) pageTpl.attachments = mutableListOf<Attachment>()
                 for (am in pageTpl.attachments!!) {
                     if (am.id == attachment.id) {
                         pageTpl.attachments!!.remove(am)
@@ -1253,8 +1305,9 @@ PdfViewerFragment : Fragment() {
                     }
                 }
             }
+
             ATTACHMENT_EVENT_TYPE.CHANGE_URL.value -> {
-                if (pageTpl.attachments==null) pageTpl.attachments = mutableListOf<Attachment>()
+                if (pageTpl.attachments == null) pageTpl.attachments = mutableListOf<Attachment>()
                 for (am in pageTpl.attachments!!) {
                     if (am.id == attachment.id) {
                         am.url = attachment.url

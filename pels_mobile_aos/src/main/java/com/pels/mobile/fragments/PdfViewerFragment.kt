@@ -56,6 +56,7 @@ import java.io.FileOutputStream
 import com.pels.mobile.frame.camera.image.PelsImageResizeOptions
 import com.pels.mobile.frame.camera.image.PelsImageResizeUtils
 import com.daon.pdf_frame.pdfviewer.PdfRendererView
+import com.daon.pdf_frame.pdfviewer.util.BitmapOrientationUtils
 import com.google.android.material.badge.ExperimentalBadgeUtils
 import com.google.gson.Gson
 import com.pels.mobile.R
@@ -836,30 +837,9 @@ PdfViewerFragment : Fragment() {
             ExifInterface.ORIENTATION_NORMAL
         )
 
-        val matrix = Matrix()
-
-        when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-            ExifInterface.ORIENTATION_TRANSVERSE -> {
-                matrix.postRotate(270f)
-                matrix.postScale(-1f, 1f)
-            }
-        }
-
-        val bitmap01 = Bitmap.createBitmap(
-            bitmap,
-            0,
-            0,
-            bitmap.width,
-            bitmap.height,
-            matrix,
-            true
+        return resizeIfNeeded(
+            BitmapOrientationUtils.applyExifOrientation(bitmap, orientation)
         )
-
-        return resizeIfNeeded(bitmap01)
     }
 
     private fun resizeIfNeeded(bitmap: Bitmap, maxWidth: Int = 2560): Bitmap {
@@ -1082,24 +1062,7 @@ PdfViewerFragment : Fragment() {
             ExifInterface.ORIENTATION_NORMAL
         ) ?: ExifInterface.ORIENTATION_NORMAL
 
-        val matrix = Matrix()
-
-        when (orientation) {
-            ExifInterface.ORIENTATION_ROTATE_90 -> matrix.postRotate(90f)
-            ExifInterface.ORIENTATION_ROTATE_180 -> matrix.postRotate(180f)
-            ExifInterface.ORIENTATION_ROTATE_270 -> matrix.postRotate(270f)
-            ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> matrix.postScale(-1f, 1f)
-        }
-
-        return Bitmap.createBitmap(
-            bitmap,
-            0,
-            0,
-            bitmap.width,
-            bitmap.height,
-            matrix,
-            true
-        )
+        return BitmapOrientationUtils.applyExifOrientation(bitmap, orientation)
     }
 
     @OptIn(ExperimentalBadgeUtils::class)
