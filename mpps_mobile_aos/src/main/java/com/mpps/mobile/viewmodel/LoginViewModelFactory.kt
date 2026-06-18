@@ -1,4 +1,4 @@
-package com.mpps.mobile.activity
+package com.mpps.mobile.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider

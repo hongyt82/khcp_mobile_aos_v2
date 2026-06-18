@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">모바일 플랜트 (모바일 절차서)</string>
+    <string name="preject_name">MPPS</string>
     <string name="content_description_favorite">설명글...</string>
     <string name="favorite">즐겨찾기</string>
     <string name="search">검색</string>
@@ -42,4 +43,14 @@
     <string name="non_enc_asset_pdf">암호 설정안된 Asset 에 PDF 열기</string>
     <string name="non_enc_large_remote_pdf">원격에 대용량 PDF 열기</string>
     <string name="non_enc_small_remote_pdf">원격에 소용량 PDF 열기</string>
+
+    <string name="menu_top_dashboard">대쉬보드</string>
+    <string name="menu_top_periodic">정주기시험</string>
+    <string name="menu_top_inspection">점검지</string>
+    <string name="menu_notice">공지사항</string>
+    <string name="menu_improvement">고장신고 및 개선사항</string>
+    <string name="menu_periodic_inspect">정주기시험 수행</string>
+    <string name="menu_periodic_result">정주기시험 결과</string>
+    <string name="menu_inspection_a">점검지A</string>
+    <string name="menu_inspection_b">점검지B</string>
 </resources>

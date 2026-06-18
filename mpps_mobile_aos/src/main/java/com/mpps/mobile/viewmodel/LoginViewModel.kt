@@ -1,9 +1,9 @@
-package com.mpps.mobile.activity
+package com.mpps.mobile.viewmodel
 
-import androidx.lifecycle.*
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.mpps.mobile.R
-import com.mpps.mobile.data.UserInfo
-import com.mpps.mobile.data.parseJsonUser
 import com.mpps.mobile.network.repository.LoginRepository
 import kotlinx.coroutines.launch
 
@@ -67,16 +67,16 @@ class LoginViewModel(
 
         viewModelScope.launch {
             try {
-                val xml = repo.login(id)
-                parseJsonUser(xml)
-
-                if (UserInfo.USER_ID.isNullOrEmpty()){
-                    showToastEvent.value = "등록되지 않은 사용자 입니다."
-                    showLoadingDialog.value = false
-                    return@launch
-                }
-
-                repo.saveAccount(id)
+//                val xml = repo.login(id)
+//                parseJsonUser(xml)
+//
+//                if (UserInfo.USER_ID.isNullOrEmpty()){
+//                    showToastEvent.value = "등록되지 않은 사용자 입니다."
+//                    showLoadingDialog.value = false
+//                    return@launch
+//                }
+//
+//                repo.saveAccount(id)
                 loginSuccessEvent.postValue(Unit)
                 showLoadingDialog.value = false
             } catch (e: Exception) {

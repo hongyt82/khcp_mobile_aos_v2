@@ -50,4 +50,6 @@
 
     <color name="md_theme_light_onPrimary">#FFFFFF</color>
     <color name="md_theme_light_primaryContainer">#EADDFF</color>
+
+    <color name="mpps_menu_background">#1f2a44</color>
 </resources>

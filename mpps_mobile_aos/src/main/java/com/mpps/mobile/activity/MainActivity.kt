@@ -7,25 +7,29 @@ import android.os.Bundle
 import android.util.Log
 import android.util.TypedValue
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.GravityCompat
 import androidx.core.view.doOnLayout
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.ViewModelProvider
 import com.mpps.mobile.databinding.ActivityMainBinding
 import com.mpps.mobile.R
+import com.mpps.mobile.frame.model.MppsMenuType
+import com.mpps.mobile.frame.utils.ImeUtils
 import com.mpps.mobile.network.NetworkMonitor
 import com.mpps.mobile.network.SendQueueManager
+import com.mpps.mobile.viewmodel.MainViewModel
 
 class MainActivity : AppCompatActivity(){
     private lateinit var binding : ActivityMainBinding
-    private lateinit var model: MainViewModel
+    private lateinit var viewModel: MainViewModel
     private lateinit var networkMonitor: NetworkMonitor
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
-        model = ViewModelProvider(this).get(MainViewModel::class.java)
-        binding.viewModel = model
+        viewModel = ViewModelProvider(this).get(MainViewModel::class.java)
+        binding.viewModel = viewModel
         binding.lifecycleOwner = this
 
         SendQueueManager.getInstance(this)
@@ -38,6 +42,34 @@ class MainActivity : AppCompatActivity(){
 
         binding.root.doOnLayout { view ->
             updateGridColumns(view.width)
+        }
+
+
+        viewModel.eventMenuInTopbar.observe(this) {
+            if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                binding.drawerLayout.closeDrawer(GravityCompat.START)
+            } else {
+                ImeUtils.hideKeyboard(this)
+                binding.drawerLayout.openDrawer(GravityCompat.START)
+            }
+        }
+
+        viewModel.currentMenu.observe(this) { menuType->
+
+            menuType?.let {
+                val title = when (menuType) {
+                    MppsMenuType.NOTICE -> getString(R.string.menu_notice)
+                    MppsMenuType.Improvement -> getString(R.string.menu_improvement)
+                    MppsMenuType.PeriodicInspect -> getString(R.string.menu_periodic_inspect)
+                    MppsMenuType.PeriodicResult -> getString(R.string.menu_periodic_result)
+                    MppsMenuType.InspectionA -> getString(R.string.menu_inspection_a)
+                    MppsMenuType.InspectionB -> getString(R.string.menu_inspection_b)
+                    else -> ""
+                }
+
+                viewModel.setHeaderTitle(title)
+                binding.drawerLayout.closeDrawer(GravityCompat.START)
+            }
         }
 
 //        onBackPressedDispatcher.addCallback(this) {
