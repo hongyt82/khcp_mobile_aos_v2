@@ -30,10 +30,10 @@
             android:name="com.pels.mobile.PelsIntroActivity"
             android:exported="true" >
             <!-- intent-filter 는 실제 배포시에는 주석하고 진행합니다. 즉 현재의 PelsLoginActivity 쪽은 사용안한다고 가정한다.-->
-            <!--            <intent-filter>-->
-            <!--                <action android:name="android.intent.action.MAIN" />-->
-            <!--                <category android:name="android.intent.category.LAUNCHER" />-->
-            <!--            </intent-filter>-->
+            <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
         </activity>
 
         <!-- 런처: 로그인 → MainActivity (StatusBar는 Theme.Pels.Main으로 통일. 세로 고정은 소스에서 설정) -->
@@ -44,10 +44,10 @@
             android:theme="@style/Theme.Pels.Main"
             android:windowSoftInputMode="adjustResize">
             <!-- intent-filter 는 실제 배포시에는 주석하고 진행합니다. 즉 현재의 PelsLoginActivity 쪽은 사용안한다고 가정한다.-->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+<!--            <intent-filter>-->
+<!--                <action android:name="android.intent.action.MAIN" />-->
+<!--                <category android:name="android.intent.category.LAUNCHER" />-->
+<!--            </intent-filter>-->
         </activity>
 
         <!-- 세로 고정은 소스에서 설정 -->
