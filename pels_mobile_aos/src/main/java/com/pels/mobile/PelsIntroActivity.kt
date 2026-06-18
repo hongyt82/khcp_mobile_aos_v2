@@ -13,6 +13,7 @@ import com.pels.mobile.databinding.ActivitySplashBinding
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.frame.config.PelsLogTags
 import com.pels.mobile.frame.utils.ActivityState
+import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.test.PelsTestEntryTrigger
 import kr.vs21.mportalkit.lib.MPortal
 
@@ -126,6 +127,7 @@ class PelsIntroActivity : PelsBaseActivity() {
             }
 
             PelsLoginSessionStore.setLoginResponse(loginResponse)
+            DOLoginDBManager.getInstance().insertLoginUser(loginResponse)
             //사용이력 전송 (앱코드, 서비스코드, 사번) optional => 현재의 값은 DB 에서만 확인되는 값이라고 한다. 외부 웹 UI 는 따로 제공하지 않는다함.
             //MPortal.getInstance().sendLog("APP09", "TEST01", mpi.eno)
             true

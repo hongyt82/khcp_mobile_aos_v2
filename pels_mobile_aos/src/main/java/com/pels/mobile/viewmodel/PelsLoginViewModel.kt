@@ -14,6 +14,7 @@ import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.frame.model.PelsLoginStatus
 import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.frame.config.PelsGlobalConfig
+import com.pels.mobile.frame.network.NetworkMonitor
 import com.pels.mobile.frame.utils.PelsValidationUtils
 import kotlinx.coroutines.launch
 
@@ -21,7 +22,6 @@ import kotlinx.coroutines.launch
  * Login 처리 ViewModel (API 선언분 대한 처리 부분 포함)
  */
 class PelsLoginViewModel(application: Application) : AndroidViewModel(application) {
-
     private val _loginStatus = MutableLiveData<PelsLoginStatus>(PelsLoginStatus.Idle)
     val loginStatus: LiveData<PelsLoginStatus> = _loginStatus
 

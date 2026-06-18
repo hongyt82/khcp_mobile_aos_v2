@@ -41,7 +41,9 @@ class DOLoginDBManager {
             loginIdTableDao.insertWithLimit(userId)
         }
 
-        if (loginUserDao.get(userId) != null) {
+        val resp = loginUserDao.get(userId)
+
+        if (resp == null) {
             loginUserDao.insert(user)
         }else{
             loginUserDao.update(user)

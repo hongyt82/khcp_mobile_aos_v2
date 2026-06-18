@@ -11,6 +11,7 @@ import android.graphics.Color
 import android.widget.ArrayAdapter
 import com.pels.mobile.adapters.LoginIdAdapter
 import com.pels.mobile.api.PelsApiClient
+import com.pels.mobile.api.session.PelsLoginSessionStore
 import com.pels.mobile.frame.base.PelsBaseActivity
 import com.pels.mobile.frame.config.PelsAppLog
 import com.pels.mobile.frame.config.PelsGlobalConfig
@@ -19,10 +20,12 @@ import com.pels.mobile.databinding.ActivityLoginBinding
 import com.pels.mobile.manager.DOLoginDBManager
 import com.pels.mobile.api.session.PelsSessionTimeoutHandler
 import com.pels.mobile.dialogs.PelsAlertDialog
+import com.pels.mobile.dialogs.PelsConfirmDialog
 import com.pels.mobile.frame.utils.ImeUtils
 import com.pels.mobile.frame.utils.PelsKeyboardAvoidance
 import com.pels.mobile.frame.utils.PelsValidationUtils
 import com.pels.mobile.frame.model.PelsLoginStatus
+import com.pels.mobile.frame.network.NetworkMonitor
 import com.pels.mobile.manager.StrokeSendQueueManager
 import com.pels.mobile.test.PelsTestEntryTrigger
 import com.pels.mobile.viewmodel.PelsLoginViewModel
@@ -35,6 +38,8 @@ class PelsLoginActivity : PelsBaseActivity() {
     private lateinit var binding: ActivityLoginBinding
     private val viewModel: PelsLoginViewModel by viewModels()
 
+    private lateinit var networkMonitor: NetworkMonitor
+
     override fun onActivityCreate(savedInstanceState: Bundle?) {
         PelsAppLog.d(PelsLogTags.LOGIN, "onActivityCreate()")
         binding = DataBindingUtil.setContentView(this, R.layout.activity_login)
@@ -44,6 +49,9 @@ class PelsLoginActivity : PelsBaseActivity() {
         DOLoginDBManager.getInstance().init(this)
 
         binding.tvVersion.text = BuildConfig.VERSION_NAME
+
+        networkMonitor = NetworkMonitor(this)
+        networkMonitor.register()
 
         val isFirstCreate = savedInstanceState == null
         restoreState(savedInstanceState)
@@ -63,6 +71,11 @@ class PelsLoginActivity : PelsBaseActivity() {
 
         //테스트용
         //binding.etEmployeeId.setText("M1EU0004")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        networkMonitor.unregister()
     }
 
     private fun restoreState(savedInstanceState: Bundle?) {
@@ -89,7 +102,12 @@ class PelsLoginActivity : PelsBaseActivity() {
         binding.btnLogin.setOnClickListener {
             val employeeId = binding.etEmployeeId.text.toString().trim()
             PelsAppLog.d(PelsLogTags.LOGIN, "login button clicked. employeeId=$employeeId")
-            viewModel.performLogin(employeeId)
+
+            if (networkMonitor.isNetworkAvailable()) { //네트워크가 활성화 된 상태이면 API를 보낸다.
+                viewModel.performLogin(employeeId)
+            } else { //네트워크가 비활성화 상태이면 내부 저장된 로그인 데이터와 비교해서 로그인을 시도한다.
+                checkLocalLogin(employeeId)
+            }
         }
         binding.etEmployeeId.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -143,6 +161,10 @@ class PelsLoginActivity : PelsBaseActivity() {
                         getString(R.string.login_success_format, status.employeeId),
                         Toast.LENGTH_SHORT
                     ).show()
+
+                    val prefs = getSharedPreferences("pels_last_login_info", MODE_PRIVATE)
+                    prefs.edit().putString("USER_ID", status.employeeId).apply()
+
                     // 회전/재생성(재구독) 시 Success 상태가 다시 소비되는 것을 방지
                     viewModel.resetStatus()
                     navigateToMain(status.employeeId)
@@ -203,6 +225,31 @@ class PelsLoginActivity : PelsBaseActivity() {
         val employeeId = binding.etEmployeeId.text?.toString().orEmpty()
         outState.putString(STATE_EMPLOYEE_ID, employeeId)
         PelsAppLog.d(PelsLogTags.LOGIN, "onSaveInstanceState: employeeId=$employeeId")
+    }
+
+    private fun checkLocalLogin(loginId: String){
+        val prefs = getSharedPreferences("pels_last_login_info", MODE_PRIVATE)
+        val befLoginId = prefs.getString("USER_ID", "")
+
+        val resp = DOLoginDBManager.getInstance().getLoginUser(loginId)
+
+        if (befLoginId == loginId && resp!=null){
+
+            PelsConfirmDialog(this,
+                "최근에 로그인한 사번으로 확인되었습니다. 로그인하시겠습니까?",
+                "메인화면으로 이동합니다.") {
+                PelsLoginSessionStore.setLoginResponse(resp)
+                viewModel.resetStatus()
+                navigateToMain(loginId)
+            }.show()
+        }else{
+            PelsAlertDialog(this,
+                "최근에 로그인한 사번이 아닙니다.",
+                "사번을 다시 입력해 주십시요."){
+
+            }.show()
+        }
+
     }
 
     private fun setAutoCompleteTextView() {

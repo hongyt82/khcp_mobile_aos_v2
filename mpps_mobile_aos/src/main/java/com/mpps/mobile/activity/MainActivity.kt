@@ -37,7 +37,6 @@ class MainActivity : AppCompatActivity(){
         loadTabList()
 
         networkMonitor = NetworkMonitor(this)
-
         networkMonitor.register()
 
         binding.root.doOnLayout { view ->
