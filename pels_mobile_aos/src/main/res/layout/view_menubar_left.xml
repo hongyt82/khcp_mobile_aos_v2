@@ -17,6 +17,7 @@
             android:layout_height="wrap_content"
             android:background="#1F2A44"
             android:divider="@drawable/divider_list"
+            android:dividerPadding="5dp"
             android:orientation="vertical"
             android:padding="10dp"
             android:showDividers="middle">
@@ -139,7 +140,7 @@
                 android:drawableLeft="@drawable/ic_ok_white"
                 android:gravity="center_vertical"
                 android:paddingVertical="5dp"
-                android:text="   수행 완료"
+                android:text="   수행 완료 (전송)"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -152,7 +153,7 @@
                 android:drawableLeft="@drawable/ic_save_white"
                 android:gravity="center_vertical"
                 android:paddingVertical="5dp"
-                android:text="   문서 저장"
+                android:text="   임시저장"
                 android:textColor="@color/white"
                 android:textSize="16sp"
                 android:textStyle="bold" />

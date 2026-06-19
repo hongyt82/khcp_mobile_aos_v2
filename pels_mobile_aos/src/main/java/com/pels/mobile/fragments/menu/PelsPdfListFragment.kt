@@ -90,6 +90,8 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
             binding.layoutBottomBar.visibility = View.VISIBLE
             binding.complatedHeader.visibility = View.GONE
             binding.baseHeader.visibility = View.VISIBLE
+
+            binding.btnDeleteSelected.visibility = if(parentTag == PelsMainFragmentRegistry.PdfListMode.PENDING) View.VISIBLE else View.GONE
         }
 
         sharedViewModel.updateQueueStatusEvent.observe(viewLifecycleOwner) { udqs ->

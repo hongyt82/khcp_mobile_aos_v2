@@ -11,4 +11,5 @@
     <dimen name="dialog_7105_width_phone">400dp</dimen>
     <dimen name="dialog_color_picker">350dp</dimen>
     <dimen name="button_date_7103_width">60dp</dimen>
+    <dimen name="scrollbar_size">15dp</dimen>
 </resources>

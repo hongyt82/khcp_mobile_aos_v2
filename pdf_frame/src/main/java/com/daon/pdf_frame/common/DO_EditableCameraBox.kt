@@ -119,11 +119,21 @@ class DO_EditableCameraBox @JvmOverloads constructor(
         invalidate()
     }
 
-    fun setFilePath(path:String) {
-        val rawBitmap = BitmapFactory.decodeFile(path)?:return
-        val fixedBitmap = fixBitmapOrientation(path, rawBitmap)
-        imageView.setImageBitmap(fixedBitmap)
-        cameraButton.visibility = GONE
+    fun setFilePath(path:String?) {
+        if (path.isNullOrEmpty()) {
+            imageView.setImageBitmap(null)
+            cameraButton.visibility = VISIBLE
+        }else {
+            val rawBitmap = BitmapFactory.decodeFile(path)
+            if (rawBitmap == null) {
+                imageView.setImageBitmap(null)
+                cameraButton.visibility = VISIBLE
+            } else {
+                val fixedBitmap = fixBitmapOrientation(path, rawBitmap)
+                imageView.setImageBitmap(fixedBitmap)
+                cameraButton.visibility = GONE
+            }
+        }
         invalidate()
     }
 

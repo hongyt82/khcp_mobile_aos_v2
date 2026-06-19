@@ -1057,7 +1057,7 @@ class OverlayControllerView @JvmOverloads constructor(
             Log.d("test", "attachmentInfo id=${attachment.id} type=${attachment.type} xpos=${attachment.x}, ypos=${attachment.y}, width=${attachment.width}, heigh=${attachment.height}")
             Log.d("test", "addCameraboxOnAttachment id=${attachment.id} xpos=${rc.left}, ypos=${rc.top}, width=${rc.width()}, heigh=${rc.height()}")
 
-            if (!attachment.imagePath.isNullOrEmpty()) setFilePath(attachment.imagePath!!)
+            setFilePath(attachment.imagePath)
             //if (!attachment.url.isNullOrEmpty()) setImage(Uri(attachment.url!!))
         }
 
