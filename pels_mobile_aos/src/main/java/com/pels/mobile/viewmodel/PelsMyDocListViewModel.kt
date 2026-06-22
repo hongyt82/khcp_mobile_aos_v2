@@ -44,8 +44,8 @@ class PelsMyDocListViewModel : ViewModel() {
     private val _errorMessage = MutableLiveData<String?>()
     val errorMessage: LiveData<String?> = _errorMessage
 
-    private val _downloadedPdfFile = MutableLiveData<DownloadedDocumentInfo>()
-    val downloadedPdfFile: LiveData<DownloadedDocumentInfo> = _downloadedPdfFile
+    private val _downloadedPdfFile = MutableLiveData<DownloadedDocumentInfo?>(null)
+    val downloadedPdfFile: LiveData<DownloadedDocumentInfo?> = _downloadedPdfFile
 
     val showLoading = MutableLiveData(false)
 
@@ -53,8 +53,8 @@ class PelsMyDocListViewModel : ViewModel() {
     val downloadComplatedCount = MutableLiveData<String>()
     val isDownloading = MutableLiveData(false)
 
-    private val _startDownloadImageList = MutableLiveData<DownloadedDocumentInfo>()
-    val startDownloadImageList: LiveData<DownloadedDocumentInfo> = _startDownloadImageList
+    private val _startDownloadImageList = MutableLiveData<DownloadedDocumentInfo?>(null)
+    val startDownloadImageList: LiveData<DownloadedDocumentInfo?> = _startDownloadImageList
 
     var overlayInfo: OverlayInfo? = null
     var constraintsInfo: ConstraintsForTemplate? = null
@@ -365,6 +365,8 @@ class PelsMyDocListViewModel : ViewModel() {
             isDownloading.value = false
             changeInfoDownloadImageOnOverlay(downDocInfo)
             _downloadedPdfFile.postValue(downDocInfo)
+            clearDownloadedPdfFileEvent()
+            clearStartDownloadImageList()
         }
     }
 
@@ -398,5 +400,18 @@ class PelsMyDocListViewModel : ViewModel() {
         return inputString
             ?.substringAfterLast('/')
             ?: ""
+    }
+
+    fun clearErrorMessage(){
+        _errorMessage.value = null
+    }
+
+    fun clearDownloadedPdfFileEvent(){
+        _downloadedPdfFile.value = null
+        isDownloading.value = false
+    }
+
+    fun clearStartDownloadImageList(){
+        _startDownloadImageList.value = null
     }
 }

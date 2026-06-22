@@ -2,6 +2,7 @@ package com.pels.mobile.fragments
 
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.GONE
@@ -239,6 +240,16 @@ class PelsDocTabFragment : Fragment() {
     }
 
     fun showSelectedTabFragment(tabIndex: Int) {
+        if (!isAdded) {
+            Log.e("TAB", "Fragment not attached")
+            return
+        }
+
+        if (view == null) {
+            Log.e("TAB", "View destroyed")
+            return
+        }
+
         val listTab = viewModel.tabs.value ?: return
         if (listTab.size <= tabIndex) return
 

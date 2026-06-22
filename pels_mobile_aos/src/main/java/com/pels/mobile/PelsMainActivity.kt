@@ -90,7 +90,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         DOFileManager.getInstance().init(this)
         DOFileManager.getInstance().setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
         StrokeSendQueueManager.newInstance(this)
-        DocUploadQueueManager.newInstance(this)
+        DocUploadQueueManager.getInstance(this)
 
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
 
@@ -260,11 +260,13 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         sharedViewModel.eventOpenDocument.observe(this){ docInfo ->
             if (docInfo == null) return@observe
+            sharedViewModel.eventOpenDocument.value = null
             onOpenDocument(docInfo)
         }
 
         sharedViewModel.eventOpenDocumentes.observe(this) { listDoc ->
             if (listDoc == null) return@observe
+            sharedViewModel.eventOpenDocumentes.value = null
             listDoc.forEach { doc ->
                 onOpenDocument(doc)
             }
@@ -272,17 +274,24 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
 
         sharedViewModel.eventRequestUpdatedDocument.observe(this){ listDocInfo->
             if (listDocInfo.isNullOrEmpty()) return@observe
-            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER) ?: return@observe
-            if (fragment is PelsDocTabFragment) {
+            sharedViewModel.eventRequestUpdatedDocument.value = null
+            val fragment = supportFragmentManager.findFragmentByTag(TAG_DOC_VIEWER)
+
+            if (fragment!=null && fragment is PelsDocTabFragment) {
                 //열린 문서 닫기
                 fragment.removeTabByListDoumentInfo(listDocInfo)
+            }
+
+            binding.layoutLoading.visibility = View.VISIBLE
+
+
+            //열린문서 리스트 업데이트
+            listDocInfo.forEach { upDoc ->
                 viewModel.listDocDownImages.clear()
-                //열린문서 리스트 업데이트
-                listDocInfo.forEach { upDoc ->
-                    viewModel.updateDocument(upDoc)
-                }
+                viewModel.updateDocument(upDoc)
                 viewModel.downloadImages()
             }
+
 
             reloadLocalLists()
 
@@ -290,16 +299,21 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             PelsPdfListFragment.getInstance(PdfListMode.PROGRESS).reloadList()
             PelsPdfListFragment.getInstance(PdfListMode.COMPLETE).reloadList()
 
+            binding.layoutLoading.visibility = View.GONE
+
 //            AlertDialog.Builder(this)
 //                .setTitle("알림")
 //                .setMessage("업데이트 완료")
 //                .setPositiveButton("확인", null)
 //                .show()
+
             PelsAlertDialog(this,
                 "업데이트가 완료됬습니다.",
                 ""){
 
             }.show()
+
+
         }
 
         sharedViewModel.eventChangeLists.observe(this){
@@ -316,7 +330,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             sharedViewModel.updateQueueStatusEvent.value = udqs
         }
 
-        DocUploadQueueManager.getInstance().eventSuccessDocStatusCompleted.observe(this){ pdfInfo->
+        DocUploadQueueManager.getInstance(this).eventSuccessDocStatusCompleted.observe(this){ pdfInfo->
 ///***        기존완료 상태 변경되면 바로 지우는 것   ***//
 //            val dd = sharedViewModel.findDocument(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID) ?: return@observe
 //            val listDocInfo = listOf(dd)

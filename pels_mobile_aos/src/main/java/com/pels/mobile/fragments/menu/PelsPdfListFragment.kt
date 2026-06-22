@@ -173,7 +173,9 @@ class PelsPdfListFragment : Fragment(), PelsFragmentStaticRefReleasable {
         }
 
         viewModel.eventRequestUpdateDocument.observe(viewLifecycleOwner) { updateList ->
+            if (updateList == null) return@observe
             sharedViewModel.eventRequestUpdatedDocument.postValue(updateList)
+            viewModel.clearEventRequestUpdateDocument()
         }
 
         binding.gridView.setOnItemClickListener { _, _, position, _ ->

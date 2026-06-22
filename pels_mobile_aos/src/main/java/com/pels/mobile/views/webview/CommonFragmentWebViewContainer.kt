@@ -750,6 +750,7 @@ class CommonFragmentWebViewContainer : Fragment(), PelsFragmentStaticRefReleasab
 
 
         viewModel.downloadProgress.observe(viewLifecycleOwner) { progress ->
+            if (progress == null) return@observe
             applyDownloadDialogState(
                 progress = progress,
                 completedText = viewModel.downloadCompletedText.value

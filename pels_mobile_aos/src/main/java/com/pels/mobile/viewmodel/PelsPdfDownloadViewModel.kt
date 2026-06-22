@@ -41,7 +41,7 @@ class PelsPdfDownloadViewModel : ViewModel() {
     private val _downloadedPdfFile = MutableLiveData<DownloadedDocumentInfo?>()
     val downloadedPdfFile: LiveData<DownloadedDocumentInfo?> = _downloadedPdfFile
 
-    val downloadProgress = MutableLiveData<Int>()   // 0 ~ 100
+    val downloadProgress = MutableLiveData<Int?>(null)   // 0 ~ 100
 
     val downloadCompletedText = MutableLiveData<String>()
 

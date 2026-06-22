@@ -124,6 +124,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
+            if (errorMessage == null) return@observe
             viewModel.showLoading.value = false
             errorMessage?.let {
                 //Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
@@ -138,6 +139,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
                 }.show()
             }
+            viewModel.clearErrorMessage()
         }
 
         binding.gridView.setOnItemClickListener { parent, view, position, id ->
@@ -188,6 +190,7 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
 
 
         viewModel.downloadedPdfFile.observe(viewLifecycleOwner) { downloadInfo ->
+            if (downloadInfo == null) return@observe
             viewModel.showLoading.value = false
             viewLifecycleOwner.lifecycleScope.launch {
                 DOFileManager.getInstance().insertDocument(downloadInfo)
@@ -210,9 +213,12 @@ class PelsMyDocListFragment : Fragment(), PelsFragmentTaskStrategy, PelsFragment
                     break
                 }
             }
+
+            viewModel.clearDownloadedPdfFileEvent()
         }
 
         viewModel.startDownloadImageList.observe(viewLifecycleOwner) { downDocInfo ->
+            if (downDocInfo==null) return@observe
             viewModel.downloadImages(downDocInfo)
         }
 

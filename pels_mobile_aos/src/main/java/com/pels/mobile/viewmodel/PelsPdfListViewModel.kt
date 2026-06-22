@@ -17,8 +17,8 @@ class PelsPdfListViewModel : ViewModel() {
     private val _items = MutableLiveData<MutableList<DownloadedDocumentInfo>>(emptyArray<DownloadedDocumentInfo>().toMutableList())
     val items: LiveData<MutableList<DownloadedDocumentInfo>> = _items
 
-    private val _eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>>()
-    val eventRequestUpdateDocument: LiveData<List<DownloadedDocumentInfo>> = _eventRequestUpdateDocument
+    private val _eventRequestUpdateDocument = MutableLiveData<List<DownloadedDocumentInfo>?>()
+    val eventRequestUpdateDocument: LiveData<List<DownloadedDocumentInfo>?> = _eventRequestUpdateDocument
 
     private val _eventDeleteDocument = MutableLiveData<Unit>()
     val eventDeleteDocument: LiveData<Unit> = _eventDeleteDocument
@@ -42,6 +42,10 @@ class PelsPdfListViewModel : ViewModel() {
 
             showLoading.value = false
         }
+    }
+
+    fun clearEventRequestUpdateDocument(){
+        _eventRequestUpdateDocument.value = null
     }
 
     fun onClickedUpdate(){

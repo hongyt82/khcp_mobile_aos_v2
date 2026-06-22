@@ -284,7 +284,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             }
         }
 
-        DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { upimgInfo ->
+        DocUploadQueueManager.getInstance(requireContext()).eventSuccessIamgeUploaded.observe(viewLifecycleOwner) { upimgInfo ->
             val imgInfo = upimgInfo ?: return@observe
             if (imgInfo.CHCK_SNO != viewModel.docInfo?.docInfo?.CHCK_SNO) return@observe
             pdfViewerFragment?.updateAattachmentCamera(imgInfo)
@@ -328,7 +328,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
             Log.d("TIME_STAMP_LOG", "[change image url event]")
             StrokeSendQueueManager.getInstance().enqueue(ctrlLog)
-            DocUploadQueueManager.getInstance().eventSuccessIamgeUploaded.postValue(null)
+            DocUploadQueueManager.getInstance(requireContext()).eventSuccessIamgeUploaded.postValue(null)
         }
     }
 
@@ -409,7 +409,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 
             listenerNewImageFileSaved = { imgInfo->
                 saveOverlayJson()
-                DocUploadQueueManager.getInstance().enqueueUploadImage(imgInfo)
+                DocUploadQueueManager.getInstance(requireContext()).enqueueUploadImage(imgInfo)
             }
 
             listenerNeedDownloadImage = { imgInfo->
@@ -460,7 +460,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
                                 openDocInfo.docInfo.STATUS!!
                             )
 
-                            DocUploadQueueManager.getInstance().enqueueChangeStatus(
+                            DocUploadQueueManager.getInstance(requireContext()).enqueueChangeStatus(
                                 openDocInfo.docInfo.CHCK_SNO,
                                 openDocInfo.docInfo.PWPL_ID ?: "",
                                 openDocInfo.docInfo.STATUS!!
@@ -785,7 +785,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
         val overlayJson = Gson().toJson(overlayInfo)
         file.writeText(overlayJson)
 
-        DocUploadQueueManager.getInstance().enqueueUpdateDoc(
+        DocUploadQueueManager.getInstance(requireContext()).enqueueUpdateDoc(
             chckSno,
             pwplId,
             overlayPath
@@ -806,7 +806,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
             status
         )
         //문서업데이트 큐에 등록 -> 전송
-        DocUploadQueueManager.getInstance().enqueueChangeStatus(
+        DocUploadQueueManager.getInstance(requireContext()).enqueueChangeStatus(
             chckSno,
             pwplId,
             status

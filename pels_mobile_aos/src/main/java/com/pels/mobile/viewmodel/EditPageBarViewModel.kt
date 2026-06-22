@@ -1,5 +1,6 @@
 package com.pels.mobile.viewmodel
 
+import android.R
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.daon.pdf_frame.data.ENABLE_MENU_TOOL_TOP
@@ -13,12 +14,12 @@ class EditPageBarViewModel : ViewModel() {
         }
 
     val eventBtnClickedClose = MutableLiveData<Unit>()
-    val eventBtnClickedAddPage = MutableLiveData<Unit>()
-    val eventBtnClickedSubPage = MutableLiveData<Unit>()
-    val eventBtnClickedAddTextbox = MutableLiveData<Unit>()
-    val eventBtnClickedAddCamerabox = MutableLiveData<Unit>()
-    val eventBtnClickedReloadPage = MutableLiveData<Unit>()
-    val eventBtnClickedAddAuditorBox = MutableLiveData<Unit>()
+    val eventBtnClickedAddPage = MutableLiveData<Boolean>(false)
+    val eventBtnClickedSubPage = MutableLiveData<Boolean>(false)
+    val eventBtnClickedAddTextbox = MutableLiveData<Boolean>(false)
+    val eventBtnClickedAddCamerabox = MutableLiveData<Boolean>(false)
+    val eventBtnClickedReloadPage = MutableLiveData<Boolean>(false)
+    val eventBtnClickedAddAuditorBox = MutableLiveData<Boolean>(false)
 
     var enableMenuToolTop: ENABLE_MENU_TOOL_TOP? = null
 
@@ -27,26 +28,26 @@ class EditPageBarViewModel : ViewModel() {
     }
 
     fun onClickedAddPage(){
-        eventBtnClickedAddPage.postValue(Unit)
+        eventBtnClickedAddPage.postValue(true)
     }
 
     fun onClickedSubPage(){
-        eventBtnClickedSubPage.postValue(Unit)
+        eventBtnClickedSubPage.postValue(true)
     }
 
     fun onClickedAddTextbox(){
-        eventBtnClickedAddTextbox.postValue(Unit)
+        eventBtnClickedAddTextbox.postValue(true)
     }
 
     fun onClickedAddCamerabox(){
-        eventBtnClickedAddCamerabox.postValue(Unit)
+        eventBtnClickedAddCamerabox.postValue(true)
     }
 
     fun onClickedReloadPage(){
-        eventBtnClickedReloadPage.postValue(Unit)
+        eventBtnClickedReloadPage.postValue(true)
     }
 
     fun onClickedAddAuditorBox(){
-        eventBtnClickedAddAuditorBox.postValue(Unit)
+        eventBtnClickedAddAuditorBox.postValue(true)
     }
 }

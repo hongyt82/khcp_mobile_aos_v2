@@ -61,20 +61,26 @@ class DocUploadQueueManager(private val context: Context) {
     val eventSuccessIamgeUploaded = MutableLiveData<ImageUploadInfo?>()
 
     companion object {
-        @Volatile
-        private lateinit var instance: DocUploadQueueManager
         val chageUpdateQueueStatus = MutableLiveData<UPDATE_DOC_QUEUE_STATUS>()
 
-        fun newInstance(context: Context): DocUploadQueueManager {
-            DocUploadQueueManager.Companion.instance = DocUploadQueueManager(context).also { DocUploadQueueManager.Companion.instance = it }
-            return DocUploadQueueManager.Companion.instance
+        @Volatile
+        private var instance: DocUploadQueueManager? = null
+
+        fun getInstance(context: Context): DocUploadQueueManager {
+            return instance ?: synchronized(this) {
+                instance ?: DocUploadQueueManager(
+                    context.applicationContext
+                ).also {
+                    instance = it
+                }
+            }
         }
 
-        fun getInstance(): DocUploadQueueManager = DocUploadQueueManager.Companion.instance
+        fun getInstance(): DocUploadQueueManager? = DocUploadQueueManager.Companion.instance
 
         fun retryAll() {
             //Log.d("DOC_UPLOAD", "load retryAll() - enqueue()")
-            getInstance().processQueue()
+            getInstance()?.processQueue()
         }
     }
 

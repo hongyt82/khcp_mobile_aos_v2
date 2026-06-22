@@ -501,7 +501,8 @@ PdfViewerFragment : Fragment() {
             binding.menuBarView.viewModel.eventEditingMode.postValue(false)
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedAddPage.observe(viewLifecycleOwner) { isSend->
+            if (!isSend) return@observe
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber + 1}페이지가 추가됩니다."
             PelsConfirmDialog(this.requireContext(),
@@ -517,9 +518,11 @@ PdfViewerFragment : Fragment() {
                         pagPtl.pdfPageNo)
                 }
             }.show()
+            binding.editPageBarView.viewModel.eventBtnClickedAddPage.value = false
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedSubPage.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedSubPage.observe(viewLifecycleOwner) {isSend->
+            if (!isSend) return@observe
             val curPageNumber = binding.editPageBarView.viewModel.curPageNumber
             val message = "${curPageNumber}페이지가 삭제됩니다."
             PelsConfirmDialog(this.requireContext(),
@@ -536,30 +539,38 @@ PdfViewerFragment : Fragment() {
                     checkEnableBtnPageDel()
                 }
             }.show()
+            binding.editPageBarView.viewModel.eventBtnClickedSubPage.value = false
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedReloadPage.observe(viewLifecycleOwner) {
-
+        binding.editPageBarView.viewModel.eventBtnClickedReloadPage.observe(viewLifecycleOwner) {isSend->
+            if (!isSend) return@observe
+            binding.editPageBarView.viewModel.eventBtnClickedReloadPage.value = false
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.observe(viewLifecycleOwner) {isSend->
+            if (!isSend) return@observe
             binding.pdfRenderView.addTextBoxInPage(curPageNumber)
+            binding.editPageBarView.viewModel.eventBtnClickedAddTextbox.value = false
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.observe(viewLifecycleOwner) {isSend->
+            if (!isSend) return@observe
             PelsConfirmDialog(requireContext(),
                 "${curPageNumber}페이지에 카메라 컨트롤을 추가하시겠습니까?",
                 "페이지 중앙에 카메라 컨트롤이 추가됩니다.") {
                 binding.pdfRenderView.addCameraBoxInPage(curPageNumber)
             }.show()
+            binding.editPageBarView.viewModel.eventBtnClickedAddCamerabox.value = false
         }
 
-        binding.editPageBarView.viewModel.eventBtnClickedAddAuditorBox.observe(viewLifecycleOwner) {
+        binding.editPageBarView.viewModel.eventBtnClickedAddAuditorBox.observe(viewLifecycleOwner) {isSend->
+            if (!isSend) return@observe
             PelsConfirmDialog(requireContext(),
                 "${curPageNumber}페이지에 입회점 컨트롤을 추가하시겠습니까?",
                 "페이지 중앙에 입회점 컨트롤이 추가됩니다.") {
                 binding.pdfRenderView.addAuditorBoxInPage(curPageNumber)
             }.show()
+            binding.editPageBarView.viewModel.eventBtnClickedAddAuditorBox.value = false
         }
     }
 
