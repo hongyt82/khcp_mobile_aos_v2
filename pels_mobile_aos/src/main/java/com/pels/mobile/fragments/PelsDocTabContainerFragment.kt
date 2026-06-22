@@ -399,7 +399,7 @@ class PelsDocTabContainerFragment: Fragment(), DOWebSocketEventHandler, DOMessag
 //                        .show()
                     PelsConfirmDialog(this.requireContext(),
                         "현재 문서를 완료하시겠습니까?",
-                        "문서가 완료된 후 닫힙니다."
+                        "전송 후 수정이 불가능합니다."
                     ){
                         completeDocument()
                         this@PelsDocTabContainerFragment.listenerCloseDocument?.invoke(this@PelsDocTabContainerFragment)

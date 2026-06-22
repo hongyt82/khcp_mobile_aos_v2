@@ -676,7 +676,7 @@ PdfViewerFragment : Fragment() {
         }
 
         binding.floatingDrawingToolbox.viewModel.penThickness.observe(viewLifecycleOwner) { thickness ->
-            binding.pdfRenderView.drawingSettings.thickness.postValue(thickness.toFloat()+1)
+            binding.pdfRenderView.drawingSettings.thickness.postValue(thickness.toFloat())
 
         }
 

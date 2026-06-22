@@ -32,7 +32,7 @@
         android:maxWidth="300dp"
         android:minWidth="10dp"
         android:singleLine="true"
-        android:text="1000/1000" />
+        android:text="0/0" />
 
     <ImageButton
         android:id="@+id/btnPageNext"

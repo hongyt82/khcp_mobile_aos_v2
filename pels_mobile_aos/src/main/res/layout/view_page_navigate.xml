@@ -34,7 +34,7 @@
         android:maxWidth="300dp"
         android:minWidth="10dp"
         android:singleLine="true"
-        android:text="10000/100000"
+        android:text="0/0"
         android:textSize="10sp" />
 
     <ImageButton

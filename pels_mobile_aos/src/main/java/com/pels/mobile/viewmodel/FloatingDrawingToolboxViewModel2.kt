@@ -10,13 +10,13 @@ import com.daon.pdf_frame.data.DRAW_MODE
 class FloatingDrawingToolboxViewModel2: ViewModel() {
     val drawMode = MutableLiveData(DRAW_MODE.pen)
     val penColor = MutableLiveData(Color.BLACK)
-    val penThickness = MutableLiveData(1)
+    val penThickness = MutableLiveData(2)
 
     val isPenMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.pen }
     val isHighlighterMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.highlighter }
     val isEraserMode: LiveData<Boolean> = drawMode.map { it == DRAW_MODE.eraser }
-    val seekbarMin: LiveData<Int> = drawMode.map { 1 }
-    val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 10 else 10 }
+    val seekbarMin: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 2 else 1 }
+    val seekbarMax: LiveData<Int> = drawMode.map { if (it == DRAW_MODE.pen) 11 else 10 }
 
     val dismissDialog = MutableLiveData(false)
 
