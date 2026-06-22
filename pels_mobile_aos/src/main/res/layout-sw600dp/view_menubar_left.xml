@@ -138,7 +138,7 @@
                 android:drawableLeft="@drawable/ic_ok_white"
                 android:gravity="center_vertical"
                 android:paddingVertical="10dp"
-                android:text="   수행 완료"
+                android:text="   수행 완료 (전송)"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />
@@ -151,7 +151,7 @@
                 android:drawableLeft="@drawable/ic_save_white"
                 android:gravity="center_vertical"
                 android:paddingVertical="10dp"
-                android:text="   문서 저장"
+                android:text="   임시 저장"
                 android:textColor="@color/white"
                 android:textSize="20sp"
                 android:textStyle="bold" />
