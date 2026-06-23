@@ -14,6 +14,8 @@ class MppsApiTestActivity : AppCompatActivity() {
     private lateinit var binding : ActivityTestMppsApiBinding
     private lateinit var apiService: MppsApiTestApiService
 
+    var loginId = "M1EU0004" //"12290489"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityTestMppsApiBinding.inflate(layoutInflater)
@@ -25,7 +27,7 @@ class MppsApiTestActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) {
-                        apiService.loginM("12290489")
+                        apiService.loginM(loginId)
                     }
 
                     binding.tvResult.text = "loginM result=${result}"
@@ -39,10 +41,10 @@ class MppsApiTestActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) {
-                        apiService.examSearchM("12290489")
+                        apiService.formSearchM(loginId, "P")
                     }
 
-                    binding.tvResult.text = "examSearchM result=${result}"
+                    binding.tvResult.text = "formSearchM prcDocCfy=P result=${result}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }
@@ -50,17 +52,17 @@ class MppsApiTestActivity : AppCompatActivity() {
         }
 
         binding.btnExamDetail.setOnClickListener {
-//            lifecycleScope.launch {
-//                try {
-//                    val result = withContext(Dispatchers.IO) {
-//                        apiService.examDetailM("M1EU0004")
-//                    }
-//
-//                    binding.tvResult.text = "result=${result}"
-//                } catch (e: Exception) {
-//                    binding.tvResult.text = "error=${e.message}"
-//                }
-//            }
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        apiService.formSearchM(loginId, "M")
+                    }
+
+                    binding.tvResult.text = "formSearchM prcDocCfy=M result=${result}"
+                } catch (e: Exception) {
+                    binding.tvResult.text = "error=${e.message}"
+                }
+            }
         }
     }
 }

@@ -14,13 +14,13 @@
         android:id="@+id/btnExamSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="ExamSearchM.do" />
+        android:text="FormSearchM.do P" />
 
     <Button
         android:id="@+id/btnExamDetail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="ExamDetailM.do" />
+        android:text="FormSearchM.do M" />
 
     <TextView
         android:id="@+id/tvResult"

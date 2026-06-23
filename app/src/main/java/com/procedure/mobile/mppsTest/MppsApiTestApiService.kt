@@ -23,6 +23,13 @@ interface MppsApiTestApiService {
     ): Response<String>
 
     //리스트 조회
+    @GET("Form_Search_M.do")
+    suspend fun formSearchM(
+        @Query("USER_ID") userId: String,
+        @Query("PRCDOC_CFY") prcDocCFy: String
+    ): Response<String>
+
+    //리스트 조회
     @GET("Exam_Search_M.do")
     suspend fun examSearchM(
         @Query("USER_ID") userId: String
