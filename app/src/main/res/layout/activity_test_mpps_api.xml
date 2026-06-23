@@ -4,29 +4,54 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <Button
-        android:id="@+id/btnLogin"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="LoginM.do" />
+        android:layout_height="0dp"
+        android:layout_weight="1.3">
 
-    <Button
-        android:id="@+id/btnExamSearch"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="FormSearchM.do P" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
-    <Button
-        android:id="@+id/btnExamDetail"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="FormSearchM.do M" />
+            <Button
+                android:id="@+id/btnLogin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="LoginM.do" />
+
+            <Button
+                android:id="@+id/btnFormSearchF"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="FormSearchM.do P" />
+
+            <Button
+                android:id="@+id/btnFormSearchM"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="FormSearchM.do M" />
+
+            <Button
+                android:id="@+id/btnEtcFormSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="EtcFormSearchM.do" />
+
+            <Button
+                android:id="@+id/btnExamSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ExamSearchM.do" />
+
+        </LinearLayout>
+    </ScrollView>
 
     <TextView
         android:id="@+id/tvResult"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_height="0dp"
+        android:layout_weight="0.7"
         android:singleLine="false"
         android:text="" />
 </LinearLayout>

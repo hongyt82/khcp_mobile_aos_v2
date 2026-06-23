@@ -37,7 +37,7 @@ class MppsApiTestActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnExamSearch.setOnClickListener {
+        binding.btnFormSearchF.setOnClickListener {
             lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) {
@@ -51,7 +51,7 @@ class MppsApiTestActivity : AppCompatActivity() {
             }
         }
 
-        binding.btnExamDetail.setOnClickListener {
+        binding.btnFormSearchM.setOnClickListener {
             lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) {
@@ -59,6 +59,34 @@ class MppsApiTestActivity : AppCompatActivity() {
                     }
 
                     binding.tvResult.text = "formSearchM prcDocCfy=M result=${result}"
+                } catch (e: Exception) {
+                    binding.tvResult.text = "error=${e.message}"
+                }
+            }
+        }
+
+        binding.btnEtcFormSearch.setOnClickListener {
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        apiService.etcFormSearchM(loginId)
+                    }
+
+                    binding.tvResult.text = "etcFormSearchM userId=${loginId} result=${result}"
+                } catch (e: Exception) {
+                    binding.tvResult.text = "error=${e.message}"
+                }
+            }
+        }
+
+        binding.btnExamSearch.setOnClickListener {
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        apiService.examSearchM("P", "F")
+                    }
+
+                    binding.tvResult.text = "examSearchM prcDocCfy=P prstsCfyM=F result=${result}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }
