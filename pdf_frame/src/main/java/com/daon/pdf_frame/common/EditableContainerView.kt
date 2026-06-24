@@ -175,13 +175,25 @@ open class EditableContainerView @JvmOverloads constructor(
 
                 if (resizing) resizeRightBottom(dx, dy)
                 else if (isSelectedMode) {
+                    val parentView = parent as? FrameLayout ?: return true
                     val lp = layoutParams as FrameLayout.LayoutParams
 
-                    lp.leftMargin += dx.toInt()
-                    lp.topMargin += dy.toInt()
+                    var newLeft = lp.leftMargin + dx.toInt()
+                    var newTop = lp.topMargin + dy.toInt()
 
-                    if (lp.leftMargin < 0) lp.leftMargin = 0
-                    if (lp.topMargin < 0) lp.topMargin = 0
+                    // 좌상단 제한
+                    newLeft = newLeft.coerceAtLeast(0)
+                    newTop = newTop.coerceAtLeast(0)
+
+                    // 우하단 제한
+                    val maxLeft = parentView.width - width
+                    val maxTop = parentView.height - height
+
+                    newLeft = newLeft.coerceAtMost(maxLeft)
+                    newTop = newTop.coerceAtMost(maxTop)
+
+                    lp.leftMargin = newLeft
+                    lp.topMargin = newTop
 
                     layoutParams = lp
 
@@ -224,15 +236,30 @@ open class EditableContainerView @JvmOverloads constructor(
     }
 
     private fun resizeRightBottom(dx: Float, dy: Float) {
+        val parentView = parent as? FrameLayout ?: return
+
+        val lp = layoutParams as FrameLayout.LayoutParams
+
         val minSize = 50.dp
+
         var newWidth = width + dx
         var newHeight = height + dy
-        if (newWidth < minSize) newWidth = minSize
-        if (newHeight < minSize) newHeight = minSize
-        layoutParams = layoutParams.apply {
-            width = newWidth.toInt()
-            height = newHeight.toInt()
-        }
+
+        // 최소 크기
+        newWidth = newWidth.coerceAtLeast(minSize)
+        newHeight = newHeight.coerceAtLeast(minSize)
+
+        // 부모 영역 초과 방지
+        val maxWidth = parentView.width - lp.leftMargin
+        val maxHeight = parentView.height - lp.topMargin
+
+        newWidth = newWidth.coerceAtMost(maxWidth.toFloat())
+        newHeight = newHeight.coerceAtMost(maxHeight.toFloat())
+
+        lp.width = newWidth.toInt()
+        lp.height = newHeight.toInt()
+
+        layoutParams = lp
         requestLayout()
     }
 
