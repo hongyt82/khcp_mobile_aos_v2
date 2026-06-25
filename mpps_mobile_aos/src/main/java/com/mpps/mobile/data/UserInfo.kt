@@ -47,18 +47,18 @@ fun parseJsonUser(jsonData: String) {
 
     UserInfo.JIKJE5 = jsonObject.optString("JIKJE5")
     UserInfo.HEADQUARTER = jsonObject.optString("HEADQUARTER")
-    UserInfo.PLANT = jsonObject.optString("PLANT")
+    UserInfo.PLANT = jsonObject.optString("PLANT") //발전소코드
     UserInfo.JIKJE3 = jsonObject.optString("JIKJE3")
     UserInfo.SAJIN_URL = jsonObject.optString("SAJIN_URL")
     UserInfo.JIKJE4 = jsonObject.optString("JIKJE4")
     UserInfo.HANJA_NAME = jsonObject.optString("HANJA_NAME")
     UserInfo.JIKJE1 = jsonObject.optString("JIKJE1")
     UserInfo.JIKJE2 = jsonObject.optString("JIKJE2")
-    UserInfo.USER_ID = jsonObject.optString("USER_ID")
+    UserInfo.USER_ID = jsonObject.optString("USER_ID") //사번
     UserInfo.JIKWI = jsonObject.optString("JIKWI")
     UserInfo.DEPT_NM = jsonObject.optString("DEPT_NM")
     UserInfo.EMAIL = jsonObject.optString("EMAIL")
-    UserInfo.PLANT_DESC = jsonObject.optString("PLANT_DESC")
+    UserInfo.PLANT_DESC = jsonObject.optString("PLANT_DESC") //발전소명
     UserInfo.EMGRD_NM = jsonObject.optString("EMGRD_NM")
     UserInfo.JIKJE = jsonObject.optString("JIKJE")
     UserInfo.PERSG = jsonObject.optString("PERSG")
@@ -73,13 +73,13 @@ fun parseJsonUser(jsonData: String) {
     UserInfo.JJTXT4 = jsonObject.optString("JJTXT4")
     UserInfo.JJTXT5 = jsonObject.optString("JJTXT5")
     UserInfo.JJTXT = jsonObject.optString("JJTXT")
-    UserInfo.USER_NAME = jsonObject.optString("USER_NAME")
+    UserInfo.USER_NAME = jsonObject.optString("USER_NAME") //성명
     UserInfo.DUP_FLAG = jsonObject.optString("DUP_FLAG")
     UserInfo.EMGRP = jsonObject.optString("EMGRP")
-    UserInfo.DEPT_CD = jsonObject.optString("DEPT_CD")
-    UserInfo.ENG_NAME = jsonObject.optString("ENG_NAME")
-    UserInfo.TYPE_CD = jsonObject.optString("TYPE_CD")
-    UserInfo.PCODE = jsonObject.optString("PCODE")
+    UserInfo.DEPT_CD = jsonObject.optString("DEPT_CD") 
+    UserInfo.ENG_NAME = jsonObject.optString("ENG_NAME") //부서명
+    UserInfo.TYPE_CD = jsonObject.optString("TYPE_CD") //발전소 구분
+    UserInfo.PCODE = jsonObject.optString("PCODE") //발전소 약어
     UserInfo.CEL_TEL = jsonObject.optString("CEL_TEL")
-    UserInfo.TYPE_DESC = jsonObject.optString("TYPE_DESC")
+    UserInfo.TYPE_DESC = jsonObject.optString("TYPE_DESC") //발전소 구분명
 }

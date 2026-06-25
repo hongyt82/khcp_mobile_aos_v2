@@ -15,6 +15,147 @@ import retrofit2.http.Part
 import retrofit2.http.Query
 
 interface ApiService {
+    @GET("Login_M.do")
+    suspend fun getLogIn(
+        @Query("USER_ID") userId: String
+    ): String
+
+    @GET("Form_Search_M.do")
+    suspend fun formSearch(
+        @Query("USER_ID") userId: String,
+        @Query("PRCDOC_CFY") prcDocCFY: String //P정주기 M점검지
+    ): String
+
+    @GET("MyForm_Insert_M.do")
+    suspend fun myFormInsert(
+        @Query("USER_ID") userId: String,
+        @Query("PRCDOC_CRTE_NO") prcDocCFY: String //절차서 생성 번호
+    ): String
+
+    @GET("MyForm_Delete_M.do")
+    suspend fun myFormDelete(
+        @Query("USER_ID") userId: String,
+        @Query("PRCDOC_CRTE_NO") prcDocCFY: String //절차서 생성 번호
+    ): String
+
+    @GET("Exam_Search_M.do") //진행중 시험목록(전체)
+    suspend fun examSearch(
+        @Query("FRM_CRTE_NO") frmCrteNo: String, //서식생성번호
+        @Query("PRSTS_CFY_M") prstsCfyM:String //진행상태구분
+    ): String
+
+    @GET("Exam_Json_M.do") //문서 불러오기
+    suspend fun examJson(
+        @Query("CHCK_NO") chckNo: String //점검번호
+    ): String
+
+    @GET("Exam_JsonSave_M.do") //문서 등록
+    suspend fun examJsonSave(
+        @Query("CHCK_NO") chckNo: String, //점검번호
+        @Query("USER_ID") userId: String,
+        @Query("USER_NM") userNm: String,
+        @Query("WRTE_JSON_DCR") wrteJsonDcr: String,
+        @Query("CMP_JSON_DCR") cmpJsonDcr: String? = null,
+    ): String
+
+    @GET("Exam_Insert_M.do") //정주기/점검지 시험 등록
+    suspend fun examInsert(
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
+        @Query("FRM_CRTE_NO") frmCrteNo: String, //서식생성번호
+        @Query("CHCK_STRT_DT") chckStrtId: String, //점검시작일자
+        @Query("CHCK_END_DT") chckEndId: String, //점검종료일자
+        @Query("CHCK_TITL") chckTitl: String, //점검제목
+        @Query("WRK_ORDER_NO") wrkOrderNo: String, //작업오더번호
+        @Query("CHKPR_ID") chkprId: String, //점검자ID
+        @Query("CHKPR_FNM") chkprFnm: String, //점검자성명
+        @Query("CNMR_ID") cnmrId: String, //확인자 ID
+        @Query("CNMR_FNM") cnmrFnm: String //확인자 성명
+    ): String
+
+    @GET("Exam_Update_M.do") //정주기/점검지 시험 수정
+    suspend fun examUpdate(
+        @Query("CHCK_NO") chckNO: String,
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
+        @Query("FRM_CRTE_NO") frmCrteNo: String, //서식생성번호
+        @Query("CHCK_STRT_DT") chckStrtId: String, //점검시작일자
+        @Query("CHCK_END_DT") chckEndId: String, //점검종료일자
+        @Query("CHCK_TITL") chckTitl: String, //점검제목
+        @Query("WRK_ORDER_NO") wrkOrderNo: String, //작업오더번호
+        @Query("CHKPR_ID") chkprId: String, //점검자ID
+        @Query("CHKPR_FNM") chkprFnm: String, //점검자성명
+        @Query("CNMR_ID") cnmrId: String, //확인자 ID
+        @Query("CNMR_FNM") cnmrFnm: String //확인자 성명
+    ): String
+
+    @GET("Exam_CFY_Update.do") //정주기/점검지 진행상태 수정
+    suspend fun examCfyUpdate(
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
+        @Query("CHCK_NO") chckNo: Int,
+        @Query("PRSTS_CFY") prstsCfy: String, //진행상태구분?
+        @Query("FRM_PAGE_NO") frmPageNo: String //페이지 번호?
+    ): String
+
+    @GET("Board_Search_M.do")
+    suspend fun boardSearch(
+        @Query("GRUP_CFY_CD") grupCfyCd: String //A고장신고 B자료실 C공지사항
+    ): String
+
+    @GET("Board_Insert_M.do")
+    suspend fun boardInsert(
+        @Query("GRUP_CFY_CD") grupCfyCd: String,  //A고장신고 B자료실 C공지사항
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
+        @Query("FAQ_TITL") faqTitl: String, //게시판 제목
+        @Query("BLBR_CTT") blbrCtt: String, //게시판 내용
+    ): String
+
+    @GET("Board_Update_M.do")
+    suspend fun boardUpdate(
+        @Query("GRUP_CFY_CD") grupCfyCd: String, //A고장신고 B자료실 C공지사항
+        @Query("CRTE_NO") crteNo: String,
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
+        @Query("FAQ_TITL") faqTitl: String, //게시판 제목
+        @Query("BLBR_CTT") blbrCtt: String, //게시판 내용
+    ): String
+
+    @GET("Exam_JobJson_M.do") //작업전회의 조회
+    suspend fun examJobJson(
+        @Query("CHCK_NO") chckNo: String, //점검번호
+        @Query("CRTE_NO") crteNo: String  //고유번호
+    ): String
+
+    @GET("Exam_JobJsonSave_M.do") //작업전회의 저장
+    suspend fun examJobJsonSave(
+        @Query("CHCK_NO") chckNo: String, //점검번호
+        @Query("CRTE_NO") crteNo: String,  //고유번호
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
+        @Query("WRTE_JSON_DCR") wrteJsonDcr: String,
+        @Query("CMP_JSON_DCR") cmpJsonDcr: String? = null,
+    ): String
+
+    @GET("Form_Draw_M.do") //도면조회
+    suspend fun formDraw(
+        @Query("FRM_ID") frmId: String //서식ID
+    ): String
+
+    @GET("Exam_QRJson_M.do")
+    suspend fun examQRJson(
+        @Query("PRCDOC_NO") prcDocNo: String, //절차서 번호
+        @Query("PRCDOC_ATTT_DOC_NM") prcDocAtttDocNm: String, //절차서 첨부 문서명
+        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
+        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: ""
+    ): String
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////
+    //이전
+    //////////////////////////////////////////////////////////////////////////////////////////
+
     @GET("Sign_Search_M.do")
     suspend fun searchSign(
         @Query("PPCD") ppcd: String,
@@ -30,37 +171,6 @@ interface ApiService {
         @Part("SIGN_DATA") signData: RequestBody,
     ): ResponseBody
 
-    @GET("Board_Insert_M.do")
-    suspend fun addBoard(
-        @Query("GRUP_CFY_CD") grupCfyCd: String,
-        @Query("BLBR_TITL_NM") blbrTitlNm: String,
-        @Query("BLBR_CTT") blbrCtt: String,
-        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
-        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
-        @Query("REGPR_ID") regPrId: String = UserInfo.USER_ID ?: "",
-        @Query("REGPR_NM") regPrNm: String = UserInfo.USER_NAME ?: "",
-        ): String
-
-    @GET("Board_Update_M.do")
-    suspend fun updateBoard(
-        @Query("BLBR_UNQ_KY_VAL") blbrUnqKyVal: String,
-        @Query("GRUP_CFY_CD") grupCfyCd: String,
-        @Query("BLBR_TITL_NM") blbrTitlNm: String,
-        @Query("BLBR_CTT") blbrCtt: String,
-        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
-        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
-        @Query("REGPR_ID") regPrId: String = UserInfo.USER_ID ?: "",
-        @Query("REGPR_NM") regPrNm: String = UserInfo.USER_NAME ?: "",
-    ): String
-
-    @GET("Board_Search_M.do")
-    suspend fun getBoardList(
-        @Query("GRUP_CFY_CD") grupCfyCd: String
-    ): String
-
-    @GET("Login_M.do")
-    suspend fun getLogIn(@Query("LOGIN_ID") logInId: String): String
-
     @GET("Message_Search_M.do")
     suspend fun getChatMessage(
         @Query("CHCK_SNO") tstUnqKyVal: String,
@@ -74,13 +184,7 @@ interface ApiService {
         @Query("USER_ID") userId: String = UserInfo.USER_ID ?: ""
     ): String
 
-    @GET("Exam_Search_M.do")
-    suspend fun getDocList(
-        @Query("PRCDOC_CFY") prcDocCFY: String,
-        @Query("PRSTS_CFY_M") prstsCfyM:String,
-        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: ""
 
-    ): String
 
     @GET("Exam_Search_M.do")
     suspend fun getCheckFormList(
@@ -120,17 +224,7 @@ interface ApiService {
         @Query("PRCDOC_UNQ_KY_VAL") frmUnqKyVal: Int
     ): String
 
-    @GET("Exam_Insert_M.do")
-    suspend fun createCheckForm(
-        @Query("FRM_UNQ_KY_VAL") frmUnqKyVal: String,
-        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
-        @Query("USER_NM") userNm: String = UserInfo.USER_NAME ?: "",
-        @Query("CHCK_STRT_DT") chckStrtId: String,
-        @Query("CHCK_END_DT") chckEndId: String,
-        @Query("TITL_NM") titlNm: String,
-        @Query("CHKPR_ID") chkprId: String,
-        @Query("CHKPR_FNM") chkprFnm: String,
-    ): String
+
 
     @GET("Exam_FormId_Result_M.do")
     suspend fun setToDb(
@@ -143,15 +237,7 @@ interface ApiService {
         @Query("USER_ID") userId: String = UserInfo.USER_ID ?: ""
     ): String
 
-    @GET("Exam_CFY_Update.do")
-    suspend fun setCfy(
-        @Query("CHCK_SNO") tstUnqKyVal: Int,
-        @Query("PRSTS_CFY") prstsCfy: String,
-        @Query("FRM_PAGE_NO") frmPageNo: String = "",
-        @Query("USER_ID") userId: String = UserInfo.USER_ID ?: "",
-        @Query("REGPR_ID") regPrId: String = UserInfo.USER_ID ?: "",
-        @Query("REGPR_NM") regPrNm: String = UserInfo.USER_NAME ?: "",
-    ): String
+
 
     @Multipart
     @POST("Ozd_Upload.do")
