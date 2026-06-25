@@ -10,7 +10,7 @@ class DocUploadQueueWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        DocUploadQueueManager.retryAll()
+        DocUploadQueueManager.retryAll(applicationContext)
         return Result.success()
     }
 }

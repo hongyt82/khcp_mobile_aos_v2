@@ -90,7 +90,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
         DOFileManager.getInstance().init(this)
         DOFileManager.getInstance().setUserId(PelsLoginSessionStore.getLoginResponse()?.userId ?: "")
         StrokeSendQueueManager.newInstance(this)
-        DocUploadQueueManager.getInstance(this)
+        DocUploadQueueManager.newInstance(this)
 
         fragmentNavigator = PelsMainFragmentNavigator(supportFragmentManager, R.id.contentContainer)
 
@@ -330,7 +330,7 @@ class PelsMainActivity : PelsBaseActivity(), PelsScreenOrientationController {
             sharedViewModel.updateQueueStatusEvent.value = udqs
         }
 
-        DocUploadQueueManager.getInstance(this).eventSuccessDocStatusCompleted.observe(this){ pdfInfo->
+        DocUploadQueueManager.getInstance().eventSuccessDocStatusCompleted.observe(this){ pdfInfo->
 ///***        기존완료 상태 변경되면 바로 지우는 것   ***//
 //            val dd = sharedViewModel.findDocument(pdfInfo.CHCK_SNO, pdfInfo.PWPL_ID) ?: return@observe
 //            val listDocInfo = listOf(dd)

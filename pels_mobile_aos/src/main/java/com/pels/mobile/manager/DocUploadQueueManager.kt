@@ -66,21 +66,24 @@ class DocUploadQueueManager(private val context: Context) {
         @Volatile
         private var instance: DocUploadQueueManager? = null
 
-        fun getInstance(context: Context): DocUploadQueueManager {
-            return instance ?: synchronized(this) {
-                instance ?: DocUploadQueueManager(
-                    context.applicationContext
-                ).also {
-                    instance = it
-                }
+        fun newInstance(context: Context): DocUploadQueueManager {
+            return synchronized(this) {
+                DocUploadQueueManager.Companion.instance
+                    ?: DocUploadQueueManager(context.applicationContext).also { DocUploadQueueManager.Companion.instance = it }
             }
         }
 
-        fun getInstance(): DocUploadQueueManager? = DocUploadQueueManager.Companion.instance
+        fun getInstance(): DocUploadQueueManager =
+            DocUploadQueueManager.Companion.instance ?: throw IllegalStateException("DocUploadQueueManager is not initialized")
 
-        fun retryAll() {
-            //Log.d("DOC_UPLOAD", "load retryAll() - enqueue()")
-            getInstance()?.processQueue()
+        fun retryAll(context: Context? = null) {
+            //Log.d("STROKE", "load retryAll() - enqueue()")
+            val manager = if (context != null) DocUploadQueueManager.Companion.newInstance(context) else DocUploadQueueManager.Companion.instance
+            if (manager == null) {
+                Log.w("TIME_STAMP_LOG", "retryAll skipped: manager is not initialized")
+                return
+            }
+            manager.processQueue()
         }
     }
 
