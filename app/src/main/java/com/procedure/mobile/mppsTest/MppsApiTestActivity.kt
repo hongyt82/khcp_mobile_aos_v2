@@ -30,7 +30,7 @@ class MppsApiTestActivity : AppCompatActivity() {
                         apiService.loginM(loginId)
                     }
 
-                    binding.tvResult.text = "loginM result=${result}"
+                    binding.tvResult.text = "loginM result=${result} , body=${result.body()}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }
@@ -44,7 +44,7 @@ class MppsApiTestActivity : AppCompatActivity() {
                         apiService.formSearchM(loginId, "P")
                     }
 
-                    binding.tvResult.text = "formSearchM prcDocCfy=P result=${result}"
+                    binding.tvResult.text = "formSearchM prcDocCfy=P result=${result}, body=${result.body()}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }
@@ -58,7 +58,7 @@ class MppsApiTestActivity : AppCompatActivity() {
                         apiService.formSearchM(loginId, "M")
                     }
 
-                    binding.tvResult.text = "formSearchM prcDocCfy=M result=${result}"
+                    binding.tvResult.text = "formSearchM prcDocCfy=M result=${result}, body=${result.body()}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }
@@ -72,7 +72,7 @@ class MppsApiTestActivity : AppCompatActivity() {
                         apiService.etcFormSearchM(loginId)
                     }
 
-                    binding.tvResult.text = "etcFormSearchM userId=${loginId} result=${result}"
+                    binding.tvResult.text = "etcFormSearchM userId=${loginId} result=${result}, body=${result.body()}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }
@@ -86,7 +86,49 @@ class MppsApiTestActivity : AppCompatActivity() {
                         apiService.examSearchM("P", "F")
                     }
 
-                    binding.tvResult.text = "examSearchM prcDocCfy=P prstsCfyM=F result=${result}"
+                    binding.tvResult.text = "examSearchM prcDocCfy=P prstsCfyM=F result=${result}, body=${result.body()}"
+                } catch (e: Exception) {
+                    binding.tvResult.text = "error=${e.message}"
+                }
+            }
+        }
+
+        binding.btnBoardSearchA.setOnClickListener {
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        apiService.boardSearchM("A")
+                    }
+
+                    binding.tvResult.text = "boardSearchM groupCfyCd=A result=${result}, body=${result.body()}"
+                } catch (e: Exception) {
+                    binding.tvResult.text = "error=${e.message}"
+                }
+            }
+        }
+
+        binding.btnBoardSearchB.setOnClickListener {
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        apiService.boardSearchM("B")
+                    }
+
+                    binding.tvResult.text = "boardSearchM groupCfyCd=B result=${result}, body=${result.body()}"
+                } catch (e: Exception) {
+                    binding.tvResult.text = "error=${e.message}"
+                }
+            }
+        }
+
+        binding.btnBoardSearchC.setOnClickListener {
+            lifecycleScope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        apiService.boardSearchM("C")
+                    }
+
+                    binding.tvResult.text = "boardSearchM groupCfyCd=C result=${result}, body=${result.body()}"
                 } catch (e: Exception) {
                     binding.tvResult.text = "error=${e.message}"
                 }

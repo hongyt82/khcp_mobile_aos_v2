@@ -43,10 +43,16 @@ interface MppsApiTestApiService {
     ): Response<String>
 
     //문서 조회
-    @GET(" Exam_Detail_M.do")
+    @GET("Exam_Detail_M.do")
     suspend fun examDetailM(
         @Query("PWPL_ID") pwplId: String,
         @Query("CHCK_SNO") chckSId: String
+    ): Response<String>
+
+    //공지 사항 조회 (GRUP_CFY_CD - A:고장신고,B:자료실, C:공지사항)
+    @GET("Board_Search_M.do")
+    suspend fun boardSearchM(
+        @Query("GRUP_CFY_CD") grupCfyCd: String
     ): Response<String>
 
 
