@@ -123,7 +123,7 @@ class StrokeSendQueueManager(private val context: Context) {
             val type = classifyType(log)
             if(type < 1 || type >= TSI_TYPE.entries.size) return@launch
             mutex.withLock { db.insert(type, log) }
-            Log.d(TAG, "✅enqueue(): type=${type}, logtype=${log.ctrl.type}, id=${log.ctrl.id}, value=${log.value}")
+            Log.d(TAG, "✅enqueue(): type=${type}, logtype=${log.ctrl.type}, id=${log.ctrl.id}, time=${log.createTime}, value=${log.value}")
             processQueue()
             oldCtrLog = log
         }
