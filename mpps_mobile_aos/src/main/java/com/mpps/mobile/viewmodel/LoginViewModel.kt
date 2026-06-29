@@ -69,7 +69,7 @@ class LoginViewModel(
 
         viewModelScope.launch {
             try {
-                val response = repo.login(id)
+                val response = repo.login(id.trim())
 
                 parseJsonUser(response)
 

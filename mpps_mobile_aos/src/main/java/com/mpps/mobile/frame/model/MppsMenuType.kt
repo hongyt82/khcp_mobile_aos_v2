@@ -9,6 +9,8 @@ enum class MppsMenuType {
     NOTICE, //공지사항
     Improvement, //개선사항
 
+    Archive, //자료실
+
     // 정주기시험
     PeriodicInspect,
     PeriodicResult,

@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity(){
                 val title = when (menuType) {
                     MppsMenuType.NOTICE -> getString(R.string.menu_notice)
                     MppsMenuType.Improvement -> getString(R.string.menu_improvement)
+                    MppsMenuType.Archive -> getString(R.string.menu_archive)
                     MppsMenuType.PeriodicInspect -> getString(R.string.menu_periodic_inspect)
                     MppsMenuType.PeriodicResult -> getString(R.string.menu_periodic_result)
                     MppsMenuType.InspectionA -> getString(R.string.menu_inspection_a)

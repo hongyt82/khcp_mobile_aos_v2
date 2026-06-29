@@ -32,6 +32,10 @@ class MainViewModel: ViewModel() {
         _currentMenu.postValue(MppsMenuType.Improvement)
     }
 
+    fun onClickedArchive(){
+        _currentMenu.postValue(MppsMenuType.Archive)
+    }
+
     fun onClickedPeriodicInspect(){
         _currentMenu.postValue(MppsMenuType.PeriodicInspect)
     }

@@ -336,12 +336,6 @@ interface ApiService {
 
 val baseUrl = "http://10.53.0.21:7200/mpps/"
 //var baseUrl = "http://10.53.0.21:8200/"
-val baseUrlLogIn = "http://10.53.0.21:7200/mpps/"
-
-//var baseUrl = "http://218.157.239.4:18080/"
-//val baseUrlLogIn = "http://218.157.239.4/"
-
-
 
 fun createRetrofitService(): ApiService {
     val retrofit = Retrofit.Builder()
@@ -354,7 +348,7 @@ fun createRetrofitService(): ApiService {
 
 fun createLogInRetrofitService(): ApiService {
     val retrofit = Retrofit.Builder()
-        .baseUrl(baseUrlLogIn)
+        .baseUrl(baseUrl)
         .addConverterFactory(ScalarsConverterFactory.create())
         .build()
 

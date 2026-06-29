@@ -5,11 +5,11 @@ import com.mpps.mobile.data.parseJsonDocList
 import com.mpps.mobile.network.createRetrofitService
 
 class PeriodListRepository {
-    suspend fun loadFromRemote(): List<DocItem> {
-        val service = createRetrofitService()
-        val xmlData = service.getDocList("P", "F,S,A")
-        return parseJsonDocList(xmlData)
-    }
+//    suspend fun loadFromRemote(): List<DocItem> {
+//        val service = createRetrofitService()
+//        //val xmlData = service.getDocList("P", "F,S,A")
+//        return parseJsonDocList(xmlData)
+//    }
 
     // 로컬/테스트용 더미 반환 (disconnectMode 사용 시)
     suspend fun loadFromLocalFake(): List<DocItem> {

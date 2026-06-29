@@ -49,6 +49,7 @@
     <string name="menu_top_inspection">점검지</string>
     <string name="menu_notice">공지사항</string>
     <string name="menu_improvement">고장신고 및 개선사항</string>
+    <string name="menu_archive">자료실</string>
     <string name="menu_periodic_inspect">정주기시험 수행</string>
     <string name="menu_periodic_result">정주기시험 결과</string>
     <string name="menu_inspection_a">점검지A</string>

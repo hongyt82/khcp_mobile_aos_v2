@@ -13,29 +13,29 @@ class ListCheckRepository {
         return parseJsonDocList(xmlData)
     }
 
-    suspend fun createCheckForm(
-        frmUnqKyVal: String,
-        userId: String,
-        userName: String,
-        rangeSt: String,
-        rangeEd: String,
-        checkName: String,
-        checkUserId: String,
-        checkUserName: String
-    ): DocItem? {
-        val xml = service.createCheckForm(
-            frmUnqKyVal,
-            userId,
-            userName,
-            rangeSt,
-            rangeEd,
-            checkName,
-            checkUserId,
-            checkUserName
-        )
-
-        val list = parseJsonDocList(xml)
-        return list.firstOrNull()
-    }
+//    suspend fun createCheckForm(
+//        frmUnqKyVal: String,
+//        userId: String,
+//        userName: String,
+//        rangeSt: String,
+//        rangeEd: String,
+//        checkName: String,
+//        checkUserId: String,
+//        checkUserName: String
+//    ): DocItem? {
+//        val xml = service.createCheckForm(
+//            frmUnqKyVal,
+//            userId,
+//            userName,
+//            rangeSt,
+//            rangeEd,
+//            checkName,
+//            checkUserId,
+//            checkUserName
+//        )
+//
+//        val list = parseJsonDocList(xml)
+//        return list.firstOrNull()
+//    }
 }
 
