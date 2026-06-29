@@ -6,37 +6,81 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.daon.pdf_frame.data.CtrlLog
+import com.daon.pdf_frame.data.PathDeltaData
 import com.google.gson.Gson
 import com.pels.mobile.datas.STROKE_EVENT_LOG
 
-class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.db", null, 1) {
+class StrockeDBHelper(context: Context) : SQLiteOpenHelper(context, "stroke_log.db", null, 2) {
     private val gson = Gson()
     private val TABLE = "strokes"
     private val COL_ID = "id"
     private val COL_LOG = "ctrlLog"
-
+    private val COL_UNIQUE_KEY = "uniqueKey"
     private val COL_TYPE = "type"
 
     var onAfterDelete: ((Long, Long) -> Unit)? = null
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
-            "CREATE TABLE $TABLE ($COL_ID INTEGER PRIMARY KEY AUTOINCREMENT, $COL_TYPE INTEGER NOT NULL, $COL_LOG TEXT NOT NULL)"
+            """
+        CREATE TABLE $TABLE (
+            $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+            $COL_TYPE INTEGER NOT NULL,
+            $COL_UNIQUE_KEY TEXT NOT NULL,
+            $COL_LOG TEXT NOT NULL
+        )
+        """.trimIndent()
+        )
+
+        db.execSQL(
+            "CREATE UNIQUE INDEX idx_stroke_unique ON $TABLE($COL_UNIQUE_KEY)"
         )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE")
-        onCreate(db)
+        if (oldVersion < 2) {
+
+            db.execSQL(
+                "ALTER TABLE $TABLE ADD COLUMN $COL_UNIQUE_KEY TEXT"
+            )
+
+            // 기존 데이터는 id를 이용해 임시 uniqueKey 생성
+            db.execSQL(
+                """
+            UPDATE $TABLE
+            SET $COL_UNIQUE_KEY = 'OLD_' || $COL_ID
+            WHERE $COL_UNIQUE_KEY IS NULL
+            """.trimIndent()
+            )
+
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_stroke_unique ON $TABLE($COL_UNIQUE_KEY)"
+            )
+        }
     }
 
-    fun insert(type:Int, log: CtrlLog): Long {
+    fun insert(
+        type: Int,
+        log: CtrlLog
+    ): Long {
+        val strokeInfo = Gson().fromJson(log.value, PathDeltaData::class.java)
+        val strokeId = strokeInfo?.id ?: return -1
+        val uniqueKey = "${log.doc.publishId}_${log.doc.pageNo}_${log.doc.addPageSeq}_${strokeInfo.id}"
+
         writableDatabase.use { db ->
+
             val values = ContentValues().apply {
-                put(COL_LOG, gson.toJson(log))
                 put(COL_TYPE, type)
+                put(COL_UNIQUE_KEY, uniqueKey)
+                put(COL_LOG, gson.toJson(log))
             }
-            return db.insert(TABLE, null, values)
+
+            return db.insertWithOnConflict(
+                TABLE,
+                null,
+                values,
+                SQLiteDatabase.CONFLICT_IGNORE
+            )
         }
     }
 
